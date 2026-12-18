@@ -4,3 +4,4 @@ Um arquivo por funcionalidade entregue, com o que foi feito, as decisões, o que
 
 | Data | ID | Resumo |
 |---|---|---|
+| 18/12/2026 | TEC-01 | [Esqueleto do processo](TEC-01-esqueleto-do-processo.md): regras do Code, ESTADO e documentos do processo no lugar, vindos de `modelos-do-processo/`. |

@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em [DD/MM/AAAA] por TEC-01. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 18/12/2026 por TEC-01. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -12,6 +12,7 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 ## No main, esperando validação
 | ID | Commit | Emulador | Fumaça no celular | Observação |
 | --- | --- | --- | --- | --- |
+| TEC-01 | (este envio) | não se aplica (só documentação) | não se aplica | Conferir no GitHub: CLAUDE.md, docs/, test/amostras/chess_prep/ e .claude/ no lugar; modelos-do-processo/ apagada |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
@@ -25,7 +26,8 @@ Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvor
 - D2: bancada de teste = emulador Android no Actions com capturas (dartchess e chessground não rodam na web).
 - D3: MVP de 4 blocos; o resto em V2 e V3.
 - D4: uso próprio primeiro; Play depois do MVP, na conta "Angheben Apps".
-- D5: nome iCheckmate; pacote `[PACOTE]`.
+- D5: nome iCheckmate; pacote `app.icheckmate`, confirmado em 18/12 (não muda depois do 1º envio à Play).
+- Siglas dos módulos dos IDs (18/12): R repertório, A aberturas, P PGN, T treino, E engine (Stockfish), C contas e nuvem, TEC técnica, POL política e loja, B bug, REV revisão independente.
 - Arquivos reais do Chess Prep ficam no Project do chat (privados); o repositório tem amostras sintéticas.
 
 ## Pendências fora do código (loja, política, GitHub)

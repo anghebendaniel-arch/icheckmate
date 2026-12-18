@@ -3,11 +3,11 @@
 Regras de toda sessão neste repositório. Teto: 120 linhas. Para entrar regra nova, outra sai ou se junta a ela.
 
 ## Projeto
-- iCheckmate: app de preparação de aberturas de xadrez (repertório, nome da abertura, treino e Stockfish). App Flutter; pacote Android `[PACOTE]`.
+- iCheckmate: app de preparação de aberturas de xadrez (repertório, nome da abertura, treino e Stockfish). App Flutter; pacote Android `app.icheckmate`.
 - Android é o produto. A bancada de teste é o emulador Android no Actions, com capturas que o Claude do chat confere. Sem promessa para iOS, web ou desktop: os pacotes de xadrez usados não rodam na web.
 - Código aberto, licença GPL-3 (arquivo `LICENSE`), repositório público. Tudo o que entra aqui pode ser lido por qualquer pessoa.
 - Estado, fila e pendências: `docs/ESTADO.md`. Regras de comportamento do app: `docs/regras-do-app.md`. Onde fica cada coisa: `docs/mapa-do-codigo.md`. Lições por assunto: `docs/aprendizados.md` (leia só a parte do assunto da tarefa). Formato dos arquivos do Chess Prep: `docs/referencia/formato-chess-prep.md`, com amostras em `test/amostras/chess_prep/`.
-- Escopo: [LINK DO ESCOPO] (o prompt traz a linha da funcionalidade; abra só se faltar informação).
+- Escopo: https://claude.ai/artifact/Kao6NatZKczNsEYsQP2HgL (o prompt traz a linha da funcionalidade; abra só se faltar informação).
 
 ## Regras
 1. **Português do Brasil** na interface, na conversa, nos commits e em `docs/`. Textos de tela em `lib/l10n/app_pt.arb` (gerados com `flutter gen-l10n`, arquivos gerados vão no commit), nunca escritos direto no código. Nomes de abertura vêm da base do Lichess, em inglês.
