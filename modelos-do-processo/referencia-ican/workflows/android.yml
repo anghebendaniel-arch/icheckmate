@@ -1,0 +1,294 @@
+# O APK vai na release "teste" porque anexos de Release não entram na cota de
+# 0,5 GB de artefatos do plano gratuito. A web vai no branch web, sem artefato.
+name: Testes, APK Android e web
+
+on:
+  push:
+    branches: [main]
+    # Commit só de documentação ou configuração do Claude não compila: o
+    # APK e a versão web ficam iguais ao último build.
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - '.claude/**'
+  workflow_dispatch:
+
+# Dois envios seguidos ao main: o build antigo é cancelado.
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Fixo no 24.04 para não mudar de imagem sem aviso (o ubuntu-latest está
+    # migrando para o 26.04).
+    runs-on: ubuntu-24.04
+    # Hoje leva cerca de 18 min; um travamento para cedo (TEC-19).
+    timeout-minutes: 30
+    permissions:
+      # Para publicar a versão web no branch "web".
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      # Sem isto o disco enche até o fim do job, e o cache do Gradle não
+      # consegue ser gravado ("No space left on device"). Apaga ferramentas
+      # da imagem que o projeto não usa (.NET, Haskell e CodeQL).
+      - name: Liberar espaço em disco
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          # Guarda o Gradle, as dependências e o que ele já processou
+          # (~/.gradle), para o APK não baixar e refazer tudo a cada execução.
+          # A chave muda quando mudam os arquivos .gradle do projeto.
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Versão do último build verde (09/11). Só muda em sprint própria (TEC-11).
+          flutter-version: 3.47.9
+          channel: stable
+          # Guarda o Flutter e os pacotes do pub (~/.pub-cache).
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Analisar código
+        # Avisos de API antiga (deprecated) não travam o build; erros e warnings travam. Migração: TEC-11.
+        run: flutter analyze --no-fatal-infos
+
+      # Suíte agregada (TEC-16): as duas entradas juntam todos os *_test.dart
+      # (compila uma vez por entrada, em vez de uma por arquivo) e rodam em 2
+      # processos, um por núcleo. test/suite/entradas_test.dart falha se
+      # algum arquivo ficar de fora. Para voltar ao modo arquivo por
+      # arquivo: run: flutter test --concurrency=2
+      - name: Rodar testes
+        run: flutter test --concurrency=2 test/suite/parte_1.dart test/suite/parte_2.dart
+
+      - name: Gerar APK de teste
+        # Modo profile: compilado como o release (fluido, sem o JIT do modo
+        # debug), sem encolher o código com o R8 e assinado com o mesmo
+        # android/app/debug.keystore, então instala por cima sem perder dados.
+        # É o "iCan teste" (pacote app.ican.habitos.teste), que instala ao
+        # lado do app da Play; ICAN_TESTE separa os backups do Drive.
+        # Com o Health Connect (I01a): ican.saude=true, explícito.
+        # Só arm64 (TEC-16): um terço da compilação e do tamanho; os
+        # testadores têm celular de 64 bits. O AAB da Play (play.yml) segue
+        # com todas as arquiteturas.
+        # Google Analytics (GA4-03): ICAN_FIREBASE_TESTE é o
+        # google-services.json do fluxo "iCan teste"; o build.gradle.kts o
+        # lê só para o profile. Sem o segredo, o APK sai "sem configuração".
+        env:
+          ICAN_FIREBASE_TESTE: ${{ secrets.ICAN_FIREBASE_TESTE }}
+        run: |
+          if [ -z "$ICAN_FIREBASE_TESTE" ]; then
+            echo "ICAN_FIREBASE_TESTE não configurado: APK sem medição"
+          fi
+          flutter build apk --profile --target-platform android-arm64 --dart-define=ICAN_TESTE=true -Pican.saude=true
+
+      # GA4-03: o Firebase só pode estar no profile ("iCan teste"). Confere os
+      # classpaths do Gradle (o dex não prova: o R8 pode renomear classes).
+      # Release e debug sem com.google.firebase nem play-services-measurement;
+      # o profile com o firebase-analytics. O glance-appwidget em cada lista
+      # prova que ela foi mesmo resolvida. Depois do flutter build apk, que
+      # gera o gradlew.
+      - name: Conferir o Firebase só no teste
+        timeout-minutes: 10
+        run: |
+          cd android
+          for tipo in release debug profile; do
+            ./gradlew :app:dependencies --configuration "${tipo}RuntimeClasspath" \
+              -Pican.saude=true --console=plain > "$RUNNER_TEMP/dependencias-$tipo.txt"
+            if ! grep -q 'androidx.glance:glance-appwidget' "$RUNNER_TEMP/dependencias-$tipo.txt"; then
+              echo "::error::A lista de dependências de $tipo veio vazia."
+              exit 1
+            fi
+          done
+          for tipo in release debug; do
+            if grep -E 'com\.google\.firebase|play-services-measurement' "$RUNNER_TEMP/dependencias-$tipo.txt"; then
+              echo "::error::O ${tipo}RuntimeClasspath tem o Firebase; ele só pode estar no profile (iCan teste)."
+              exit 1
+            fi
+          done
+          if ! grep -q 'com.google.firebase:firebase-analytics' "$RUNNER_TEMP/dependencias-profile.txt"; then
+            echo "::error::O profileRuntimeClasspath não tem o firebase-analytics."
+            exit 1
+          fi
+          echo "Firebase só no profile."
+
+      # Testes do Kotlin dos widgets (TEC-23): MarcasDoWidgetTest e
+      # EscolhaDoWidgetTest. Entre o APK e a publicação: teste que falha não
+      # publica o APK, como os testes do Dart. Com o AGP 9, os testes de
+      # unidade só existem para o build type debug (o testBuildType padrão):
+      # testProfileUnitTest não existe (Actions #182). A variante debug
+      # compila do zero, por isso 12 min. -Pican.saude=true como no APK. O
+      # gradlew não está no repositório: o flutter build apk, logo acima, o gera.
+      - name: Rodar testes do Kotlin
+        timeout-minutes: 12
+        run: cd android && ./gradlew :app:testDebugUnitTest -Pican.saude=true --console=plain
+
+      # Nunca deixa a release "teste" sem APK (um cancelamento no meio do
+      # passo não a esvazia): cria só se não existe; senão troca o anexo
+      # (--clobber), move a tag para este commit e atualiza o texto.
+      - name: Publicar APK na release teste
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-profile.apk ican-teste.apk
+          msg=$(git log -1 --format=%s)
+          notas="Commit ${GITHUB_SHA::7}: ${msg}
+          Build de $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M') (horário de Brasília)."
+          if gh release view teste >/dev/null 2>&1; then
+            gh release upload teste ican-teste.apk --clobber
+            git tag -f teste "$GITHUB_SHA"
+            git push --force -q origin refs/tags/teste
+            gh release edit teste --prerelease \
+              --title "iCan teste (APK mais recente)" --notes "$notas"
+          else
+            gh release create teste ican-teste.apk \
+              --prerelease --target "$GITHUB_SHA" \
+              --title "iCan teste (APK mais recente)" --notes "$notas"
+          fi
+
+      # O daemon do Gradle segura até 8 GB (-Xmx8G) depois do APK, e o runner
+      # caiu no build web na W06a, na W06e e na T30 (provável falta de
+      # memória). Para os daemons antes da web e registra a memória no log.
+      - name: Liberar memória do Gradle
+        run: |
+          free -m
+          pkill -f GradleDaemon || true
+          pkill -f KotlinCompileDaemon || true
+          sleep 2
+          free -m
+
+      - name: Gerar versão web
+        timeout-minutes: 10
+        # Sem a CDN do Google: o CanvasKit vai junto e o site abre sem depender
+        # de servidores de fora. --no-wasm-dry-run: o dry run compila o app uma
+        # segunda vez, para wasm, só para avisar; o site publicado continua em
+        # JavaScript. -v (TEC-22): um travamento deixa no log onde parou.
+        run: flutter build web -v --no-web-resources-cdn --no-wasm-dry-run --base-href /ican-web/
+
+      # Substitui o branch "web" por um único commit com o conteúdo de
+      # build/web, para baixar com git: git clone -b web --depth 1 <repo>.
+      - name: Publicar versão web no branch web
+        if: github.ref == 'refs/heads/main'
+        working-directory: build/web
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b web
+          git add -A
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "Versão web de ${GITHUB_SHA::7}"
+          git push --force -q \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" web
+
+      # Publica a mesma versão no repositório público ican-web (branch
+      # gh-pages, um único commit). O GITHUB_TOKEN não escreve em outro
+      # repositório, por isso o segredo ICAN_WEB_TOKEN.
+      - name: Publicar no GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        env:
+          ICAN_WEB_TOKEN: ${{ secrets.ICAN_WEB_TOKEN }}
+        run: |
+          if [ -z "$ICAN_WEB_TOKEN" ]; then
+            echo "ICAN_WEB_TOKEN não configurado: web não publicada"
+            exit 0
+          fi
+          pasta="$(mktemp -d)"
+          cp -r build/web/. "$pasta/"
+          rm -rf "$pasta/.git"
+          touch "$pasta/.nojekyll"
+          cd "$pasta"
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "Versão web de ${GITHUB_SHA::7}"
+          git push --force -q \
+            "https://x-access-token:${ICAN_WEB_TOKEN}@github.com/anghebendaniel-arch/ican-web.git" gh-pages
+
+  # Regressão web (TEC-04): abre a versão web que o build acabou de publicar
+  # no branch "web" num Chrome sem tela e repete um roteiro fixo (abertura,
+  # hábito, tarefas, subtarefas, prazo, Matriz e abas). Se falhar, o APK e a
+  # web já foram publicados pelo build: este job só avisa. Só no main, onde
+  # o build publica o branch "web".
+  regressao-web:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # Para ter ferramentas/teste_web/ do commit.
+      - uses: actions/checkout@v6
+
+      # O branch "web" tem um único commit, "Versão web de <7 primeiros do
+      # SHA>". Com outra mensagem, o build não publicou este commit (ou outro
+      # envio já o trocou): falha sem tentar outro caminho.
+      - name: Buscar a versão web do branch web
+        run: |
+          if ! git fetch --depth 1 origin web; then
+            echo "::error::Não achei o branch web no repositório: o job build não publicou a versão web."
+            exit 1
+          fi
+          esperado="Versão web de ${GITHUB_SHA::7}"
+          achado=$(git log -1 --format=%s FETCH_HEAD)
+          if [ "$achado" != "$esperado" ]; then
+            echo "::error::O branch web é de outro commit. Esperava \"${esperado}\" e achei \"${achado}\"."
+            exit 1
+          fi
+          mkdir -p /tmp/web/ican-web
+          git archive FETCH_HEAD | tar -x -C /tmp/web/ican-web
+
+      # O Python do sistema no 24.04 recusa pip install; por isso o
+      # setup-python. Sem "playwright install": o Chrome já vem na imagem
+      # (/usr/bin/google-chrome).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar o Playwright
+        run: pip install playwright==1.65.2
+
+      # O endereço /ican-web/ é o mesmo do GitHub Pages (base href).
+      - name: Servir a versão web
+        run: |
+          python3 -m http.server 8765 --directory /tmp/web >/tmp/servidor-web.log 2>&1 &
+          for _ in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://localhost:8765/ican-web/; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::O servidor local não respondeu em 30 s."
+          cat /tmp/servidor-web.log
+          exit 1
+
+      - name: Rodar os cenários
+        run: |
+          google-chrome --version
+          python3 ferramentas/teste_web/rodar.py
+
+      # Só as capturas dos cenários que falharam (a cota de artefatos é
+      # 0,5 GB).
+      - name: Enviar as capturas de tela
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-regressao-web
+          path: /tmp/capturas-teste-web
+          if-no-files-found: ignore
+          retention-days: 3

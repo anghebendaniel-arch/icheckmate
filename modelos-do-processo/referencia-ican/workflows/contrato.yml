@@ -1,0 +1,39 @@
+name: Contrato das APIs de xadrez
+
+# Confere se Lichess e Chess.com ainda respondem no formato que o app lê (I05b2).
+# Roda à mão e toda segunda, 08h17 em Brasília. Nunca roda no `flutter test`
+# normal (sem rede). Sem segredos: só endpoints públicos.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 11 * * 1'
+
+jobs:
+  contrato:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Versão do último build verde (09/11). Só muda em sprint própria (TEC-11).
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Testar o contrato com as APIs reais
+        run: flutter test --no-pub --dart-define=ICAN_CONTRATO=true test/contrato/
+
+      # Mesmo com falha: as respostas reais ajudam a ajustar o leitor (I05b3).
+      - name: Publicar as respostas reais
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: amostras-reais
+          path: build/amostras_reais/
+          retention-days: 14
+          if-no-files-found: ignore

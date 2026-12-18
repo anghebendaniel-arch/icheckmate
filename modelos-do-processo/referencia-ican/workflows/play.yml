@@ -1,0 +1,202 @@
+# AAB e símbolos: só os mais recentes ficam (os anteriores são apagados antes do upload) e a retenção é de 3 dias,
+# para não esgotar a cota de artefatos do Actions.
+name: AAB para o Google Play
+
+# Só manual: gera o AAB de release assinado com a chave de ENVIO. Os segredos
+# ficam em Settings > Secrets and variables > Actions; nada disso vai para o
+# repositório.
+on:
+  workflow_dispatch:
+    inputs:
+      # Health Connect (I01a): a Play recusa AAB com permissões de saúde sem
+      # a declaração de saúde aprovada. Desligado até a aprovação; depois,
+      # troque o padrão para true (ou marque ao disparar).
+      saude:
+        description: 'Incluir o Health Connect (só com a declaração de saúde aprovada na Play)'
+        type: boolean
+        default: false
+
+jobs:
+  aab:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Conferir segredos
+        env:
+          ICAN_UPLOAD_KEYSTORE_BASE64: ${{ secrets.ICAN_UPLOAD_KEYSTORE_BASE64 }}
+          ICAN_UPLOAD_STORE_PASSWORD: ${{ secrets.ICAN_UPLOAD_STORE_PASSWORD }}
+          ICAN_UPLOAD_KEY_ALIAS: ${{ secrets.ICAN_UPLOAD_KEY_ALIAS }}
+          ICAN_UPLOAD_KEY_PASSWORD: ${{ secrets.ICAN_UPLOAD_KEY_PASSWORD }}
+        run: |
+          faltando=0
+          for nome in ICAN_UPLOAD_KEYSTORE_BASE64 ICAN_UPLOAD_STORE_PASSWORD \
+                      ICAN_UPLOAD_KEY_ALIAS ICAN_UPLOAD_KEY_PASSWORD; do
+            if [ -z "${!nome}" ]; then
+              echo "::error::Falta o segredo $nome no GitHub Actions (Settings > Secrets and variables > Actions)."
+              faltando=1
+            fi
+          done
+          exit $faltando
+
+      - name: Liberar espaço em disco
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Versão do último build verde (09/11). Só muda em sprint própria (TEC-11).
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Analisar código
+        # Avisos de API antiga (deprecated) não travam o build; erros e warnings travam. Migração: TEC-11.
+        run: flutter analyze --no-fatal-infos
+
+      - name: Rodar testes
+        run: flutter test
+
+      - name: Preparar a chave de envio
+        env:
+          ICAN_UPLOAD_KEYSTORE_BASE64: ${{ secrets.ICAN_UPLOAD_KEYSTORE_BASE64 }}
+          ICAN_UPLOAD_STORE_PASSWORD: ${{ secrets.ICAN_UPLOAD_STORE_PASSWORD }}
+          ICAN_UPLOAD_KEY_ALIAS: ${{ secrets.ICAN_UPLOAD_KEY_ALIAS }}
+          ICAN_UPLOAD_KEY_PASSWORD: ${{ secrets.ICAN_UPLOAD_KEY_PASSWORD }}
+        run: |
+          echo "$ICAN_UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          {
+            echo "ICAN_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks"
+            echo "ICAN_UPLOAD_STORE_PASSWORD=$ICAN_UPLOAD_STORE_PASSWORD"
+            echo "ICAN_UPLOAD_KEY_ALIAS=$ICAN_UPLOAD_KEY_ALIAS"
+            echo "ICAN_UPLOAD_KEY_PASSWORD=$ICAN_UPLOAD_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Gerar AAB de release
+        # O versionCode sobe a cada execução (a Play recusa repetido).
+        run: |
+          nome=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          flutter build appbundle --release \
+            --build-name="$nome" --build-number=$(( 100 + ${{ github.run_number }} )) \
+            --split-debug-info=build/simbolos \
+            -Pican.saude=${{ inputs.saude && 'true' || 'false' }}
+
+      # GA4-03: o AAB da Play nunca leva o Firebase (a ficha diz "sem
+      # rastreamento"). A trava é o classpath do release; o manifest e o dex
+      # do AAB são o reforço. Este workflow não recebe o ICAN_FIREBASE_TESTE.
+      - name: Conferir que o AAB não tem o Firebase
+        run: |
+          (cd android && ./gradlew :app:dependencies --configuration releaseRuntimeClasspath \
+            -Pican.saude=${{ inputs.saude && 'true' || 'false' }} --console=plain) \
+            > "$RUNNER_TEMP/dependencias-release.txt"
+          if ! grep -q 'androidx.glance:glance-appwidget' "$RUNNER_TEMP/dependencias-release.txt"; then
+            echo "::error::A lista de dependências do release veio vazia."
+            exit 1
+          fi
+          if grep -E 'com\.google\.firebase|play-services-measurement' "$RUNNER_TEMP/dependencias-release.txt"; then
+            echo "::error::O releaseRuntimeClasspath tem o Firebase."
+            exit 1
+          fi
+          aab=build/app/outputs/bundle/release/app-release.aab
+          if unzip -p "$aab" base/manifest/AndroidManifest.xml | grep -a -q 'FirebaseInitProvider'; then
+            echo "::error::O manifest do AAB tem o FirebaseInitProvider."
+            exit 1
+          fi
+          if unzip -p "$aab" 'base/dex/*.dex' | grep -a -q -F 'Lcom/google/firebase/analytics/FirebaseAnalytics;'; then
+            echo "::error::O dex do AAB tem a classe FirebaseAnalytics."
+            exit 1
+          fi
+          echo "AAB sem Firebase."
+
+      - name: Conferir as permissões de saúde
+        # Sem a chave, nenhuma permissão android.permission.health no AAB.
+        if: ${{ !inputs.saude }}
+        run: |
+          aab=build/app/outputs/bundle/release/app-release.aab
+          unzip -p "$aab" base/manifest/AndroidManifest.xml > "$RUNNER_TEMP/manifest.pb"
+          if grep -a -q 'android.permission.health' "$RUNNER_TEMP/manifest.pb"; then
+            echo "::error::O AAB tem permissões de saúde, mas o Health Connect está desligado."
+            exit 1
+          fi
+
+      - name: Conferir os símbolos de depuração
+        run: |
+          aab=build/app/outputs/bundle/release/app-release.aab
+          if ! unzip -l "$aab" | grep -q 'BUNDLE-METADATA/com.android.tools.build.debugsymbols'; then
+            echo "::error::O AAB não tem BUNDLE-METADATA/com.android.tools.build.debugsymbols: o Play Console não conseguirá ler as falhas nativas (confira ndk.debugSymbolLevel no build.gradle.kts)."
+            exit 1
+          fi
+          if ! ls build/simbolos/*.symbols >/dev/null 2>&1; then
+            echo "::error::build/simbolos sem arquivos .symbols: as falhas em Dart não poderão ser lidas."
+            exit 1
+          fi
+
+      - name: Conferir a assinatura
+        run: |
+          aab=build/app/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$aab"
+          keytool -printcert -jarfile "$aab" | grep -E 'SHA1|SHA-1|Owner'
+
+      - name: Apagar AABs e símbolos anteriores
+        # Nunca falha o workflow: o AAB novo é o que importa. Só apaga nome == ican-aab ou ican-simbolos.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          lista=$(gh api "repos/$REPO/actions/artifacts?per_page=100" \
+            --jq '[.artifacts[] | select((.name == "ican-aab" or .name == "ican-simbolos") and (.expired | not))]') || lista=""
+          if [ -z "$lista" ]; then
+            echo "::warning::Não foi possível listar os artefatos ican-aab/ican-simbolos; seguindo sem apagar."
+          else
+            echo "AABs e símbolos anteriores a apagar (id, MB, data):"
+            echo "$lista" | jq -r '.[] | "\(.id) \((.size_in_bytes/1048576*10|round)/10) MB \(.created_at)"' || true
+            for id in $(echo "$lista" | jq -r '.[] | select(.name == "ican-aab" or .name == "ican-simbolos") | .id' || true); do
+              gh api -X DELETE "repos/$REPO/actions/artifacts/$id" >/dev/null \
+                || echo "::warning::Não foi possível apagar o artefato $id."
+            done
+          fi
+          total=$(gh api "repos/$REPO/actions/artifacts?per_page=100" \
+            --jq '[.artifacts[] | select(.expired | not) | .size_in_bytes] | add // 0') || total=""
+          if [ -z "$total" ]; then
+            echo "::warning::Não foi possível somar o armazenamento de artefatos."
+          else
+            mb=$(( total / 1048576 ))
+            echo "armazenamento de artefatos ~$mb MB (antes de subir o AAB novo)"
+            if [ "$mb" -gt 430 ]; then
+              echo "::warning::cota de artefatos quase cheia (~$mb MB de 500 MB)"
+            fi
+          fi
+          exit 0
+
+      - name: Publicar AAB
+        uses: actions/upload-artifact@v6
+        with:
+          name: ican-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 3
+
+      - name: Publicar símbolos de depuração
+        uses: actions/upload-artifact@v6
+        with:
+          name: ican-simbolos
+          path: build/simbolos
+          retention-days: 3
+
+      - name: Apagar a chave de envio
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
