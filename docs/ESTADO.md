@@ -12,7 +12,7 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 ## No main, esperando validação
 | ID | Commit | Emulador | Fumaça no celular | Observação |
 | --- | --- | --- | --- | --- |
-| TEC-02 | COMMIT-TEC-02 | capturas 01-apk-aberto, 02-posicao-inicial, 03-italiana e 04-recomecar e o cenário stockfish_responde (CT-001 a CT-004), artefato capturas-emulador | instalar o APK da pré-release teste; jogar a Italiana e Recomeçar; instalar o próximo APK por cima | 1º build: conferir o tempo do job build (timeout 45 min) e o tamanho do APK no resumo da execução |
+| TEC-02 | 2e6211a | capturas 01-apk-aberto, 02-posicao-inicial, 03-italiana e 04-recomecar e o cenário stockfish_responde (CT-001 a CT-004), artefato capturas-emulador | instalar o APK da pré-release teste; jogar a Italiana e Recomeçar; instalar o próximo APK por cima | 1º build: conferir o tempo do job build (timeout 45 min) e o tamanho do APK no resumo da execução |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
