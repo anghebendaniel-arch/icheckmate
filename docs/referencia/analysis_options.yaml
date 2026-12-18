@@ -1,0 +1,35 @@
+# Modelo do analysis_options.yaml do iCheckmate (a TEC-02 copia para a raiz).
+# Base: o do iCan (TEC-09), mais tipagem estrita e regras de const/final.
+# O Actions roda `flutter analyze --fatal-infos`: nenhum aviso entra.
+
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - build/**
+    - android/**
+    - "**/*.g.dart"
+    - lib/l10n/**
+  errors:
+    # iCan, TEC-09: erros que somem viram aviso de verdade.
+    unawaited_futures: warning
+    cancel_subscriptions: warning
+    close_sinks: warning
+
+linter:
+  rules:
+    unawaited_futures: true
+    cancel_subscriptions: true
+    close_sinks: true
+    avoid_dynamic_calls: true
+    always_declare_return_types: true
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_final_locals: true
+    prefer_final_fields: true
+    avoid_slow_async_io: true

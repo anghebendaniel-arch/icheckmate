@@ -1,0 +1,62 @@
+# Código enxuto e Actions rápido (lições do iCan, 18/12/2026)
+
+O iCan corrigiu estes pontos tarde, em sprints próprias (TEC-06 a TEC-09, TEC-16, TEC-19). O iCheckmate aplica desde cedo: o pipeline básico já veio na TEC-02; lints, guardas e medição entram na sprint seguinte. Leia a parte do assunto da tarefa.
+
+## O que o iCan mediu
+| Medida | iCan | Meta do iCheckmate |
+| --- | --- | --- |
+| Tempo do Actions, do envio ao APK publicado | 19 a 24 min (últimas 12 execuções; tudo num job só, em sequência) | até 10 min, medido a cada sprint que mexer no workflow |
+| Onde foi o tempo (execução de 10/12) | testes 551 s, APK 316 s, testes do Kotlin 93 s, web 58 s, preparar Java e Flutter 80 s, análise 33 s | testes e APK em paralelo |
+| Suíte de testes | 968 s num processo, 495 s em dois, antes da TEC-16; 525 s depois de juntar os arquivos em 2 partes | cada parte até 3 min no Actions |
+| Testes de tela | 878 de 3.314 casos (26%), e o perfil mostrou ~85% da CPU em montar e desenhar telas | regra em teste de domínio; tela só para o fluxo |
+| Arquivos grandes | tela principal com 1.793 linhas dividida em 12 na TEC-06; hoje 51 de 292 arquivos passam de 500 linhas, o maior com 2.679 | telas até 400 linhas; o resto de `lib/` até 500 |
+| Erros engolidos | 9 `catchError` vazios e 23 `debugPrint` sem destino achados na TEC-09 | teste de guarda desde o 1º dia |
+| Dependências diretas | 29 | cada nova justificada, com licença (`docs/dependencias.md`) |
+
+## Pipeline
+**Já feito na TEC-02 do iCheckmate (18/12):** `paths-ignore` de docs; `concurrency` com `cancel-in-progress`; `runs-on` fixo; `timeout-minutes` por job; Flutter fixo (3.50.3, igual à sessão do Code); cache do Gradle e do Flutter/pub; liberar disco; APK de teste arm64 + x64 publicado na pré-release `teste`; job `emulador` que instala esse mesmo APK num emulador x86_64 (API 34), roda `integration_test` e guarda as capturas por 3 dias.
+
+**Falta:**
+- `flutter analyze --fatal-infos` no Actions e na Entrega (hoje `--no-fatal-infos`): o projeto começou limpo, então nenhum aviso deve entrar.
+- Medir: o resumo de toda sprint que mexer no workflow diz o tempo de cada job antes e depois; a verificação do GitHub mostra os tempos da última execução. Meta: até 10 min do envio ao APK publicado (no iCan eram 19 a 24 min).
+- Paralelizar quando a suíte passar de 3 min no Actions: separar `testes` (em matriz com as 2 partes da suíte) de `apk`, e `publicar` só depois dos dois verdes. Antes disso não compensa: cada job novo gasta 1 a 2 min preparando Java e Flutter.
+- Se o job `emulador` ficar lento: rodá-lo só quando `lib/`, `test/`, `integration_test/`, `android/`, `assets/` ou `pubspec.*` mudarem, e guardar o estado do emulador em cache.
+
+## Código enxuto (o que os testes de guarda conferem)
+| Guarda | Confere | Por quê (iCan) |
+| --- | --- | --- |
+| `test/suite/entradas_test.dart` | todo `*_test.dart` está em uma das 2 partes da suíte, uma vez só, num `group` com o próprio nome | TEC-16: juntar os arquivos cortou o tempo pela metade |
+| `test/guarda_de_erros_test.dart` | nenhum `onError`/`catchError` vazio sem `// erro-ignorado: <motivo>` | TEC-09 |
+| `test/guarda_de_tamanho_test.dart` | arquivos de `lib/telas/` até 400 linhas e o resto de `lib/` até 500, sem contar os gerados (`*.g.dart`, `*.steps.dart`, `lib/l10n/`) | TEC-06 a TEC-08 só dividiram depois de 1.793 linhas |
+| `test/guarda_do_dominio_test.dart` | `lib/dominio/` não importa `package:flutter` nem pacotes de plataforma | regra em Dart puro roda rápido e é testável sem tela |
+| `test/guarda_de_textos_test.dart` | nenhum texto de tela escrito direto no código em `lib/telas/` (`Text('…')` com literal) | no iCan, textos escaparam do `.arb` e uma sprint (V20) teve de levá-los de volta |
+| `test/guarda_de_dependencias_test.dart` | toda dependência direta do `pubspec.yaml` tem linha em `docs/dependencias.md`, com licença | GPL-3: dependência nova precisa de licença compatível |
+
+Limite só muda pelo post-mortem da semana, nunca dentro de uma sprint. Arquivo que passaria do limite é dividido na própria sprint (molde da TEC-06 do iCan: mover por script e conferir que nenhuma linha sumiu; ciclo de vida e ouvintes ficam na classe; `setState` chamado por um método da classe).
+
+## Lints
+- `analysis_options.yaml` do iCheckmate (modelo em `docs/referencia/analysis_options.yaml`): `flutter_lints` + `strict-casts`, `strict-inference`, `strict-raw-types` + `unawaited_futures`, `cancel_subscriptions`, `close_sinks` (os três da TEC-09 do iCan) e regras de `const` e `final`.
+- O Actions roda `flutter analyze --fatal-infos` desde o 1º dia: começando limpo, nenhum aviso entra. No iCan isso não foi possível (125 avisos de "deprecated" vindos da diferença entre o Flutter da sessão e o do Actions); aqui, aviso de "deprecated" só aparece na sprint de troca de Flutter, que é própria.
+
+## Desempenho do app (padrões que o iCan aprendeu na tela do hábito)
+- Reconstruir só o pedaço que muda (`ValueListenableBuilder` por parte), nunca a tela inteira por um valor.
+- Nada pesado antes da animação da rota terminar.
+- Tabuleiro e grades em `RepaintBoundary`; um `GestureDetector` só, achando a casa pela posição.
+- Stockfish nunca na thread da tela: a tela só lê o último resultado.
+- Árvore do repertório consultada por posição (mapa de EPD para nó), não percorrida a cada lance; importar PGN grande em `Isolate.run`.
+- Cálculo que passar de 8 ms vira candidato a otimizar ou a ir para um isolate.
+
+## Limpeza periódica
+A cada post-mortem semanal, o chat confere 4 números: maior arquivo de `lib/`, tempo da última execução do Actions, quantidade de dependências diretas e tamanho do APK de teste. Se algum piorou muito em uma semana, a mudança de regra (ou uma sprint `TEC` de limpeza) vem dali.
+
+## Seção para o CLAUDE.md do iCheckmate (texto pronto; entra no lugar de uma regra se passar de 120 linhas)
+
+```markdown
+## Código enxuto (detalhes e motivos: `docs/referencia/codigo-enxuto-e-actions.md`)
+- Testes de guarda conferem, em toda execução: arquivos de `lib/telas/` até 400 linhas e o resto de `lib/` até 500 (gerados fora); `lib/dominio/` sem Flutter; nenhum texto de tela fora do `.arb`; nenhum erro engolido; toda dependência em `docs/dependencias.md`; todo arquivo de teste numa das 2 partes de `test/suite/`.
+- Arquivo que passaria do limite é dividido na própria sprint (mover por script, conferir que nenhuma linha sumiu). Limite só muda pelo post-mortem da semana.
+- Teste de tela só para o fluxo; regra vai em teste de domínio, que roda sem montar tela.
+- `flutter analyze --fatal-infos` sem nenhum aviso. Nada de `// ignore:` sem motivo na mesma linha.
+```
+
+E na Entrega, item 1: `flutter analyze --no-pub --fatal-infos` e o mesmo comando de testes do Actions (as 2 partes de `test/suite/`, com as guardas); arquivo de teste novo entra numa das partes (a guarda diz qual).
