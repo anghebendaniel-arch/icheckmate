@@ -25,6 +25,9 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - O hook de início pode desfazer arquivos travados que o SDK da sessão altera ao instalar dependências; se a sprint muda as dependências de propósito, instale de novo e mande o arquivo de travas novo no commit.
 - Workflow alterado: valide o YAML antes do commit (`python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" <arquivo>`).
 - Commit só em `docs/**`, `*.md` ou `.claude/**` não deve rodar o Actions (`paths-ignore`): poupa minutos da conta.
+- (iCheckmate, TEC-02) A sessão do Code e o Actions usam a mesma versão do Flutter (3.50.3): os testes da sessão valem para o Actions. Só o que precisa do Android SDK (APK, Gradle, Stockfish nativo) fica para o Actions provar.
+- (Flutter 3.50) O Material saiu do SDK para o pacote `material_ui` (`flutter/material.dart` está obsoleto). Use `package:material_ui/material_ui.dart` e os delegates de `AppLocalizations.localizationsDelegates`, que já trazem a `GlobalMaterialLocalizations` do `material_ui`; a do `flutter_localizations` é de outro tipo e a tela não a acha.
+- (Android) O tipo `profile` é criado pelo plugin Gradle do Flutter com `initWith(debug)`; no `build.gradle.kts` dá para configurá-lo com `getByName("profile")` dentro de `buildTypes`.
 
 ## Erros e Diagnóstico
 - Tratamento de erro vazio registra no capturador de erros; ignorar só com `// erro-ignorado: <motivo>` na linha ou na de cima, e um teste de guarda falha sem a marca.
@@ -36,3 +39,7 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - `dartchess` e `chessground` (Lichess, GPL-3) não rodam na web: não há versão web do app; a bancada é o emulador Android.
 - Arquivos do Chess Prep: PGN padrão, sem a cor do repertório no arquivo, com lances alternativos do próprio lado e transposições entre ramos. Detalhes em `docs/referencia/formato-chess-prep.md`; amostras em `test/amostras/chess_prep/`.
 - Nomes de abertura: base do Lichess (`lichess-org/chess-openings`, CC0, arquivos a.tsv a e.tsv), busca pela posição (EPD), não pela sequência de lances, para pegar transposições.
+- Chave da posição = 4 primeiros campos do `Position.fen` do dartchess: ele só escreve a casa de en passant quando a captura é legal, como a base; FEN montado à mão faz 1. e4 perder o nome (TEC-02).
+- O dartchess exporta uma classe `File` (coluna do tabuleiro): em arquivo que usa `dart:io`, importe com `hide File` (TEC-02).
+- Roque vindo do chessground pode chegar como rei para a casa final (e1g1) ou para a torre (e1h1): normalize com `Position.normalizeMove` antes de jogar (TEC-02).
+- `multistockfish` traz os três sabores (light, chess e variant) e os três compilam no APK; só o light baixa a rede (de tests.stockfishchess.org) e só na compilação, com conferência de SHA-256 (TEC-02).

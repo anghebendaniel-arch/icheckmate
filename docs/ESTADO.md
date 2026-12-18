@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 18/12/2026 por TEC-01. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 18/12/2026 por TEC-02. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -12,13 +12,12 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 ## No main, esperando validação
 | ID | Commit | Emulador | Fumaça no celular | Observação |
 | --- | --- | --- | --- | --- |
-| TEC-01 | f78ddef | não se aplica (só documentação) | não se aplica | Conferir no GitHub: CLAUDE.md, docs/, test/amostras/chess_prep/ e .claude/ no lugar; modelos-do-processo/ apagada |
+| TEC-02 | COMMIT-TEC-02 | capturas 01-apk-aberto, 02-posicao-inicial, 03-italiana e 04-recomecar e o cenário stockfish_responde (CT-001 a CT-004), artefato capturas-emulador | instalar o APK da pré-release teste; jogar a Italiana e Recomeçar; instalar o próximo APK por cima | 1º build: conferir o tempo do job build (timeout 45 min) e o tamanho do APK no resumo da execução |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
 | --- | --- | --- | --- | --- |
-| 1 | TEC-02 | Esqueleto do app (Flutter, dartchess, chessground, multistockfish), workflow com APK de teste e job de emulador com capturas | Opus / Alto | qualquer outra |
-| 2 | Bloco 1 do MVP | Repertório e aberturas (mockup antes) | a definir pelo chat | — |
+| 1 | Bloco 1 do MVP | Repertório e aberturas (mockup antes) | a definir pelo chat | — |
 Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvore toda ou ramo, velocidade 1x/2x/3x, dica), Bloco 4 (Stockfish: avaliação e 3 melhores lances). V2 e V3 no doc de escopo.
 
 ## Decisões do Daniel (18/12, briefing em https://claude.ai/artifact/S28L5mLGLJjJH5djz9UQnM)
@@ -29,9 +28,12 @@ Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvor
 - D5: nome iCheckmate; pacote `app.icheckmate`, confirmado em 18/12 (não muda depois do 1º envio à Play).
 - Siglas dos módulos dos IDs (18/12): R repertório, A aberturas, P PGN, T treino, E engine (Stockfish), C contas e nuvem, TEC técnica, POL política e loja, B bug, REV revisão independente.
 - Arquivos reais do Chess Prep ficam no Project do chat (privados); o repositório tem amostras sintéticas.
+- Flutter 3.50.3 no Actions, igual à sessão do Code (18/12): sem versão diferente entre a sessão e o build.
 
 ## Pendências fora do código (loja, política, GitHub)
 - [ ] Antes do 1º envio à Play: e-mail de contato público, política de privacidade publicada e nome conferido na Play.
+- [ ] TEC-03: gravar `aberturas_ultimo_erro` e mostrar no Diagnóstico (na TEC-02, a falha ao carregar a base só vai para o `FlutterError.reportError`).
+- [ ] POL-01: a tela de licenças tem de listar dartchess, chessground, multistockfish (e light, chess, variant), material_ui, cupertino_ui e a base de aberturas do Lichess (CC0).
 
 ## Decisões em aberto (dependem do Daniel)
 - Jeito próprio de anotar "plano" no repertório, no lugar dos lances de espera do rei (visto nos arquivos do Chess Prep, 18/12): avaliar no Bloco 1 ou 2.

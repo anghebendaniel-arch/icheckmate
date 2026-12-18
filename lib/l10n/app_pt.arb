@@ -1,0 +1,15 @@
+{
+  "@@locale": "pt",
+  "tituloDoApp": "iCheckmate",
+  "@tituloDoApp": {
+    "description": "Título na barra da tela inicial e nome do app na lista de tarefas."
+  },
+  "posicaoInicial": "Posição inicial",
+  "@posicaoInicial": {
+    "description": "Texto abaixo do tabuleiro antes de a linha jogada ter um nome de abertura."
+  },
+  "recomecar": "Recomeçar",
+  "@recomecar": {
+    "description": "Botão que volta o tabuleiro à posição inicial."
+  }
+}

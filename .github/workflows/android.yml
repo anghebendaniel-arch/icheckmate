@@ -1,0 +1,201 @@
+# Testes, APK de teste e cenários no emulador (TEC-02). O nome do arquivo
+# fica android.yml: o script de verificação do chat procura por ele.
+# O APK vai na pré-release "teste" porque anexos de Release não entram na
+# cota de 0,5 GB de artefatos do plano gratuito.
+name: Testes, APK de teste e emulador
+
+on:
+  push:
+    branches: [main]
+    # Commit só de documentação ou configuração do Claude não compila: o APK
+    # fica igual ao do último build.
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - '.claude/**'
+  workflow_dispatch:
+
+# Dois envios seguidos ao main: o build antigo é cancelado.
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Fixo no 24.04 para não mudar de imagem sem aviso.
+    runs-on: ubuntu-24.04
+    # O 1º build compila o Stockfish (três sabores, duas arquiteturas); o chat
+    # ajusta pelo tempo real.
+    timeout-minutes: 45
+    permissions:
+      # Para publicar o APK na pré-release "teste".
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      # Sem isto o disco enche até o fim do job, e o cache do Gradle não
+      # consegue ser gravado ("No space left on device"). Apaga ferramentas
+      # da imagem que o projeto não usa (.NET, Haskell e CodeQL).
+      - name: Liberar espaço em disco
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          # Guarda o Gradle e as dependências (~/.gradle); a chave muda quando
+          # mudam os arquivos .gradle do projeto.
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Mesma versão da sessão do Code em 18/12; fixa desde o 1º build verde. Só muda em sprint própria.
+          flutter-version: 3.50.3
+          channel: stable
+          # Guarda o Flutter e os pacotes do pub (~/.pub-cache).
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Analisar código
+        # Avisos de API antiga (deprecated) não travam o build; erros e warnings travam.
+        run: flutter analyze --no-fatal-infos
+
+      # Mesmo comando da sessão do Code (CLAUDE.md, Entrega). Quando a suíte
+      # ficar lenta, agregar em partes (docs/aprendizados.md, Testes).
+      - name: Rodar testes
+        run: flutter test
+
+      - name: Gerar APK de teste
+        # Modo profile: compilado como o release (fluido, sem o JIT do modo
+        # debug) e assinado com android/app/debug.keystore, então instala por
+        # cima do anterior sem perder dados. É o "iCheckmate teste" (pacote
+        # app.icheckmate.teste), que instala ao lado do app da loja.
+        # arm64 para o celular e x64 para o emulador do job seguinte.
+        run: flutter build apk --profile --target-platform android-arm64,android-x64
+
+      - name: Medir o APK
+        run: |
+          apk=build/app/outputs/flutter-apk/app-profile.apk
+          {
+            echo "## Tamanho do APK de teste"
+            echo
+            echo "APK: $(du -h "$apk" | cut -f1) ($(stat -c %s "$apk") bytes)"
+            echo
+            echo "| Biblioteca nativa | Tamanho (bytes) |"
+            echo "|---|---|"
+            unzip -l "$apk" | awk '$4 ~ /^lib\/.*\.so$/ { print "| " $4 " | " $1 " |" }'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Nunca deixa a release "teste" sem APK (um cancelamento no meio do
+      # passo não a esvazia): cria só se não existe; senão troca o anexo
+      # (--clobber), move a tag para este commit e atualiza o texto. O job
+      # emulador confere que o texto começa com "Commit <7 do SHA>".
+      - name: Publicar APK na release teste
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-profile.apk icheckmate-teste.apk
+          msg=$(git log -1 --format=%s)
+          notas="Commit ${GITHUB_SHA::7}: ${msg}
+          Build de $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M') (horário de Brasília)."
+          if gh release view teste >/dev/null 2>&1; then
+            gh release upload teste icheckmate-teste.apk --clobber
+            git tag -f teste "$GITHUB_SHA"
+            git push --force -q origin refs/tags/teste
+            gh release edit teste --prerelease \
+              --title "iCheckmate teste (APK mais recente)" --notes "$notas"
+          else
+            gh release create teste icheckmate-teste.apk \
+              --prerelease --target "$GITHUB_SHA" \
+              --title "iCheckmate teste (APK mais recente)" --notes "$notas"
+          fi
+
+  # Bancada do iCheckmate: abre o APK de teste que o build acabou de publicar
+  # num emulador Android, roda os cenários de tela e guarda as capturas por 3
+  # dias. Se falhar, o APK já saiu: este job só avisa.
+  emulador:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Liberar espaço em disco
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      # Como no README do reactivecircus/android-emulator-runner: sem isto o
+      # emulador não usa o KVM e fica lento demais.
+      - name: Ligar o KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Mesma versão da sessão do Code em 18/12; fixa desde o 1º build verde. Só muda em sprint própria.
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      # O texto da release começa com "Commit <7 primeiros do SHA>". Com
+      # outro commit, o build não publicou este envio (ou outro já o trocou):
+      # falha sem tentar outro caminho.
+      - name: Baixar o APK de teste da release teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          esperado="Commit ${GITHUB_SHA::7}"
+          texto=$(gh release view teste --json body --jq .body)
+          if [[ "$texto" != "$esperado"* ]]; then
+            echo "::error::A release teste é de outro commit. Esperava \"${esperado}\" e achei: ${texto%%$'\n'*}"
+            exit 1
+          fi
+          gh release download teste --pattern icheckmate-teste.apk --clobber
+          ls -l icheckmate-teste.apk
+
+      # O campo script do runner não é um shell comum (roda linha a linha):
+      # o roteiro fica em ferramentas/emulador/rodar.sh.
+      - name: Rodar os cenários no emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          script: bash ferramentas/emulador/rodar.sh
+
+      # Capturas: 01-apk-aberto, 02-posicao-inicial, 03-italiana e
+      # 04-recomecar. Sempre, para o chat ver também onde falhou.
+      - name: Enviar as capturas de tela
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: capturas-emulador
+          path: capturas/
+          if-no-files-found: warn
+          retention-days: 3

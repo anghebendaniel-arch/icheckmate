@@ -1,0 +1,17 @@
+gradle-wrapper.jar
+/.gradle
+/captures/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# Remember to never publicly share your keystore.
+# See https://flutter.dev/to/reference-keystore
+key.properties
+**/*.keystore
+# Chave de teste fixa do iCheckmate teste (CLAUDE.md, regra 8): versionada de
+# propósito, para o APK de teste instalar por cima do anterior. Nunca publicar com ela.
+!/app/debug.keystore
+**/*.jks
