@@ -12,7 +12,7 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 ## No main, esperando validação
 | ID | Commit | Emulador | Fumaça no celular | Observação |
 | --- | --- | --- | --- | --- |
-| TEC-01 | (este envio) | não se aplica (só documentação) | não se aplica | Conferir no GitHub: CLAUDE.md, docs/, test/amostras/chess_prep/ e .claude/ no lugar; modelos-do-processo/ apagada |
+| TEC-01 | f78ddef | não se aplica (só documentação) | não se aplica | Conferir no GitHub: CLAUDE.md, docs/, test/amostras/chess_prep/ e .claude/ no lugar; modelos-do-processo/ apagada |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
