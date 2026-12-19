@@ -19,6 +19,7 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - Pacote externo de plataforma pode lançar exceção para "sem dados": trate o vazio como valor neutro numa função pura testada com a mensagem real do erro.
 - O binding do integration_test é preparado na 1ª linha do main(), nunca numa variável de topo (em Dart, ela só roda no 1º uso, e aí o teste já criou outro binding; TEC-02b).
 - No Android, convertFlutterSurfaceToImage() vale só até o fim do teste (o integration_test desfaz no tearDown): converta em cada cenário que captura (TEC-02c).
+- O binding de teste (flutter_test) não registra as licenças dos pacotes; para conferir a tela de licenças no emulador, registre no cenário um coletor que lê o NOTICES.Z, como o ServicesBinding (R01b).
 - (Flutter) Teste de tela com banco e stream aberto: uma gravação por `tester.runAsync`, com `pump` entre elas; rode arquivo de teste novo com `timeout`.
 - (drift, R01) O toque vai no relógio falso; só a espera do banco vai no `runAsync`. Tocar dentro do `runAsync` deixa a animação do aviso terminar depois do fim do teste (`'mounted': is not true`). No fim, desmonte o app e feche o banco no `runAsync`.
 - (R01) A tela de licenças no `flutter test` e no flutter-tester só tem o que o app registra; a lista dos pacotes só existe no APK (o cenário do emulador confere).

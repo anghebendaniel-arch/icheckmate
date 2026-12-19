@@ -7,7 +7,12 @@
 // neste arquivo, com o nome da captura começando pelo número seguinte (12-…).
 // Cada cenário abre o app num banco em memória novo, fechado no fim; só o
 // banco_real_abre usa o banco do aparelho.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
@@ -40,11 +45,43 @@ Future<void> _capturar(WidgetTester tester, String nome) async {
   await binding.takeScreenshot(nome);
 }
 
+bool _licencasDosPacotesRegistradas = false;
+
+Future<String> _lerNotices() async {
+  final bytes = await rootBundle.load('NOTICES.Z');
+  return utf8.decode(gzip.decode(bytes.buffer.asUint8List()));
+}
+
+/// O TestWidgetsFlutterBinding.initLicenses() (flutter_test, binding.dart) não
+/// registra licença nenhuma, e o integration_test herda isso; no app de
+/// verdade, o ServicesBinding (flutter, services/binding.dart, _addLicenses e
+/// _parseLicenses) registra um coletor que lê o NOTICES.Z. Este faz o mesmo,
+/// só aqui: no APK o Flutter já registra as licenças dos pacotes (R01b).
+void _registrarLicencasDosPacotes() {
+  if (_licencasDosPacotesRegistradas) return;
+  _licencasDosPacotesRegistradas = true;
+  LicenseRegistry.addLicense(() async* {
+    final texto = await _lerNotices();
+    for (final licenca in texto.split('\n${'-' * 80}\n')) {
+      final corte = licenca.indexOf('\n\n');
+      if (corte >= 0) {
+        yield LicenseEntryWithLineBreaks(
+          licenca.substring(0, corte).split('\n'),
+          licenca.substring(corte + 2),
+        );
+      } else {
+        yield LicenseEntryWithLineBreaks(const <String>[], licenca);
+      }
+    }
+  });
+}
+
 /// Abre o app como o main.dart (base dos assets, versão do app instalado,
 /// licenças), mas num banco em memória novo; devolve o repositório para
 /// preparar dados. O app sai da tela e o banco fecha no fim do cenário.
 Future<RepositorioDeRepertorios> _abrirApp(WidgetTester tester) async {
   registrarLicencas();
+  _registrarLicencasDosPacotes();
   final banco = BancoDoApp(NativeDatabase.memory());
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());
@@ -296,6 +333,23 @@ void main() {
     );
     await _capturar(tester, '10-configuracoes');
 
+    String notices;
+    try {
+      notices = await _lerNotices();
+    } catch (_) {
+      fail('o app não tem o NOTICES.Z');
+    }
+    for (final pacote in [
+      'chessground',
+      'dartchess',
+      'drift',
+      'multistockfish',
+    ]) {
+      if (!notices.contains(pacote)) {
+        fail('o arquivo de licenças do app não tem $pacote');
+      }
+    }
+
     await tester.tap(_chave('licencas'));
     await tester.pumpAndSettle();
     expect(find.text('iCheckmate'), findsWidgets);
@@ -305,6 +359,7 @@ void main() {
       findsOneWidget,
     );
     await _esperar(tester, find.textContaining('Base de aberturas do Lichess'));
+    await _esperar(tester, find.text('chessground'));
     await _capturar(tester, '11-licencas');
 
     final lista = find.byType(Scrollable).last;

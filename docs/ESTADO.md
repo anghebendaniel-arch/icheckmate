@@ -12,7 +12,7 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 ## No main, esperando validação
 | ID | Commit | Emulador | Fumaça no celular | Observação |
 | --- | --- | --- | --- | --- |
-| R01+POL-01 | 31339dc | capturas 01-apk-aberto (Meus treinos vazio), 02 a 04 (Tabuleiro livre), 05-novo-repertorio, 06-meus-treinos, 07-filtro-pretas-escuro, 08-menu-do-cartao, 09-lixeira-desfazer, 10-configuracoes e 11-licencas; banco_real_abre e stockfish_responde verdes (CT-005 a CT-012) | instalar o APK por cima do anterior; criar, editar, pesquisar, filtrar, mover para a lixeira e desfazer; fechar e abrir o app e ver os repertórios; Configurações → Licenças | Banco criado (versão 1, tabela repertorios). Conferir no "Medir o APK" o tamanho com o SQLite e as bibliotecas nativas novas (sqlite3, jni). |
+| R01+POL-01 | 31339dc | capturas 01-apk-aberto (Meus treinos vazio), 02 a 04 (Tabuleiro livre), 05-novo-repertorio, 06-meus-treinos, 07-filtro-pretas-escuro, 08-menu-do-cartao, 09-lixeira-desfazer, 10-configuracoes e 11-licencas; banco_real_abre e stockfish_responde verdes (CT-005 a CT-012) | instalar o APK por cima do anterior; criar, editar, pesquisar, filtrar, mover para a lixeira e desfazer; fechar e abrir o app e ver os repertórios; Configurações → Licenças | Banco criado (versão 1, tabela repertorios). Conferir no "Medir o APK" o tamanho com o SQLite e as bibliotecas nativas novas (sqlite3, jni). Conferida pelo chat em 19/12 (execução 50517276851): build verde em 5 min (61 testes); emulador 7,4 min, 9 de 10 cenários verdes, banco_real_abre verde; capturas 01 a 10 conferem com o mockup, salvo os campos do diálogo sem contorno; 11-licencas sem pacotes (o binding de teste não registra licenças). Correções na R01b. |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
@@ -43,6 +43,7 @@ Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvor
 
 ## Ideias sem ID (passam pelo critério de entrada antes de virar sprint)
 - APK de teste com 86 MB (Flutter 24 MB nas 2 arquiteturas; Stockfish 26 MB nos 3 sabores, contando armeabi-v7a, que o APK não usa; código sem encolher no modo profile). Avaliar depois do Bloco 4: tirar as bibliotecas armeabi-v7a e os sabores do Stockfish que o app não usar.
+- O APK de teste foi de 86 para 97,3 MB na R01 + POL-01 (entraram sqlite3, jni e path_provider); ver as bibliotecas nativas no resumo da etapa Medir o APK.
 
 ## Em stand by
 - (nada)

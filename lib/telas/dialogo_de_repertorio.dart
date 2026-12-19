@@ -95,6 +95,7 @@ class _DialogoDeRepertorioState extends State<_DialogoDeRepertorio> {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 labelText: textos.nome,
+                border: const OutlineInputBorder(),
                 counterText: '',
               ),
               onChanged: (_) => setState(() {}),
@@ -112,6 +113,7 @@ class _DialogoDeRepertorioState extends State<_DialogoDeRepertorio> {
               decoration: InputDecoration(
                 labelText: textos.descricaoOpcional,
                 helperText: textos.ateDuzentosCaracteres,
+                border: const OutlineInputBorder(),
                 counterText: '',
               ),
             ),
