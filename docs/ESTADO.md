@@ -12,7 +12,7 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 ## No main, esperando validação
 | ID | Commit | Emulador | Fumaça no celular | Observação |
 | --- | --- | --- | --- | --- |
-| R01+POL-01 | COMMIT | capturas 01-apk-aberto (Meus treinos vazio), 02 a 04 (Tabuleiro livre), 05-novo-repertorio, 06-meus-treinos, 07-filtro-pretas-escuro, 08-menu-do-cartao, 09-lixeira-desfazer, 10-configuracoes e 11-licencas; banco_real_abre e stockfish_responde verdes (CT-005 a CT-012) | instalar o APK por cima do anterior; criar, editar, pesquisar, filtrar, mover para a lixeira e desfazer; fechar e abrir o app e ver os repertórios; Configurações → Licenças | Banco criado (versão 1, tabela repertorios). Conferir no "Medir o APK" o tamanho com o SQLite e as bibliotecas nativas novas (sqlite3, jni). |
+| R01+POL-01 | 31339dc | capturas 01-apk-aberto (Meus treinos vazio), 02 a 04 (Tabuleiro livre), 05-novo-repertorio, 06-meus-treinos, 07-filtro-pretas-escuro, 08-menu-do-cartao, 09-lixeira-desfazer, 10-configuracoes e 11-licencas; banco_real_abre e stockfish_responde verdes (CT-005 a CT-012) | instalar o APK por cima do anterior; criar, editar, pesquisar, filtrar, mover para a lixeira e desfazer; fechar e abrir o app e ver os repertórios; Configurações → Licenças | Banco criado (versão 1, tabela repertorios). Conferir no "Medir o APK" o tamanho com o SQLite e as bibliotecas nativas novas (sqlite3, jni). |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
