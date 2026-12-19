@@ -17,6 +17,7 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - Antes de cada release, rode uma vez a suíte arquivo por arquivo, para achar teste que só passa por estado deixado por outro arquivo.
 - Serviço com dublê nos testes: tenha um teste de que o app instala a implementação real (no iCan, testes verdes com o dublê e a leitura abortando no aparelho).
 - Pacote externo de plataforma pode lançar exceção para "sem dados": trate o vazio como valor neutro numa função pura testada com a mensagem real do erro.
+- O binding do integration_test é preparado na 1ª linha do main(), nunca numa variável de topo (em Dart, ela só roda no 1º uso, e aí o teste já criou outro binding; TEC-02b).
 - (Flutter) Teste de tela com banco e stream aberto: uma gravação por `tester.runAsync`, com `pump` entre elas; rode arquivo de teste novo com `timeout`.
 
 ## Build, SDK e Actions
@@ -26,6 +27,7 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - Workflow alterado: valide o YAML antes do commit (`python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" <arquivo>`).
 - Commit só em `docs/**`, `*.md` ou `.claude/**` não deve rodar o Actions (`paths-ignore`): poupa minutos da conta.
 - (iCheckmate, TEC-02) A sessão do Code e o Actions usam a mesma versão do Flutter (3.50.3): os testes da sessão valem para o Actions. Só o que precisa do Android SDK (APK, Gradle, Stockfish nativo) fica para o Actions provar.
+- O chat não baixa artefato do Actions (o download vai para um servidor que a rede dele não alcança): o que ele precisa conferir vai para um branch ou para a pré-release (TEC-02b).
 - (Flutter 3.50) O Material saiu do SDK para o pacote `material_ui` (`flutter/material.dart` está obsoleto). Use `package:material_ui/material_ui.dart` e os delegates de `AppLocalizations.localizationsDelegates`, que já trazem a `GlobalMaterialLocalizations` do `material_ui`; a do `flutter_localizations` é de outro tipo e a tela não a acha.
 - (Android) O tipo `profile` é criado pelo plugin Gradle do Flutter com `initWith(debug)`; no `build.gradle.kts` dá para configurá-lo com `getByName("profile")` dentro de `buildTypes`.
 

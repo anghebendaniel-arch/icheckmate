@@ -2,9 +2,9 @@
 // .github/workflows/android.yml, por ferramentas/emulador/rodar.sh:
 //   flutter drive --driver=test_driver/integration_test.dart \
 //     --target=integration_test/cenarios_test.dart
-// Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png no artefato
-// capturas-emulador. Cenário novo: um testWidgets a mais neste arquivo, com
-// o nome da captura começando pelo número seguinte (05-…).
+// Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
+// capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
+// neste arquivo, com o nome da captura começando pelo número seguinte (05-…).
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
@@ -12,7 +12,10 @@ import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:multistockfish/multistockfish.dart';
 
-final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+// Preparado na 1ª linha do main(), antes de qualquer testWidgets. Variável de
+// topo com inicializador só roda no 1º uso, e aí o testWidgets já criou outro
+// binding, e o resultado não chega ao driver (TEC-02b).
+late final IntegrationTestWidgetsFlutterBinding binding;
 
 bool _superficieConvertida = false;
 
@@ -69,6 +72,8 @@ Future<void> _esperarNome(WidgetTester tester, String esperado) async {
 }
 
 void main() {
+  binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
   testWidgets('02-posicao-inicial', (tester) async {
     await _abrirApp(tester);
     expect(find.text('iCheckmate'), findsOneWidget);

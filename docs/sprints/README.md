@@ -6,3 +6,4 @@ Um arquivo por funcionalidade entregue, com o que foi feito, as decisões, o que
 |---|---|---|
 | 18/12/2026 | TEC-01 | [Esqueleto do processo](TEC-01-esqueleto-do-processo.md): regras do Code, ESTADO e documentos do processo no lugar, vindos de `modelos-do-processo/`. |
 | 18/12/2026 | TEC-02 | [Esqueleto do app e pipeline](TEC-02-esqueleto-do-app.md): app Flutter com tabuleiro e nome da abertura, APK de teste na pré-release `teste` e job de emulador com capturas. |
+| 19/12/2026 | TEC-02b | [Cenários do emulador, capturas e código enxuto](TEC-02b-cenarios-e-codigo-enxuto.md): binding do integration_test no lugar certo, flutter drive com limite de 15 min, capturas no branch `capturas`, lints com `--fatal-infos`, suíte em 2 partes e 6 testes de guarda. |

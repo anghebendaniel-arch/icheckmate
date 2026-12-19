@@ -63,13 +63,14 @@ jobs:
         run: flutter pub get
 
       - name: Analisar código
-        # Avisos de API antiga (deprecated) não travam o build; erros e warnings travam.
-        run: flutter analyze --no-fatal-infos
+        # Nenhum aviso entra (TEC-02b): regras do analysis_options.yaml da raiz.
+        run: flutter analyze --fatal-infos
 
-      # Mesmo comando da sessão do Code (CLAUDE.md, Entrega). Quando a suíte
-      # ficar lenta, agregar em partes (docs/aprendizados.md, Testes).
+      # Mesmo comando da sessão do Code (CLAUDE.md, Entrega): a suíte em 2
+      # partes (test/suite/), com as guardas de código enxuto. Separar em
+      # jobs só quando passar de 3 min (docs/referencia/codigo-enxuto-e-actions.md).
       - name: Rodar testes
-        run: flutter test
+        run: flutter test --concurrency=2 test/suite/parte_1.dart test/suite/parte_2.dart
 
       - name: Gerar APK de teste
         # Modo profile: compilado como o release (fluido, sem o JIT do modo
@@ -118,15 +119,17 @@ jobs:
           fi
 
   # Bancada do iCheckmate: abre o APK de teste que o build acabou de publicar
-  # num emulador Android, roda os cenários de tela e guarda as capturas por 3
-  # dias. Se falhar, o APK já saiu: este job só avisa.
+  # num emulador Android, roda os cenários de tela e guarda as capturas no
+  # artefato (3 dias) e no branch capturas. Se falhar, o APK já saiu: este
+  # job só avisa.
   emulador:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     permissions:
-      contents: read
+      # Para publicar as capturas no branch capturas.
+      contents: write
     steps:
       - uses: actions/checkout@v6
 
@@ -190,7 +193,8 @@ jobs:
           script: bash ferramentas/emulador/rodar.sh
 
       # Capturas: 01-apk-aberto, 02-posicao-inicial, 03-italiana e
-      # 04-recomecar. Sempre, para o chat ver também onde falhou.
+      # 04-recomecar. Sempre, para ver também onde falhou. O artefato é para o
+      # Daniel baixar pelo navegador.
       - name: Enviar as capturas de tela
         if: always()
         uses: actions/upload-artifact@v6
@@ -199,3 +203,29 @@ jobs:
           path: capturas/
           if-no-files-found: warn
           retention-days: 3
+
+      # O chat não baixa artefato (o download vai para um servidor que a rede
+      # dele não alcança): busca as capturas com git no branch capturas. Um
+      # único commit, só os .png desta execução, trocado a cada execução,
+      # mesmo com falha ou cancelamento. O push nesse branch não dispara este
+      # workflow, que só roda no main.
+      - name: Publicar as capturas no branch capturas
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! compgen -G "capturas/*.png" >/dev/null; then
+            echo "::warning::Nenhuma captura em capturas/: o branch capturas não mudou."
+            exit 0
+          fi
+          pasta="$(mktemp -d)"
+          cp capturas/*.png "$pasta/"
+          cd "$pasta"
+          git init -q -b capturas
+          git add -A
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "Capturas de ${GITHUB_SHA::7}"
+          git push --force -q \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" capturas
+          echo "Branch capturas: $(ls *.png | tr '\n' ' ')"

@@ -1,6 +1,6 @@
 # Código enxuto e Actions rápido (lições do iCan, 18/12/2026)
 
-O iCan corrigiu estes pontos tarde, em sprints próprias (TEC-06 a TEC-09, TEC-16, TEC-19). O iCheckmate aplica desde cedo: o pipeline básico já veio na TEC-02; lints, guardas e medição entram na sprint seguinte. Leia a parte do assunto da tarefa.
+O iCan corrigiu estes pontos tarde, em sprints próprias (TEC-06 a TEC-09, TEC-16, TEC-19). O iCheckmate aplica desde cedo: o pipeline básico veio na TEC-02; lints, guardas, suíte em 2 partes e medição vieram na TEC-02b. Leia a parte do assunto da tarefa.
 
 ## O que o iCan mediu
 | Medida | iCan | Meta do iCheckmate |
@@ -16,10 +16,10 @@ O iCan corrigiu estes pontos tarde, em sprints próprias (TEC-06 a TEC-09, TEC-1
 ## Pipeline
 **Já feito na TEC-02 do iCheckmate (18/12):** `paths-ignore` de docs; `concurrency` com `cancel-in-progress`; `runs-on` fixo; `timeout-minutes` por job; Flutter fixo (3.50.3, igual à sessão do Code); cache do Gradle e do Flutter/pub; liberar disco; APK de teste arm64 + x64 publicado na pré-release `teste`; job `emulador` que instala esse mesmo APK num emulador x86_64 (API 34), roda `integration_test` e guarda as capturas por 3 dias.
 
+**Já feito na TEC-02b (19/12):** `flutter analyze --fatal-infos` no Actions e na Entrega (TEC-02b); suíte em 2 partes (`test/suite/`) com as 6 guardas, `--concurrency=2` (TEC-02b); `flutter drive` com limite de 15 min no `rodar.sh` (TEC-02b); capturas também no branch `capturas`, um único commit trocado a cada execução, porque o chat não baixa artefato (TEC-02b); medir: o resumo de toda sprint que mexer no workflow diz o tempo de cada job antes e a meta do depois, e o chat mede o depois na conferência (TEC-02b). Meta: até 10 min do envio ao APK publicado (no iCan eram 19 a 24 min).
+
 **Falta:**
-- `flutter analyze --fatal-infos` no Actions e na Entrega (hoje `--no-fatal-infos`): o projeto começou limpo, então nenhum aviso deve entrar.
-- Medir: o resumo de toda sprint que mexer no workflow diz o tempo de cada job antes e depois; a verificação do GitHub mostra os tempos da última execução. Meta: até 10 min do envio ao APK publicado (no iCan eram 19 a 24 min).
-- Paralelizar quando a suíte passar de 3 min no Actions: separar `testes` (em matriz com as 2 partes da suíte) de `apk`, e `publicar` só depois dos dois verdes. Antes disso não compensa: cada job novo gasta 1 a 2 min preparando Java e Flutter.
+- Paralelizar quando a suíte passar de 3 min no Actions: separar `testes` (em matriz com as 2 partes da suíte) de `apk`, e `publicar` só depois dos dois verdes. Antes disso não compensa: cada job novo gasta 1 a 2 min preparando Java e Flutter, e a suíte hoje leva 15 s no Actions.
 - Se o job `emulador` ficar lento: rodá-lo só quando `lib/`, `test/`, `integration_test/`, `android/`, `assets/` ou `pubspec.*` mudarem, e guardar o estado do emulador em cache.
 
 ## Código enxuto (o que os testes de guarda conferem)
@@ -35,7 +35,7 @@ O iCan corrigiu estes pontos tarde, em sprints próprias (TEC-06 a TEC-09, TEC-1
 Limite só muda pelo post-mortem da semana, nunca dentro de uma sprint. Arquivo que passaria do limite é dividido na própria sprint (molde da TEC-06 do iCan: mover por script e conferir que nenhuma linha sumiu; ciclo de vida e ouvintes ficam na classe; `setState` chamado por um método da classe).
 
 ## Lints
-- `analysis_options.yaml` do iCheckmate (modelo em `docs/referencia/analysis_options.yaml`): `flutter_lints` + `strict-casts`, `strict-inference`, `strict-raw-types` + `unawaited_futures`, `cancel_subscriptions`, `close_sinks` (os três da TEC-09 do iCan) e regras de `const` e `final`.
+- `analysis_options.yaml` da raiz do iCheckmate (TEC-02b): `flutter_lints` + `strict-casts`, `strict-inference`, `strict-raw-types` + `unawaited_futures`, `cancel_subscriptions`, `close_sinks` (os três da TEC-09 do iCan) e regras de `const` e `final`.
 - O Actions roda `flutter analyze --fatal-infos` desde o 1º dia: começando limpo, nenhum aviso entra. No iCan isso não foi possível (125 avisos de "deprecated" vindos da diferença entre o Flutter da sessão e o do Actions); aqui, aviso de "deprecated" só aparece na sprint de troca de Flutter, que é própria.
 
 ## Desempenho do app (padrões que o iCan aprendeu na tela do hábito)

@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 18/12/2026 por TEC-02. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 19/12/2026 por TEC-02b. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -12,7 +12,8 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 ## No main, esperando validação
 | ID | Commit | Emulador | Fumaça no celular | Observação |
 | --- | --- | --- | --- | --- |
-| TEC-02 | 2e6211a | capturas 01-apk-aberto, 02-posicao-inicial, 03-italiana e 04-recomecar e o cenário stockfish_responde (CT-001 a CT-004), artefato capturas-emulador | instalar o APK da pré-release teste; jogar a Italiana e Recomeçar; instalar o próximo APK por cima | 1º build: conferir o tempo do job build (timeout 45 min) e o tamanho do APK no resumo da execução |
+| TEC-02 | 2e6211a | capturas 01-apk-aberto, 02-posicao-inicial, 03-italiana e 04-recomecar e o cenário stockfish_responde (CT-001 a CT-004), artefato capturas-emulador | instalar o APK da pré-release teste; jogar a Italiana e Recomeçar; instalar o próximo APK por cima | Conferida pelo chat em 18/12: build verde em 7 min (6,4 min do envio ao APK publicado; APK de teste 86 MB, commit 24648b1 na pré-release teste); no emulador, 01-apk-aberto salva e stockfish_responde verde; 02 a 04 falharam (binding preparado tarde) e o flutter drive parou até o limite de 40 min. Correção na TEC-02b; a TEC-02 sai daqui quando as capturas da TEC-02b passarem. |
+| TEC-02b | (a preencher) | capturas 01-apk-aberto, 02-posicao-inicial, 03-italiana e 04-recomecar no branch capturas e no artefato capturas-emulador; stockfish_responde verde; flutter drive termina sozinho | nada muda no app | Medir: até 10 min do envio ao APK publicado e emulador até 12 min (antes: build 7,1 min; emulador cancelado aos 40 min). Conferir os passos "Analisar código" (--fatal-infos) e "Rodar testes" (2 partes, 26 testes) |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
@@ -39,7 +40,7 @@ Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvor
 - Jeito próprio de anotar "plano" no repertório, no lugar dos lances de espera do rei (visto nos arquivos do Chess Prep, 18/12): avaliar no Bloco 1 ou 2.
 
 ## Ideias sem ID (passam pelo critério de entrada antes de virar sprint)
-- (nenhuma)
+- APK de teste com 86 MB (Flutter 24 MB nas 2 arquiteturas; Stockfish 26 MB nos 3 sabores, contando armeabi-v7a, que o APK não usa; código sem encolher no modo profile). Avaliar depois do Bloco 4: tirar as bibliotecas armeabi-v7a e os sabores do Stockfish que o app não usar.
 
 ## Em stand by
 - (nada)
