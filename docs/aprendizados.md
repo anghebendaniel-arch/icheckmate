@@ -18,6 +18,7 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - Serviço com dublê nos testes: tenha um teste de que o app instala a implementação real (no iCan, testes verdes com o dublê e a leitura abortando no aparelho).
 - Pacote externo de plataforma pode lançar exceção para "sem dados": trate o vazio como valor neutro numa função pura testada com a mensagem real do erro.
 - O binding do integration_test é preparado na 1ª linha do main(), nunca numa variável de topo (em Dart, ela só roda no 1º uso, e aí o teste já criou outro binding; TEC-02b).
+- No Android, convertFlutterSurfaceToImage() vale só até o fim do teste (o integration_test desfaz no tearDown): converta em cada cenário que captura (TEC-02c).
 - (Flutter) Teste de tela com banco e stream aberto: uma gravação por `tester.runAsync`, com `pump` entre elas; rode arquivo de teste novo com `timeout`.
 
 ## Build, SDK e Actions

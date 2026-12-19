@@ -20,7 +20,8 @@ late final IntegrationTestWidgetsFlutterBinding binding;
 bool _superficieConvertida = false;
 
 /// Captura a tela com o nome dado. No Android, a superfície do Flutter
-/// precisa virar imagem antes da 1ª captura.
+/// precisa virar imagem antes da 1ª captura de cada cenário: o
+/// integration_test desfaz a conversão no fim de cada teste (TEC-02c).
 Future<void> _capturar(WidgetTester tester, String nome) async {
   if (!_superficieConvertida) {
     await binding.convertFlutterSurfaceToImage();
@@ -73,6 +74,7 @@ Future<void> _esperarNome(WidgetTester tester, String esperado) async {
 
 void main() {
   binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => _superficieConvertida = false);
 
   testWidgets('02-posicao-inicial', (tester) async {
     await _abrirApp(tester);
