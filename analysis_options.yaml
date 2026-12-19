@@ -15,6 +15,9 @@ analyzer:
     - android/**
     - "**/*.g.dart"
     - lib/l10n/**
+    # Gerados pelo drift_dev (build.yaml; comandos no CLAUDE.md).
+    - "**/*.steps.dart"
+    - test/drift/**/generated/**
   errors:
     # iCan, TEC-09: erros que somem viram aviso de verdade.
     unawaited_futures: warning

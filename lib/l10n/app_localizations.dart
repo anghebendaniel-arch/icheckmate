@@ -91,7 +91,7 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('pt')];
 
-  /// Título na barra da tela inicial e nome do app na lista de tarefas.
+  /// Nome do app na lista de tarefas e na tela de licenças.
   ///
   /// In pt, this message translates to:
   /// **'iCheckmate'**
@@ -108,6 +108,222 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Recomeçar'**
   String get recomecar;
+
+  /// Título da tela do tabuleiro livre e rótulo do botão dela na barra de baixo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tabuleiro livre'**
+  String get tabuleiroLivre;
+
+  /// Título da tela dos repertórios e rótulo do botão dela na barra de baixo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meus treinos'**
+  String get meusTreinos;
+
+  /// Título da tela de configurações e rótulo do botão dela na barra de baixo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurações'**
+  String get configuracoes;
+
+  /// Botão da barra de Meus treinos e botão de confirmar do diálogo Novo repertório.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar'**
+  String get criar;
+
+  /// Dica do campo de pesquisa de Meus treinos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pesquisar'**
+  String get pesquisar;
+
+  /// Chip do filtro de cor: todos os repertórios.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos'**
+  String get filtroTodos;
+
+  /// Chip do filtro, botão de cor do diálogo e linha da cor do cartão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Brancas'**
+  String get brancas;
+
+  /// Chip do filtro, botão de cor do diálogo e linha da cor do cartão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pretas'**
+  String get pretas;
+
+  /// Título da tela vazia de Meus treinos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum repertório ainda'**
+  String get nenhumRepertorioAinda;
+
+  /// Texto da tela vazia de Meus treinos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em “Criar” para montar um repertório de brancas ou de pretas.'**
+  String get toqueEmCriar;
+
+  /// Meus treinos com repertórios, mas nenhum passa na pesquisa ou no filtro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum repertório encontrado.'**
+  String get nenhumRepertorioEncontrado;
+
+  /// Título do diálogo de criar repertório.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo repertório'**
+  String get novoRepertorio;
+
+  /// Título do diálogo de editar repertório.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar repertório'**
+  String get editarRepertorio;
+
+  /// Rótulo do campo do nome do repertório.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get nome;
+
+  /// Rótulo do campo da descrição do repertório.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição (opcional)'**
+  String get descricaoOpcional;
+
+  /// Ajuda abaixo do campo da descrição.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até 200 caracteres'**
+  String get ateDuzentosCaracteres;
+
+  /// Botão que fecha o diálogo sem gravar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get cancelar;
+
+  /// Botão de confirmar do diálogo Editar repertório.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get salvar;
+
+  /// Dica do botão ⋮ do cartão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais opções'**
+  String get maisOpcoes;
+
+  /// Item do menu ⋮ do cartão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar nome e descrição'**
+  String get editarNomeEDescricao;
+
+  /// Item do menu ⋮ do cartão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para a lixeira'**
+  String get moverParaALixeira;
+
+  /// Ação do aviso de lixeira.
+  ///
+  /// In pt, this message translates to:
+  /// **'DESFAZER'**
+  String get desfazer;
+
+  /// Aviso provisório ao tocar num cartão (a R02 troca pelo estudo).
+  ///
+  /// In pt, this message translates to:
+  /// **'O estudo do repertório chega na próxima versão.'**
+  String get estudoNaProximaVersao;
+
+  /// Meus treinos quando o banco não abre.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir os repertórios.'**
+  String get naoFoiPossivelAbrir;
+
+  /// Aviso quando uma gravação no banco falha.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar. Tente de novo.'**
+  String get naoFoiPossivelSalvar;
+
+  /// Título de seção em Configurações.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sobre'**
+  String get sobre;
+
+  /// Item de Configurações que abre a tela de licenças.
+  ///
+  /// In pt, this message translates to:
+  /// **'Licenças'**
+  String get licencas;
+
+  /// Subtítulo do item Licenças.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código aberto (GPL-3) e licenças de terceiros'**
+  String get licencasSubtitulo;
+
+  /// Item de Configurações com a versão do app.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão'**
+  String get versao;
+
+  /// Texto no topo da tela de licenças.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código aberto sob a licença GPL-3. Código-fonte: github.com/anghebendaniel-arch/icheckmate'**
+  String get textoDaGpl;
+
+  /// Nome da base de aberturas na lista da tela de licenças.
+  ///
+  /// In pt, this message translates to:
+  /// **'Base de aberturas do Lichess (lichess-org/chess-openings, commit 48a8c0e)'**
+  String get baseDeAberturasNome;
+
+  /// Licença da base de aberturas na tela de licenças.
+  ///
+  /// In pt, this message translates to:
+  /// **'CC0 1.0 Universal: dedicada ao domínio público. https://creativecommons.org/publicdomain/zero/1.0/'**
+  String get baseDeAberturasLicenca;
+
+  /// Aviso depois de mover um repertório para a lixeira.
+  ///
+  /// In pt, this message translates to:
+  /// **'“{nome}” foi para a lixeira'**
+  String foiParaALixeira(String nome);
+
+  /// Versão do app instalado, em Configurações e na tela de licenças.
+  ///
+  /// In pt, this message translates to:
+  /// **'{versao} (build {build})'**
+  String versaoEBuild(String versao, String build);
+
+  /// Linha da cor no cartão: cor e contagem de posições.
+  ///
+  /// In pt, this message translates to:
+  /// **'{cor} · {posicoes}'**
+  String linhaDaCor(String cor, String posicoes);
+
+  /// Quantas posições o repertório tem (na R01, sempre 0).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{nenhum lance ainda} =1{1 posição} other{{quantidade} posições}}'**
+  String contagemDePosicoes(int quantidade);
 }
 
 class _AppLocalizationsDelegate

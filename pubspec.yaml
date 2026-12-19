@@ -22,6 +22,12 @@ dependencies:
   chessground: ^11.1.2
   # Stockfish nativo (GPL-3). Só o sabor light: a rede vai dentro da biblioteca.
   multistockfish: ^0.7.1
+  # Banco no aparelho (drift, MIT; o SQLite vem pelo sqlite3, MIT, e é
+  # domínio público). O drift_flutter abre o arquivo na pasta do app.
+  drift: ^2.35.3
+  drift_flutter: ^0.3.1
+  # Versão e build do app instalado, em Configurações (BSD-3).
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:
@@ -32,6 +38,9 @@ dev_dependencies:
   flutter_driver:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Gera o código do banco e exporta o esquema (build.yaml; MIT e BSD-3).
+  drift_dev: ^2.35.2
+  build_runner: ^2.17.1
 
 flutter:
   uses-material-design: true

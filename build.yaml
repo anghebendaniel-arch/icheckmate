@@ -1,0 +1,10 @@
+# Gerador do banco (drift_dev). Comandos na seção "Banco de dados" do CLAUDE.md.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          databases:
+            banco: lib/dados/banco.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/

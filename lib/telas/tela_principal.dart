@@ -1,0 +1,77 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app/versao.dart';
+import '../dados/repositorio_de_repertorios.dart';
+import '../dominio/aberturas.dart';
+import '../l10n/app_localizations.dart';
+import 'configuracoes.dart';
+import 'meus_treinos.dart';
+import 'tabuleiro_livre.dart';
+
+/// Barra de baixo com Meus treinos · Tabuleiro livre · Configurações. As 3
+/// telas ficam montadas (IndexedStack): trocar de botão não perde o estado.
+/// O "voltar" fora de Meus treinos volta para ela; em Meus treinos, fecha.
+class TelaPrincipal extends StatefulWidget {
+  const TelaPrincipal({
+    super.key,
+    required this.repertorios,
+    required this.carregarAberturas,
+    required this.lerVersao,
+  });
+
+  final RepositorioDeRepertorios repertorios;
+  final Future<BaseDeAberturas> Function() carregarAberturas;
+  final LeitorDeVersao lerVersao;
+
+  @override
+  State<TelaPrincipal> createState() => _TelaPrincipalState();
+}
+
+class _TelaPrincipalState extends State<TelaPrincipal> {
+  int _aba = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    return PopScope(
+      canPop: _aba == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _aba = 0);
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: _aba,
+          children: [
+            TelaMeusTreinos(repertorios: widget.repertorios),
+            TelaTabuleiroLivre(carregarAberturas: widget.carregarAberturas),
+            TelaConfiguracoes(lerVersao: widget.lerVersao),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _aba,
+          onDestinationSelected: (aba) => setState(() => _aba = aba),
+          destinations: [
+            NavigationDestination(
+              key: const Key('aba-meus-treinos'),
+              icon: const Icon(Icons.menu_book_outlined),
+              selectedIcon: const Icon(Icons.menu_book),
+              label: textos.meusTreinos,
+            ),
+            NavigationDestination(
+              key: const Key('aba-tabuleiro-livre'),
+              icon: const Icon(Icons.grid_on_outlined),
+              selectedIcon: const Icon(Icons.grid_on),
+              label: textos.tabuleiroLivre,
+            ),
+            NavigationDestination(
+              key: const Key('aba-configuracoes'),
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: textos.configuracoes,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

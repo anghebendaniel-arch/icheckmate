@@ -4,12 +4,21 @@
 //     --target=integration_test/cenarios_test.dart
 // Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
-// neste arquivo, com o nome da captura começando pelo número seguinte (05-…).
-import 'package:flutter/widgets.dart';
+// neste arquivo, com o nome da captura começando pelo número seguinte (12-…).
+// Cada cenário abre o app num banco em memória novo, fechado no fim; só o
+// banco_real_abre usa o banco do aparelho.
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
+import 'package:icheckmate/app/licencas.dart';
+import 'package:icheckmate/app/versao.dart';
+import 'package:icheckmate/dados/banco.dart';
+import 'package:icheckmate/dados/conexao.dart';
+import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:multistockfish/multistockfish.dart';
 
 // Preparado na 1ª linha do main(), antes de qualquer testWidgets. Variável de
@@ -31,12 +40,90 @@ Future<void> _capturar(WidgetTester tester, String nome) async {
   await binding.takeScreenshot(nome);
 }
 
-/// Abre o app como o main.dart, com a base real dos assets.
-Future<void> _abrirApp(WidgetTester tester) async {
+/// Abre o app como o main.dart (base dos assets, versão do app instalado,
+/// licenças), mas num banco em memória novo; devolve o repositório para
+/// preparar dados. O app sai da tela e o banco fecha no fim do cenário.
+Future<RepositorioDeRepertorios> _abrirApp(WidgetTester tester) async {
+  registrarLicencas();
+  final banco = BancoDoApp(NativeDatabase.memory());
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await banco.close();
+  });
   await tester.pumpWidget(
-    const ICheckmateApp(carregarAberturas: carregarAberturasDosAssets),
+    ICheckmateApp(
+      carregarAberturas: carregarAberturasDosAssets,
+      banco: banco,
+      lerVersao: lerVersaoDoAparelho,
+    ),
   );
   await tester.pumpAndSettle();
+  return RepositorioDeRepertorios(banco);
+}
+
+/// Espera [alvo] aparecer (Stream do banco, base em isolate, versão).
+Future<void> _esperar(WidgetTester tester, Finder alvo) async {
+  final limite = DateTime.now().add(const Duration(seconds: 20));
+  while (alvo.evaluate().isEmpty && DateTime.now().isBefore(limite)) {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+  expect(alvo, findsWidgets);
+}
+
+Finder _chave(String chave) => find.byKey(Key(chave));
+
+/// Os 3 repertórios do mockup; devolve os ids pelo nome.
+Future<Map<String, int>> _tresRepertorios(
+  WidgetTester tester,
+  RepositorioDeRepertorios repo,
+) async {
+  final ids = {
+    'Índia do Rei': await repo.criar(
+      nome: 'Índia do Rei',
+      descricao: 'Contra d4, c4 e Nf3',
+      cor: CorDoRepertorio.pretas,
+    ),
+    'Caro-Kann': await repo.criar(
+      nome: 'Caro-Kann',
+      descricao: _descricaoDaCaro,
+      cor: CorDoRepertorio.pretas,
+    ),
+    'Abert. Inglesa': await repo.criar(
+      nome: 'Abert. Inglesa',
+      descricao: 'Sistema com g3 e Bg2 contra tudo',
+      cor: CorDoRepertorio.brancas,
+    ),
+  };
+  await _esperar(tester, find.text('Abert. Inglesa'));
+  return ids;
+}
+
+const _descricaoDaCaro = 'Tartakower e Clássica; contra o Avanço, c5';
+
+/// Nomes dos cartões, de cima para baixo.
+List<String> _nomesNaTela(WidgetTester tester, List<String> nomes) {
+  final visiveis = [
+    for (final n in nomes)
+      if (find.text(n).evaluate().isNotEmpty) n,
+  ];
+  visiveis.sort(
+    (a, b) => tester
+        .getTopLeft(find.text(a))
+        .dy
+        .compareTo(tester.getTopLeft(find.text(b)).dy),
+  );
+  return visiveis;
+}
+
+const _nomes = ['Abert. Inglesa', 'Caro-Kann', 'Índia do Rei', 'Inglesa'];
+
+/// Vai ao Tabuleiro livre.
+Future<void> _abrirTabuleiroLivre(WidgetTester tester) async {
+  await tester.tap(_chave('aba-tabuleiro-livre'));
+  await tester.pumpAndSettle();
+  expect(find.widgetWithText(AppBar, 'Tabuleiro livre'), findsOneWidget);
 }
 
 /// Centro da casa (ex.: "e2") pelo retângulo do tabuleiro, brancas embaixo.
@@ -78,13 +165,14 @@ void main() {
 
   testWidgets('02-posicao-inicial', (tester) async {
     await _abrirApp(tester);
-    expect(find.text('iCheckmate'), findsOneWidget);
+    await _abrirTabuleiroLivre(tester);
     expect(_nomeNaTela(tester), 'Posição inicial');
     await _capturar(tester, '02-posicao-inicial');
   });
 
   testWidgets('03-italiana e 04-recomecar', (tester) async {
     await _abrirApp(tester);
+    await _abrirTabuleiroLivre(tester);
     // 1. e4 e5 2. Nf3 Nc6 3. Bc4
     await _jogar(tester, 'e2', 'e4');
     await _jogar(tester, 'e7', 'e5');
@@ -98,6 +186,169 @@ void main() {
     await tester.pumpAndSettle();
     expect(_nomeNaTela(tester), 'Posição inicial');
     await _capturar(tester, '04-recomecar');
+  });
+
+  testWidgets('05-novo-repertorio e 06-meus-treinos', (tester) async {
+    final repo = await _abrirApp(tester);
+    expect(find.text('Nenhum repertório ainda'), findsOneWidget);
+
+    await tester.tap(_chave('criar-repertorio'));
+    await tester.pumpAndSettle();
+    await tester.enterText(_chave('campo-nome'), 'Caro-Kann');
+    await tester.enterText(_chave('campo-descricao'), _descricaoDaCaro);
+    await tester.tap(_chave('cor-pretas'));
+    await _capturar(tester, '05-novo-repertorio');
+
+    await tester.tap(_chave('confirmar-dialogo'));
+    await _esperar(tester, find.text('Caro-Kann'));
+    expect(find.text('Novo repertório'), findsNothing);
+    expect(find.text('Pretas · nenhum lance ainda'), findsOneWidget);
+
+    await repo.criar(
+      nome: 'Abert. Inglesa',
+      descricao: 'Sistema com g3 e Bg2 contra tudo',
+      cor: CorDoRepertorio.brancas,
+    );
+    await repo.criar(
+      nome: 'Índia do Rei',
+      descricao: 'Contra d4, c4 e Nf3',
+      cor: CorDoRepertorio.pretas,
+    );
+    await _esperar(tester, find.text('Índia do Rei'));
+    FocusManager.instance.primaryFocus?.unfocus();
+    expect(_nomesNaTela(tester, _nomes), [
+      'Abert. Inglesa',
+      'Caro-Kann',
+      'Índia do Rei',
+    ]);
+    await _capturar(tester, '06-meus-treinos');
+
+    await tester.enterText(_chave('pesquisa'), 'india');
+    await tester.pumpAndSettle();
+    expect(_nomesNaTela(tester, _nomes), ['Índia do Rei']);
+  });
+
+  testWidgets('07-filtro-pretas-escuro', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final repo = await _abrirApp(tester);
+    await _tresRepertorios(tester, repo);
+    await tester.tap(_chave('filtro-pretas'));
+    await tester.pumpAndSettle();
+    expect(_nomesNaTela(tester, _nomes), ['Caro-Kann', 'Índia do Rei']);
+    await _capturar(tester, '07-filtro-pretas-escuro');
+  });
+
+  testWidgets('08-menu-do-cartao', (tester) async {
+    final repo = await _abrirApp(tester);
+    final ids = await _tresRepertorios(tester, repo);
+    await tester.tap(_chave('menu-${ids['Abert. Inglesa']}'));
+    await tester.pumpAndSettle();
+    expect(find.text('Editar nome e descrição'), findsOneWidget);
+    expect(find.text('Mover para a lixeira'), findsOneWidget);
+    await _capturar(tester, '08-menu-do-cartao');
+
+    // Editar: o nome novo muda a ordem.
+    await tester.tap(find.text('Editar nome e descrição'));
+    await tester.pumpAndSettle();
+    await tester.enterText(_chave('campo-nome'), 'Inglesa');
+    await tester.tap(_chave('confirmar-dialogo'));
+    await _esperar(tester, find.text('Inglesa'));
+    expect(_nomesNaTela(tester, _nomes), [
+      'Caro-Kann',
+      'Índia do Rei',
+      'Inglesa',
+    ]);
+  });
+
+  testWidgets('09-lixeira-desfazer', (tester) async {
+    final repo = await _abrirApp(tester);
+    final ids = await _tresRepertorios(tester, repo);
+    final caro = ids['Caro-Kann']!;
+    await tester.tap(_chave('menu-$caro'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mover para a lixeira'));
+    await _esperar(tester, find.text('DESFAZER'));
+    expect(_chave('cartao-$caro'), findsNothing);
+    expect(find.text('“Caro-Kann” foi para a lixeira'), findsOneWidget);
+    await _capturar(tester, '09-lixeira-desfazer');
+
+    await tester.tap(find.text('DESFAZER'));
+    await _esperar(tester, _chave('cartao-$caro'));
+    expect(_nomesNaTela(tester, _nomes), [
+      'Abert. Inglesa',
+      'Caro-Kann',
+      'Índia do Rei',
+    ]);
+  });
+
+  testWidgets('10-configuracoes e 11-licencas', (tester) async {
+    await _abrirApp(tester);
+    await tester.tap(_chave('aba-configuracoes'));
+    await tester.pumpAndSettle();
+    // Versão lida do APK instalado (package_info_plus).
+    await _esperar(
+      tester,
+      find.descendant(
+        of: _chave('versao'),
+        matching: find.textContaining('(build '),
+      ),
+    );
+    await _capturar(tester, '10-configuracoes');
+
+    await tester.tap(_chave('licencas'));
+    await tester.pumpAndSettle();
+    expect(find.text('iCheckmate'), findsWidgets);
+    expect(find.textContaining('(build '), findsWidgets);
+    expect(
+      find.textContaining('Código aberto sob a licença GPL-3'),
+      findsOneWidget,
+    );
+    await _esperar(tester, find.textContaining('Base de aberturas do Lichess'));
+    await _capturar(tester, '11-licencas');
+
+    final lista = find.byType(Scrollable).last;
+    for (final pacote in [
+      'chessground',
+      'dartchess',
+      'drift',
+      'multistockfish',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(pacote),
+        300,
+        scrollable: lista,
+      );
+      expect(find.text(pacote), findsOneWidget);
+    }
+  });
+
+  testWidgets('banco_real_abre', (tester) async {
+    // O banco do aparelho, aberto como o main.dart: grava, fecha, abre de
+    // novo e lê. No fim, apaga o que gravou.
+    final nome = 'banco_real_abre ${DateTime.now().millisecondsSinceEpoch}';
+    final primeiro = abrirBancoDoAparelho();
+    final int id;
+    try {
+      id = await RepositorioDeRepertorios(primeiro)
+          .criar(nome: nome, descricao: '', cor: CorDoRepertorio.brancas);
+    } finally {
+      await primeiro.close();
+    }
+
+    final segundo = abrirBancoDoAparelho();
+    try {
+      final lida = await (segundo.select(
+        segundo.repertorios,
+      )..where((t) => t.id.equals(id))).getSingle();
+      expect(lida.nome, nome);
+      expect(lida.cor, CorDoRepertorio.brancas);
+    } finally {
+      await (segundo.delete(
+        segundo.repertorios,
+      )..where((t) => t.id.equals(id))).go();
+      await segundo.close();
+    }
   });
 
   testWidgets('stockfish_responde', (tester) async {

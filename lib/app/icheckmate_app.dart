@@ -1,17 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../dados/banco.dart';
+import '../dados/repositorio_de_repertorios.dart';
 import '../dominio/aberturas.dart';
 import '../l10n/app_localizations.dart';
-import '../telas/tela_inicial.dart';
+import '../telas/tela_principal.dart';
+import 'versao.dart';
 
 /// O app: tema padrão do Material 3 (claro e escuro conforme o sistema) e
 /// textos em português.
-class ICheckmateApp extends StatelessWidget {
-  const ICheckmateApp({super.key, required this.carregarAberturas});
+class ICheckmateApp extends StatefulWidget {
+  const ICheckmateApp({
+    super.key,
+    required this.carregarAberturas,
+    required this.banco,
+    required this.lerVersao,
+  });
 
   /// Carrega a base de aberturas; no app, a dos assets
   /// ([carregarAberturasDosAssets]).
   final Future<BaseDeAberturas> Function() carregarAberturas;
+
+  /// Banco do aparelho (main.dart) ou em memória (testes). Quem cria, fecha.
+  final BancoDoApp banco;
+
+  /// Versão do app instalado; no app, [lerVersaoDoAparelho].
+  final LeitorDeVersao lerVersao;
+
+  @override
+  State<ICheckmateApp> createState() => _ICheckmateAppState();
+}
+
+class _ICheckmateAppState extends State<ICheckmateApp> {
+  late final RepositorioDeRepertorios _repertorios = RepositorioDeRepertorios(
+    widget.banco,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +45,11 @@ class ICheckmateApp extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('pt'),
-      home: TelaInicial(carregarAberturas: carregarAberturas),
+      home: TelaPrincipal(
+        repertorios: _repertorios,
+        carregarAberturas: widget.carregarAberturas,
+        lerVersao: widget.lerVersao,
+      ),
     );
   }
 }

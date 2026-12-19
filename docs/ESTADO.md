@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 19/12/2026 por TEC-02c. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 19/12/2026 por R01+POL-01. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -12,14 +12,14 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 ## No main, esperando validação
 | ID | Commit | Emulador | Fumaça no celular | Observação |
 | --- | --- | --- | --- | --- |
-| TEC-02 | 2e6211a | capturas 01-apk-aberto, 02-posicao-inicial, 03-italiana e 04-recomecar e o cenário stockfish_responde (CT-001 a CT-004), artefato capturas-emulador | instalar o APK da pré-release teste; jogar a Italiana e Recomeçar; instalar o próximo APK por cima | Conferida pelo chat em 18/12: build verde em 7 min (6,4 min do envio ao APK publicado; APK de teste 86 MB, commit 24648b1 na pré-release teste); no emulador, 01-apk-aberto salva e stockfish_responde verde; 02 a 04 falharam (binding preparado tarde) e o flutter drive parou até o limite de 40 min. Correção na TEC-02b; a TEC-02 sai daqui quando as capturas da TEC-02b passarem. |
-| TEC-02b | 7729e39 | capturas 01-apk-aberto, 02-posicao-inicial, 03-italiana e 04-recomecar no branch capturas e no artefato capturas-emulador; stockfish_responde verde; flutter drive termina sozinho | nada muda no app | Conferida pelo chat em 19/12 (execução 50416011781): job build 5,1 min (antes 7,1), emulador 5,5 min (antes cancelado aos 40); --fatal-infos limpo; guardas e suíte em 2 partes verdes; branch capturas com 01-apk-aberto e 02-posicao-inicial conferidas; stockfish_responde verde; o cenário 03/04 falhou na captura (conversão desfeita no fim de cada teste). Correção na TEC-02c; TEC-02 e TEC-02b saem daqui quando 03 e 04 passarem. |
-| TEC-02c | 5365861 | capturas 03-italiana e 04-recomecar (e 01, 02) no branch capturas | nada muda no app | Conferir que o cenário 03/04 passa e que as 4 capturas aparecem |
+| R01+POL-01 | COMMIT | capturas 01-apk-aberto (Meus treinos vazio), 02 a 04 (Tabuleiro livre), 05-novo-repertorio, 06-meus-treinos, 07-filtro-pretas-escuro, 08-menu-do-cartao, 09-lixeira-desfazer, 10-configuracoes e 11-licencas; banco_real_abre e stockfish_responde verdes (CT-005 a CT-012) | instalar o APK por cima do anterior; criar, editar, pesquisar, filtrar, mover para a lixeira e desfazer; fechar e abrir o app e ver os repertórios; Configurações → Licenças | Banco criado (versão 1, tabela repertorios). Conferir no "Medir o APK" o tamanho com o SQLite e as bibliotecas nativas novas (sqlite3, jni). |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
 | --- | --- | --- | --- | --- |
-| 1 | Bloco 1 do MVP | Repertório e aberturas (mockup antes) | a definir pelo chat | — |
+| 1 | R02 + R03 + A01 | Estudo do repertório (mapear lances, capa); 1ª migração do banco | a definir pelo chat | — |
+| 2 | R06 | Lixeira de 30 dias em Configurações | a definir pelo chat | — |
+| 3 | A03 | Tabuleiro livre completo | a definir pelo chat | — |
 Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvore toda ou ramo, velocidade 1x/2x/3x, dica), Bloco 4 (Stockfish: avaliação e 3 melhores lances). V2 e V3 no doc de escopo.
 
 ## Decisões do Daniel (18/12, briefing em https://claude.ai/artifact/S28L5mLGLJjJH5djz9UQnM)
@@ -31,11 +31,12 @@ Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvor
 - Siglas dos módulos dos IDs (18/12): R repertório, A aberturas, P PGN, T treino, E engine (Stockfish), C contas e nuvem, TEC técnica, POL política e loja, B bug, REV revisão independente.
 - Arquivos reais do Chess Prep ficam no Project do chat (privados); o repositório tem amostras sintéticas.
 - Flutter 3.50.3 no Actions, igual à sessão do Code (18/12): sem versão diferente entre a sessão e o build.
+- 19/12: nome de repertório pode repetir; lance novo grava na hora, com Desfazer; sem principal/alternativo (a ordem de gravação fica só para o PGN; a T05 saiu do escopo); nome da abertura em 2 linhas acima do tabuleiro; Descrição no repertório; tela inicial "Meus treinos" com mini tabuleiro; barra de baixo Meus treinos · Tabuleiro livre · Configurações; Tabuleiro livre (A03) com análise do Stockfish no Bloco 4; Lixeira de 30 dias (R06) em Configurações; mockup do Bloco 1 aprovado (claude/mockup-R01.html, no Project do chat).
 
 ## Pendências fora do código (loja, política, GitHub)
 - [ ] Antes do 1º envio à Play: e-mail de contato público, política de privacidade publicada e nome conferido na Play.
-- [ ] TEC-03: gravar `aberturas_ultimo_erro` e mostrar no Diagnóstico (na TEC-02, a falha ao carregar a base só vai para o `FlutterError.reportError`).
-- [ ] POL-01: a tela de licenças tem de listar dartchess, chessground, multistockfish (e light, chess, variant), material_ui, cupertino_ui e a base de aberturas do Lichess (CC0).
+- [ ] TEC-03: gravar `aberturas_ultimo_erro` e `banco_ultimo_erro` e mostrar no Diagnóstico (hoje a falha ao carregar a base e ao abrir ou gravar no banco só vai para o `FlutterError.reportError`).
+- [ ] R02: copiar o banco antes da 1ª migração, como no iCan (P07c).
 
 ## Decisões em aberto (dependem do Daniel)
 - Jeito próprio de anotar "plano" no repertório, no lugar dos lances de espera do rei (visto nos arquivos do Chess Prep, 18/12): avaliar no Bloco 1 ou 2.

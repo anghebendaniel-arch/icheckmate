@@ -5,17 +5,27 @@ Onde fica cada coisa no iCheckmate. Leia só a linha do assunto que vai mexer. U
 Formato de uma linha: `- Árvore do repertório e transposições: lib/dominio/arvore.dart (Dart puro, testável).`
 
 ## App
-- Entrada e app: lib/main.dart (passa `carregarAberturasDosAssets` ao app); lib/app/icheckmate_app.dart (`ICheckmateApp`: MaterialApp do pacote material_ui, tema padrão claro e escuro, textos em pt).
-- Tela inicial provisória (tabuleiro, nome da abertura, Recomeçar): lib/telas/tela_inicial.dart (`TelaInicial`; chaves `tabuleiro`, `nome-da-abertura`, `recomecar`).
+- Entrada e app: lib/main.dart (`registrarLicencas`, banco do aparelho, `lerVersaoDoAparelho`); lib/app/icheckmate_app.dart (`ICheckmateApp`: recebe base, banco e leitor de versão; MaterialApp do material_ui, tema padrão claro e escuro, textos em pt).
+- Serviços do app: lib/app/licencas.dart (`registrarLicencas`: base do Lichess na tela de licenças); lib/app/versao.dart (`VersaoDoApp`, `lerVersaoDoAparelho`, package_info_plus); lib/app/relatar_erro.dart (`relatarErro` → `FlutterError.reportError`).
+- Barra de baixo: lib/telas/tela_principal.dart (`TelaPrincipal`: NavigationBar, IndexedStack, PopScope; chaves `aba-meus-treinos`, `aba-tabuleiro-livre`, `aba-configuracoes`).
+- Meus treinos: lib/telas/meus_treinos.dart (`TelaMeusTreinos`: pesquisa, filtro, lista, lixeira com DESFAZER); cartão e mini tabuleiro em lib/telas/cartao_de_repertorio.dart; diálogo Novo/Editar em lib/telas/dialogo_de_repertorio.dart. Chaves `criar-repertorio`, `pesquisa`, `filtro-<todos|brancas|pretas>`, `cartao-<id>`, `menu-<id>`, `campo-nome`, `campo-descricao`, `cor-<brancas|pretas>`, `confirmar-dialogo`.
+- Configurações: lib/telas/configuracoes.dart (`TelaConfiguracoes`; chaves `licencas`, `versao`).
+- Tabuleiro livre (tabuleiro, nome da abertura, Recomeçar): lib/telas/tabuleiro_livre.dart (`TelaTabuleiroLivre`; chaves `tabuleiro`, `nome-da-abertura`, `recomecar`).
+
+## Banco (lib/dados/)
+- Esquema: lib/dados/banco.dart (`BancoDoApp`, tabela `Repertorios` → `LinhaDeRepertorio`); gerado banco.g.dart; esquemas salvos em drift_schemas/banco/; build.yaml na raiz; comandos no CLAUDE.md.
+- Abrir no aparelho: lib/dados/conexao.dart (`abrirBancoDoAparelho`, arquivo `icheckmate`); testes usam `NativeDatabase.memory()`.
+- Repertórios: lib/dados/repositorio_de_repertorios.dart (`observarAtivos`, `criar`, `editar`, `moverParaALixeira`, `desfazerLixeira`).
 - Textos de tela: lib/l10n/app_pt.arb, com l10n.yaml na raiz; `flutter gen-l10n` gera lib/l10n/app_localizations*.dart (no commit).
 
 ## Domínio (Dart puro, lib/dominio/)
 - Nome da abertura pela posição: lib/dominio/aberturas.dart (`BaseDeAberturas.deTsv`, `daLinha`, `chaveDaPosicao`, `posicoesDaLinha`); carregamento dos assets com compute em lib/app/carregar_aberturas.dart.
 - Linha jogada no tabuleiro (lance legal, roque, fim de partida): lib/dominio/linha_jogada.dart (`LinhaJogada.jogar`).
+- Repertório (limites, espaços, nome válido, pesquisa sem acento, filtro e ordem): lib/dominio/repertorio.dart (`Repertorio`, `CorDoRepertorio`, `normalizar`, `filtrarEOrdenar`).
 - Base de aberturas do Lichess (CC0): assets/aberturas/a.tsv a e.tsv, origem e SHA-256 em assets/aberturas/ORIGEM.md.
 
 ## Testes e bancada
-- Testes de domínio e de tela: test/dominio/, test/telas/.
+- Testes de domínio, banco e tela: test/dominio/, test/dados/, test/telas/ (app inteiro com banco em memória: test/apoio/app_de_teste.dart); esquema do banco: test/drift/banco/; serviços reais no main.dart: test/app/servicos_reais_test.dart.
 - Suíte em 2 partes: test/suite/parte_1.dart e parte_2.dart (import + group de cada `*_test.dart`, com `// tempo-medido`); test/suite/entradas_test.dart confere que cada arquivo está em uma parte só e diz onde pôr o novo.
 - Testes de guarda do código enxuto: test/guarda_de_erros_test.dart, guarda_de_tamanho_test.dart (limites no topo), guarda_do_dominio_test.dart, guarda_de_textos_test.dart, guarda_de_dependencias_test.dart; apoio comum em test/apoio_das_guardas.dart. Lints: analysis_options.yaml na raiz.
 - Dependências, versões e licenças: docs/dependencias.md (a guarda de dependências confere contra o pubspec.yaml).

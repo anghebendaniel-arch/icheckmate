@@ -20,6 +20,8 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - O binding do integration_test é preparado na 1ª linha do main(), nunca numa variável de topo (em Dart, ela só roda no 1º uso, e aí o teste já criou outro binding; TEC-02b).
 - No Android, convertFlutterSurfaceToImage() vale só até o fim do teste (o integration_test desfaz no tearDown): converta em cada cenário que captura (TEC-02c).
 - (Flutter) Teste de tela com banco e stream aberto: uma gravação por `tester.runAsync`, com `pump` entre elas; rode arquivo de teste novo com `timeout`.
+- (drift, R01) O toque vai no relógio falso; só a espera do banco vai no `runAsync`. Tocar dentro do `runAsync` deixa a animação do aviso terminar depois do fim do teste (`'mounted': is not true`). No fim, desmonte o app e feche o banco no `runAsync`.
+- (R01) A tela de licenças no `flutter test` e no flutter-tester só tem o que o app registra; a lista dos pacotes só existe no APK (o cenário do emulador confere).
 
 ## Build, SDK e Actions
 - A versão do SDK só muda em sprint própria, longe de release, com o build do Actions como prova: a sessão do Code não tem tudo o que o build tem (no iCan, a sessão não tinha Android SDK e a versão nova pedia Gradle mais novo, o que só apareceu no Actions).
@@ -31,6 +33,9 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - O chat não baixa artefato do Actions (o download vai para um servidor que a rede dele não alcança): o que ele precisa conferir vai para um branch ou para a pré-release (TEC-02b).
 - (Flutter 3.50) O Material saiu do SDK para o pacote `material_ui` (`flutter/material.dart` está obsoleto). Use `package:material_ui/material_ui.dart` e os delegates de `AppLocalizations.localizationsDelegates`, que já trazem a `GlobalMaterialLocalizations` do `material_ui`; a do `flutter_localizations` é de outro tipo e a tela não a acha.
 - (Android) O tipo `profile` é criado pelo plugin Gradle do Flutter com `initWith(debug)`; no `build.gradle.kts` dá para configurá-lo com `getByName("profile")` dentro de `buildTypes`.
+
+- (material_ui, R01) SnackBar com ação não some sozinho (`persist` padrão = `action != null`): passe `persist: false` quando o aviso tem prazo.
+- (drift, R01) Na versão 1, o `make-migrations` só exporta o JSON; os auxiliares do teste de esquema saem de `dart run drift_dev schema generate drift_schemas/banco/ test/drift/banco/generated/`.
 
 ## Erros e Diagnóstico
 - Tratamento de erro vazio registra no capturador de erros; ignorar só com `// erro-ignorado: <motivo>` na linha ou na de cima, e um teste de guarda falha sem a marca.

@@ -1,0 +1,125 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/licencas.dart';
+import 'package:icheckmate/app/versao.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../apoio/app_de_teste.dart';
+
+Finder _chave(String chave) => find.byKey(Key(chave));
+
+/// O "voltar" do Android; devolve se o app tratou (false = fecharia o app).
+Future<bool> _voltar(WidgetTester tester) async {
+  final tratou = await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+  return tratou;
+}
+
+String _titulo(WidgetTester tester) {
+  final barras = find.byType(AppBar).hitTestable();
+  return (tester.widget<AppBar>(barras.first).title! as Text).data!;
+}
+
+void main() {
+  testWidgets('abre em Meus treinos; as 3 abas, com o "voltar"', (
+    tester,
+  ) async {
+    final banco = await abrirAppDeTeste(tester);
+    expect(_titulo(tester), 'Meus treinos');
+    expect(find.text('Tabuleiro livre'), findsOneWidget);
+    expect(find.text('Configurações'), findsOneWidget);
+
+    await tester.tap(_chave('aba-tabuleiro-livre'));
+    await tester.pumpAndSettle();
+    expect(_titulo(tester), 'Tabuleiro livre');
+    expect(_chave('tabuleiro').hitTestable(), findsOneWidget);
+    expect(await _voltar(tester), isTrue);
+    expect(_titulo(tester), 'Meus treinos');
+
+    await tester.tap(_chave('aba-configuracoes'));
+    await tester.pumpAndSettle();
+    expect(_titulo(tester), 'Configurações');
+    expect(await _voltar(tester), isTrue);
+    expect(_titulo(tester), 'Meus treinos');
+
+    // Em Meus treinos, o "voltar" não é tratado: o Android fecha o app.
+    expect(await _voltar(tester), isFalse);
+    await fecharApp(tester, banco);
+  });
+
+  testWidgets('o Tabuleiro livre guarda a linha ao trocar de aba', (
+    tester,
+  ) async {
+    final banco = await abrirAppDeTeste(tester);
+    await tester.tap(_chave('aba-tabuleiro-livre'));
+    await tester.pumpAndSettle();
+    final r = tester.getRect(_chave('tabuleiro'));
+    final lado = r.width / 8;
+    // e2 → e4, brancas embaixo.
+    await tester.tapAt(Offset(r.left + 4.5 * lado, r.top + 6.5 * lado));
+    await tester.pumpAndSettle();
+    await tester.tapAt(Offset(r.left + 4.5 * lado, r.top + 4.5 * lado));
+    await tester.pumpAndSettle();
+    String nome() => tester.widget<Text>(_chave('nome-da-abertura')).data!;
+    expect(nome(), "B00 King's Pawn Game");
+
+    await tester.tap(_chave('aba-meus-treinos'));
+    await tester.pumpAndSettle();
+    await tester.tap(_chave('aba-tabuleiro-livre'));
+    await tester.pumpAndSettle();
+    expect(nome(), "B00 King's Pawn Game");
+    await fecharApp(tester, banco);
+  });
+
+  testWidgets('Configurações: Versão e Licenças com GPL-3 e a base do '
+      'Lichess', (tester) async {
+    registrarLicencas();
+    final banco = await abrirAppDeTeste(
+      tester,
+      lerVersao: () async => const VersaoDoApp(versao: '1.0.0', build: '1'),
+    );
+    await tester.tap(_chave('aba-configuracoes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sobre'), findsOneWidget);
+    expect(
+      find.text('Código aberto (GPL-3) e licenças de terceiros'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: _chave('versao'),
+        matching: find.text('1.0.0 (build 1)'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(_chave('licencas'));
+    await tester.pumpAndSettle();
+    expect(find.text('iCheckmate'), findsWidgets);
+    expect(
+      find.text(
+        'Código aberto sob a licença GPL-3. Código-fonte: '
+        'github.com/anghebendaniel-arch/icheckmate',
+      ),
+      findsOneWidget,
+    );
+    // A lista de pacotes é lida em segundo plano.
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+      if (find
+          .textContaining('Base de aberturas do Lichess')
+          .evaluate()
+          .isNotEmpty) {
+        break;
+      }
+    }
+    expect(find.textContaining('Base de aberturas do Lichess'), findsWidgets);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Sobre'), findsOneWidget);
+    await fecharApp(tester, banco);
+  });
+}

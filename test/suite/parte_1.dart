@@ -4,16 +4,30 @@
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
 import 'package:flutter_test/flutter_test.dart';
 
+import '../app/servicos_reais_test.dart' as app_servicos_reais;
+import '../dados/repositorio_de_repertorios_test.dart'
+    as dados_repositorio_de_repertorios;
 import '../dominio/aberturas_test.dart' as dominio_aberturas;
 import '../dominio/linha_jogada_test.dart' as dominio_linha_jogada;
+import '../dominio/repertorio_test.dart' as dominio_repertorio;
+import '../drift/banco/esquema_test.dart' as drift_banco_esquema;
 import '../guarda_de_dependencias_test.dart' as guarda_de_dependencias;
 import '../guarda_de_erros_test.dart' as guarda_de_erros;
 import '../suite/entradas_test.dart' as suite_entradas;
+import '../telas/meus_treinos_casos_test.dart' as telas_meus_treinos_casos;
 
 void main() {
+  group('app/servicos_reais_test.dart', app_servicos_reais.main);
+  group(
+    'dados/repositorio_de_repertorios_test.dart',
+    dados_repositorio_de_repertorios.main,
+  );
   group('dominio/aberturas_test.dart', dominio_aberturas.main);
   group('dominio/linha_jogada_test.dart', dominio_linha_jogada.main);
+  group('dominio/repertorio_test.dart', dominio_repertorio.main);
+  group('drift/banco/esquema_test.dart', drift_banco_esquema.main);
   group('guarda_de_dependencias_test.dart', guarda_de_dependencias.main);
   group('guarda_de_erros_test.dart', guarda_de_erros.main);
   group('suite/entradas_test.dart', suite_entradas.main);
+  group('telas/meus_treinos_casos_test.dart', telas_meus_treinos_casos.main);
 }

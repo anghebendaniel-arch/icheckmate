@@ -1,0 +1,166 @@
+import 'package:chessground/chessground.dart';
+import 'package:dartchess/dartchess.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../dominio/repertorio.dart';
+import '../l10n/app_localizations.dart';
+
+/// Tabuleiro sem lances (esquema brown, peças cburnett, sem coordenadas,
+/// cantos 4 dp), na posição inicial.
+class MiniTabuleiro extends StatelessWidget {
+  const MiniTabuleiro({super.key, required this.lado, required this.cor});
+
+  final double lado;
+
+  /// Cor que fica embaixo.
+  final CorDoRepertorio cor;
+
+  @override
+  Widget build(BuildContext context) {
+    return StaticChessboard(
+      size: lado,
+      orientation: cor == CorDoRepertorio.brancas ? Side.white : Side.black,
+      fen: kInitialFEN,
+      settings: const StaticChessboardSettings(
+        borderRadius: BorderRadius.all(Radius.circular(4)),
+      ),
+    );
+  }
+}
+
+/// Bolinha de 12 dp com a cor do repertório.
+class BolinhaDaCor extends StatelessWidget {
+  const BolinhaDaCor({super.key, required this.cor});
+
+  final CorDoRepertorio cor;
+
+  @override
+  Widget build(BuildContext context) {
+    final brancas = cor == CorDoRepertorio.brancas;
+    return Container(
+      width: 12,
+      height: 12,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: brancas ? const Color(0xFFFFFFFF) : const Color(0xFF1D1B20),
+        border: Border.all(
+          color: brancas
+              ? const Color(0xFF79747E)
+              : Theme.of(context).colorScheme.outline,
+        ),
+      ),
+    );
+  }
+}
+
+/// Cartão de Meus treinos: mini tabuleiro, nome, descrição, linha da cor e
+/// o menu "⋮".
+class CartaoDeRepertorio extends StatelessWidget {
+  const CartaoDeRepertorio({
+    super.key,
+    required this.repertorio,
+    required this.aoTocar,
+    required this.aoEditar,
+    required this.aoMoverParaALixeira,
+  });
+
+  final Repertorio repertorio;
+  final VoidCallback aoTocar;
+  final VoidCallback aoEditar;
+  final VoidCallback aoMoverParaALixeira;
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    final tema = Theme.of(context);
+    final secundario = tema.textTheme.bodySmall?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
+    final r = repertorio;
+    final nomeDaCor = r.cor == CorDoRepertorio.brancas
+        ? textos.brancas
+        : textos.pretas;
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: tema.colorScheme.surfaceContainerLow,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+      child: InkWell(
+        key: Key('cartao-${r.id}'),
+        onTap: aoTocar,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 10, 0, 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              MiniTabuleiro(lado: 84, cor: r.cor),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      r.nome,
+                      style: tema.textTheme.titleMedium,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (r.descricao.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        r.descricao,
+                        style: secundario,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        BolinhaDaCor(cor: r.cor),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            textos.linhaDaCor(
+                              nomeDaCor,
+                              textos.contagemDePosicoes(0),
+                            ),
+                            style: secundario,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuButton<_Opcao>(
+                key: Key('menu-${r.id}'),
+                tooltip: textos.maisOpcoes,
+                icon: const Icon(Icons.more_vert),
+                onSelected: (opcao) => switch (opcao) {
+                  _Opcao.editar => aoEditar(),
+                  _Opcao.lixeira => aoMoverParaALixeira(),
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: _Opcao.editar,
+                    child: Text(textos.editarNomeEDescricao),
+                  ),
+                  PopupMenuItem(
+                    value: _Opcao.lixeira,
+                    child: Text(textos.moverParaALixeira),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _Opcao { editar, lixeira }

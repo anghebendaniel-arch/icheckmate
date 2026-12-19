@@ -8,18 +8,18 @@ import '../dominio/aberturas.dart';
 import '../dominio/linha_jogada.dart';
 import '../l10n/app_localizations.dart';
 
-/// Tela provisória da TEC-02 (sem mockup): tabuleiro, nome da abertura da
-/// linha jogada e o botão "Recomeçar".
-class TelaInicial extends StatefulWidget {
-  const TelaInicial({super.key, required this.carregarAberturas});
+/// Tabuleiro livre (TEC-02; na barra de baixo desde a R01): tabuleiro, nome
+/// da abertura da linha jogada e o botão "Recomeçar".
+class TelaTabuleiroLivre extends StatefulWidget {
+  const TelaTabuleiroLivre({super.key, required this.carregarAberturas});
 
   final Future<BaseDeAberturas> Function() carregarAberturas;
 
   @override
-  State<TelaInicial> createState() => _TelaInicialState();
+  State<TelaTabuleiroLivre> createState() => _TelaTabuleiroLivreState();
 }
 
-class _TelaInicialState extends State<TelaInicial> {
+class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
   LinhaJogada _linha = LinhaJogada.inicial();
 
   /// `null` enquanto a base carrega: o texto fica "Posição inicial" e o
@@ -89,7 +89,7 @@ class _TelaInicialState extends State<TelaInicial> {
     final textos = AppLocalizations.of(context);
     final abertura = _base?.daLinha(_linha.posicoes);
     return Scaffold(
-      appBar: AppBar(title: Text(textos.tituloDoApp)),
+      appBar: AppBar(title: Text(textos.tabuleiroLivre)),
       body: LayoutBuilder(
         builder: (context, limites) {
           // Quadrado na largura da tela; deitado, cabe na altura.

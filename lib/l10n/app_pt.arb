@@ -2,7 +2,7 @@
   "@@locale": "pt",
   "tituloDoApp": "iCheckmate",
   "@tituloDoApp": {
-    "description": "Título na barra da tela inicial e nome do app na lista de tarefas."
+    "description": "Nome do app na lista de tarefas e na tela de licenças."
   },
   "posicaoInicial": "Posição inicial",
   "@posicaoInicial": {
@@ -11,5 +11,175 @@
   "recomecar": "Recomeçar",
   "@recomecar": {
     "description": "Botão que volta o tabuleiro à posição inicial."
+  },
+  "tabuleiroLivre": "Tabuleiro livre",
+  "@tabuleiroLivre": {
+    "description": "Título da tela do tabuleiro livre e rótulo do botão dela na barra de baixo."
+  },
+  "meusTreinos": "Meus treinos",
+  "@meusTreinos": {
+    "description": "Título da tela dos repertórios e rótulo do botão dela na barra de baixo."
+  },
+  "configuracoes": "Configurações",
+  "@configuracoes": {
+    "description": "Título da tela de configurações e rótulo do botão dela na barra de baixo."
+  },
+  "criar": "Criar",
+  "@criar": {
+    "description": "Botão da barra de Meus treinos e botão de confirmar do diálogo Novo repertório."
+  },
+  "pesquisar": "Pesquisar",
+  "@pesquisar": {
+    "description": "Dica do campo de pesquisa de Meus treinos."
+  },
+  "filtroTodos": "Todos",
+  "@filtroTodos": {
+    "description": "Chip do filtro de cor: todos os repertórios."
+  },
+  "brancas": "Brancas",
+  "@brancas": {
+    "description": "Chip do filtro, botão de cor do diálogo e linha da cor do cartão."
+  },
+  "pretas": "Pretas",
+  "@pretas": {
+    "description": "Chip do filtro, botão de cor do diálogo e linha da cor do cartão."
+  },
+  "nenhumRepertorioAinda": "Nenhum repertório ainda",
+  "@nenhumRepertorioAinda": {
+    "description": "Título da tela vazia de Meus treinos."
+  },
+  "toqueEmCriar": "Toque em “Criar” para montar um repertório de brancas ou de pretas.",
+  "@toqueEmCriar": {
+    "description": "Texto da tela vazia de Meus treinos."
+  },
+  "nenhumRepertorioEncontrado": "Nenhum repertório encontrado.",
+  "@nenhumRepertorioEncontrado": {
+    "description": "Meus treinos com repertórios, mas nenhum passa na pesquisa ou no filtro."
+  },
+  "novoRepertorio": "Novo repertório",
+  "@novoRepertorio": {
+    "description": "Título do diálogo de criar repertório."
+  },
+  "editarRepertorio": "Editar repertório",
+  "@editarRepertorio": {
+    "description": "Título do diálogo de editar repertório."
+  },
+  "nome": "Nome",
+  "@nome": {
+    "description": "Rótulo do campo do nome do repertório."
+  },
+  "descricaoOpcional": "Descrição (opcional)",
+  "@descricaoOpcional": {
+    "description": "Rótulo do campo da descrição do repertório."
+  },
+  "ateDuzentosCaracteres": "Até 200 caracteres",
+  "@ateDuzentosCaracteres": {
+    "description": "Ajuda abaixo do campo da descrição."
+  },
+  "cancelar": "Cancelar",
+  "@cancelar": {
+    "description": "Botão que fecha o diálogo sem gravar."
+  },
+  "salvar": "Salvar",
+  "@salvar": {
+    "description": "Botão de confirmar do diálogo Editar repertório."
+  },
+  "maisOpcoes": "Mais opções",
+  "@maisOpcoes": {
+    "description": "Dica do botão ⋮ do cartão."
+  },
+  "editarNomeEDescricao": "Editar nome e descrição",
+  "@editarNomeEDescricao": {
+    "description": "Item do menu ⋮ do cartão."
+  },
+  "moverParaALixeira": "Mover para a lixeira",
+  "@moverParaALixeira": {
+    "description": "Item do menu ⋮ do cartão."
+  },
+  "desfazer": "DESFAZER",
+  "@desfazer": {
+    "description": "Ação do aviso de lixeira."
+  },
+  "estudoNaProximaVersao": "O estudo do repertório chega na próxima versão.",
+  "@estudoNaProximaVersao": {
+    "description": "Aviso provisório ao tocar num cartão (a R02 troca pelo estudo)."
+  },
+  "naoFoiPossivelAbrir": "Não foi possível abrir os repertórios.",
+  "@naoFoiPossivelAbrir": {
+    "description": "Meus treinos quando o banco não abre."
+  },
+  "naoFoiPossivelSalvar": "Não foi possível salvar. Tente de novo.",
+  "@naoFoiPossivelSalvar": {
+    "description": "Aviso quando uma gravação no banco falha."
+  },
+  "sobre": "Sobre",
+  "@sobre": {
+    "description": "Título de seção em Configurações."
+  },
+  "licencas": "Licenças",
+  "@licencas": {
+    "description": "Item de Configurações que abre a tela de licenças."
+  },
+  "licencasSubtitulo": "Código aberto (GPL-3) e licenças de terceiros",
+  "@licencasSubtitulo": {
+    "description": "Subtítulo do item Licenças."
+  },
+  "versao": "Versão",
+  "@versao": {
+    "description": "Item de Configurações com a versão do app."
+  },
+  "textoDaGpl": "Código aberto sob a licença GPL-3. Código-fonte: github.com/anghebendaniel-arch/icheckmate",
+  "@textoDaGpl": {
+    "description": "Texto no topo da tela de licenças."
+  },
+  "baseDeAberturasNome": "Base de aberturas do Lichess (lichess-org/chess-openings, commit 48a8c0e)",
+  "@baseDeAberturasNome": {
+    "description": "Nome da base de aberturas na lista da tela de licenças."
+  },
+  "baseDeAberturasLicenca": "CC0 1.0 Universal: dedicada ao domínio público. https://creativecommons.org/publicdomain/zero/1.0/",
+  "@baseDeAberturasLicenca": {
+    "description": "Licença da base de aberturas na tela de licenças."
+  },
+  "foiParaALixeira": "“{nome}” foi para a lixeira",
+  "@foiParaALixeira": {
+    "description": "Aviso depois de mover um repertório para a lixeira.",
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "versaoEBuild": "{versao} (build {build})",
+  "@versaoEBuild": {
+    "description": "Versão do app instalado, em Configurações e na tela de licenças.",
+    "placeholders": {
+      "versao": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "linhaDaCor": "{cor} · {posicoes}",
+  "@linhaDaCor": {
+    "description": "Linha da cor no cartão: cor e contagem de posições.",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      },
+      "posicoes": {
+        "type": "String"
+      }
+    }
+  },
+  "contagemDePosicoes": "{quantidade, plural, =0{nenhum lance ainda} =1{1 posição} other{{quantidade} posições}}",
+  "@contagemDePosicoes": {
+    "description": "Quantas posições o repertório tem (na R01, sempre 0).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
   }
 }

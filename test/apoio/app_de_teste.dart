@@ -1,0 +1,41 @@
+// Monta o app inteiro para testes de tela: banco em memória, base de
+// aberturas vazia e versão falsa.
+import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/icheckmate_app.dart';
+import 'package:icheckmate/app/versao.dart';
+import 'package:icheckmate/dados/banco.dart';
+import 'package:icheckmate/dominio/aberturas.dart';
+
+/// Base mínima: só o 1. e4 tem nome.
+final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
+  "B00\tKing's Pawn Game\t1. e4",
+]);
+
+/// Abre o app num banco em memória novo e devolve o banco. No fim do teste,
+/// [fecharApp].
+Future<BancoDoApp> abrirAppDeTeste(
+  WidgetTester tester, {
+  LeitorDeVersao? lerVersao,
+}) async {
+  final banco = BancoDoApp(NativeDatabase.memory());
+  await tester.pumpWidget(
+    ICheckmateApp(
+      carregarAberturas: () async => baseDeTeste,
+      banco: banco,
+      lerVersao:
+          lerVersao ??
+          () async => const VersaoDoApp(versao: '1.0.0', build: '1'),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return banco;
+}
+
+/// Desmonta o app (o drift solta as consultas observadas) e fecha o banco.
+Future<void> fecharApp(WidgetTester tester, BancoDoApp banco) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(seconds: 1));
+  await tester.runAsync(banco.close);
+}

@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
-import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
+import 'package:icheckmate/l10n/app_localizations.dart';
+import 'package:icheckmate/telas/tabuleiro_livre.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Base lida do disco, sem compute: o teste de tela não espera isolate.
 final BaseDeAberturas _base = BaseDeAberturas.deTsv([
@@ -32,17 +33,23 @@ Future<void> _jogar(WidgetTester tester, String de, String para) async {
   await tester.pumpAndSettle();
 }
 
+/// A tela sozinha, sem o app e sem banco.
+Widget _tela(Future<BaseDeAberturas> Function() carregar) => MaterialApp(
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  locale: const Locale('pt'),
+  home: TelaTabuleiroLivre(carregarAberturas: carregar),
+);
+
 String _nomeNaTela(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const Key('nome-da-abertura'))).data!;
 
 void main() {
   testWidgets('abre com título, tabuleiro e "Posição inicial"', (tester) async {
-    await tester.pumpWidget(
-      ICheckmateApp(carregarAberturas: () async => _base),
-    );
+    await tester.pumpWidget(_tela(() async => _base));
     await tester.pumpAndSettle();
 
-    expect(find.text('iCheckmate'), findsOneWidget);
+    expect(find.text('Tabuleiro livre'), findsOneWidget);
     expect(find.byKey(const Key('tabuleiro')), findsOneWidget);
     expect(_nomeNaTela(tester), 'Posição inicial');
     expect(find.text('Recomeçar'), findsOneWidget);
@@ -51,9 +58,7 @@ void main() {
   testWidgets('1. e4 mostra B00; "Recomeçar" volta a "Posição inicial"', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      ICheckmateApp(carregarAberturas: () async => _base),
-    );
+    await tester.pumpWidget(_tela(() async => _base));
     await tester.pumpAndSettle();
 
     await _jogar(tester, 'e2', 'e4');
@@ -69,9 +74,7 @@ void main() {
   });
 
   testWidgets('lance ilegal não muda a linha', (tester) async {
-    await tester.pumpWidget(
-      ICheckmateApp(carregarAberturas: () async => _base),
-    );
+    await tester.pumpWidget(_tela(() async => _base));
     await tester.pumpAndSettle();
 
     await _jogar(tester, 'e2', 'e5');
@@ -82,9 +85,7 @@ void main() {
     tester,
   ) async {
     final carregamento = Completer<BaseDeAberturas>();
-    await tester.pumpWidget(
-      ICheckmateApp(carregarAberturas: () => carregamento.future),
-    );
+    await tester.pumpWidget(_tela(() => carregamento.future));
     await tester.pumpAndSettle();
 
     await _jogar(tester, 'h2', 'h4');

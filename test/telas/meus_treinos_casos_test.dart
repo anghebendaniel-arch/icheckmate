@@ -1,0 +1,153 @@
+// Casos de borda de Meus treinos: toque duplo, dois avisos de lixeira
+// seguidos e falhas do banco (abrir e gravar).
+import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/dados/banco.dart';
+import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/l10n/app_localizations.dart';
+import 'package:icheckmate/telas/meus_treinos.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../apoio/app_de_teste.dart';
+
+Finder _chave(String chave) => find.byKey(Key(chave));
+
+Future<void> _esperarBanco(WidgetTester tester) async {
+  await tester.pump();
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 50)),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Repositório cujas gravações (ou a leitura) falham.
+class _RepositorioQueFalha extends RepositorioDeRepertorios {
+  _RepositorioQueFalha(super.banco, {this.leituraFalha = false});
+
+  final bool leituraFalha;
+
+  @override
+  Stream<List<Repertorio>> observarAtivos() => leituraFalha
+      ? Stream.error(StateError('banco corrompido'))
+      : super.observarAtivos();
+
+  @override
+  Future<int> criar({
+    required String nome,
+    required String descricao,
+    required CorDoRepertorio cor,
+  }) async => throw StateError('disco cheio');
+}
+
+Widget _tela(RepositorioDeRepertorios repo) => MaterialApp(
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  locale: const Locale('pt'),
+  home: TelaMeusTreinos(repertorios: repo),
+);
+
+void main() {
+  late FlutterExceptionHandler? tratadorOriginal;
+  late List<FlutterErrorDetails> relatados;
+
+  setUp(() {
+    tratadorOriginal = FlutterError.onError;
+    relatados = [];
+  });
+  tearDown(() => FlutterError.onError = tratadorOriginal);
+
+  /// Guarda os erros relatados em vez de falhar o teste.
+  void capturarErros() => FlutterError.onError = relatados.add;
+
+  testWidgets('toque duplo em "Criar" grava um repertório só', (tester) async {
+    final banco = await abrirAppDeTeste(tester);
+    await tester.tap(_chave('criar-repertorio'));
+    await tester.pumpAndSettle();
+    await tester.enterText(_chave('campo-nome'), 'Caro');
+    await tester.pump();
+    await tester.tap(_chave('confirmar-dialogo'));
+    await tester.pump();
+    await tester.tap(_chave('confirmar-dialogo'), warnIfMissed: false);
+    await _esperarBanco(tester);
+    final todos = await tester.runAsync(
+      () => RepositorioDeRepertorios(banco).observarAtivos().first,
+    );
+    expect(todos, hasLength(1));
+    await fecharApp(tester, banco);
+  });
+
+  testWidgets('dois para a lixeira seguidos: o 2º aviso troca o 1º e o 1º '
+      'fica na lixeira', (tester) async {
+    final banco = await abrirAppDeTeste(tester);
+    final repo = RepositorioDeRepertorios(banco);
+    for (final nome in ['Caro', 'Inglesa', 'Siciliana']) {
+      await tester.runAsync(
+        () =>
+            repo.criar(nome: nome, descricao: '', cor: CorDoRepertorio.pretas),
+      );
+      await tester.pumpAndSettle();
+    }
+    final ids = [
+      for (final r in (await tester.runAsync(
+        () => repo.observarAtivos().first,
+      ))!)
+        r.id,
+    ];
+    for (final id in ids.take(2)) {
+      await tester.tap(_chave('menu-$id'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mover para a lixeira'));
+      await _esperarBanco(tester);
+    }
+    expect(find.text('“Caro” foi para a lixeira'), findsNothing);
+    expect(find.text('“Inglesa” foi para a lixeira'), findsOneWidget);
+
+    await tester.tap(find.text('DESFAZER'));
+    await _esperarBanco(tester);
+    final ativos = await tester.runAsync(() => repo.observarAtivos().first);
+    expect([for (final r in ativos!) r.nome], ['Inglesa', 'Siciliana']);
+    await fecharApp(tester, banco);
+  });
+
+  testWidgets('gravação que falha: aviso, erro relatado e diálogo aberto com o '
+      'texto', (tester) async {
+    capturarErros();
+    final banco = BancoDoApp(NativeDatabase.memory());
+    await tester.pumpWidget(_tela(_RepositorioQueFalha(banco)));
+    await _esperarBanco(tester);
+    await tester.tap(_chave('criar-repertorio'));
+    await tester.pumpAndSettle();
+    await tester.enterText(_chave('campo-nome'), 'Caro');
+    await tester.pump();
+    await tester.tap(_chave('confirmar-dialogo'));
+    await _esperarBanco(tester);
+
+    expect(
+      find.text('Não foi possível salvar. Tente de novo.'),
+      findsOneWidget,
+    );
+    expect(find.text('Novo repertório'), findsOneWidget);
+    expect(find.text('Caro'), findsOneWidget);
+    expect(
+      tester.widget<FilledButton>(_chave('confirmar-dialogo')).enabled,
+      isTrue,
+    );
+    expect(relatados.single.exception, isA<StateError>());
+    await fecharApp(tester, banco);
+  });
+
+  testWidgets('banco que não abre: a lista mostra o aviso e o erro é '
+      'relatado', (tester) async {
+    capturarErros();
+    final banco = BancoDoApp(NativeDatabase.memory());
+    await tester.pumpWidget(
+      _tela(_RepositorioQueFalha(banco, leituraFalha: true)),
+    );
+    await _esperarBanco(tester);
+    expect(find.text('Não foi possível abrir os repertórios.'), findsOneWidget);
+    expect(relatados.single.exception, isA<StateError>());
+    await fecharApp(tester, banco);
+  });
+}
