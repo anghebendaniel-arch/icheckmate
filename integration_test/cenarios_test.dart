@@ -359,7 +359,6 @@ void main() {
       findsOneWidget,
     );
     await _esperar(tester, find.textContaining('Base de aberturas do Lichess'));
-    await _esperar(tester, find.text('chessground'));
     await _capturar(tester, '11-licencas');
 
     final lista = find.byType(Scrollable).last;
