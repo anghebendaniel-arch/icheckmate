@@ -96,21 +96,27 @@ void main() {
     },
   );
 
-  test('a cópia anterior só sai com a nova pronta: falhou, ela fica', () async {
-    await criarBancoV1(['Antigo']);
-    copiarAntesDeMigrar(caminho, 2);
-    final anterior = File(copia).readAsBytesSync();
-    File(caminho).deleteSync();
-    await criarBancoV1(['Novo']);
-    // Uma pasta no lugar do .tmp: o VACUUM INTO não consegue gravar.
-    Directory('$copia.tmp').createSync();
+  // A nova entra por cima da anterior com um rename só (R02c): não há momento
+  // sem cópia. A falha ao renomear não é provocada aqui (pasta sem permissão
+  // não segura quem roda como root); a do VACUUM INTO, sim.
+  test(
+    'a cópia anterior só é trocada pela nova pronta: falhou, ela fica',
+    () async {
+      await criarBancoV1(['Antigo']);
+      copiarAntesDeMigrar(caminho, 2);
+      final anterior = File(copia).readAsBytesSync();
+      File(caminho).deleteSync();
+      await criarBancoV1(['Novo']);
+      // Uma pasta no lugar do .tmp: o VACUUM INTO não consegue gravar.
+      Directory('$copia.tmp').createSync();
 
-    final resultado = copiarAntesDeMigrar(caminho, 2);
+      final resultado = copiarAntesDeMigrar(caminho, 2);
 
-    expect(resultado, isA<CopiaFalhou>());
-    expect(File(copia).readAsBytesSync(), anterior);
-    conferirArquivo(caminho, 1, ['Novo']);
-  });
+      expect(resultado, isA<CopiaFalhou>());
+      expect(File(copia).readAsBytesSync(), anterior);
+      conferirArquivo(caminho, 1, ['Novo']);
+    },
+  );
 
   test('banco já na versão do app, ou de versão maior: não copia', () async {
     await criarBancoV1(['Siciliana']);

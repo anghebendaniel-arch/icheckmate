@@ -212,6 +212,100 @@ void main() {
     expect(await atualizadoEm(), quando);
   });
 
+  /// Confere que o restaurar foi recusado e que nada mudou.
+  Future<void> restaurarRecusado(RamoApagado ramo) async {
+    final posicoes = await banco.select(banco.posicoes).get();
+    final lances = await banco.select(banco.lances).get();
+    final quando = await atualizadoEm();
+    await expectLater(arvores.restaurarRamo(ramo), throwsStateError);
+    expect(await banco.select(banco.posicoes).get(), posicoes);
+    expect(await banco.select(banco.lances).get(), lances);
+    expect(await atualizadoEm(), quando);
+  }
+
+  test('restaurar depois de outra gravação que fecharia um círculo: '
+      'recusado e a árvore fica como estava (R02c)', () async {
+    // 1.Nf3 Nh6 2.Ng1 Ng4 3.Nf3 e 1.Nf3 Nf6 2.Ng5 Ng4 3.Nf3 transpõem.
+    final comum = await linha('g1f3 g8h6 f3g1 h6g4 g1f3');
+    expect(await linha('g1f3 g8f6 f3g5 f6g4 g5f3'), comum);
+    final ng5 = (await arvore()).lances.singleWhere((l) => l.uci == 'f3g5');
+    final ramo = await arvores.apagarRamo(ng5.id);
+    // 3...Nf6 da posição comum volta à posição depois de 1...Nf6.
+    final volta = await arvores.gravarLance(rep, comum, 'g4f6');
+    expect(volta.tipo, TipoDeJogada.novo);
+    await restaurarRecusado(ramo);
+  });
+
+  test('restaurar depois de outro ramo apagado: recusado (R02c)', () async {
+    await linha('e2e4 e7e5');
+    await linha('d2d4 d7d5');
+    final a = await arvore();
+    final e5 = a.lances.singleWhere((l) => l.uci == 'e7e5');
+    final d5 = a.lances.singleWhere((l) => l.uci == 'd7d5');
+    final ramo = await arvores.apagarRamo(e5.id);
+    await arvores.apagarRamo(d5.id);
+    await restaurarRecusado(ramo);
+  });
+
+  test('relógio parado: restaurar logo vale; depois de um lance gravado no '
+      'mesmo segundo, recusado pelo id (R02c)', () async {
+    final parado = DateTime(2026, 12, 20, 11, 0, 0, 500);
+    arvores = RepositorioDaArvore(banco, agora: () => parado);
+    await linha('e2e4 e7e5 g1f3');
+    final e5 = (await arvore()).lances.singleWhere((l) => l.uci == 'e7e5');
+    final lancesAntes = await banco.select(banco.lances).get();
+
+    final ramo = await arvores.apagarRamo(e5.id);
+    await arvores.restaurarRamo(ramo);
+    expect(await banco.select(banco.lances).get(), lancesAntes);
+
+    final deNovo = await arvores.apagarRamo(e5.id);
+    final quando = await atualizadoEm();
+    await linha('e2e4 c7c5');
+    expect(await atualizadoEm(), quando); // a data não denuncia a mudança
+    await restaurarRecusado(deNovo);
+  });
+
+  test('promoção sem a peça: ilegal e nada grava (R02c)', () async {
+    // Árvore montada à mão: uma posição com peão branco na 7ª fila.
+    const promo = '4k3/P7/8/8/8/8/8/4K3 w - -';
+    final quando = DateTime(2026, 12, 20, 9);
+    final raiz = await banco
+        .into(banco.posicoes)
+        .insert(
+          PosicoesCompanion.insert(
+            repertorioId: rep,
+            chave: chaveInicial,
+            criadoEm: quando,
+          ),
+        );
+    final destino = await banco
+        .into(banco.posicoes)
+        .insert(
+          PosicoesCompanion.insert(
+            repertorioId: rep,
+            chave: promo,
+            criadoEm: quando,
+          ),
+        );
+    await banco
+        .into(banco.lances)
+        .insert(
+          LancesCompanion.insert(
+            repertorioId: rep,
+            dePosicaoId: raiz,
+            paraPosicaoId: destino,
+            uci: 'e2e4',
+            san: 'e4',
+            ordem: 1,
+            criadoEm: quando,
+          ),
+        );
+    final r = await arvores.gravarLance(rep, promo, 'a7a8');
+    expect((r.tipo, r.lanceId), (TipoDeJogada.ilegal, null));
+    expect(await contar(), (2, 1));
+  });
+
   test('apagar e restaurar em repertório na lixeira: StateError', () async {
     await linha('e2e4 e7e5');
     final e5 = (await arvore()).lances.singleWhere((l) => l.uci == 'e7e5');
@@ -280,10 +374,11 @@ void main() {
       descricao: '',
       cor: CorDoRepertorio.brancas,
     );
+    // Intercaladas: as linhas dos repertórios se misturam nas tabelas.
     await linha('e2e4 e7e5 g1f3 b8c6 f1c4 f8c5');
-    await linha('e2e4 e7e5 g1f3 b8c6 f1c4 g8f6');
     await linha('e2e4 c7c6', id: pretas);
     await linha('d2d4', id: lixeira);
+    await linha('e2e4 e7e5 g1f3 b8c6 f1c4 g8f6');
     await repertorios.moverParaALixeira(lixeira);
 
     final resumos = await arvores.observarResumos().first;

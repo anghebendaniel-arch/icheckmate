@@ -42,6 +42,8 @@ class RamoApagado {
     required this.posicoes,
     required this.lances,
     required this.atualizadoEmAntes,
+    required this.atualizadoEmDoApagar,
+    required this.maiorLanceIdQueFicou,
     required this.quantidadeDePosicoes,
   });
 
@@ -51,6 +53,14 @@ class RamoApagado {
 
   /// atualizado_em do repertório antes de apagar: o desfazer o devolve.
   final DateTime atualizadoEmAntes;
+
+  /// atualizado_em que o apagar gravou (como o banco o guarda, em segundos)
+  /// e o maior id de lance do repertório que ficou (0 se nenhum): o desfazer
+  /// só vale se os dois continuam iguais, isto é, se nada mudou depois
+  /// (R02c). O id pega o lance gravado no mesmo segundo do apagar, porque o
+  /// autoIncrement nunca reusa id.
+  final DateTime atualizadoEmDoApagar;
+  final int maiorLanceIdQueFicou;
 
   /// Posições que saíram, sem contar a inicial (PlanoDeApagar).
   final int quantidadeDePosicoes;
@@ -106,7 +116,12 @@ class RepositorioDaArvore {
       onListen: () {
         mudancas = _banco
             .tableUpdates(TableUpdateQuery.onAllTables(tabelas))
-            .listen((_) => reler(), onError: saida.addError);
+            .listen(
+              (_) => reler(),
+              onError: (Object erro, StackTrace pilha) {
+                if (!saida.isClosed) saida.addError(erro, pilha);
+              },
+            );
         reler();
       },
       onCancel: () {
@@ -150,13 +165,21 @@ class RepositorioDaArvore {
     final repertorios = await (_banco.select(
       _banco.repertorios,
     )..where((t) => t.apagadoEm.isNull())).get();
-    final posicoes = await _banco.select(_banco.posicoes).get();
-    final lances = await _banco.select(_banco.lances).get();
+    // Agrupadas numa passada só: filtrar por repertório num laço percorria
+    // todas as linhas uma vez por repertório.
+    final posicoes = <int, List<LinhaDePosicao>>{};
+    for (final p in await _banco.select(_banco.posicoes).get()) {
+      (posicoes[p.repertorioId] ??= []).add(p);
+    }
+    final lances = <int, List<LinhaDeLance>>{};
+    for (final l in await _banco.select(_banco.lances).get()) {
+      (lances[l.repertorioId] ??= []).add(l);
+    }
     final resumos = <int, ResumoDaArvore>{};
     for (final r in repertorios) {
       final arvore = _arvoreDe((
-        posicoes.where((p) => p.repertorioId == r.id).toList(),
-        lances.where((l) => l.repertorioId == r.id).toList(),
+        posicoes[r.id] ?? const [],
+        lances[r.id] ?? const [],
       ));
       final capa = arvore.capa(r.capaFen);
       resumos[r.id] = ResumoDaArvore(
@@ -274,6 +297,9 @@ class RepositorioDaArvore {
     )..where((t) => t.id.isIn(plano.posicaoIds))).go();
     await _mudarAtualizadoEm(repertorio.id, _agora());
     return RamoApagado(
+      atualizadoEmDoApagar: (await _repertorioAtivo(repertorio.id))
+          .atualizadoEm,
+      maiorLanceIdQueFicou: await _maiorLanceId(repertorio.id),
       repertorioId: repertorio.id,
       posicoes: posicoes.toList()..sort((a, b) => a.id.compareTo(b.id)),
       lances: lances.toList()..sort((a, b) => a.id.compareTo(b.id)),
@@ -282,11 +308,31 @@ class RepositorioDaArvore {
     );
   });
 
+  Future<int> _maiorLanceId(int repertorioId) async {
+    final maior = _banco.lances.id.max();
+    final linha =
+        await (_banco.selectOnly(_banco.lances)
+              ..addColumns([maior])
+              ..where(_banco.lances.repertorioId.equals(repertorioId)))
+            .getSingle();
+    return linha.read(maior) ?? 0;
+  }
+
   /// Põe de volta exatamente as linhas de [ramo] (mesmos ids, mesma ordem) e
-  /// o atualizado_em de antes. Se não der (ex.: o mesmo lance foi gravado de
-  /// novo), nada muda e o erro chega a quem chamou.
+  /// o atualizado_em de antes. Só vale se o repertório não mudou depois do
+  /// apagar (outro lance gravado ou outro ramo apagado): se mudou, StateError
+  /// e nada muda (R02c), porque o ramo poderia fechar um círculo que o
+  /// gravarLance barraria. Se não der por outro motivo, nada muda e o erro
+  /// chega a quem chamou.
   Future<void> restaurarRamo(RamoApagado ramo) => _banco.transaction(() async {
-    await _repertorioAtivo(ramo.repertorioId);
+    final repertorio = await _repertorioAtivo(ramo.repertorioId);
+    if (repertorio.atualizadoEm != ramo.atualizadoEmDoApagar ||
+        await _maiorLanceId(ramo.repertorioId) > ramo.maiorLanceIdQueFicou) {
+      throw StateError(
+        'o repertório ${ramo.repertorioId} mudou depois de apagar o ramo: '
+        'o desfazer não vale mais',
+      );
+    }
     for (final p in ramo.posicoes) {
       await _banco.into(_banco.posicoes).insert(p, mode: InsertMode.insert);
     }

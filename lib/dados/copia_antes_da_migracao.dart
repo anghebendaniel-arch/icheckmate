@@ -6,8 +6,8 @@ import 'dart:io';
 
 import 'package:sqlite3/sqlite3.dart';
 
-/// Nome da cópia, na mesma pasta do banco. A anterior só some quando a nova
-/// está pronta.
+/// Nome da cópia, na mesma pasta do banco. A anterior só é trocada pela
+/// nova pronta, de uma vez (renomear por cima).
 const nomeDaCopiaAntesDaMigracao = 'icheckmate-antes-da-migracao.sqlite';
 
 /// O que [copiarAntesDeMigrar] fez.
@@ -44,7 +44,9 @@ final class CopiaFalhou extends ResultadoDaCopia {
 ///
 /// O banco é aberto para escrita, sem criar (para o SQLite poder desfazer um
 /// diário pendente), e só lido: `VACUUM INTO` grava a cópia num `.tmp` sem
-/// mexer no original. Depois, a cópia anterior sai e o `.tmp` vira a nova.
+/// mexer no original. Depois, o `.tmp` é renomeado por cima da cópia
+/// anterior: no Android e no Linux o rename troca de forma atômica, então,
+/// se falhar, a anterior continua (R02c).
 ResultadoDaCopia copiarAntesDeMigrar(String caminho, int versaoDoApp) {
   try {
     if (!File(caminho).existsSync()) return const NadaACopiar();
@@ -66,8 +68,6 @@ ResultadoDaCopia copiarAntesDeMigrar(String caminho, int versaoDoApp) {
     } finally {
       banco.close();
     }
-    final anterior = File(destino);
-    if (anterior.existsSync()) anterior.deleteSync();
     File('$destino.tmp').renameSync(destino);
     return Copiou(destino, versao);
   } catch (erro, pilha) {

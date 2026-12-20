@@ -303,6 +303,19 @@ void main() {
         (TipoDeJogada.novo, 'a7a8q', 'a8=Q+'),
       );
     });
+
+    test('promoção sem a peça: ilegal; com a peça: novo (R02c)', () {
+      const antes = '8/P7/8/8/8/8/7k/K7 w - -';
+      expect(
+        m.arvore.oQueAconteceAoJogar(antes, uci('a7a8')).tipo,
+        TipoDeJogada.ilegal,
+      );
+      final jogada = m.arvore.oQueAconteceAoJogar(antes, uci('a7a8q'));
+      expect(
+        (jogada.tipo, jogada.uci, jogada.san),
+        (TipoDeJogada.novo, 'a7a8q', 'a8=Q'),
+      );
+    });
   });
 
   group('plano de apagar', () {

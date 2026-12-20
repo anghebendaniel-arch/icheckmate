@@ -92,20 +92,35 @@ class BancoDoApp extends _$BancoDoApp {
   int get schemaVersion => versaoDoEsquema;
 
   /// Banco novo: cria tudo. Banco antigo: um passo por versão (banco.steps.dart,
-  /// gerado pelo make-migrations). Antes de migrar, o app já copiou o arquivo
-  /// (copiarBancoAntesDeAbrir). Toda abertura liga as chaves estrangeiras: sem
-  /// isso, o SQLite ignora o cascade da árvore.
+  /// gerado pelo make-migrations), numa transação só que termina gravando a
+  /// versão de destino (R02c): o drift 2.36 roda o onUpgrade fora de
+  /// transação e só grava a versão depois, então o app morto no meio deixava
+  /// o passo feito e a versão antiga. Antes de migrar, o app já copiou o
+  /// arquivo (copiarBancoAntesDeAbrir). Toda abertura liga as chaves
+  /// estrangeiras, fora da transação (dentro dela o SQLite ignora o PRAGMA):
+  /// sem isso, o SQLite ignora o cascade da árvore.
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: stepByStep(
-      from1To2: (m, schema) async {
-        await m.createTable(schema.posicoes);
-        await m.createTable(schema.lances);
-        await m.createIndex(schema.lancesParaPosicao);
-      },
-    ),
+    onUpgrade: (m, de, para) => transaction(() async {
+      await stepByStep(from1To2: _passoDe1Para2)(m, de, para);
+      await customStatement('PRAGMA user_version = $para');
+    }),
     beforeOpen: (detalhes) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  /// Cria a árvore. Tolera um banco que já tenha as tabelas e o índice com a
+  /// versão 1 (migração interrompida antes da R02c): o createTable do drift
+  /// usa IF NOT EXISTS, e o índice só é criado se ainda não existe.
+  Future<void> _passoDe1Para2(Migrator m, Schema2 schema) async {
+    await m.createTable(schema.posicoes);
+    await m.createTable(schema.lances);
+    final indice = schema.lancesParaPosicao;
+    final existe = await customSelect(
+      "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?",
+      variables: [Variable.withString(indice.entityName)],
+    ).getSingleOrNull();
+    if (existe == null) await m.createIndex(indice);
+  }
 }

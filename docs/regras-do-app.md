@@ -42,6 +42,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Caminho mais curto até uma posição: o de menos lances; no empate, o de menor ordem de gravação, lance a lance a partir da inicial (R02a).
 - "Também se chega aqui por …": só quando chegam 2 ou mais lances à posição; é o caminho mais curto que termina por outro lance (R02a).
 - Capa: a posição escolhida, se ainda está na árvore; se não, a automática: da inicial, seguir enquanto há um lance só; sem lances, a inicial. O mini tabuleiro marca o último lance do caminho mais curto até ela (R02a).
+- O desfazer de um ramo apagado só vale se o repertório não mudou depois (outro lance gravado ou outro ramo apagado); se mudou, nada volta (R02c).
 - Apagar um lance tira também o que deixar de se alcançar sem ele; posição que ainda se alcança por outro caminho fica, com o que vem depois. A quantidade de posições não conta a inicial e conta o destino do lance quando ele sai (R02a).
 - Desfazer o apagar põe de volta as mesmas linhas e o atualizado_em de antes; se o mesmo lance foi gravado de novo, nada muda e o erro chega a quem pediu (R02a).
 - Gravar lance, apagar ramo e desfazer só em repertório ativo: na lixeira ou inexistente, erro e nada muda (R02a).

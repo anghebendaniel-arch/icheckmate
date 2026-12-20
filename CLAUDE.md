@@ -25,7 +25,7 @@ Regras de toda sessão neste repositório. Teto: 120 linhas. Para entrar regra n
 O banco do aparelho vai ter dados reais (os repertórios do Daniel); nenhuma mudança pode apagá-los.
 Para mudar tabelas: aumente a versão do esquema, escreva o passo novo da migração, gere os arquivos da ferramenta de banco, salve o esquema novo e acrescente um teste de migração com dados da versão anterior. Os arquivos gerados vão para o repositório.
 - Esquema em `lib/dados/banco.dart` (drift, sem Flutter; `schemaVersion`); `build.yaml` na raiz diz onde ficam esquemas e testes. Coluna de enum (`textEnum`): valor novo só no fim.
-- Comandos, nessa ordem: `dart run build_runner build` e `dart run drift_dev make-migrations`. Saem `lib/dados/banco.g.dart`, `banco.steps.dart` (passos da migração, a partir da versão 2), `drift_schemas/banco/drift_schema_vN.json` e `test/drift/banco/` (auxiliares em `generated/`).
+- Comandos, nessa ordem: `dart run build_runner build` e `dart run drift_dev make-migrations`. Saem `lib/dados/banco.g.dart`, `banco.steps.dart` (passos da migração, a partir da versão 2), `drift_schemas/banco/drift_schema_vN.json` e `test/drift/banco/` (auxiliares em `generated/`). Todo passo de migração roda dentro da transação do `onUpgrade`, que termina gravando a versão.
 - Antes de migrar, o app copia o banco para `icheckmate-antes-da-migracao.sqlite` (lib/dados/copia_antes_da_migracao.dart); não tire essa cópia.
 - Teste de migração com dados da versão anterior: em `test/drift/banco/` (o `make-migrations` cria o arquivo na 1ª migração), numa parte da suíte. `test/drift/banco/esquema_test.dart` confere que o código bate com o último esquema salvo.
 

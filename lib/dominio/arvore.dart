@@ -316,7 +316,9 @@ class ArvoreDoRepertorio {
     } on PositionSetupException {
       return const Jogada.ilegal();
     }
-    if (lance is! NormalMove || !origem.isLegal(lance)) {
+    if (lance is! NormalMove ||
+        !origem.isLegal(lance) ||
+        _promoveSemPeca(origem, lance)) {
       return const Jogada.ilegal();
     }
     final noTabuleiro = origem.normalizeMove(lance); // roque: rei na torre
@@ -386,4 +388,12 @@ class ArvoreDoRepertorio {
       quantidadeDePosicoes: saem.length - (saem.contains(r.id) ? 1 : 0),
     );
   }
+
+  /// Peão que chega à última fila sem a peça da promoção (a7a8): o isLegal do
+  /// dartchess 0.15 só confere a peça quando ela vem, e o lance gravaria um
+  /// nó com peão na última fila (R02c).
+  static bool _promoveSemPeca(Position origem, NormalMove lance) =>
+      lance.promotion == null &&
+      origem.board.roleAt(lance.from) == Role.pawn &&
+      (lance.to.rank == Rank.first || lance.to.rank == Rank.eighth);
 }
