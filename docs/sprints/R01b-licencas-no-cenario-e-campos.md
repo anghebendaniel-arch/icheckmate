@@ -15,7 +15,7 @@ Não muda.
 
 ## Casos de teste
 Nenhum novo; vale o CT-012.
-No emulador: 05 com os campos com contorno; 11 com a lista de pacotes (chessground, dartchess, drift, multistockfish e a base do Lichess).
+No emulador: 05 com os campos com contorno; 11 com o topo da tela de licenças; quem confirma chessground, dartchess, drift e multistockfish é a rolagem do cenário.
 
 ## O que os testes não cobrem
 O cenário novo só roda no Actions; aqui não foi executado (sem emulador). Se o NOTICES.Z não existir no build de depuração, o resultado só aparece lá.

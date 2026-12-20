@@ -10,3 +10,4 @@ Um arquivo por funcionalidade entregue, com o que foi feito, as decisões, o que
 | 19/12/2026 | TEC-02c | [Captura em todos os cenários](TEC-02c-captura-em-todos-os-cenarios.md): a conversão da superfície é refeita a cada cenário que captura. |
 | 19/12/2026 | R01+POL-01 | [Meus treinos, banco e licenças](R01-meus-treinos-e-licencas.md): Meus treinos com repertórios (criar, editar, pesquisar, filtrar, lixeira com desfazer), barra de baixo, banco drift versão 1, Configurações com Licenças e Versão. |
 | 19/12/2026 | R01b | [Licenças no cenário e campos](R01b-licencas-no-cenario-e-campos.md): cenário do emulador registra as licenças dos pacotes (NOTICES.Z) e confere a lista; campos do diálogo de repertório com contorno. |
+| 20/12/2026 | R01c | [Correções da revisão](R01c-correcoes-da-revisao.md): limites contados com emojis, backup do Android declarado, lixeira só do ativo, diálogo travado ao gravar. |

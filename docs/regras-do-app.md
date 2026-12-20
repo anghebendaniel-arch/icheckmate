@@ -16,7 +16,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Sem repertórios fora da lixeira: tabuleiro inicial pequeno e apagado, "Nenhum repertório ainda" e o convite para tocar em "Criar"; sem pesquisa nem filtro (R01).
 - "Criar" abre "Novo repertório": Nome (até 60, uma linha), Descrição (opcional, até 200, aceita quebra de linha) e Brancas | Pretas, que começa em Brancas (R01).
 - Nome e descrição perdem os espaços das pontas; nome vazio ou só com espaços desliga "Criar" e "Salvar"; nome repetido é permitido; descrição vazia vira '' (R01).
-- "Criar" e "Salvar" desligam enquanto gravam (toque duplo não grava duas vezes). "Cancelar", tocar fora ou o "voltar" não gravam (R01).
+- "Criar" e "Salvar" desligam enquanto gravam (toque duplo não grava duas vezes). "Cancelar", tocar fora ou o "voltar" não gravam; durante a gravação ficam desligados e o diálogo não fecha (R01, R01c).
 - Gravação que falha: aviso "Não foi possível salvar. Tente de novo.", o erro vai ao capturador do app e o diálogo fica aberto com o texto digitado (R01).
 - O banco não abre: a lista mostra "Não foi possível abrir os repertórios." e o erro vai ao capturador do app (R01).
 - Cartão: mini tabuleiro na posição inicial do lado da cor (pretas embaixo nos de pretas), nome, descrição (até 2 linhas; some se vazia) e "● <cor> · nenhum lance ainda" (R01).
@@ -26,6 +26,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - "⋮" → "Editar nome e descrição": mesmo diálogo, "Editar repertório" e "Salvar", sem a cor (a cor não muda depois de criado); muda o atualizado_em, não o criado_em (R01).
 - "⋮" → "Mover para a lixeira", sem confirmação: o cartão some e o aviso "“<nome>” foi para a lixeira" fica 5 s com DESFAZER, que devolve o cartão como estava. O 2º aviso troca o 1º, e o 1º fica na lixeira. Nada é apagado de vez (R01).
 - Repertório na lixeira não aparece em Meus treinos nem na pesquisa; a lixeira não muda o atualizado_em (R01).
+- Os repertórios entram no backup automático do Android (conta Google da pessoa) e voltam ao reinstalar ou trocar de celular (R01c).
 - Os repertórios ficam no banco do aparelho: fechar e abrir o app, ou instalar o APK de teste por cima, não apaga nada (R01).
 
 ## Configurações

@@ -56,16 +56,27 @@ class RepositorioDeRepertorios {
   }
 
   /// Põe na lixeira, sem mudar o atualizado_em.
-  Future<void> moverParaALixeira(int id) =>
-      _atualizar(id, RepertoriosCompanion(apagadoEm: Value(_agora())));
+  /// Só move o que está ativo: na lixeira, dá erro e o apagado_em fica.
+  Future<void> moverParaALixeira(int id) => _atualizar(
+    id,
+    RepertoriosCompanion(apagadoEm: Value(_agora())),
+    soAtivo: true,
+  );
 
   /// Tira da lixeira: o repertório volta como estava.
   Future<void> desfazerLixeira(int id) =>
       _atualizar(id, const RepertoriosCompanion(apagadoEm: Value(null)));
 
-  Future<void> _atualizar(int id, RepertoriosCompanion mudanca) async {
+  Future<void> _atualizar(
+    int id,
+    RepertoriosCompanion mudanca, {
+    bool soAtivo = false,
+  }) async {
     final consulta = _banco.update(_banco.repertorios)
-      ..where((t) => t.id.equals(id));
+      ..where(
+        (t) =>
+            soAtivo ? t.id.equals(id) & t.apagadoEm.isNull() : t.id.equals(id),
+      );
     final mudados = await consulta.write(mudanca);
     if (mudados != 1) {
       throw StateError('repertório $id não encontrado');

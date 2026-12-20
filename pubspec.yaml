@@ -28,6 +28,8 @@ dependencies:
   drift_flutter: ^0.3.1
   # Versão e build do app instalado, em Configurações (BSD-3).
   package_info_plus: ^10.2.2
+  # Contar caracteres como a pessoa vê (emoji = 1), nos limites (BSD-3).
+  characters: ^1.4.1
 
 dev_dependencies:
   flutter_test:

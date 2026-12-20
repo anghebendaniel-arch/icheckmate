@@ -161,4 +161,19 @@ void main() {
       );
     });
   });
+
+  group('limites contados como a pessoa vê', () {
+    test('nome de 60 emojis vale e de 61 não', () {
+      expect(nomeValido('🐴' * 60), isTrue);
+      expect(nomeValido('🐴' * 61), isFalse);
+    });
+    test('descrição de 200 emojis vale e de 201 não', () {
+      expect(descricaoValida('🐴' * 200), isTrue);
+      expect(descricaoValida('🐴' * 201), isFalse);
+    });
+    test('emoji composto conta 1', () {
+      expect(nomeValido('👨‍👩‍👧' * 60), isTrue);
+      expect(nomeValido('👨‍👩‍👧' * 61), isFalse);
+    });
+  });
 }

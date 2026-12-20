@@ -1,6 +1,8 @@
 // Regras dos repertórios (R01): limites, espaços, nome válido, pesquisa sem
 // diferença de maiúscula e acento, filtro por cor e ordem da lista.
 
+import 'package:characters/characters.dart';
+
 /// Cor do repertório. Gravada no banco pelo nome (`brancas`, `pretas`):
 /// valor novo só no fim, e nunca renomear.
 enum CorDoRepertorio { brancas, pretas }
@@ -8,7 +10,7 @@ enum CorDoRepertorio { brancas, pretas }
 /// Filtro de cor de Meus treinos.
 enum FiltroDeCor { todos, brancas, pretas }
 
-/// Nome: até 60 caracteres, uma linha.
+/// Nome: até 60 caracteres como a pessoa vê (emoji = 1), uma linha.
 const limiteDoNome = 60;
 
 /// Descrição: até 200 caracteres, aceita quebra de linha.
@@ -48,12 +50,12 @@ String limparDescricao(String descricao) => descricao.trim();
 /// caracteres.
 bool nomeValido(String nome) {
   final limpo = limparNome(nome);
-  return limpo.isNotEmpty && limpo.length <= limiteDoNome;
+  return limpo.isNotEmpty && limpo.characters.length <= limiteDoNome;
 }
 
 /// A descrição pode ser gravada: depois de limpa, até [limiteDaDescricao].
 bool descricaoValida(String descricao) =>
-    limparDescricao(descricao).length <= limiteDaDescricao;
+    limparDescricao(descricao).characters.length <= limiteDaDescricao;
 
 const _comAcento = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
 const _semAcento = 'aaaaaeeeeiiiiooooouuuucn';

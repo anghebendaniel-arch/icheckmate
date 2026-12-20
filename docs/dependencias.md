@@ -15,6 +15,7 @@ Toda dependência de `dependencies` e de `dev_dependencies` do `pubspec.yaml` te
 | drift | 2.36.0 | MIT | sim | banco do aparelho: tabelas, consultas e Stream (R01) |
 | drift_flutter | 0.3.1 | MIT | sim | abre o arquivo do banco na pasta do app (`driftDatabase`, R01) |
 | package_info_plus | 10.2.2 | BSD-3 | sim | versão e build do app instalado, em Configurações (POL-01) |
+| characters | 1.4.1 | BSD-3 | sim | contar caracteres como a pessoa vê, nos limites do nome e da descrição (R01c) |
 | flutter_test | SDK 3.50.3 | BSD-3 | não | testes de domínio e de tela |
 | flutter_lints | 6.0.0 | BSD-3 | não | regras do `flutter analyze` (`analysis_options.yaml`) |
 | integration_test | SDK 3.50.3 | BSD-3 | não | cenários do emulador (`integration_test/`) |

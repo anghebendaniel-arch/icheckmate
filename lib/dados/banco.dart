@@ -12,7 +12,7 @@ part 'banco.g.dart';
 @DataClassName('LinhaDeRepertorio')
 class Repertorios extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get nome => text().withLength(min: 1, max: limiteDoNome)();
+  TextColumn get nome => text().withLength(min: 1)();
   TextColumn get descricao => text().withDefault(const Constant(''))();
 
   /// Gravada pelo nome do enum: valor novo só no fim.
