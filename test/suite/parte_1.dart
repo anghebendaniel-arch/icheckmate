@@ -5,6 +5,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../app/servicos_reais_test.dart' as app_servicos_reais;
+import '../dados/copia_antes_da_migracao_test.dart'
+    as dados_copia_antes_da_migracao;
+import '../dados/repositorio_da_arvore_test.dart'
+    as dados_repositorio_da_arvore;
 import '../dados/repositorio_de_repertorios_test.dart'
     as dados_repositorio_de_repertorios;
 import '../dominio/aberturas_test.dart' as dominio_aberturas;
@@ -18,6 +22,14 @@ import '../telas/meus_treinos_casos_test.dart' as telas_meus_treinos_casos;
 
 void main() {
   group('app/servicos_reais_test.dart', app_servicos_reais.main);
+  group(
+    'dados/copia_antes_da_migracao_test.dart',
+    dados_copia_antes_da_migracao.main,
+  );
+  group(
+    'dados/repositorio_da_arvore_test.dart',
+    dados_repositorio_da_arvore.main,
+  );
   group(
     'dados/repositorio_de_repertorios_test.dart',
     dados_repositorio_de_repertorios.main,

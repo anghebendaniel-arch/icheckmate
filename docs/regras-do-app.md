@@ -22,12 +22,32 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Cartão: mini tabuleiro na posição inicial do lado da cor (pretas embaixo nos de pretas), nome, descrição (até 2 linhas; some se vazia) e "● <cor> · nenhum lance ainda" (R01).
 - Ordem alfabética sem diferença de maiúscula e acento; nomes iguais, o mais antigo primeiro (depois, o menor id) (R01).
 - Pesquisa filtra enquanto digita, no nome e na descrição, em qualquer parte, sem diferença de maiúscula e acento, sem contar os espaços das pontas; vale junto com o filtro Todos | Brancas | Pretas. Nada achado: "Nenhum repertório encontrado." Pesquisa e filtro não são guardados (R01).
-- Tocar num cartão mostra "O estudo do repertório chega na próxima versão." (provisório até a R02) (R01).
+- Tocar num cartão mostra "O estudo do repertório chega na próxima versão." (provisório até a R02b) (R01).
 - "⋮" → "Editar nome e descrição": mesmo diálogo, "Editar repertório" e "Salvar", sem a cor (a cor não muda depois de criado); muda o atualizado_em, não o criado_em (R01).
 - "⋮" → "Mover para a lixeira", sem confirmação: o cartão some e o aviso "“<nome>” foi para a lixeira" fica 5 s com DESFAZER, que devolve o cartão como estava. O 2º aviso troca o 1º, e o 1º fica na lixeira. Nada é apagado de vez (R01).
 - Repertório na lixeira não aparece em Meus treinos nem na pesquisa; a lixeira não muda o atualizado_em (R01).
 - Os repertórios entram no backup automático do Android (conta Google da pessoa) e voltam ao reinstalar ou trocar de celular (R01c).
 - Os repertórios ficam no banco do aparelho: fechar e abrir o app, ou instalar o APK de teste por cima, não apaga nada (R01).
+
+## Árvore do repertório (R02a; tela na R02b)
+- A árvore guarda posições e lances por repertório; uma posição por repertório, por qualquer caminho: transposição é um nó só (R02a).
+- A chave da posição são os 4 primeiros campos do FEN (`chaveDaPosicao`, a mesma da base do Lichess); a casa de en passant só entra quando a captura é legal (R02a).
+- Repertório sem lances não tem posição; a inicial (raiz) nasce com o 1º lance e sai quando fica sem lances (R02a).
+- Lances de uma posição ficam na ordem de gravação (começa em 1, a próxima é a maior + 1; buracos depois de apagar são normais); a ordem não aparece na tela: serve ao ▶ e ao PGN (R02a).
+- Repertório de pretas grava os lances das brancas também; não há trava por cor (R02a).
+- Roque gravado sempre com o rei na casa final (e1g1), venha como vier (e1h1 também vale); promoção com a peça (e7e8q, e8=Q) (R02a).
+- Jogar um lance: já guardado só navega; novo grava na hora (destino novo ou transposição); ilegal não grava (R02a).
+- Lance que repete uma posição anterior (o destino já está na árvore e dele se chega à posição de origem, direto ou por outro caminho) não entra; a R02b mostra "Esse lance repete uma posição anterior e não entra no repertório." (R02a).
+- "N posições" do cartão: todas as posições menos a inicial (0 sem lances); "posições depois": as alcançáveis a partir da posição, transposição contada uma vez (R02a).
+- Caminho mais curto até uma posição: o de menos lances; no empate, o de menor ordem de gravação, lance a lance a partir da inicial (R02a).
+- "Também se chega aqui por …": só quando chegam 2 ou mais lances à posição; é o caminho mais curto que termina por outro lance (R02a).
+- Capa: a posição escolhida, se ainda está na árvore; se não, a automática: da inicial, seguir enquanto há um lance só; sem lances, a inicial. O mini tabuleiro marca o último lance do caminho mais curto até ela (R02a).
+- Apagar um lance tira também o que deixar de se alcançar sem ele; posição que ainda se alcança por outro caminho fica, com o que vem depois. A quantidade de posições não conta a inicial e conta o destino do lance quando ele sai (R02a).
+- Desfazer o apagar põe de volta as mesmas linhas e o atualizado_em de antes; se o mesmo lance foi gravado de novo, nada muda e o erro chega a quem pediu (R02a).
+- Gravar lance, apagar ramo e desfazer só em repertório ativo: na lixeira ou inexistente, erro e nada muda (R02a).
+- Gravar ou apagar muda o atualizado_em do repertório; escolher a capa não muda (R02a).
+- Lixeira não apaga a árvore e restaurar devolve tudo; apagar o repertório de vez apaga a árvore junto (R02a).
+- Antes de abrir um banco de versão anterior, o app copia o arquivo para `icheckmate-antes-da-migracao.sqlite` na mesma pasta (a anterior só sai com a nova pronta); se a cópia falhar, o erro vai ao capturador e o app abre assim mesmo. Restaurar a cópia: sem tela, só manual (R02a).
 
 ## Configurações
 - Seção "Sobre" com "Licenças" e "Versão" (POL-01).

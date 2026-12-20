@@ -4,7 +4,7 @@
 //
 import 'package:drift/drift.dart';
 
-class Repertorios extends Table with TableInfo {
+class Repertorios extends Table with TableInfo<Repertorios, RepertoriosData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -94,8 +94,42 @@ class Repertorios extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  RepertoriosData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RepertoriosData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      nome: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nome'],
+      )!,
+      descricao: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}descricao'],
+      )!,
+      cor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cor'],
+      )!,
+      capaFen: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}capa_fen'],
+      ),
+      criadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}criado_em'],
+      )!,
+      atualizadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}atualizado_em'],
+      )!,
+      apagadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}apagado_em'],
+      ),
+    );
   }
 
   @override
@@ -105,6 +139,287 @@ class Repertorios extends Table with TableInfo {
 
   @override
   bool get dontWriteConstraints => true;
+}
+
+class RepertoriosData extends DataClass implements Insertable<RepertoriosData> {
+  final int id;
+  final String nome;
+  final String descricao;
+  final String cor;
+  final String? capaFen;
+  final int criadoEm;
+  final int atualizadoEm;
+  final int? apagadoEm;
+  const RepertoriosData({
+    required this.id,
+    required this.nome,
+    required this.descricao,
+    required this.cor,
+    this.capaFen,
+    required this.criadoEm,
+    required this.atualizadoEm,
+    this.apagadoEm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['nome'] = Variable<String>(nome);
+    map['descricao'] = Variable<String>(descricao);
+    map['cor'] = Variable<String>(cor);
+    if (!nullToAbsent || capaFen != null) {
+      map['capa_fen'] = Variable<String>(capaFen);
+    }
+    map['criado_em'] = Variable<int>(criadoEm);
+    map['atualizado_em'] = Variable<int>(atualizadoEm);
+    if (!nullToAbsent || apagadoEm != null) {
+      map['apagado_em'] = Variable<int>(apagadoEm);
+    }
+    return map;
+  }
+
+  RepertoriosCompanion toCompanion(bool nullToAbsent) {
+    return RepertoriosCompanion(
+      id: Value(id),
+      nome: Value(nome),
+      descricao: Value(descricao),
+      cor: Value(cor),
+      capaFen: capaFen == null && nullToAbsent
+          ? const Value.absent()
+          : Value(capaFen),
+      criadoEm: Value(criadoEm),
+      atualizadoEm: Value(atualizadoEm),
+      apagadoEm: apagadoEm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(apagadoEm),
+    );
+  }
+
+  factory RepertoriosData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RepertoriosData(
+      id: serializer.fromJson<int>(json['id']),
+      nome: serializer.fromJson<String>(json['nome']),
+      descricao: serializer.fromJson<String>(json['descricao']),
+      cor: serializer.fromJson<String>(json['cor']),
+      capaFen: serializer.fromJson<String?>(json['capaFen']),
+      criadoEm: serializer.fromJson<int>(json['criadoEm']),
+      atualizadoEm: serializer.fromJson<int>(json['atualizadoEm']),
+      apagadoEm: serializer.fromJson<int?>(json['apagadoEm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'nome': serializer.toJson<String>(nome),
+      'descricao': serializer.toJson<String>(descricao),
+      'cor': serializer.toJson<String>(cor),
+      'capaFen': serializer.toJson<String?>(capaFen),
+      'criadoEm': serializer.toJson<int>(criadoEm),
+      'atualizadoEm': serializer.toJson<int>(atualizadoEm),
+      'apagadoEm': serializer.toJson<int?>(apagadoEm),
+    };
+  }
+
+  RepertoriosData copyWith({
+    int? id,
+    String? nome,
+    String? descricao,
+    String? cor,
+    Value<String?> capaFen = const Value.absent(),
+    int? criadoEm,
+    int? atualizadoEm,
+    Value<int?> apagadoEm = const Value.absent(),
+  }) => RepertoriosData(
+    id: id ?? this.id,
+    nome: nome ?? this.nome,
+    descricao: descricao ?? this.descricao,
+    cor: cor ?? this.cor,
+    capaFen: capaFen.present ? capaFen.value : this.capaFen,
+    criadoEm: criadoEm ?? this.criadoEm,
+    atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+    apagadoEm: apagadoEm.present ? apagadoEm.value : this.apagadoEm,
+  );
+  RepertoriosData copyWithCompanion(RepertoriosCompanion data) {
+    return RepertoriosData(
+      id: data.id.present ? data.id.value : this.id,
+      nome: data.nome.present ? data.nome.value : this.nome,
+      descricao: data.descricao.present ? data.descricao.value : this.descricao,
+      cor: data.cor.present ? data.cor.value : this.cor,
+      capaFen: data.capaFen.present ? data.capaFen.value : this.capaFen,
+      criadoEm: data.criadoEm.present ? data.criadoEm.value : this.criadoEm,
+      atualizadoEm: data.atualizadoEm.present
+          ? data.atualizadoEm.value
+          : this.atualizadoEm,
+      apagadoEm: data.apagadoEm.present ? data.apagadoEm.value : this.apagadoEm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RepertoriosData(')
+          ..write('id: $id, ')
+          ..write('nome: $nome, ')
+          ..write('descricao: $descricao, ')
+          ..write('cor: $cor, ')
+          ..write('capaFen: $capaFen, ')
+          ..write('criadoEm: $criadoEm, ')
+          ..write('atualizadoEm: $atualizadoEm, ')
+          ..write('apagadoEm: $apagadoEm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    nome,
+    descricao,
+    cor,
+    capaFen,
+    criadoEm,
+    atualizadoEm,
+    apagadoEm,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RepertoriosData &&
+          other.id == this.id &&
+          other.nome == this.nome &&
+          other.descricao == this.descricao &&
+          other.cor == this.cor &&
+          other.capaFen == this.capaFen &&
+          other.criadoEm == this.criadoEm &&
+          other.atualizadoEm == this.atualizadoEm &&
+          other.apagadoEm == this.apagadoEm);
+}
+
+class RepertoriosCompanion extends UpdateCompanion<RepertoriosData> {
+  final Value<int> id;
+  final Value<String> nome;
+  final Value<String> descricao;
+  final Value<String> cor;
+  final Value<String?> capaFen;
+  final Value<int> criadoEm;
+  final Value<int> atualizadoEm;
+  final Value<int?> apagadoEm;
+  const RepertoriosCompanion({
+    this.id = const Value.absent(),
+    this.nome = const Value.absent(),
+    this.descricao = const Value.absent(),
+    this.cor = const Value.absent(),
+    this.capaFen = const Value.absent(),
+    this.criadoEm = const Value.absent(),
+    this.atualizadoEm = const Value.absent(),
+    this.apagadoEm = const Value.absent(),
+  });
+  RepertoriosCompanion.insert({
+    this.id = const Value.absent(),
+    required String nome,
+    this.descricao = const Value.absent(),
+    required String cor,
+    this.capaFen = const Value.absent(),
+    required int criadoEm,
+    required int atualizadoEm,
+    this.apagadoEm = const Value.absent(),
+  }) : nome = Value(nome),
+       cor = Value(cor),
+       criadoEm = Value(criadoEm),
+       atualizadoEm = Value(atualizadoEm);
+  static Insertable<RepertoriosData> custom({
+    Expression<int>? id,
+    Expression<String>? nome,
+    Expression<String>? descricao,
+    Expression<String>? cor,
+    Expression<String>? capaFen,
+    Expression<int>? criadoEm,
+    Expression<int>? atualizadoEm,
+    Expression<int>? apagadoEm,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (nome != null) 'nome': nome,
+      if (descricao != null) 'descricao': descricao,
+      if (cor != null) 'cor': cor,
+      if (capaFen != null) 'capa_fen': capaFen,
+      if (criadoEm != null) 'criado_em': criadoEm,
+      if (atualizadoEm != null) 'atualizado_em': atualizadoEm,
+      if (apagadoEm != null) 'apagado_em': apagadoEm,
+    });
+  }
+
+  RepertoriosCompanion copyWith({
+    Value<int>? id,
+    Value<String>? nome,
+    Value<String>? descricao,
+    Value<String>? cor,
+    Value<String?>? capaFen,
+    Value<int>? criadoEm,
+    Value<int>? atualizadoEm,
+    Value<int?>? apagadoEm,
+  }) {
+    return RepertoriosCompanion(
+      id: id ?? this.id,
+      nome: nome ?? this.nome,
+      descricao: descricao ?? this.descricao,
+      cor: cor ?? this.cor,
+      capaFen: capaFen ?? this.capaFen,
+      criadoEm: criadoEm ?? this.criadoEm,
+      atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+      apagadoEm: apagadoEm ?? this.apagadoEm,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (nome.present) {
+      map['nome'] = Variable<String>(nome.value);
+    }
+    if (descricao.present) {
+      map['descricao'] = Variable<String>(descricao.value);
+    }
+    if (cor.present) {
+      map['cor'] = Variable<String>(cor.value);
+    }
+    if (capaFen.present) {
+      map['capa_fen'] = Variable<String>(capaFen.value);
+    }
+    if (criadoEm.present) {
+      map['criado_em'] = Variable<int>(criadoEm.value);
+    }
+    if (atualizadoEm.present) {
+      map['atualizado_em'] = Variable<int>(atualizadoEm.value);
+    }
+    if (apagadoEm.present) {
+      map['apagado_em'] = Variable<int>(apagadoEm.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RepertoriosCompanion(')
+          ..write('id: $id, ')
+          ..write('nome: $nome, ')
+          ..write('descricao: $descricao, ')
+          ..write('cor: $cor, ')
+          ..write('capaFen: $capaFen, ')
+          ..write('criadoEm: $criadoEm, ')
+          ..write('atualizadoEm: $atualizadoEm, ')
+          ..write('apagadoEm: $apagadoEm')
+          ..write(')'))
+        .toString();
+  }
 }
 
 class DatabaseAtV1 extends GeneratedDatabase {

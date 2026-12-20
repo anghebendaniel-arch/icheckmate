@@ -4,6 +4,7 @@
 import 'package:drift/drift.dart';
 
 import '../dominio/repertorio.dart';
+import 'banco.steps.dart';
 
 part 'banco.g.dart';
 
@@ -18,17 +19,93 @@ class Repertorios extends Table {
   /// Gravada pelo nome do enum: valor novo só no fim.
   TextColumn get cor => textEnum<CorDoRepertorio>()();
 
-  /// Posição da capa do cartão (R02); nula = posição inicial.
+  /// Chave da posição escolhida como capa do cartão (chaveDaPosicao, a
+  /// partir da R02a); nula = capa automática (ArvoreDoRepertorio.capa). O
+  /// nome da coluna ficou da v1.
   TextColumn get capaFen => text().nullable()();
   DateTimeColumn get criadoEm => dateTime()();
   DateTimeColumn get atualizadoEm => dateTime()();
   DateTimeColumn get apagadoEm => dateTime().nullable()();
 }
 
-@DriftDatabase(tables: [Repertorios])
+/// Posições da árvore de um repertório (R02a): uma por repertório e chave,
+/// por qualquer caminho que se chegue a ela (transposição = um nó só).
+@DataClassName('LinhaDePosicao')
+class Posicoes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get repertorioId =>
+      integer().references(Repertorios, #id, onDelete: KeyAction.cascade)();
+
+  /// Os 4 primeiros campos do FEN, sempre por chaveDaPosicao
+  /// (lib/dominio/aberturas.dart), a mesma chave da base do Lichess.
+  TextColumn get chave => text()();
+  DateTimeColumn get criadoEm => dateTime()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {repertorioId, chave},
+  ];
+}
+
+/// Lances da árvore (R02a): de uma posição para outra do mesmo repertório.
+@DataClassName('LinhaDeLance')
+@TableIndex(name: 'lances_para_posicao', columns: {#paraPosicaoId})
+class Lances extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get repertorioId =>
+      integer().references(Repertorios, #id, onDelete: KeyAction.cascade)();
+  @ReferenceName('lancesQueSaem')
+  IntColumn get dePosicaoId =>
+      integer().references(Posicoes, #id, onDelete: KeyAction.cascade)();
+  @ReferenceName('lancesQueChegam')
+  IntColumn get paraPosicaoId =>
+      integer().references(Posicoes, #id, onDelete: KeyAction.cascade)();
+
+  /// Forma padrão: e2e4, e1g1 (roque com o rei na casa final), e7e8q.
+  TextColumn get uci => text()();
+
+  /// Sem número de lance: e4, Nxf6+, O-O, e8=Q.
+  TextColumn get san => text()();
+
+  /// Ordem de gravação entre os lances da mesma posição de origem: começa
+  /// em 1, a próxima é a maior + 1 (buracos depois de apagar são normais).
+  IntColumn get ordem => integer()();
+  DateTimeColumn get criadoEm => dateTime()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {dePosicaoId, uci},
+  ];
+}
+
+@DriftDatabase(tables: [Repertorios, Posicoes, Lances])
 class BancoDoApp extends _$BancoDoApp {
   BancoDoApp(super.e);
 
+  /// Versão do esquema: usada pelo schemaVersion e pela cópia antes de migrar
+  /// (lib/dados/copia_antes_da_migracao.dart), que roda antes de o banco
+  /// abrir. Campo da classe porque o drift_dev só lê o schemaVersion de um
+  /// número ou de um campo constante da classe.
+  static const versaoDoEsquema = 2;
+
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => versaoDoEsquema;
+
+  /// Banco novo: cria tudo. Banco antigo: um passo por versão (banco.steps.dart,
+  /// gerado pelo make-migrations). Antes de migrar, o app já copiou o arquivo
+  /// (copiarBancoAntesDeAbrir). Toda abertura liga as chaves estrangeiras: sem
+  /// isso, o SQLite ignora o cascade da árvore.
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.createTable(schema.posicoes);
+        await m.createTable(schema.lances);
+        await m.createIndex(schema.lancesParaPosicao);
+      },
+    ),
+    beforeOpen: (detalhes) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }

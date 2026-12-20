@@ -232,7 +232,9 @@ class LinhaDeRepertorio extends DataClass
   /// Gravada pelo nome do enum: valor novo só no fim.
   final CorDoRepertorio cor;
 
-  /// Posição da capa do cartão (R02); nula = posição inicial.
+  /// Chave da posição escolhida como capa do cartão (chaveDaPosicao, a
+  /// partir da R02a); nula = capa automática (ArvoreDoRepertorio.capa). O
+  /// nome da coluna ficou da v1.
   final String? capaFen;
   final DateTime criadoEm;
   final DateTime atualizadoEm;
@@ -517,15 +519,900 @@ class RepertoriosCompanion extends UpdateCompanion<LinhaDeRepertorio> {
   }
 }
 
+class $PosicoesTable extends Posicoes
+    with TableInfo<$PosicoesTable, LinhaDePosicao> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PosicoesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _repertorioIdMeta = const VerificationMeta(
+    'repertorioId',
+  );
+  @override
+  late final GeneratedColumn<int> repertorioId = GeneratedColumn<int>(
+    'repertorio_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES repertorios (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _chaveMeta = const VerificationMeta('chave');
+  @override
+  late final GeneratedColumn<String> chave = GeneratedColumn<String>(
+    'chave',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _criadoEmMeta = const VerificationMeta(
+    'criadoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> criadoEm = GeneratedColumn<DateTime>(
+    'criado_em',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, repertorioId, chave, criadoEm];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'posicoes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LinhaDePosicao> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('repertorio_id')) {
+      context.handle(
+        _repertorioIdMeta,
+        repertorioId.isAcceptableOrUnknown(
+          data['repertorio_id']!,
+          _repertorioIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_repertorioIdMeta);
+    }
+    if (data.containsKey('chave')) {
+      context.handle(
+        _chaveMeta,
+        chave.isAcceptableOrUnknown(data['chave']!, _chaveMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chaveMeta);
+    }
+    if (data.containsKey('criado_em')) {
+      context.handle(
+        _criadoEmMeta,
+        criadoEm.isAcceptableOrUnknown(data['criado_em']!, _criadoEmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_criadoEmMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {repertorioId, chave},
+  ];
+  @override
+  LinhaDePosicao map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LinhaDePosicao(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      repertorioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repertorio_id'],
+      )!,
+      chave: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chave'],
+      )!,
+      criadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}criado_em'],
+      )!,
+    );
+  }
+
+  @override
+  $PosicoesTable createAlias(String alias) {
+    return $PosicoesTable(attachedDatabase, alias);
+  }
+}
+
+class LinhaDePosicao extends DataClass implements Insertable<LinhaDePosicao> {
+  final int id;
+  final int repertorioId;
+
+  /// Os 4 primeiros campos do FEN, sempre por chaveDaPosicao
+  /// (lib/dominio/aberturas.dart), a mesma chave da base do Lichess.
+  final String chave;
+  final DateTime criadoEm;
+  const LinhaDePosicao({
+    required this.id,
+    required this.repertorioId,
+    required this.chave,
+    required this.criadoEm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['repertorio_id'] = Variable<int>(repertorioId);
+    map['chave'] = Variable<String>(chave);
+    map['criado_em'] = Variable<DateTime>(criadoEm);
+    return map;
+  }
+
+  PosicoesCompanion toCompanion(bool nullToAbsent) {
+    return PosicoesCompanion(
+      id: Value(id),
+      repertorioId: Value(repertorioId),
+      chave: Value(chave),
+      criadoEm: Value(criadoEm),
+    );
+  }
+
+  factory LinhaDePosicao.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LinhaDePosicao(
+      id: serializer.fromJson<int>(json['id']),
+      repertorioId: serializer.fromJson<int>(json['repertorioId']),
+      chave: serializer.fromJson<String>(json['chave']),
+      criadoEm: serializer.fromJson<DateTime>(json['criadoEm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'repertorioId': serializer.toJson<int>(repertorioId),
+      'chave': serializer.toJson<String>(chave),
+      'criadoEm': serializer.toJson<DateTime>(criadoEm),
+    };
+  }
+
+  LinhaDePosicao copyWith({
+    int? id,
+    int? repertorioId,
+    String? chave,
+    DateTime? criadoEm,
+  }) => LinhaDePosicao(
+    id: id ?? this.id,
+    repertorioId: repertorioId ?? this.repertorioId,
+    chave: chave ?? this.chave,
+    criadoEm: criadoEm ?? this.criadoEm,
+  );
+  LinhaDePosicao copyWithCompanion(PosicoesCompanion data) {
+    return LinhaDePosicao(
+      id: data.id.present ? data.id.value : this.id,
+      repertorioId: data.repertorioId.present
+          ? data.repertorioId.value
+          : this.repertorioId,
+      chave: data.chave.present ? data.chave.value : this.chave,
+      criadoEm: data.criadoEm.present ? data.criadoEm.value : this.criadoEm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LinhaDePosicao(')
+          ..write('id: $id, ')
+          ..write('repertorioId: $repertorioId, ')
+          ..write('chave: $chave, ')
+          ..write('criadoEm: $criadoEm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, repertorioId, chave, criadoEm);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LinhaDePosicao &&
+          other.id == this.id &&
+          other.repertorioId == this.repertorioId &&
+          other.chave == this.chave &&
+          other.criadoEm == this.criadoEm);
+}
+
+class PosicoesCompanion extends UpdateCompanion<LinhaDePosicao> {
+  final Value<int> id;
+  final Value<int> repertorioId;
+  final Value<String> chave;
+  final Value<DateTime> criadoEm;
+  const PosicoesCompanion({
+    this.id = const Value.absent(),
+    this.repertorioId = const Value.absent(),
+    this.chave = const Value.absent(),
+    this.criadoEm = const Value.absent(),
+  });
+  PosicoesCompanion.insert({
+    this.id = const Value.absent(),
+    required int repertorioId,
+    required String chave,
+    required DateTime criadoEm,
+  }) : repertorioId = Value(repertorioId),
+       chave = Value(chave),
+       criadoEm = Value(criadoEm);
+  static Insertable<LinhaDePosicao> custom({
+    Expression<int>? id,
+    Expression<int>? repertorioId,
+    Expression<String>? chave,
+    Expression<DateTime>? criadoEm,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (repertorioId != null) 'repertorio_id': repertorioId,
+      if (chave != null) 'chave': chave,
+      if (criadoEm != null) 'criado_em': criadoEm,
+    });
+  }
+
+  PosicoesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? repertorioId,
+    Value<String>? chave,
+    Value<DateTime>? criadoEm,
+  }) {
+    return PosicoesCompanion(
+      id: id ?? this.id,
+      repertorioId: repertorioId ?? this.repertorioId,
+      chave: chave ?? this.chave,
+      criadoEm: criadoEm ?? this.criadoEm,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (repertorioId.present) {
+      map['repertorio_id'] = Variable<int>(repertorioId.value);
+    }
+    if (chave.present) {
+      map['chave'] = Variable<String>(chave.value);
+    }
+    if (criadoEm.present) {
+      map['criado_em'] = Variable<DateTime>(criadoEm.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PosicoesCompanion(')
+          ..write('id: $id, ')
+          ..write('repertorioId: $repertorioId, ')
+          ..write('chave: $chave, ')
+          ..write('criadoEm: $criadoEm')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LancesTable extends Lances with TableInfo<$LancesTable, LinhaDeLance> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LancesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _repertorioIdMeta = const VerificationMeta(
+    'repertorioId',
+  );
+  @override
+  late final GeneratedColumn<int> repertorioId = GeneratedColumn<int>(
+    'repertorio_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES repertorios (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _dePosicaoIdMeta = const VerificationMeta(
+    'dePosicaoId',
+  );
+  @override
+  late final GeneratedColumn<int> dePosicaoId = GeneratedColumn<int>(
+    'de_posicao_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES posicoes (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _paraPosicaoIdMeta = const VerificationMeta(
+    'paraPosicaoId',
+  );
+  @override
+  late final GeneratedColumn<int> paraPosicaoId = GeneratedColumn<int>(
+    'para_posicao_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES posicoes (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _uciMeta = const VerificationMeta('uci');
+  @override
+  late final GeneratedColumn<String> uci = GeneratedColumn<String>(
+    'uci',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sanMeta = const VerificationMeta('san');
+  @override
+  late final GeneratedColumn<String> san = GeneratedColumn<String>(
+    'san',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ordemMeta = const VerificationMeta('ordem');
+  @override
+  late final GeneratedColumn<int> ordem = GeneratedColumn<int>(
+    'ordem',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _criadoEmMeta = const VerificationMeta(
+    'criadoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> criadoEm = GeneratedColumn<DateTime>(
+    'criado_em',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    repertorioId,
+    dePosicaoId,
+    paraPosicaoId,
+    uci,
+    san,
+    ordem,
+    criadoEm,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'lances';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LinhaDeLance> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('repertorio_id')) {
+      context.handle(
+        _repertorioIdMeta,
+        repertorioId.isAcceptableOrUnknown(
+          data['repertorio_id']!,
+          _repertorioIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_repertorioIdMeta);
+    }
+    if (data.containsKey('de_posicao_id')) {
+      context.handle(
+        _dePosicaoIdMeta,
+        dePosicaoId.isAcceptableOrUnknown(
+          data['de_posicao_id']!,
+          _dePosicaoIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_dePosicaoIdMeta);
+    }
+    if (data.containsKey('para_posicao_id')) {
+      context.handle(
+        _paraPosicaoIdMeta,
+        paraPosicaoId.isAcceptableOrUnknown(
+          data['para_posicao_id']!,
+          _paraPosicaoIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_paraPosicaoIdMeta);
+    }
+    if (data.containsKey('uci')) {
+      context.handle(
+        _uciMeta,
+        uci.isAcceptableOrUnknown(data['uci']!, _uciMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_uciMeta);
+    }
+    if (data.containsKey('san')) {
+      context.handle(
+        _sanMeta,
+        san.isAcceptableOrUnknown(data['san']!, _sanMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sanMeta);
+    }
+    if (data.containsKey('ordem')) {
+      context.handle(
+        _ordemMeta,
+        ordem.isAcceptableOrUnknown(data['ordem']!, _ordemMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ordemMeta);
+    }
+    if (data.containsKey('criado_em')) {
+      context.handle(
+        _criadoEmMeta,
+        criadoEm.isAcceptableOrUnknown(data['criado_em']!, _criadoEmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_criadoEmMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {dePosicaoId, uci},
+  ];
+  @override
+  LinhaDeLance map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LinhaDeLance(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      repertorioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repertorio_id'],
+      )!,
+      dePosicaoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}de_posicao_id'],
+      )!,
+      paraPosicaoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}para_posicao_id'],
+      )!,
+      uci: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uci'],
+      )!,
+      san: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}san'],
+      )!,
+      ordem: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ordem'],
+      )!,
+      criadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}criado_em'],
+      )!,
+    );
+  }
+
+  @override
+  $LancesTable createAlias(String alias) {
+    return $LancesTable(attachedDatabase, alias);
+  }
+}
+
+class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
+  final int id;
+  final int repertorioId;
+  final int dePosicaoId;
+  final int paraPosicaoId;
+
+  /// Forma padrão: e2e4, e1g1 (roque com o rei na casa final), e7e8q.
+  final String uci;
+
+  /// Sem número de lance: e4, Nxf6+, O-O, e8=Q.
+  final String san;
+
+  /// Ordem de gravação entre os lances da mesma posição de origem: começa
+  /// em 1, a próxima é a maior + 1 (buracos depois de apagar são normais).
+  final int ordem;
+  final DateTime criadoEm;
+  const LinhaDeLance({
+    required this.id,
+    required this.repertorioId,
+    required this.dePosicaoId,
+    required this.paraPosicaoId,
+    required this.uci,
+    required this.san,
+    required this.ordem,
+    required this.criadoEm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['repertorio_id'] = Variable<int>(repertorioId);
+    map['de_posicao_id'] = Variable<int>(dePosicaoId);
+    map['para_posicao_id'] = Variable<int>(paraPosicaoId);
+    map['uci'] = Variable<String>(uci);
+    map['san'] = Variable<String>(san);
+    map['ordem'] = Variable<int>(ordem);
+    map['criado_em'] = Variable<DateTime>(criadoEm);
+    return map;
+  }
+
+  LancesCompanion toCompanion(bool nullToAbsent) {
+    return LancesCompanion(
+      id: Value(id),
+      repertorioId: Value(repertorioId),
+      dePosicaoId: Value(dePosicaoId),
+      paraPosicaoId: Value(paraPosicaoId),
+      uci: Value(uci),
+      san: Value(san),
+      ordem: Value(ordem),
+      criadoEm: Value(criadoEm),
+    );
+  }
+
+  factory LinhaDeLance.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LinhaDeLance(
+      id: serializer.fromJson<int>(json['id']),
+      repertorioId: serializer.fromJson<int>(json['repertorioId']),
+      dePosicaoId: serializer.fromJson<int>(json['dePosicaoId']),
+      paraPosicaoId: serializer.fromJson<int>(json['paraPosicaoId']),
+      uci: serializer.fromJson<String>(json['uci']),
+      san: serializer.fromJson<String>(json['san']),
+      ordem: serializer.fromJson<int>(json['ordem']),
+      criadoEm: serializer.fromJson<DateTime>(json['criadoEm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'repertorioId': serializer.toJson<int>(repertorioId),
+      'dePosicaoId': serializer.toJson<int>(dePosicaoId),
+      'paraPosicaoId': serializer.toJson<int>(paraPosicaoId),
+      'uci': serializer.toJson<String>(uci),
+      'san': serializer.toJson<String>(san),
+      'ordem': serializer.toJson<int>(ordem),
+      'criadoEm': serializer.toJson<DateTime>(criadoEm),
+    };
+  }
+
+  LinhaDeLance copyWith({
+    int? id,
+    int? repertorioId,
+    int? dePosicaoId,
+    int? paraPosicaoId,
+    String? uci,
+    String? san,
+    int? ordem,
+    DateTime? criadoEm,
+  }) => LinhaDeLance(
+    id: id ?? this.id,
+    repertorioId: repertorioId ?? this.repertorioId,
+    dePosicaoId: dePosicaoId ?? this.dePosicaoId,
+    paraPosicaoId: paraPosicaoId ?? this.paraPosicaoId,
+    uci: uci ?? this.uci,
+    san: san ?? this.san,
+    ordem: ordem ?? this.ordem,
+    criadoEm: criadoEm ?? this.criadoEm,
+  );
+  LinhaDeLance copyWithCompanion(LancesCompanion data) {
+    return LinhaDeLance(
+      id: data.id.present ? data.id.value : this.id,
+      repertorioId: data.repertorioId.present
+          ? data.repertorioId.value
+          : this.repertorioId,
+      dePosicaoId: data.dePosicaoId.present
+          ? data.dePosicaoId.value
+          : this.dePosicaoId,
+      paraPosicaoId: data.paraPosicaoId.present
+          ? data.paraPosicaoId.value
+          : this.paraPosicaoId,
+      uci: data.uci.present ? data.uci.value : this.uci,
+      san: data.san.present ? data.san.value : this.san,
+      ordem: data.ordem.present ? data.ordem.value : this.ordem,
+      criadoEm: data.criadoEm.present ? data.criadoEm.value : this.criadoEm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LinhaDeLance(')
+          ..write('id: $id, ')
+          ..write('repertorioId: $repertorioId, ')
+          ..write('dePosicaoId: $dePosicaoId, ')
+          ..write('paraPosicaoId: $paraPosicaoId, ')
+          ..write('uci: $uci, ')
+          ..write('san: $san, ')
+          ..write('ordem: $ordem, ')
+          ..write('criadoEm: $criadoEm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    repertorioId,
+    dePosicaoId,
+    paraPosicaoId,
+    uci,
+    san,
+    ordem,
+    criadoEm,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LinhaDeLance &&
+          other.id == this.id &&
+          other.repertorioId == this.repertorioId &&
+          other.dePosicaoId == this.dePosicaoId &&
+          other.paraPosicaoId == this.paraPosicaoId &&
+          other.uci == this.uci &&
+          other.san == this.san &&
+          other.ordem == this.ordem &&
+          other.criadoEm == this.criadoEm);
+}
+
+class LancesCompanion extends UpdateCompanion<LinhaDeLance> {
+  final Value<int> id;
+  final Value<int> repertorioId;
+  final Value<int> dePosicaoId;
+  final Value<int> paraPosicaoId;
+  final Value<String> uci;
+  final Value<String> san;
+  final Value<int> ordem;
+  final Value<DateTime> criadoEm;
+  const LancesCompanion({
+    this.id = const Value.absent(),
+    this.repertorioId = const Value.absent(),
+    this.dePosicaoId = const Value.absent(),
+    this.paraPosicaoId = const Value.absent(),
+    this.uci = const Value.absent(),
+    this.san = const Value.absent(),
+    this.ordem = const Value.absent(),
+    this.criadoEm = const Value.absent(),
+  });
+  LancesCompanion.insert({
+    this.id = const Value.absent(),
+    required int repertorioId,
+    required int dePosicaoId,
+    required int paraPosicaoId,
+    required String uci,
+    required String san,
+    required int ordem,
+    required DateTime criadoEm,
+  }) : repertorioId = Value(repertorioId),
+       dePosicaoId = Value(dePosicaoId),
+       paraPosicaoId = Value(paraPosicaoId),
+       uci = Value(uci),
+       san = Value(san),
+       ordem = Value(ordem),
+       criadoEm = Value(criadoEm);
+  static Insertable<LinhaDeLance> custom({
+    Expression<int>? id,
+    Expression<int>? repertorioId,
+    Expression<int>? dePosicaoId,
+    Expression<int>? paraPosicaoId,
+    Expression<String>? uci,
+    Expression<String>? san,
+    Expression<int>? ordem,
+    Expression<DateTime>? criadoEm,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (repertorioId != null) 'repertorio_id': repertorioId,
+      if (dePosicaoId != null) 'de_posicao_id': dePosicaoId,
+      if (paraPosicaoId != null) 'para_posicao_id': paraPosicaoId,
+      if (uci != null) 'uci': uci,
+      if (san != null) 'san': san,
+      if (ordem != null) 'ordem': ordem,
+      if (criadoEm != null) 'criado_em': criadoEm,
+    });
+  }
+
+  LancesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? repertorioId,
+    Value<int>? dePosicaoId,
+    Value<int>? paraPosicaoId,
+    Value<String>? uci,
+    Value<String>? san,
+    Value<int>? ordem,
+    Value<DateTime>? criadoEm,
+  }) {
+    return LancesCompanion(
+      id: id ?? this.id,
+      repertorioId: repertorioId ?? this.repertorioId,
+      dePosicaoId: dePosicaoId ?? this.dePosicaoId,
+      paraPosicaoId: paraPosicaoId ?? this.paraPosicaoId,
+      uci: uci ?? this.uci,
+      san: san ?? this.san,
+      ordem: ordem ?? this.ordem,
+      criadoEm: criadoEm ?? this.criadoEm,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (repertorioId.present) {
+      map['repertorio_id'] = Variable<int>(repertorioId.value);
+    }
+    if (dePosicaoId.present) {
+      map['de_posicao_id'] = Variable<int>(dePosicaoId.value);
+    }
+    if (paraPosicaoId.present) {
+      map['para_posicao_id'] = Variable<int>(paraPosicaoId.value);
+    }
+    if (uci.present) {
+      map['uci'] = Variable<String>(uci.value);
+    }
+    if (san.present) {
+      map['san'] = Variable<String>(san.value);
+    }
+    if (ordem.present) {
+      map['ordem'] = Variable<int>(ordem.value);
+    }
+    if (criadoEm.present) {
+      map['criado_em'] = Variable<DateTime>(criadoEm.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LancesCompanion(')
+          ..write('id: $id, ')
+          ..write('repertorioId: $repertorioId, ')
+          ..write('dePosicaoId: $dePosicaoId, ')
+          ..write('paraPosicaoId: $paraPosicaoId, ')
+          ..write('uci: $uci, ')
+          ..write('san: $san, ')
+          ..write('ordem: $ordem, ')
+          ..write('criadoEm: $criadoEm')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$BancoDoApp extends GeneratedDatabase {
   _$BancoDoApp(QueryExecutor e) : super(e);
   $BancoDoAppManager get managers => $BancoDoAppManager(this);
   late final $RepertoriosTable repertorios = $RepertoriosTable(this);
+  late final $PosicoesTable posicoes = $PosicoesTable(this);
+  late final $LancesTable lances = $LancesTable(this);
+  late final Index lancesParaPosicao = Index(
+    'lances_para_posicao',
+    'CREATE INDEX lances_para_posicao ON lances (para_posicao_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [repertorios];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    repertorios,
+    posicoes,
+    lances,
+    lancesParaPosicao,
+  ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'repertorios',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('posicoes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'repertorios',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('lances', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'posicoes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('lances', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'posicoes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('lances', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$RepertoriosTableCreateCompanionBuilder =
@@ -550,6 +1437,48 @@ typedef $$RepertoriosTableUpdateCompanionBuilder =
       Value<DateTime> atualizadoEm,
       Value<DateTime?> apagadoEm,
     });
+
+final class $$RepertoriosTableReferences
+    extends BaseReferences<_$BancoDoApp, $RepertoriosTable, LinhaDeRepertorio> {
+  $$RepertoriosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$PosicoesTable, List<LinhaDePosicao>>
+  _posicoesRefsTable(_$BancoDoApp db) => MultiTypedResultKey.fromTable(
+    db.posicoes,
+    aliasName: 'repertorios__id__posicoes__repertorio_id',
+  );
+
+  $$PosicoesTableProcessedTableManager get posicoesRefs {
+    final manager = $$PosicoesTableTableManager(
+      $_db,
+      $_db.posicoes,
+    ).filter((f) => f.repertorioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_posicoesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$LancesTable, List<LinhaDeLance>> _lancesRefsTable(
+    _$BancoDoApp db,
+  ) => MultiTypedResultKey.fromTable(
+    db.lances,
+    aliasName: 'repertorios__id__lances__repertorio_id',
+  );
+
+  $$LancesTableProcessedTableManager get lancesRefs {
+    final manager = $$LancesTableTableManager(
+      $_db,
+      $_db.lances,
+    ).filter((f) => f.repertorioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_lancesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
 
 class $$RepertoriosTableFilterComposer
     extends Composer<_$BancoDoApp, $RepertoriosTable> {
@@ -600,6 +1529,56 @@ class $$RepertoriosTableFilterComposer
     column: $table.apagadoEm,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> posicoesRefs(
+    Expression<bool> Function($$PosicoesTableFilterComposer f) f,
+  ) {
+    final $$PosicoesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.posicoes,
+      getReferencedColumn: (t) => t.repertorioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PosicoesTableFilterComposer(
+            $db: $db,
+            $table: $db.posicoes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> lancesRefs(
+    Expression<bool> Function($$LancesTableFilterComposer f) f,
+  ) {
+    final $$LancesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lances,
+      getReferencedColumn: (t) => t.repertorioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LancesTableFilterComposer(
+            $db: $db,
+            $table: $db.lances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RepertoriosTableOrderingComposer
@@ -686,6 +1665,56 @@ class $$RepertoriosTableAnnotationComposer
 
   GeneratedColumn<DateTime> get apagadoEm =>
       $composableBuilder(column: $table.apagadoEm, builder: (column) => column);
+
+  Expression<T> posicoesRefs<T extends Object>(
+    Expression<T> Function($$PosicoesTableAnnotationComposer a) f,
+  ) {
+    final $$PosicoesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.posicoes,
+      getReferencedColumn: (t) => t.repertorioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PosicoesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.posicoes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> lancesRefs<T extends Object>(
+    Expression<T> Function($$LancesTableAnnotationComposer a) f,
+  ) {
+    final $$LancesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lances,
+      getReferencedColumn: (t) => t.repertorioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LancesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.lances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RepertoriosTableTableManager
@@ -699,12 +1728,9 @@ class $$RepertoriosTableTableManager
           $$RepertoriosTableAnnotationComposer,
           $$RepertoriosTableCreateCompanionBuilder,
           $$RepertoriosTableUpdateCompanionBuilder,
-          (
-            LinhaDeRepertorio,
-            BaseReferences<_$BancoDoApp, $RepertoriosTable, LinhaDeRepertorio>,
-          ),
+          (LinhaDeRepertorio, $$RepertoriosTableReferences),
           LinhaDeRepertorio,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool posicoesRefs, bool lancesRefs})
         > {
   $$RepertoriosTableTableManager(_$BancoDoApp db, $RepertoriosTable table)
     : super(
@@ -761,15 +1787,64 @@ class $$RepertoriosTableTableManager
               .map(
                 (e) => (
                   e.readTable<$RepertoriosTable, LinhaDeRepertorio>(table),
-                  BaseReferences<
-                    _$BancoDoApp,
-                    $RepertoriosTable,
-                    LinhaDeRepertorio
-                  >(db, table, e),
+                  $$RepertoriosTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({posicoesRefs = false, lancesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (posicoesRefs) db.posicoes,
+                if (lancesRefs) db.lances,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (posicoesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      LinhaDeRepertorio,
+                      $RepertoriosTable,
+                      LinhaDePosicao,
+                      $PosicoesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$RepertoriosTableReferences
+                          ._posicoesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$RepertoriosTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).posicoesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'repertorio_id',
+                      typedResults: items,
+                    ),
+                  if (lancesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      LinhaDeRepertorio,
+                      $RepertoriosTable,
+                      LinhaDeLance,
+                      $LancesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$RepertoriosTableReferences
+                          ._lancesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$RepertoriosTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).lancesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'repertorio_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
         ),
       );
 }
@@ -784,12 +1859,1034 @@ typedef $$RepertoriosTableProcessedTableManager =
       $$RepertoriosTableAnnotationComposer,
       $$RepertoriosTableCreateCompanionBuilder,
       $$RepertoriosTableUpdateCompanionBuilder,
-      (
-        LinhaDeRepertorio,
-        BaseReferences<_$BancoDoApp, $RepertoriosTable, LinhaDeRepertorio>,
-      ),
+      (LinhaDeRepertorio, $$RepertoriosTableReferences),
       LinhaDeRepertorio,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool posicoesRefs, bool lancesRefs})
+    >;
+typedef $$PosicoesTableCreateCompanionBuilder = PosicoesCompanion Function({
+  Value<int> id,
+  required int repertorioId,
+  required String chave,
+  required DateTime criadoEm,
+});
+typedef $$PosicoesTableUpdateCompanionBuilder = PosicoesCompanion Function({
+  Value<int> id,
+  Value<int> repertorioId,
+  Value<String> chave,
+  Value<DateTime> criadoEm,
+});
+
+final class $$PosicoesTableReferences
+    extends BaseReferences<_$BancoDoApp, $PosicoesTable, LinhaDePosicao> {
+  $$PosicoesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $RepertoriosTable _repertorioIdTable(_$BancoDoApp db) =>
+      db.repertorios.createAlias('posicoes__repertorio_id__repertorios__id');
+
+  $$RepertoriosTableProcessedTableManager get repertorioId {
+    final $_column = $_itemColumn<int>('repertorio_id')!;
+
+    final manager = $$RepertoriosTableTableManager(
+      $_db,
+      $_db.repertorios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_repertorioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$LancesTable, List<LinhaDeLance>>
+  _lancesQueSaemTable(_$BancoDoApp db) => MultiTypedResultKey.fromTable(
+    db.lances,
+    aliasName: 'posicoes__id__lances__de_posicao_id',
+  );
+
+  $$LancesTableProcessedTableManager get lancesQueSaem {
+    final manager = $$LancesTableTableManager(
+      $_db,
+      $_db.lances,
+    ).filter((f) => f.dePosicaoId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_lancesQueSaemTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$LancesTable, List<LinhaDeLance>>
+  _lancesQueChegamTable(_$BancoDoApp db) => MultiTypedResultKey.fromTable(
+    db.lances,
+    aliasName: 'posicoes__id__lances__para_posicao_id',
+  );
+
+  $$LancesTableProcessedTableManager get lancesQueChegam {
+    final manager = $$LancesTableTableManager(
+      $_db,
+      $_db.lances,
+    ).filter((f) => f.paraPosicaoId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_lancesQueChegamTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$PosicoesTableFilterComposer
+    extends Composer<_$BancoDoApp, $PosicoesTable> {
+  $$PosicoesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chave => $composableBuilder(
+    column: $table.chave,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get criadoEm => $composableBuilder(
+    column: $table.criadoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RepertoriosTableFilterComposer get repertorioId {
+    final $$RepertoriosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repertorioId,
+      referencedTable: $db.repertorios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepertoriosTableFilterComposer(
+            $db: $db,
+            $table: $db.repertorios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> lancesQueSaem(
+    Expression<bool> Function($$LancesTableFilterComposer f) f,
+  ) {
+    final $$LancesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lances,
+      getReferencedColumn: (t) => t.dePosicaoId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LancesTableFilterComposer(
+            $db: $db,
+            $table: $db.lances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> lancesQueChegam(
+    Expression<bool> Function($$LancesTableFilterComposer f) f,
+  ) {
+    final $$LancesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lances,
+      getReferencedColumn: (t) => t.paraPosicaoId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LancesTableFilterComposer(
+            $db: $db,
+            $table: $db.lances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PosicoesTableOrderingComposer
+    extends Composer<_$BancoDoApp, $PosicoesTable> {
+  $$PosicoesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chave => $composableBuilder(
+    column: $table.chave,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get criadoEm => $composableBuilder(
+    column: $table.criadoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RepertoriosTableOrderingComposer get repertorioId {
+    final $$RepertoriosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repertorioId,
+      referencedTable: $db.repertorios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepertoriosTableOrderingComposer(
+            $db: $db,
+            $table: $db.repertorios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PosicoesTableAnnotationComposer
+    extends Composer<_$BancoDoApp, $PosicoesTable> {
+  $$PosicoesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get chave =>
+      $composableBuilder(column: $table.chave, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get criadoEm =>
+      $composableBuilder(column: $table.criadoEm, builder: (column) => column);
+
+  $$RepertoriosTableAnnotationComposer get repertorioId {
+    final $$RepertoriosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repertorioId,
+      referencedTable: $db.repertorios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepertoriosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.repertorios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> lancesQueSaem<T extends Object>(
+    Expression<T> Function($$LancesTableAnnotationComposer a) f,
+  ) {
+    final $$LancesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lances,
+      getReferencedColumn: (t) => t.dePosicaoId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LancesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.lances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> lancesQueChegam<T extends Object>(
+    Expression<T> Function($$LancesTableAnnotationComposer a) f,
+  ) {
+    final $$LancesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lances,
+      getReferencedColumn: (t) => t.paraPosicaoId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LancesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.lances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PosicoesTableTableManager
+    extends
+        RootTableManager<
+          _$BancoDoApp,
+          $PosicoesTable,
+          LinhaDePosicao,
+          $$PosicoesTableFilterComposer,
+          $$PosicoesTableOrderingComposer,
+          $$PosicoesTableAnnotationComposer,
+          $$PosicoesTableCreateCompanionBuilder,
+          $$PosicoesTableUpdateCompanionBuilder,
+          (LinhaDePosicao, $$PosicoesTableReferences),
+          LinhaDePosicao,
+          PrefetchHooks Function({
+            bool repertorioId,
+            bool lancesQueSaem,
+            bool lancesQueChegam,
+          })
+        > {
+  $$PosicoesTableTableManager(_$BancoDoApp db, $PosicoesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PosicoesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PosicoesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PosicoesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> repertorioId = const Value.absent(),
+                Value<String> chave = const Value.absent(),
+                Value<DateTime> criadoEm = const Value.absent(),
+              }) => PosicoesCompanion(
+                id: id,
+                repertorioId: repertorioId,
+                chave: chave,
+                criadoEm: criadoEm,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int repertorioId,
+                required String chave,
+                required DateTime criadoEm,
+              }) => PosicoesCompanion.insert(
+                id: id,
+                repertorioId: repertorioId,
+                chave: chave,
+                criadoEm: criadoEm,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PosicoesTable, LinhaDePosicao>(table),
+                  $$PosicoesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                repertorioId = false,
+                lancesQueSaem = false,
+                lancesQueChegam = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (lancesQueSaem) db.lances,
+                    if (lancesQueChegam) db.lances,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (repertorioId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.repertorioId,
+                            referencedTable: $$PosicoesTableReferences
+                                ._repertorioIdTable(db),
+                            referencedColumn: $$PosicoesTableReferences
+                                ._repertorioIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (lancesQueSaem)
+                        await $_getPrefetchedDataByColumns<
+                          LinhaDePosicao,
+                          $PosicoesTable,
+                          LinhaDeLance,
+                          $LancesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PosicoesTableReferences
+                              ._lancesQueSaemTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PosicoesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).lancesQueSaem,
+                          currentColumn: 'id',
+                          referencedColumn: 'de_posicao_id',
+                          typedResults: items,
+                        ),
+                      if (lancesQueChegam)
+                        await $_getPrefetchedDataByColumns<
+                          LinhaDePosicao,
+                          $PosicoesTable,
+                          LinhaDeLance,
+                          $LancesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PosicoesTableReferences
+                              ._lancesQueChegamTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PosicoesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).lancesQueChegam,
+                          currentColumn: 'id',
+                          referencedColumn: 'para_posicao_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$PosicoesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BancoDoApp,
+      $PosicoesTable,
+      LinhaDePosicao,
+      $$PosicoesTableFilterComposer,
+      $$PosicoesTableOrderingComposer,
+      $$PosicoesTableAnnotationComposer,
+      $$PosicoesTableCreateCompanionBuilder,
+      $$PosicoesTableUpdateCompanionBuilder,
+      (LinhaDePosicao, $$PosicoesTableReferences),
+      LinhaDePosicao,
+      PrefetchHooks Function({
+        bool repertorioId,
+        bool lancesQueSaem,
+        bool lancesQueChegam,
+      })
+    >;
+typedef $$LancesTableCreateCompanionBuilder = LancesCompanion Function({
+  Value<int> id,
+  required int repertorioId,
+  required int dePosicaoId,
+  required int paraPosicaoId,
+  required String uci,
+  required String san,
+  required int ordem,
+  required DateTime criadoEm,
+});
+typedef $$LancesTableUpdateCompanionBuilder = LancesCompanion Function({
+  Value<int> id,
+  Value<int> repertorioId,
+  Value<int> dePosicaoId,
+  Value<int> paraPosicaoId,
+  Value<String> uci,
+  Value<String> san,
+  Value<int> ordem,
+  Value<DateTime> criadoEm,
+});
+
+final class $$LancesTableReferences
+    extends BaseReferences<_$BancoDoApp, $LancesTable, LinhaDeLance> {
+  $$LancesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $RepertoriosTable _repertorioIdTable(_$BancoDoApp db) =>
+      db.repertorios.createAlias('lances__repertorio_id__repertorios__id');
+
+  $$RepertoriosTableProcessedTableManager get repertorioId {
+    final $_column = $_itemColumn<int>('repertorio_id')!;
+
+    final manager = $$RepertoriosTableTableManager(
+      $_db,
+      $_db.repertorios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_repertorioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PosicoesTable _dePosicaoIdTable(_$BancoDoApp db) =>
+      db.posicoes.createAlias('lances__de_posicao_id__posicoes__id');
+
+  $$PosicoesTableProcessedTableManager get dePosicaoId {
+    final $_column = $_itemColumn<int>('de_posicao_id')!;
+
+    final manager = $$PosicoesTableTableManager(
+      $_db,
+      $_db.posicoes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_dePosicaoIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PosicoesTable _paraPosicaoIdTable(_$BancoDoApp db) =>
+      db.posicoes.createAlias('lances__para_posicao_id__posicoes__id');
+
+  $$PosicoesTableProcessedTableManager get paraPosicaoId {
+    final $_column = $_itemColumn<int>('para_posicao_id')!;
+
+    final manager = $$PosicoesTableTableManager(
+      $_db,
+      $_db.posicoes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_paraPosicaoIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$LancesTableFilterComposer extends Composer<_$BancoDoApp, $LancesTable> {
+  $$LancesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get uci => $composableBuilder(
+    column: $table.uci,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get san => $composableBuilder(
+    column: $table.san,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ordem => $composableBuilder(
+    column: $table.ordem,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get criadoEm => $composableBuilder(
+    column: $table.criadoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RepertoriosTableFilterComposer get repertorioId {
+    final $$RepertoriosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repertorioId,
+      referencedTable: $db.repertorios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepertoriosTableFilterComposer(
+            $db: $db,
+            $table: $db.repertorios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PosicoesTableFilterComposer get dePosicaoId {
+    final $$PosicoesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dePosicaoId,
+      referencedTable: $db.posicoes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PosicoesTableFilterComposer(
+            $db: $db,
+            $table: $db.posicoes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PosicoesTableFilterComposer get paraPosicaoId {
+    final $$PosicoesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paraPosicaoId,
+      referencedTable: $db.posicoes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PosicoesTableFilterComposer(
+            $db: $db,
+            $table: $db.posicoes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LancesTableOrderingComposer
+    extends Composer<_$BancoDoApp, $LancesTable> {
+  $$LancesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get uci => $composableBuilder(
+    column: $table.uci,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get san => $composableBuilder(
+    column: $table.san,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ordem => $composableBuilder(
+    column: $table.ordem,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get criadoEm => $composableBuilder(
+    column: $table.criadoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RepertoriosTableOrderingComposer get repertorioId {
+    final $$RepertoriosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repertorioId,
+      referencedTable: $db.repertorios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepertoriosTableOrderingComposer(
+            $db: $db,
+            $table: $db.repertorios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PosicoesTableOrderingComposer get dePosicaoId {
+    final $$PosicoesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dePosicaoId,
+      referencedTable: $db.posicoes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PosicoesTableOrderingComposer(
+            $db: $db,
+            $table: $db.posicoes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PosicoesTableOrderingComposer get paraPosicaoId {
+    final $$PosicoesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paraPosicaoId,
+      referencedTable: $db.posicoes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PosicoesTableOrderingComposer(
+            $db: $db,
+            $table: $db.posicoes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LancesTableAnnotationComposer
+    extends Composer<_$BancoDoApp, $LancesTable> {
+  $$LancesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get uci =>
+      $composableBuilder(column: $table.uci, builder: (column) => column);
+
+  GeneratedColumn<String> get san =>
+      $composableBuilder(column: $table.san, builder: (column) => column);
+
+  GeneratedColumn<int> get ordem =>
+      $composableBuilder(column: $table.ordem, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get criadoEm =>
+      $composableBuilder(column: $table.criadoEm, builder: (column) => column);
+
+  $$RepertoriosTableAnnotationComposer get repertorioId {
+    final $$RepertoriosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repertorioId,
+      referencedTable: $db.repertorios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepertoriosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.repertorios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PosicoesTableAnnotationComposer get dePosicaoId {
+    final $$PosicoesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dePosicaoId,
+      referencedTable: $db.posicoes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PosicoesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.posicoes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PosicoesTableAnnotationComposer get paraPosicaoId {
+    final $$PosicoesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paraPosicaoId,
+      referencedTable: $db.posicoes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PosicoesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.posicoes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LancesTableTableManager
+    extends
+        RootTableManager<
+          _$BancoDoApp,
+          $LancesTable,
+          LinhaDeLance,
+          $$LancesTableFilterComposer,
+          $$LancesTableOrderingComposer,
+          $$LancesTableAnnotationComposer,
+          $$LancesTableCreateCompanionBuilder,
+          $$LancesTableUpdateCompanionBuilder,
+          (LinhaDeLance, $$LancesTableReferences),
+          LinhaDeLance,
+          PrefetchHooks Function({
+            bool repertorioId,
+            bool dePosicaoId,
+            bool paraPosicaoId,
+          })
+        > {
+  $$LancesTableTableManager(_$BancoDoApp db, $LancesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LancesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LancesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LancesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> repertorioId = const Value.absent(),
+                Value<int> dePosicaoId = const Value.absent(),
+                Value<int> paraPosicaoId = const Value.absent(),
+                Value<String> uci = const Value.absent(),
+                Value<String> san = const Value.absent(),
+                Value<int> ordem = const Value.absent(),
+                Value<DateTime> criadoEm = const Value.absent(),
+              }) => LancesCompanion(
+                id: id,
+                repertorioId: repertorioId,
+                dePosicaoId: dePosicaoId,
+                paraPosicaoId: paraPosicaoId,
+                uci: uci,
+                san: san,
+                ordem: ordem,
+                criadoEm: criadoEm,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int repertorioId,
+                required int dePosicaoId,
+                required int paraPosicaoId,
+                required String uci,
+                required String san,
+                required int ordem,
+                required DateTime criadoEm,
+              }) => LancesCompanion.insert(
+                id: id,
+                repertorioId: repertorioId,
+                dePosicaoId: dePosicaoId,
+                paraPosicaoId: paraPosicaoId,
+                uci: uci,
+                san: san,
+                ordem: ordem,
+                criadoEm: criadoEm,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LancesTable, LinhaDeLance>(table),
+                  $$LancesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                repertorioId = false,
+                dePosicaoId = false,
+                paraPosicaoId = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (repertorioId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.repertorioId,
+                            referencedTable: $$LancesTableReferences
+                                ._repertorioIdTable(db),
+                            referencedColumn: $$LancesTableReferences
+                                ._repertorioIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (dePosicaoId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.dePosicaoId,
+                            referencedTable: $$LancesTableReferences
+                                ._dePosicaoIdTable(db),
+                            referencedColumn: $$LancesTableReferences
+                                ._dePosicaoIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (paraPosicaoId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.paraPosicaoId,
+                            referencedTable: $$LancesTableReferences
+                                ._paraPosicaoIdTable(db),
+                            referencedColumn: $$LancesTableReferences
+                                ._paraPosicaoIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$LancesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BancoDoApp,
+      $LancesTable,
+      LinhaDeLance,
+      $$LancesTableFilterComposer,
+      $$LancesTableOrderingComposer,
+      $$LancesTableAnnotationComposer,
+      $$LancesTableCreateCompanionBuilder,
+      $$LancesTableUpdateCompanionBuilder,
+      (LinhaDeLance, $$LancesTableReferences),
+      LinhaDeLance,
+      PrefetchHooks Function({
+        bool repertorioId,
+        bool dePosicaoId,
+        bool paraPosicaoId,
+      })
     >;
 
 class $BancoDoAppManager {
@@ -797,4 +2894,8 @@ class $BancoDoAppManager {
   $BancoDoAppManager(this._db);
   $$RepertoriosTableTableManager get repertorios =>
       $$RepertoriosTableTableManager(_db, _db.repertorios);
+  $$PosicoesTableTableManager get posicoes =>
+      $$PosicoesTableTableManager(_db, _db.posicoes);
+  $$LancesTableTableManager get lances =>
+      $$LancesTableTableManager(_db, _db.lances);
 }

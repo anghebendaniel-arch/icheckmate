@@ -26,6 +26,10 @@ dependencies:
   # domínio público). O drift_flutter abre o arquivo na pasta do app.
   drift: ^2.35.3
   drift_flutter: ^0.3.1
+  # Abrir o arquivo do banco e copiá-lo (VACUUM INTO) antes de migrar (MIT).
+  sqlite3: ^3.9.3
+  # Pasta de documentos do app, onde fica o banco, para a cópia (BSD-3).
+  path_provider: ^2.1.7
   # Versão e build do app instalado, em Configurações (BSD-3).
   package_info_plus: ^10.2.2
   # Contar caracteres como a pessoa vê (emoji = 1), nos limites (BSD-3).

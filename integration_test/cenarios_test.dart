@@ -20,7 +20,9 @@ import 'package:icheckmate/app/licencas.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/conexao.dart';
+import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -378,17 +380,31 @@ void main() {
   });
 
   testWidgets('banco_real_abre', (tester) async {
-    // O banco do aparelho, aberto como o main.dart: grava, fecha, abre de
-    // novo e lê. No fim, apaga o que gravou.
+    // O banco do aparelho, aberto como o main.dart: grava um repertório e a
+    // linha 1.e4 e5 da árvore, fecha, abre de novo e lê igual (CT-013). O
+    // arquivo está onde a cópia antes de migrar o procura (CT-014). No fim,
+    // apaga o repertório, e a árvore sai junto pela cascata.
     final nome = 'banco_real_abre ${DateTime.now().millisecondsSinceEpoch}';
     final primeiro = abrirBancoDoAparelho();
     final int id;
     try {
       id = await RepositorioDeRepertorios(primeiro)
           .criar(nome: nome, descricao: '', cor: CorDoRepertorio.brancas);
+      final arvores = RepositorioDaArvore(primeiro);
+      final e4 = await arvores.gravarLance(id, chaveInicial, 'e2e4');
+      expect(e4.tipo, TipoDeJogada.novo);
+      final e5 = await arvores.gravarLance(
+        id,
+        e4.jogada.chaveDeDestino!,
+        'e7e5',
+      );
+      expect(e5.tipo, TipoDeJogada.novo);
     } finally {
       await primeiro.close();
     }
+
+    final caminho = await caminhoDoBancoDoAparelho();
+    expect(File(caminho).existsSync(), isTrue, reason: caminho);
 
     final segundo = abrirBancoDoAparelho();
     try {
@@ -397,11 +413,21 @@ void main() {
       )..where((t) => t.id.equals(id))).getSingle();
       expect(lida.nome, nome);
       expect(lida.cor, CorDoRepertorio.brancas);
+      final arvore = await RepositorioDaArvore(segundo)
+          .observarArvore(id)
+          .first;
+      expect(arvore.raiz!.chave, chaveInicial);
+      expect(arvore.lances.map((l) => l.san), ['e4', 'e5']);
+      expect(arvore.totalDePosicoes, 2);
     } finally {
       await (segundo.delete(
         segundo.repertorios,
       )..where((t) => t.id.equals(id))).go();
+      final sobra = await (segundo.select(
+        segundo.posicoes,
+      )..where((t) => t.repertorioId.equals(id))).get();
       await segundo.close();
+      expect(sobra, isEmpty, reason: 'cascata com as chaves estrangeiras');
     }
   });
 

@@ -14,6 +14,8 @@ Toda dependência de `dependencies` e de `dev_dependencies` do `pubspec.yaml` te
 | multistockfish | 0.7.1 | GPL-3 | sim | Stockfish nativo (só o sabor light é usado) |
 | drift | 2.36.0 | MIT | sim | banco do aparelho: tabelas, consultas e Stream (R01) |
 | drift_flutter | 0.3.1 | MIT | sim | abre o arquivo do banco na pasta do app (`driftDatabase`, R01) |
+| sqlite3 | 3.9.3 | MIT (o SQLite em si é domínio público) | sim | abrir o arquivo do banco e copiá-lo com `VACUUM INTO` antes de migrar (R02a); a biblioteca nativa do SQLite vem pelo hook do pacote no build |
+| path_provider | 2.1.7 | BSD-3 | sim | pasta de documentos do app, onde fica o banco, para a cópia antes de migrar (R02a) |
 | package_info_plus | 10.2.2 | BSD-3 | sim | versão e build do app instalado, em Configurações (POL-01) |
 | characters | 1.4.1 | BSD-3 | sim | contar caracteres como a pessoa vê, nos limites do nome e da descrição (R01c) |
 | flutter_test | SDK 3.50.3 | BSD-3 | não | testes de domínio e de tela |
@@ -30,8 +32,6 @@ Toda dependência de `dependencies` e de `dev_dependencies` do `pubspec.yaml` te
 | multistockfish_chess | 0.7.1 | GPL-3 | sim | sabor completo do Stockfish (vem com o multistockfish) |
 | multistockfish_variant | 0.5.1 | GPL-3 | sim | sabor de variantes do Stockfish (vem com o multistockfish) |
 | cupertino_ui | 1.1.8 | BSD-3 | sim | widgets do Cupertino (vem com o material_ui) |
-| sqlite3 | 3.9.3 | MIT (o SQLite em si é domínio público) | sim | biblioteca nativa do SQLite, baixada pelo hook do pacote no build (vem com o drift) |
-| path_provider | 2.1.7 | BSD-3 | sim | pasta de documentos do app, onde fica o banco (vem com o drift_flutter) |
 | path_provider_android | 2.3.2 | BSD-3 | sim | parte Android do path_provider (vem com o drift_flutter) |
 | jni | 1.3.0 | BSD-3 (cabeçalho JNI do Android, Apache-2.0) | sim | ponte nativa usada pelo path_provider_android |
 | jni_flutter | 1.1.1 | BSD-3 | sim | plugin Android do jni (vem com o path_provider_android) |
