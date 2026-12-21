@@ -1,0 +1,296 @@
+// Auxiliares dos cenários do emulador (integration_test/cenarios_test.dart):
+// abrir o app num banco em memória, capturar, esperar o banco e a base,
+// jogar no tabuleiro e montar árvores pelo repositório, sem toques (R02b).
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/carregar_aberturas.dart';
+import 'package:icheckmate/app/icheckmate_app.dart';
+import 'package:icheckmate/app/licencas.dart';
+import 'package:icheckmate/app/versao.dart';
+import 'package:icheckmate/dados/banco.dart';
+import 'package:icheckmate/dados/repositorio_da_arvore.dart';
+import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../test/apoio/arvore_de_teste.dart';
+
+// Preparado na 1ª linha do main(), antes de qualquer testWidgets. Variável de
+// topo com inicializador só roda no 1º uso, e aí o testWidgets já criou outro
+// binding, e o resultado não chega ao driver (TEC-02b).
+late final IntegrationTestWidgetsFlutterBinding binding;
+
+bool _superficieConvertida = false;
+
+/// No setUp de cada cenário: a 1ª captura converte a superfície de novo.
+void reiniciarCaptura() => _superficieConvertida = false;
+
+/// Captura a tela com o nome dado. No Android, a superfície do Flutter
+/// precisa virar imagem antes da 1ª captura de cada cenário: o
+/// integration_test desfaz a conversão no fim de cada teste (TEC-02c).
+Future<void> capturar(WidgetTester tester, String nome) async {
+  if (!_superficieConvertida) {
+    await binding.convertFlutterSurfaceToImage();
+    _superficieConvertida = true;
+  }
+  await tester.pumpAndSettle();
+  await binding.takeScreenshot(nome);
+}
+
+bool _licencasDosPacotesRegistradas = false;
+
+Future<String> lerNotices() async {
+  final bytes = await rootBundle.load('NOTICES.Z');
+  return utf8.decode(gzip.decode(bytes.buffer.asUint8List()));
+}
+
+/// O TestWidgetsFlutterBinding.initLicenses() (flutter_test, binding.dart) não
+/// registra licença nenhuma, e o integration_test herda isso; no app de
+/// verdade, o ServicesBinding (flutter, services/binding.dart, _addLicenses e
+/// _parseLicenses) registra um coletor que lê o NOTICES.Z. Este faz o mesmo,
+/// só aqui: no APK o Flutter já registra as licenças dos pacotes (R01b).
+void _registrarLicencasDosPacotes() {
+  if (_licencasDosPacotesRegistradas) return;
+  _licencasDosPacotesRegistradas = true;
+  LicenseRegistry.addLicense(() async* {
+    final texto = await lerNotices();
+    for (final licenca in texto.split('\n${'-' * 80}\n')) {
+      final corte = licenca.indexOf('\n\n');
+      if (corte >= 0) {
+        yield LicenseEntryWithLineBreaks(
+          licenca.substring(0, corte).split('\n'),
+          licenca.substring(corte + 2),
+        );
+      } else {
+        yield LicenseEntryWithLineBreaks(const <String>[], licenca);
+      }
+    }
+  });
+}
+
+/// O app aberto num cenário: o banco e os repositórios, para preparar dados
+/// sem toques.
+typedef AppDoCenario = ({
+  BancoDoApp banco,
+  RepositorioDeRepertorios repertorios,
+  RepositorioDaArvore arvores,
+});
+
+/// Abre o app como o main.dart (base dos assets, versão do app instalado,
+/// licenças), mas num banco em memória novo; devolve o banco e os
+/// repositórios para preparar dados. O app sai da tela e o banco fecha no
+/// fim do cenário.
+Future<AppDoCenario> abrirApp(WidgetTester tester) async {
+  registrarLicencas();
+  _registrarLicencasDosPacotes();
+  final banco = BancoDoApp(NativeDatabase.memory());
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await banco.close();
+  });
+  await tester.pumpWidget(
+    ICheckmateApp(
+      carregarAberturas: carregarAberturasDosAssets,
+      banco: banco,
+      lerVersao: lerVersaoDoAparelho,
+    ),
+  );
+  await tester.pumpAndSettle();
+  return (
+    banco: banco,
+    repertorios: RepositorioDeRepertorios(banco),
+    arvores: RepositorioDaArvore(banco),
+  );
+}
+
+/// Espera [alvo] aparecer (Stream do banco, base em isolate, versão).
+Future<void> esperar(WidgetTester tester, Finder alvo) async {
+  final limite = DateTime.now().add(const Duration(seconds: 20));
+  while (alvo.evaluate().isEmpty && DateTime.now().isBefore(limite)) {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+  expect(alvo, findsWidgets);
+}
+
+Finder chave(String chave) => find.byKey(Key(chave));
+
+/// Os 3 repertórios do mockup; devolve os ids pelo nome.
+Future<Map<String, int>> tresRepertorios(
+  WidgetTester tester,
+  RepositorioDeRepertorios repo,
+) async {
+  final ids = {
+    'Índia do Rei': await repo.criar(
+      nome: 'Índia do Rei',
+      descricao: 'Contra d4, c4 e Nf3',
+      cor: CorDoRepertorio.pretas,
+    ),
+    'Caro-Kann': await repo.criar(
+      nome: 'Caro-Kann',
+      descricao: descricaoDaCaro,
+      cor: CorDoRepertorio.pretas,
+    ),
+    'Abert. Inglesa': await repo.criar(
+      nome: 'Abert. Inglesa',
+      descricao: 'Sistema com g3 e Bg2 contra tudo',
+      cor: CorDoRepertorio.brancas,
+    ),
+  };
+  await esperar(tester, find.text('Abert. Inglesa'));
+  return ids;
+}
+
+const descricaoDaCaro = 'Tartakower e Clássica; contra o Avanço, c5';
+
+/// Nomes dos cartões, de cima para baixo.
+List<String> nomesNaTela(WidgetTester tester, List<String> nomes) {
+  final visiveis = [
+    for (final n in nomes)
+      if (find.text(n).evaluate().isNotEmpty) n,
+  ];
+  visiveis.sort(
+    (a, b) => tester
+        .getTopLeft(find.text(a))
+        .dy
+        .compareTo(tester.getTopLeft(find.text(b)).dy),
+  );
+  return visiveis;
+}
+
+const nomes = ['Abert. Inglesa', 'Caro-Kann', 'Índia do Rei', 'Inglesa'];
+
+/// Vai ao Tabuleiro livre.
+Future<void> abrirTabuleiroLivre(WidgetTester tester) async {
+  await tester.tap(chave('aba-tabuleiro-livre'));
+  await tester.pumpAndSettle();
+  expect(find.widgetWithText(AppBar, 'Tabuleiro livre'), findsOneWidget);
+}
+
+/// Centro da casa (ex.: "e2") pelo retângulo do tabuleiro de chave
+/// [tabuleiro]; com as pretas embaixo, colunas e fileiras invertem.
+Offset centroDaCasa(
+  WidgetTester tester,
+  String casa, {
+  String tabuleiro = 'tabuleiro',
+  bool pretasEmbaixo = false,
+}) {
+  final r = tester.getRect(find.byKey(Key(tabuleiro)));
+  var coluna = casa.codeUnitAt(0) - 'a'.codeUnitAt(0);
+  var deCima = 7 - (int.parse(casa[1]) - 1);
+  if (pretasEmbaixo) {
+    coluna = 7 - coluna;
+    deCima = 7 - deCima;
+  }
+  final lado = r.width / 8;
+  return Offset(r.left + (coluna + 0.5) * lado, r.top + (deCima + 0.5) * lado);
+}
+
+/// Toca a casa de origem e depois a de destino.
+Future<void> jogar(
+  WidgetTester tester,
+  String de,
+  String para, {
+  String tabuleiro = 'tabuleiro',
+  bool pretasEmbaixo = false,
+}) async {
+  for (final casa in [de, para]) {
+    await tester.tapAt(
+      centroDaCasa(
+        tester,
+        casa,
+        tabuleiro: tabuleiro,
+        pretasEmbaixo: pretasEmbaixo,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+}
+
+String nomeNaTela(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const Key('nome-da-abertura'))).data!;
+
+/// Espera o texto do nome da abertura (a base carrega num isolate).
+Future<void> esperarNome(WidgetTester tester, String esperado) async {
+  final limite = DateTime.now().add(const Duration(seconds: 20));
+  while (nomeNaTela(tester) != esperado && DateTime.now().isBefore(limite)) {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await tester.pump();
+  }
+  expect(nomeNaTela(tester), esperado);
+}
+
+/// Cria um repertório e grava as [linhas] (SAN) pelo repositório da árvore.
+Future<int> criarComArvore(
+  AppDoCenario app,
+  String nome,
+  String descricao,
+  CorDoRepertorio cor, [
+  List<String> linhas = const [],
+]) async {
+  final id = await app.repertorios.criar(
+    nome: nome,
+    descricao: descricao,
+    cor: cor,
+  );
+  for (final linha in linhas) {
+    await gravarLinha(app.arvores, id, linha);
+  }
+  return id;
+}
+
+/// O id do lance [san] da árvore do repertório (único).
+Future<int> idDoLance(AppDoCenario app, int repertorioId, String san) async {
+  final arvore = await app.arvores.observarArvore(repertorioId).first;
+  return arvore.lances.singleWhere((l) => l.san == san).id;
+}
+
+/// Os textos dentro do widget de [chaveDoWidget], juntos por espaço.
+String textoDe(WidgetTester tester, String chaveDoWidget) => [
+  for (final e
+      in find
+          .descendant(of: chave(chaveDoWidget), matching: find.byType(Text))
+          .evaluate())
+    (e.widget as Text).data ?? '',
+].join(' ');
+
+/// As fichas da linha atual do estudo.
+List<String> fichas(WidgetTester tester) => [
+  for (var i = 0; chave('ficha-$i').evaluate().isNotEmpty; i++)
+    textoDe(tester, 'ficha-$i'),
+];
+
+/// Espera o texto de [chaveDoWidget] ficar [esperado] (base em isolate,
+/// banco).
+Future<void> esperarTexto(
+  WidgetTester tester,
+  String chaveDoWidget,
+  String esperado,
+) async {
+  final limite = DateTime.now().add(const Duration(seconds: 20));
+  while (textoDe(tester, chaveDoWidget) != esperado &&
+      DateTime.now().isBefore(limite)) {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+  expect(textoDe(tester, chaveDoWidget), esperado);
+}
+
+/// Espera [alvo] sumir (Stream do banco).
+Future<void> esperarSumir(WidgetTester tester, Finder alvo) async {
+  final limite = DateTime.now().add(const Duration(seconds: 20));
+  while (alvo.evaluate().isNotEmpty && DateTime.now().isBefore(limite)) {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+  expect(alvo, findsNothing);
+}

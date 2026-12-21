@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/banco.dart';
+import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
 import '../dominio/aberturas.dart';
 import '../l10n/app_localizations.dart';
@@ -35,6 +36,13 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
   late final RepositorioDeRepertorios _repertorios = RepositorioDeRepertorios(
     widget.banco,
   );
+  late final RepositorioDaArvore _arvores = RepositorioDaArvore(widget.banco);
+
+  /// A base é carregada uma vez só e dividida entre o Tabuleiro livre e o
+  /// estudo (R02b).
+  Future<BaseDeAberturas>? _base;
+  Future<BaseDeAberturas> _carregarAberturas() =>
+      _base ??= widget.carregarAberturas();
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +55,8 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
       locale: const Locale('pt'),
       home: TelaPrincipal(
         repertorios: _repertorios,
-        carregarAberturas: widget.carregarAberturas,
+        arvores: _arvores,
+        carregarAberturas: _carregarAberturas,
         lerVersao: widget.lerVersao,
       ),
     );

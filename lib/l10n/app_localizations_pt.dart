@@ -86,10 +86,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get desfazer => 'DESFAZER';
 
   @override
-  String get estudoNaProximaVersao =>
-      'O estudo do repertório chega na próxima versão.';
-
-  @override
   String get naoFoiPossivelAbrir => 'Não foi possível abrir os repertórios.';
 
   @override
@@ -146,4 +142,94 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get treinar => 'Treinar';
+
+  @override
+  String get usarEstaPosicaoComoCapa => 'Usar esta posição como capa';
+
+  @override
+  String get exportarPgn => 'Exportar PGN';
+
+  @override
+  String get posicaoVirouACapa => 'Esta posição virou a capa do cartão.';
+
+  @override
+  String tambemSeChegaAquiPor(String caminho) {
+    return '↔ Também se chega aqui por $caminho';
+  }
+
+  @override
+  String get lancesGuardados => 'LANCES GUARDADOS';
+
+  @override
+  String posicoesDepois(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade posições depois',
+      one: '1 posição depois',
+      zero: 'sem continuação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nenhumLanceGuardadoDaqui =>
+      'Nenhum lance guardado daqui. Jogue no tabuleiro para gravar.';
+
+  @override
+  String entrouNoRepertorio(String lance) {
+    return '$lance entrou no repertório';
+  }
+
+  @override
+  String get lanceRepetePosicao =>
+      'Esse lance repete uma posição anterior e não entra no repertório.';
+
+  @override
+  String apagarSoOLance(String lance) {
+    return 'Apagar só o lance $lance? A posição continua por outro caminho.';
+  }
+
+  @override
+  String apagarLanceEDepois(String lance, int depois) {
+    String _temp0 = intl.Intl.pluralLogic(
+      depois,
+      locale: localeName,
+      other: 'Apagar $lance e as $depois posições depois dele?',
+      one: 'Apagar $lance e a posição depois dele?',
+      zero: 'Apagar $lance?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apagar => 'Apagar';
+
+  @override
+  String saiuDoRepertorio(String lance) {
+    return '$lance saiu do repertório';
+  }
+
+  @override
+  String get naoDeuParaDesfazer =>
+      'Não deu para desfazer: o repertório mudou depois.';
+
+  @override
+  String get naoFoiPossivelAbrirORepertorio =>
+      'Não foi possível abrir o repertório.';
+
+  @override
+  String get virarOTabuleiro => 'Virar o tabuleiro';
+
+  @override
+  String get lanceAnterior => 'Lance anterior';
+
+  @override
+  String get proximoLance => 'Próximo lance';
+
+  @override
+  String get ateOFimDaLinha => 'Até o fim da linha';
 }

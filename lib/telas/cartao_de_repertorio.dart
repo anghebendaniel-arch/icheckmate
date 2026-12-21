@@ -2,25 +2,38 @@ import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../dados/repositorio_da_arvore.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 
 /// Tabuleiro sem lances (esquema brown, peças cburnett, sem coordenadas,
-/// cantos 4 dp), na posição inicial.
+/// cantos 4 dp), na posição [fen] (padrão: a inicial), com [ultimoLance]
+/// marcado.
 class MiniTabuleiro extends StatelessWidget {
-  const MiniTabuleiro({super.key, required this.lado, required this.cor});
+  const MiniTabuleiro({
+    super.key,
+    required this.lado,
+    required this.cor,
+    this.fen = kInitialFEN,
+    this.ultimoLance,
+  });
 
   final double lado;
 
   /// Cor que fica embaixo.
   final CorDoRepertorio cor;
 
+  /// A posição: FEN ou a chave da árvore (o leitor para no 1º espaço).
+  final String fen;
+  final Move? ultimoLance;
+
   @override
   Widget build(BuildContext context) {
     return StaticChessboard(
       size: lado,
       orientation: cor == CorDoRepertorio.brancas ? Side.white : Side.black,
-      fen: kInitialFEN,
+      fen: fen,
+      lastMove: ultimoLance,
       settings: const StaticChessboardSettings(
         borderRadius: BorderRadius.all(Radius.circular(4)),
       ),
@@ -53,18 +66,21 @@ class BolinhaDaCor extends StatelessWidget {
   }
 }
 
-/// Cartão de Meus treinos: mini tabuleiro, nome, descrição, linha da cor e
-/// o menu "⋮".
+/// Cartão de Meus treinos: mini tabuleiro na capa, nome, descrição, linha da
+/// cor com a contagem e o menu "⋮". Sem [resumo] (carregando ou com falha):
+/// posição inicial e só a cor.
 class CartaoDeRepertorio extends StatelessWidget {
   const CartaoDeRepertorio({
     super.key,
     required this.repertorio,
+    required this.resumo,
     required this.aoTocar,
     required this.aoEditar,
     required this.aoMoverParaALixeira,
   });
 
   final Repertorio repertorio;
+  final ResumoDaArvore? resumo;
   final VoidCallback aoTocar;
   final VoidCallback aoEditar;
   final VoidCallback aoMoverParaALixeira;
@@ -96,7 +112,15 @@ class CartaoDeRepertorio extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              MiniTabuleiro(lado: 84, cor: r.cor),
+              MiniTabuleiro(
+                lado: 84,
+                cor: r.cor,
+                fen: resumo?.chaveDaCapa ?? kInitialFEN,
+                ultimoLance: switch (resumo?.ultimoLanceDaCapa) {
+                  final l? => Move.parse(l.uci),
+                  null => null,
+                },
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -123,13 +147,13 @@ class CartaoDeRepertorio extends StatelessWidget {
                         BolinhaDaCor(cor: r.cor),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: Text(
-                            textos.linhaDaCor(
+                          child: Text(switch (resumo) {
+                            final resumo? => textos.linhaDaCor(
                               nomeDaCor,
-                              textos.contagemDePosicoes(0),
+                              textos.contagemDePosicoes(resumo.totalDePosicoes),
                             ),
-                            style: secundario,
-                          ),
+                            null => nomeDaCor,
+                          }, style: secundario),
                         ),
                       ],
                     ),

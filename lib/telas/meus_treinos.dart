@@ -3,19 +3,30 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/relatar_erro.dart';
+import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
+import '../dominio/aberturas.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'cartao_de_repertorio.dart';
 import 'dialogo_de_repertorio.dart';
+import 'estudo.dart';
 
-/// Meus treinos (R01): repertórios em cartões, pesquisa, filtro por cor,
-/// criar, editar e mover para a lixeira com DESFAZER. Pesquisa e filtro não
+/// Meus treinos (R01): repertórios em cartões (capa e contagem desde a
+/// R02b), pesquisa, filtro por cor, criar, editar e mover para a lixeira com
+/// DESFAZER. Tocar no cartão, ou criar, abre o estudo. Pesquisa e filtro não
 /// são guardados.
 class TelaMeusTreinos extends StatefulWidget {
-  const TelaMeusTreinos({super.key, required this.repertorios});
+  const TelaMeusTreinos({
+    super.key,
+    required this.repertorios,
+    required this.arvores,
+    required this.carregarAberturas,
+  });
 
   final RepositorioDeRepertorios repertorios;
+  final RepositorioDaArvore arvores;
+  final Future<BaseDeAberturas> Function() carregarAberturas;
 
   @override
   State<TelaMeusTreinos> createState() => _TelaMeusTreinosState();
@@ -26,6 +37,15 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
       .observarAtivos()
       .handleError((Object erro, StackTrace pilha) {
         relatarErro(erro, pilha, 'ao abrir os repertórios');
+        throw _FalhaAoAbrir();
+      });
+
+  /// Capa e contagem de cada repertório. Com falha, o erro vai ao capturador
+  /// e os cartões ficam sem resumo (posição inicial, só a cor).
+  late final Stream<Map<int, ResumoDaArvore>> _resumos = widget.arvores
+      .observarResumos()
+      .handleError((Object erro, StackTrace pilha) {
+        relatarErro(erro, pilha, 'ao abrir os resumos das árvores');
         throw _FalhaAoAbrir();
       });
   final TextEditingController _pesquisa = TextEditingController();
@@ -50,11 +70,45 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
     _avisar(SnackBar(content: Text(textos.naoFoiPossivelSalvar)));
   }
 
-  Future<void> _criar() => mostrarDialogoDeRepertorio(
-    context,
-    gravar: (nome, descricao, cor) =>
-        widget.repertorios.criar(nome: nome, descricao: descricao, cor: cor),
-  );
+  /// Criar grava e abre o estudo do repertório novo (o diálogo não muda).
+  Future<void> _criar() async {
+    int? criado;
+    await mostrarDialogoDeRepertorio(
+      context,
+      gravar: (nome, descricao, cor) async {
+        criado = await widget.repertorios.criar(
+          nome: nome,
+          descricao: descricao,
+          cor: cor,
+        );
+      },
+    );
+    final id = criado;
+    if (id != null && mounted) await _abrirEstudo(id);
+  }
+
+  /// Um estudo aberto por vez (dois toques rápidos no cartão abrem um só).
+  bool _estudoAberto = false;
+
+  Future<void> _abrirEstudo(int id) async {
+    if (_estudoAberto) return;
+    _estudoAberto = true;
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    try {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => TelaDoEstudo(
+            repertorioId: id,
+            repertorios: widget.repertorios,
+            arvores: widget.arvores,
+            carregarAberturas: widget.carregarAberturas,
+          ),
+        ),
+      );
+    } finally {
+      _estudoAberto = false;
+    }
+  }
 
   Future<void> _editar(Repertorio r) => mostrarDialogoDeRepertorio(
     context,
@@ -112,22 +166,31 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
           ),
         ],
       ),
-      body: StreamBuilder<List<Repertorio>>(
-        stream: _ativos,
-        builder: (context, retrato) {
-          if (retrato.hasError) {
-            return _TextoNoCentro(textos.naoFoiPossivelAbrir);
-          }
-          final todos = retrato.data;
-          if (todos == null) return const SizedBox.shrink();
-          if (todos.isEmpty) return const _Vazio();
-          return _lista(context, todos);
-        },
+      // Os resumos por fora: o StreamBuilder deles não é remontado quando a
+      // lista troca de vazia para cheia (o Stream só aceita uma escuta).
+      body: StreamBuilder<Map<int, ResumoDaArvore>>(
+        stream: _resumos,
+        builder: (context, resumos) => StreamBuilder<List<Repertorio>>(
+          stream: _ativos,
+          builder: (context, retrato) {
+            if (retrato.hasError) {
+              return _TextoNoCentro(textos.naoFoiPossivelAbrir);
+            }
+            final todos = retrato.data;
+            if (todos == null) return const SizedBox.shrink();
+            if (todos.isEmpty) return const _Vazio();
+            return _lista(context, todos, resumos.data ?? const {});
+          },
+        ),
       ),
     );
   }
 
-  Widget _lista(BuildContext context, List<Repertorio> todos) {
+  Widget _lista(
+    BuildContext context,
+    List<Repertorio> todos,
+    Map<int, ResumoDaArvore> resumos,
+  ) {
     final textos = AppLocalizations.of(context);
     final achados = filtrarEOrdenar(
       todos,
@@ -172,9 +235,8 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
                     return CartaoDeRepertorio(
                       key: ValueKey(r.id),
                       repertorio: r,
-                      aoTocar: () => _avisar(
-                        SnackBar(content: Text(textos.estudoNaProximaVersao)),
-                      ),
+                      resumo: resumos[r.id],
+                      aoTocar: () => unawaited(_abrirEstudo(r.id)),
                       aoEditar: () => unawaited(_editar(r)),
                       aoMoverParaALixeira: () =>
                           unawaited(_moverParaALixeira(r)),
@@ -194,7 +256,8 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
   );
 }
 
-/// O banco não abriu: o erro já foi para o capturador.
+/// O banco não abriu (repertórios ou resumos): o erro já foi para o
+/// capturador.
 class _FalhaAoAbrir implements Exception {}
 
 class _TextoNoCentro extends StatelessWidget {

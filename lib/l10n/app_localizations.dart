@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// **'iCheckmate'**
   String get tituloDoApp;
 
-  /// Texto abaixo do tabuleiro antes de a linha jogada ter um nome de abertura.
+  /// Nome da abertura na posição inicial (Tabuleiro livre e estudo) e dica do botão ⏮ do estudo.
   ///
   /// In pt, this message translates to:
   /// **'Posição inicial'**
@@ -235,17 +235,11 @@ abstract class AppLocalizations {
   /// **'Mover para a lixeira'**
   String get moverParaALixeira;
 
-  /// Ação do aviso de lixeira.
+  /// Ação dos avisos com desfazer (lixeira, lance gravado ou apagado).
   ///
   /// In pt, this message translates to:
   /// **'DESFAZER'**
   String get desfazer;
-
-  /// Aviso provisório ao tocar num cartão (a R02 troca pelo estudo).
-  ///
-  /// In pt, this message translates to:
-  /// **'O estudo do repertório chega na próxima versão.'**
-  String get estudoNaProximaVersao;
 
   /// Meus treinos quando o banco não abre.
   ///
@@ -319,11 +313,131 @@ abstract class AppLocalizations {
   /// **'{cor} · {posicoes}'**
   String linhaDaCor(String cor, String posicoes);
 
-  /// Quantas posições o repertório tem (na R01, sempre 0).
+  /// Quantas posições o repertório tem, na linha da cor do cartão (sem lances: nenhum lance ainda).
   ///
   /// In pt, this message translates to:
   /// **'{quantidade, plural, =0{nenhum lance ainda} =1{1 posição} other{{quantidade} posições}}'**
   String contagemDePosicoes(int quantidade);
+
+  /// Botão da barra do estudo (desligado até o Bloco 3).
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinar'**
+  String get treinar;
+
+  /// Opção do ⋮ do estudo: a posição atual vira a capa do cartão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar esta posição como capa'**
+  String get usarEstaPosicaoComoCapa;
+
+  /// Opção do ⋮ do estudo (desligada até o Bloco 2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar PGN'**
+  String get exportarPgn;
+
+  /// Aviso depois de escolher a capa no estudo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta posição virou a capa do cartão.'**
+  String get posicaoVirouACapa;
+
+  /// Outro caminho do repertório até a posição atual (toque troca a linha).
+  ///
+  /// In pt, this message translates to:
+  /// **'↔ Também se chega aqui por {caminho}'**
+  String tambemSeChegaAquiPor(String caminho);
+
+  /// Título da lista de lances guardados da posição, no estudo.
+  ///
+  /// In pt, this message translates to:
+  /// **'LANCES GUARDADOS'**
+  String get lancesGuardados;
+
+  /// Quantas posições o repertório tem depois de um lance guardado.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{sem continuação} =1{1 posição depois} other{{quantidade} posições depois}}'**
+  String posicoesDepois(int quantidade);
+
+  /// Lista de lances guardados vazia no estudo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lance guardado daqui. Jogue no tabuleiro para gravar.'**
+  String get nenhumLanceGuardadoDaqui;
+
+  /// Aviso depois de gravar um lance novo (com DESFAZER).
+  ///
+  /// In pt, this message translates to:
+  /// **'{lance} entrou no repertório'**
+  String entrouNoRepertorio(String lance);
+
+  /// Aviso quando o lance jogado levaria a uma posição de onde se volta à atual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse lance repete uma posição anterior e não entra no repertório.'**
+  String get lanceRepetePosicao;
+
+  /// Confirmação do 🗑 quando nenhuma posição sai.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar só o lance {lance}? A posição continua por outro caminho.'**
+  String apagarSoOLance(String lance);
+
+  /// Confirmação do 🗑: depois = posições que saem depois do destino do lance.
+  ///
+  /// In pt, this message translates to:
+  /// **'{depois, plural, =0{Apagar {lance}?} =1{Apagar {lance} e a posição depois dele?} other{Apagar {lance} e as {depois} posições depois dele?}}'**
+  String apagarLanceEDepois(String lance, int depois);
+
+  /// Botão que confirma apagar um lance e dica do 🗑.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar'**
+  String get apagar;
+
+  /// Aviso depois de apagar um lance (com DESFAZER).
+  ///
+  /// In pt, this message translates to:
+  /// **'{lance} saiu do repertório'**
+  String saiuDoRepertorio(String lance);
+
+  /// Aviso quando o DESFAZER não vale mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para desfazer: o repertório mudou depois.'**
+  String get naoDeuParaDesfazer;
+
+  /// Painel do estudo quando a árvore não abre.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir o repertório.'**
+  String get naoFoiPossivelAbrirORepertorio;
+
+  /// Dica do botão ⇅ do estudo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Virar o tabuleiro'**
+  String get virarOTabuleiro;
+
+  /// Dica do botão ◀ do estudo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lance anterior'**
+  String get lanceAnterior;
+
+  /// Dica do botão ▶ do estudo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo lance'**
+  String get proximoLance;
+
+  /// Dica do botão ⏭ do estudo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até o fim da linha'**
+  String get ateOFimDaLinha;
 }
 
 class _AppLocalizationsDelegate

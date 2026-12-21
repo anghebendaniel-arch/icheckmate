@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app/versao.dart';
+import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
 import '../dominio/aberturas.dart';
 import '../l10n/app_localizations.dart';
@@ -15,11 +16,13 @@ class TelaPrincipal extends StatefulWidget {
   const TelaPrincipal({
     super.key,
     required this.repertorios,
+    required this.arvores,
     required this.carregarAberturas,
     required this.lerVersao,
   });
 
   final RepositorioDeRepertorios repertorios;
+  final RepositorioDaArvore arvores;
   final Future<BaseDeAberturas> Function() carregarAberturas;
   final LeitorDeVersao lerVersao;
 
@@ -42,7 +45,11 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
         body: IndexedStack(
           index: _aba,
           children: [
-            TelaMeusTreinos(repertorios: widget.repertorios),
+            TelaMeusTreinos(
+              repertorios: widget.repertorios,
+              arvores: widget.arvores,
+              carregarAberturas: widget.carregarAberturas,
+            ),
             TelaTabuleiroLivre(carregarAberturas: widget.carregarAberturas),
             TelaConfiguracoes(lerVersao: widget.lerVersao),
           ],

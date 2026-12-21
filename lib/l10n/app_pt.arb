@@ -6,7 +6,7 @@
   },
   "posicaoInicial": "Posição inicial",
   "@posicaoInicial": {
-    "description": "Texto abaixo do tabuleiro antes de a linha jogada ter um nome de abertura."
+    "description": "Nome da abertura na posição inicial (Tabuleiro livre e estudo) e dica do botão ⏮ do estudo."
   },
   "recomecar": "Recomeçar",
   "@recomecar": {
@@ -98,11 +98,7 @@
   },
   "desfazer": "DESFAZER",
   "@desfazer": {
-    "description": "Ação do aviso de lixeira."
-  },
-  "estudoNaProximaVersao": "O estudo do repertório chega na próxima versão.",
-  "@estudoNaProximaVersao": {
-    "description": "Aviso provisório ao tocar num cartão (a R02 troca pelo estudo)."
+    "description": "Ação dos avisos com desfazer (lixeira, lance gravado ou apagado)."
   },
   "naoFoiPossivelAbrir": "Não foi possível abrir os repertórios.",
   "@naoFoiPossivelAbrir": {
@@ -175,11 +171,124 @@
   },
   "contagemDePosicoes": "{quantidade, plural, =0{nenhum lance ainda} =1{1 posição} other{{quantidade} posições}}",
   "@contagemDePosicoes": {
-    "description": "Quantas posições o repertório tem (na R01, sempre 0).",
+    "description": "Quantas posições o repertório tem, na linha da cor do cartão (sem lances: nenhum lance ainda).",
     "placeholders": {
       "quantidade": {
         "type": "int"
       }
     }
+  },
+  "treinar": "Treinar",
+  "@treinar": {
+    "description": "Botão da barra do estudo (desligado até o Bloco 3)."
+  },
+  "usarEstaPosicaoComoCapa": "Usar esta posição como capa",
+  "@usarEstaPosicaoComoCapa": {
+    "description": "Opção do ⋮ do estudo: a posição atual vira a capa do cartão."
+  },
+  "exportarPgn": "Exportar PGN",
+  "@exportarPgn": {
+    "description": "Opção do ⋮ do estudo (desligada até o Bloco 2)."
+  },
+  "posicaoVirouACapa": "Esta posição virou a capa do cartão.",
+  "@posicaoVirouACapa": {
+    "description": "Aviso depois de escolher a capa no estudo."
+  },
+  "tambemSeChegaAquiPor": "↔ Também se chega aqui por {caminho}",
+  "@tambemSeChegaAquiPor": {
+    "description": "Outro caminho do repertório até a posição atual (toque troca a linha).",
+    "placeholders": {
+      "caminho": {
+        "type": "String"
+      }
+    }
+  },
+  "lancesGuardados": "LANCES GUARDADOS",
+  "@lancesGuardados": {
+    "description": "Título da lista de lances guardados da posição, no estudo."
+  },
+  "posicoesDepois": "{quantidade, plural, =0{sem continuação} =1{1 posição depois} other{{quantidade} posições depois}}",
+  "@posicoesDepois": {
+    "description": "Quantas posições o repertório tem depois de um lance guardado.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "nenhumLanceGuardadoDaqui": "Nenhum lance guardado daqui. Jogue no tabuleiro para gravar.",
+  "@nenhumLanceGuardadoDaqui": {
+    "description": "Lista de lances guardados vazia no estudo."
+  },
+  "entrouNoRepertorio": "{lance} entrou no repertório",
+  "@entrouNoRepertorio": {
+    "description": "Aviso depois de gravar um lance novo (com DESFAZER).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "lanceRepetePosicao": "Esse lance repete uma posição anterior e não entra no repertório.",
+  "@lanceRepetePosicao": {
+    "description": "Aviso quando o lance jogado levaria a uma posição de onde se volta à atual."
+  },
+  "apagarSoOLance": "Apagar só o lance {lance}? A posição continua por outro caminho.",
+  "@apagarSoOLance": {
+    "description": "Confirmação do 🗑 quando nenhuma posição sai.",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "apagarLanceEDepois": "{depois, plural, =0{Apagar {lance}?} =1{Apagar {lance} e a posição depois dele?} other{Apagar {lance} e as {depois} posições depois dele?}}",
+  "@apagarLanceEDepois": {
+    "description": "Confirmação do 🗑: depois = posições que saem depois do destino do lance.",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      },
+      "depois": {
+        "type": "int"
+      }
+    }
+  },
+  "apagar": "Apagar",
+  "@apagar": {
+    "description": "Botão que confirma apagar um lance e dica do 🗑."
+  },
+  "saiuDoRepertorio": "{lance} saiu do repertório",
+  "@saiuDoRepertorio": {
+    "description": "Aviso depois de apagar um lance (com DESFAZER).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "naoDeuParaDesfazer": "Não deu para desfazer: o repertório mudou depois.",
+  "@naoDeuParaDesfazer": {
+    "description": "Aviso quando o DESFAZER não vale mais."
+  },
+  "naoFoiPossivelAbrirORepertorio": "Não foi possível abrir o repertório.",
+  "@naoFoiPossivelAbrirORepertorio": {
+    "description": "Painel do estudo quando a árvore não abre."
+  },
+  "virarOTabuleiro": "Virar o tabuleiro",
+  "@virarOTabuleiro": {
+    "description": "Dica do botão ⇅ do estudo."
+  },
+  "lanceAnterior": "Lance anterior",
+  "@lanceAnterior": {
+    "description": "Dica do botão ◀ do estudo."
+  },
+  "proximoLance": "Próximo lance",
+  "@proximoLance": {
+    "description": "Dica do botão ▶ do estudo."
+  },
+  "ateOFimDaLinha": "Até o fim da linha",
+  "@ateOFimDaLinha": {
+    "description": "Dica do botão ⏭ do estudo."
   }
 }

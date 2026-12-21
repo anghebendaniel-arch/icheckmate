@@ -4,21 +4,15 @@
 //     --target=integration_test/cenarios_test.dart
 // Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
-// neste arquivo, com o nome da captura começando pelo número seguinte (12-…).
-// Cada cenário abre o app num banco em memória novo, fechado no fim; só o
-// banco_real_abre usa o banco do aparelho.
-import 'dart:convert';
-import 'dart:io';
+// neste arquivo, com o nome da captura começando pelo número seguinte (19-…).
+// Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
+// apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
+// fechado no fim; só o banco_real_abre usa o banco do aparelho.
+import 'dart:io' as io;
 
-import 'package:drift/native.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'package:chessground/chessground.dart';
+import 'package:dartchess/dartchess.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icheckmate/app/carregar_aberturas.dart';
-import 'package:icheckmate/app/icheckmate_app.dart';
-import 'package:icheckmate/app/licencas.dart';
-import 'package:icheckmate/app/versao.dart';
-import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/conexao.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
@@ -28,220 +22,55 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:multistockfish/multistockfish.dart';
 
-// Preparado na 1ª linha do main(), antes de qualquer testWidgets. Variável de
-// topo com inicializador só roda no 1º uso, e aí o testWidgets já criou outro
-// binding, e o resultado não chega ao driver (TEC-02b).
-late final IntegrationTestWidgetsFlutterBinding binding;
-
-bool _superficieConvertida = false;
-
-/// Captura a tela com o nome dado. No Android, a superfície do Flutter
-/// precisa virar imagem antes da 1ª captura de cada cenário: o
-/// integration_test desfaz a conversão no fim de cada teste (TEC-02c).
-Future<void> _capturar(WidgetTester tester, String nome) async {
-  if (!_superficieConvertida) {
-    await binding.convertFlutterSurfaceToImage();
-    _superficieConvertida = true;
-  }
-  await tester.pumpAndSettle();
-  await binding.takeScreenshot(nome);
-}
-
-bool _licencasDosPacotesRegistradas = false;
-
-Future<String> _lerNotices() async {
-  final bytes = await rootBundle.load('NOTICES.Z');
-  return utf8.decode(gzip.decode(bytes.buffer.asUint8List()));
-}
-
-/// O TestWidgetsFlutterBinding.initLicenses() (flutter_test, binding.dart) não
-/// registra licença nenhuma, e o integration_test herda isso; no app de
-/// verdade, o ServicesBinding (flutter, services/binding.dart, _addLicenses e
-/// _parseLicenses) registra um coletor que lê o NOTICES.Z. Este faz o mesmo,
-/// só aqui: no APK o Flutter já registra as licenças dos pacotes (R01b).
-void _registrarLicencasDosPacotes() {
-  if (_licencasDosPacotesRegistradas) return;
-  _licencasDosPacotesRegistradas = true;
-  LicenseRegistry.addLicense(() async* {
-    final texto = await _lerNotices();
-    for (final licenca in texto.split('\n${'-' * 80}\n')) {
-      final corte = licenca.indexOf('\n\n');
-      if (corte >= 0) {
-        yield LicenseEntryWithLineBreaks(
-          licenca.substring(0, corte).split('\n'),
-          licenca.substring(corte + 2),
-        );
-      } else {
-        yield LicenseEntryWithLineBreaks(const <String>[], licenca);
-      }
-    }
-  });
-}
-
-/// Abre o app como o main.dart (base dos assets, versão do app instalado,
-/// licenças), mas num banco em memória novo; devolve o repositório para
-/// preparar dados. O app sai da tela e o banco fecha no fim do cenário.
-Future<RepositorioDeRepertorios> _abrirApp(WidgetTester tester) async {
-  registrarLicencas();
-  _registrarLicencasDosPacotes();
-  final banco = BancoDoApp(NativeDatabase.memory());
-  addTearDown(() async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await banco.close();
-  });
-  await tester.pumpWidget(
-    ICheckmateApp(
-      carregarAberturas: carregarAberturasDosAssets,
-      banco: banco,
-      lerVersao: lerVersaoDoAparelho,
-    ),
-  );
-  await tester.pumpAndSettle();
-  return RepositorioDeRepertorios(banco);
-}
-
-/// Espera [alvo] aparecer (Stream do banco, base em isolate, versão).
-Future<void> _esperar(WidgetTester tester, Finder alvo) async {
-  final limite = DateTime.now().add(const Duration(seconds: 20));
-  while (alvo.evaluate().isEmpty && DateTime.now().isBefore(limite)) {
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    await tester.pump();
-  }
-  await tester.pumpAndSettle();
-  expect(alvo, findsWidgets);
-}
-
-Finder _chave(String chave) => find.byKey(Key(chave));
-
-/// Os 3 repertórios do mockup; devolve os ids pelo nome.
-Future<Map<String, int>> _tresRepertorios(
-  WidgetTester tester,
-  RepositorioDeRepertorios repo,
-) async {
-  final ids = {
-    'Índia do Rei': await repo.criar(
-      nome: 'Índia do Rei',
-      descricao: 'Contra d4, c4 e Nf3',
-      cor: CorDoRepertorio.pretas,
-    ),
-    'Caro-Kann': await repo.criar(
-      nome: 'Caro-Kann',
-      descricao: _descricaoDaCaro,
-      cor: CorDoRepertorio.pretas,
-    ),
-    'Abert. Inglesa': await repo.criar(
-      nome: 'Abert. Inglesa',
-      descricao: 'Sistema com g3 e Bg2 contra tudo',
-      cor: CorDoRepertorio.brancas,
-    ),
-  };
-  await _esperar(tester, find.text('Abert. Inglesa'));
-  return ids;
-}
-
-const _descricaoDaCaro = 'Tartakower e Clássica; contra o Avanço, c5';
-
-/// Nomes dos cartões, de cima para baixo.
-List<String> _nomesNaTela(WidgetTester tester, List<String> nomes) {
-  final visiveis = [
-    for (final n in nomes)
-      if (find.text(n).evaluate().isNotEmpty) n,
-  ];
-  visiveis.sort(
-    (a, b) => tester
-        .getTopLeft(find.text(a))
-        .dy
-        .compareTo(tester.getTopLeft(find.text(b)).dy),
-  );
-  return visiveis;
-}
-
-const _nomes = ['Abert. Inglesa', 'Caro-Kann', 'Índia do Rei', 'Inglesa'];
-
-/// Vai ao Tabuleiro livre.
-Future<void> _abrirTabuleiroLivre(WidgetTester tester) async {
-  await tester.tap(_chave('aba-tabuleiro-livre'));
-  await tester.pumpAndSettle();
-  expect(find.widgetWithText(AppBar, 'Tabuleiro livre'), findsOneWidget);
-}
-
-/// Centro da casa (ex.: "e2") pelo retângulo do tabuleiro, brancas embaixo.
-Offset _centroDaCasa(WidgetTester tester, String casa) {
-  final r = tester.getRect(find.byKey(const Key('tabuleiro')));
-  final coluna = casa.codeUnitAt(0) - 'a'.codeUnitAt(0);
-  final fileira = int.parse(casa[1]) - 1;
-  final lado = r.width / 8;
-  return Offset(
-    r.left + (coluna + 0.5) * lado,
-    r.top + (7 - fileira + 0.5) * lado,
-  );
-}
-
-/// Toca a casa de origem e depois a de destino.
-Future<void> _jogar(WidgetTester tester, String de, String para) async {
-  await tester.tapAt(_centroDaCasa(tester, de));
-  await tester.pumpAndSettle();
-  await tester.tapAt(_centroDaCasa(tester, para));
-  await tester.pumpAndSettle();
-}
-
-String _nomeNaTela(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(const Key('nome-da-abertura'))).data!;
-
-/// Espera o texto do nome da abertura (a base carrega num isolate).
-Future<void> _esperarNome(WidgetTester tester, String esperado) async {
-  final limite = DateTime.now().add(const Duration(seconds: 20));
-  while (_nomeNaTela(tester) != esperado && DateTime.now().isBefore(limite)) {
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    await tester.pump();
-  }
-  expect(_nomeNaTela(tester), esperado);
-}
+import 'apoio_dos_cenarios.dart';
 
 void main() {
   binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  setUp(() => _superficieConvertida = false);
+  setUp(reiniciarCaptura);
 
   testWidgets('02-posicao-inicial', (tester) async {
-    await _abrirApp(tester);
-    await _abrirTabuleiroLivre(tester);
-    expect(_nomeNaTela(tester), 'Posição inicial');
-    await _capturar(tester, '02-posicao-inicial');
+    await abrirApp(tester);
+    await abrirTabuleiroLivre(tester);
+    expect(nomeNaTela(tester), 'Posição inicial');
+    await capturar(tester, '02-posicao-inicial');
   });
 
   testWidgets('03-italiana e 04-recomecar', (tester) async {
-    await _abrirApp(tester);
-    await _abrirTabuleiroLivre(tester);
+    await abrirApp(tester);
+    await abrirTabuleiroLivre(tester);
     // 1. e4 e5 2. Nf3 Nc6 3. Bc4
-    await _jogar(tester, 'e2', 'e4');
-    await _jogar(tester, 'e7', 'e5');
-    await _jogar(tester, 'g1', 'f3');
-    await _jogar(tester, 'b8', 'c6');
-    await _jogar(tester, 'f1', 'c4');
-    await _esperarNome(tester, 'C50 Italian Game');
-    await _capturar(tester, '03-italiana');
+    await jogar(tester, 'e2', 'e4');
+    await jogar(tester, 'e7', 'e5');
+    await jogar(tester, 'g1', 'f3');
+    await jogar(tester, 'b8', 'c6');
+    await jogar(tester, 'f1', 'c4');
+    await esperarNome(tester, 'C50 Italian Game');
+    await capturar(tester, '03-italiana');
 
     await tester.tap(find.byKey(const Key('recomecar')));
     await tester.pumpAndSettle();
-    expect(_nomeNaTela(tester), 'Posição inicial');
-    await _capturar(tester, '04-recomecar');
+    expect(nomeNaTela(tester), 'Posição inicial');
+    await capturar(tester, '04-recomecar');
   });
 
   testWidgets('05-novo-repertorio e 06-meus-treinos', (tester) async {
-    final repo = await _abrirApp(tester);
+    final repo = (await abrirApp(tester)).repertorios;
     expect(find.text('Nenhum repertório ainda'), findsOneWidget);
 
-    await tester.tap(_chave('criar-repertorio'));
+    await tester.tap(chave('criar-repertorio'));
     await tester.pumpAndSettle();
-    await tester.enterText(_chave('campo-nome'), 'Caro-Kann');
-    await tester.enterText(_chave('campo-descricao'), _descricaoDaCaro);
-    await tester.tap(_chave('cor-pretas'));
-    await _capturar(tester, '05-novo-repertorio');
+    await tester.enterText(chave('campo-nome'), 'Caro-Kann');
+    await tester.enterText(chave('campo-descricao'), descricaoDaCaro);
+    await tester.tap(chave('cor-pretas'));
+    await capturar(tester, '05-novo-repertorio');
 
-    await tester.tap(_chave('confirmar-dialogo'));
-    await _esperar(tester, find.text('Caro-Kann'));
+    // "Criar" abre o estudo do repertório novo (R02b); ← volta.
+    await tester.tap(chave('confirmar-dialogo'));
+    await esperar(tester, chave('estudo-tabuleiro'));
     expect(find.text('Novo repertório'), findsNothing);
-    expect(find.text('Pretas · nenhum lance ainda'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await esperar(tester, find.text('Pretas · nenhum lance ainda'));
 
     await repo.criar(
       nome: 'Abert. Inglesa',
@@ -253,47 +82,47 @@ void main() {
       descricao: 'Contra d4, c4 e Nf3',
       cor: CorDoRepertorio.pretas,
     );
-    await _esperar(tester, find.text('Índia do Rei'));
+    await esperar(tester, find.text('Índia do Rei'));
     FocusManager.instance.primaryFocus?.unfocus();
-    expect(_nomesNaTela(tester, _nomes), [
+    expect(nomesNaTela(tester, nomes), [
       'Abert. Inglesa',
       'Caro-Kann',
       'Índia do Rei',
     ]);
-    await _capturar(tester, '06-meus-treinos');
+    await capturar(tester, '06-meus-treinos');
 
-    await tester.enterText(_chave('pesquisa'), 'india');
+    await tester.enterText(chave('pesquisa'), 'india');
     await tester.pumpAndSettle();
-    expect(_nomesNaTela(tester, _nomes), ['Índia do Rei']);
+    expect(nomesNaTela(tester, nomes), ['Índia do Rei']);
   });
 
   testWidgets('07-filtro-pretas-escuro', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-    final repo = await _abrirApp(tester);
-    await _tresRepertorios(tester, repo);
-    await tester.tap(_chave('filtro-pretas'));
+    final repo = (await abrirApp(tester)).repertorios;
+    await tresRepertorios(tester, repo);
+    await tester.tap(chave('filtro-pretas'));
     await tester.pumpAndSettle();
-    expect(_nomesNaTela(tester, _nomes), ['Caro-Kann', 'Índia do Rei']);
-    await _capturar(tester, '07-filtro-pretas-escuro');
+    expect(nomesNaTela(tester, nomes), ['Caro-Kann', 'Índia do Rei']);
+    await capturar(tester, '07-filtro-pretas-escuro');
   });
 
   testWidgets('08-menu-do-cartao', (tester) async {
-    final repo = await _abrirApp(tester);
-    final ids = await _tresRepertorios(tester, repo);
-    await tester.tap(_chave('menu-${ids['Abert. Inglesa']}'));
+    final repo = (await abrirApp(tester)).repertorios;
+    final ids = await tresRepertorios(tester, repo);
+    await tester.tap(chave('menu-${ids['Abert. Inglesa']}'));
     await tester.pumpAndSettle();
     expect(find.text('Editar nome e descrição'), findsOneWidget);
     expect(find.text('Mover para a lixeira'), findsOneWidget);
-    await _capturar(tester, '08-menu-do-cartao');
+    await capturar(tester, '08-menu-do-cartao');
 
     // Editar: o nome novo muda a ordem.
     await tester.tap(find.text('Editar nome e descrição'));
     await tester.pumpAndSettle();
-    await tester.enterText(_chave('campo-nome'), 'Inglesa');
-    await tester.tap(_chave('confirmar-dialogo'));
-    await _esperar(tester, find.text('Inglesa'));
-    expect(_nomesNaTela(tester, _nomes), [
+    await tester.enterText(chave('campo-nome'), 'Inglesa');
+    await tester.tap(chave('confirmar-dialogo'));
+    await esperar(tester, find.text('Inglesa'));
+    expect(nomesNaTela(tester, nomes), [
       'Caro-Kann',
       'Índia do Rei',
       'Inglesa',
@@ -301,20 +130,20 @@ void main() {
   });
 
   testWidgets('09-lixeira-desfazer', (tester) async {
-    final repo = await _abrirApp(tester);
-    final ids = await _tresRepertorios(tester, repo);
+    final repo = (await abrirApp(tester)).repertorios;
+    final ids = await tresRepertorios(tester, repo);
     final caro = ids['Caro-Kann']!;
-    await tester.tap(_chave('menu-$caro'));
+    await tester.tap(chave('menu-$caro'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mover para a lixeira'));
-    await _esperar(tester, find.text('DESFAZER'));
-    expect(_chave('cartao-$caro'), findsNothing);
+    await esperar(tester, find.text('DESFAZER'));
+    expect(chave('cartao-$caro'), findsNothing);
     expect(find.text('“Caro-Kann” foi para a lixeira'), findsOneWidget);
-    await _capturar(tester, '09-lixeira-desfazer');
+    await capturar(tester, '09-lixeira-desfazer');
 
     await tester.tap(find.text('DESFAZER'));
-    await _esperar(tester, _chave('cartao-$caro'));
-    expect(_nomesNaTela(tester, _nomes), [
+    await esperar(tester, chave('cartao-$caro'));
+    expect(nomesNaTela(tester, nomes), [
       'Abert. Inglesa',
       'Caro-Kann',
       'Índia do Rei',
@@ -322,22 +151,22 @@ void main() {
   });
 
   testWidgets('10-configuracoes e 11-licencas', (tester) async {
-    await _abrirApp(tester);
-    await tester.tap(_chave('aba-configuracoes'));
+    await abrirApp(tester);
+    await tester.tap(chave('aba-configuracoes'));
     await tester.pumpAndSettle();
     // Versão lida do APK instalado (package_info_plus).
-    await _esperar(
+    await esperar(
       tester,
       find.descendant(
-        of: _chave('versao'),
+        of: chave('versao'),
         matching: find.textContaining('(build '),
       ),
     );
-    await _capturar(tester, '10-configuracoes');
+    await capturar(tester, '10-configuracoes');
 
     String notices;
     try {
-      notices = await _lerNotices();
+      notices = await lerNotices();
     } catch (_) {
       fail('o app não tem o NOTICES.Z');
     }
@@ -352,7 +181,7 @@ void main() {
       }
     }
 
-    await tester.tap(_chave('licencas'));
+    await tester.tap(chave('licencas'));
     await tester.pumpAndSettle();
     expect(find.text('iCheckmate'), findsWidgets);
     expect(find.textContaining('(build '), findsWidgets);
@@ -360,8 +189,8 @@ void main() {
       find.textContaining('Código aberto sob a licença GPL-3'),
       findsOneWidget,
     );
-    await _esperar(tester, find.textContaining('Base de aberturas do Lichess'));
-    await _capturar(tester, '11-licencas');
+    await esperar(tester, find.textContaining('Base de aberturas do Lichess'));
+    await capturar(tester, '11-licencas');
 
     final lista = find.byType(Scrollable).last;
     for (final pacote in [
@@ -377,6 +206,191 @@ void main() {
       );
       expect(find.text(pacote), findsOneWidget);
     }
+  });
+
+  // R02b, R03 e A01: cartões com capa e o estudo do repertório. As árvores
+  // são montadas pelo repositório, não por toques.
+  const italiana = [
+    'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4',
+    'e4 e5 Nf3 Nc6 Bc4 Bc5 d3',
+  ];
+  const caroKann = [
+    'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ exf6',
+    'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ gxf6',
+    'e4 c6 Nc3 d5 d4',
+  ];
+
+  testWidgets('12-meus-treinos-capas', (tester) async {
+    final app = await abrirApp(tester);
+    await criarComArvore(
+      app,
+      'Italiana',
+      'Giuoco Piano com c3 e d3',
+      CorDoRepertorio.brancas,
+      italiana,
+    );
+    await criarComArvore(
+      app,
+      'Caro-Kann',
+      descricaoDaCaro,
+      CorDoRepertorio.pretas,
+      caroKann,
+    );
+    await criarComArvore(
+      app,
+      'Índia do Rei',
+      'Contra d4, c4 e Nf3',
+      CorDoRepertorio.pretas,
+    );
+    await esperar(tester, find.text('Brancas · 10 posições'));
+    await esperar(tester, find.text('Pretas · 13 posições'));
+    expect(find.text('Pretas · nenhum lance ainda'), findsOneWidget);
+    await capturar(tester, '12-meus-treinos-capas');
+  });
+
+  testWidgets('13-estudo-brancas, 14-lance-novo e 15-confirmar-apagar', (
+    tester,
+  ) async {
+    final app = await abrirApp(tester);
+    final id = await criarComArvore(
+      app,
+      'Italiana',
+      'Giuoco Piano com c3 e d3',
+      CorDoRepertorio.brancas,
+      italiana,
+    );
+    await esperar(tester, chave('cartao-$id'));
+    await tester.tap(chave('cartao-$id'));
+    await esperar(tester, chave('estudo-fim'));
+    await tester.tap(chave('estudo-fim'));
+    await esperar(tester, chave('ficha-8'));
+    expect(fichas(tester).last, '5. d4');
+    await tester.tap(chave('ficha-5'));
+    await esperarTexto(tester, 'estudo-nome-2', 'Giuoco Piano');
+    expect(textoDe(tester, 'estudo-nome-1'), 'C50 Italian Game');
+    expect(find.text('4. c3'), findsOneWidget);
+    expect(find.text('C53 Italian Game: Classical Variation'), findsOneWidget);
+    expect(find.text('2 posições depois'), findsOneWidget);
+    expect(find.text('4. d3'), findsOneWidget);
+    expect(find.text('C50 Italian Game: Giuoco Pianissimo'), findsOneWidget);
+    expect(find.text('sem continuação'), findsOneWidget);
+    await capturar(tester, '13-estudo-brancas');
+
+    // 14: lance novo no tabuleiro; DESFAZER tira.
+    await jogar(tester, 'b2', 'b4', tabuleiro: 'estudo-tabuleiro');
+    await esperar(tester, find.text('4. b4 entrou no repertório'));
+    await esperarTexto(tester, 'estudo-nome-2', 'Evans Gambit');
+    expect(textoDe(tester, 'estudo-nome-1'), 'C51 Italian Game');
+    await capturar(tester, '14-lance-novo');
+    await tester.tap(find.text('DESFAZER'));
+    await esperarSumir(tester, find.text('4. b4'));
+    expect(fichas(tester).last, 'Bc5');
+
+    // 15: 🗑 de 4. c3 com confirmação; DESFAZER devolve.
+    final c3 = await idDoLance(app, id, 'c3');
+    await tester.tap(chave('apagar-$c3'));
+    await esperar(tester, chave('confirmar-apagar'));
+    expect(
+      find.text('Apagar 4. c3 e as 2 posições depois dele?'),
+      findsOneWidget,
+    );
+    await capturar(tester, '15-confirmar-apagar');
+    await tester.tap(chave('confirmar-apagar'));
+    await esperar(tester, find.text('4. c3 saiu do repertório'));
+    await esperarSumir(tester, chave('lance-$c3'));
+    await tester.tap(find.text('DESFAZER'));
+    await esperar(tester, chave('lance-$c3'));
+  });
+
+  testWidgets('16-estudo-pretas-escuro e 17-transposicao-escuro', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final app = await abrirApp(tester);
+    final id = await criarComArvore(
+      app,
+      'Caro-Kann',
+      descricaoDaCaro,
+      CorDoRepertorio.pretas,
+      caroKann,
+    );
+    await esperar(tester, chave('cartao-$id'));
+    await tester.tap(chave('cartao-$id'));
+    await esperar(tester, chave('estudo-fim'));
+    await tester.tap(chave('estudo-fim'));
+    await esperar(tester, chave('ficha-9'));
+    await tester.tap(chave('estudo-voltar'));
+    await esperarTexto(tester, 'estudo-nome-2', 'Main Line');
+    expect(textoDe(tester, 'estudo-nome-1'), 'B15 Caro-Kann Defense');
+    final tabuleiro = tester.widget<Chessboard>(find.byType(Chessboard));
+    expect(tabuleiro.orientation, Side.black);
+    expect(tabuleiro.controller.game.kingSquareInCheck, Square.e8);
+    expect(find.text('5… exf6'), findsOneWidget);
+    expect(find.text('5… gxf6'), findsOneWidget);
+    expect(
+      find.text('B15 Caro-Kann Defense: Tartakower Variation'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('B16 Caro-Kann Defense: Bronstein-Larsen Variation'),
+      findsOneWidget,
+    );
+    expect(chave('outro-caminho'), findsNothing);
+    await capturar(tester, '16-estudo-pretas-escuro');
+
+    // 17: em 3. Nc3, o "↔"; tocar troca a linha atual.
+    await tester.tap(chave('ficha-4'));
+    await esperar(tester, chave('outro-caminho'));
+    expect(textoDe(tester, 'estudo-nome-1'), 'B15 Caro-Kann Defense');
+    expect(textoDe(tester, 'estudo-nome-2'), '');
+    expect(
+      textoDe(tester, 'outro-caminho'),
+      '↔ Também se chega aqui por 1. e4 c6 2. Nc3 d5 3. d4',
+    );
+    expect(find.text('3… dxe4'), findsOneWidget);
+    expect(find.text('5 posições depois'), findsOneWidget);
+    await capturar(tester, '17-transposicao-escuro');
+    await tester.tap(chave('outro-caminho'));
+    await tester.pumpAndSettle();
+    expect(fichas(tester), ['1. e4', 'c6', '2. Nc3', 'd5', '3. d4']);
+    expect(
+      textoDe(tester, 'outro-caminho'),
+      '↔ Também se chega aqui por 1. e4 c6 2. d4 d5 3. Nc3',
+    );
+  });
+
+  testWidgets('18-lance-repete', (tester) async {
+    final app = await abrirApp(tester);
+    final id = await criarComArvore(
+      app,
+      'Réti com as pretas',
+      '',
+      CorDoRepertorio.pretas,
+      ['Nf3 Nf6 Ng1'],
+    );
+    await esperar(tester, chave('cartao-$id'));
+    await tester.tap(chave('cartao-$id'));
+    await esperar(tester, chave('estudo-fim'));
+    await tester.tap(chave('estudo-fim'));
+    await esperar(tester, chave('ficha-2'));
+    await jogar(
+      tester,
+      'f6',
+      'g8',
+      tabuleiro: 'estudo-tabuleiro',
+      pretasEmbaixo: true,
+    );
+    await esperar(
+      tester,
+      find.text(
+        'Esse lance repete uma posição anterior e não entra no repertório.',
+      ),
+    );
+    await capturar(tester, '18-lance-repete');
+    final arvore = await app.arvores.observarArvore(id).first;
+    expect(arvore.lances, hasLength(3));
+    expect(fichas(tester), ['1. Nf3', 'Nf6', '2. Ng1']);
   });
 
   testWidgets('banco_real_abre', (tester) async {
@@ -404,7 +418,7 @@ void main() {
     }
 
     final caminho = await caminhoDoBancoDoAparelho();
-    expect(File(caminho).existsSync(), isTrue, reason: caminho);
+    expect(io.File(caminho).existsSync(), isTrue, reason: caminho);
 
     final segundo = abrirBancoDoAparelho();
     try {

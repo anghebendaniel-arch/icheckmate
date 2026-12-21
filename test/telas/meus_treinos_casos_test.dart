@@ -4,9 +4,11 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dados/banco.dart';
+import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
+import 'package:icheckmate/telas/estudo.dart';
 import 'package:icheckmate/telas/meus_treinos.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,11 +43,15 @@ class _RepositorioQueFalha extends RepositorioDeRepertorios {
   }) async => throw StateError('disco cheio');
 }
 
-Widget _tela(RepositorioDeRepertorios repo) => MaterialApp(
+Widget _tela(RepositorioDeRepertorios repo, BancoDoApp banco) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   locale: const Locale('pt'),
-  home: TelaMeusTreinos(repertorios: repo),
+  home: TelaMeusTreinos(
+    repertorios: repo,
+    arvores: RepositorioDaArvore(banco),
+    carregarAberturas: () async => baseDeTeste,
+  ),
 );
 
 void main() {
@@ -61,7 +67,8 @@ void main() {
   /// Guarda os erros relatados em vez de falhar o teste.
   void capturarErros() => FlutterError.onError = relatados.add;
 
-  testWidgets('toque duplo em "Criar" grava um repertório só', (tester) async {
+  testWidgets('toque duplo em "Criar" grava um repertório só e abre um estudo '
+      'só', (tester) async {
     final banco = await abrirAppDeTeste(tester);
     await tester.tap(_chave('criar-repertorio'));
     await tester.pumpAndSettle();
@@ -75,6 +82,7 @@ void main() {
       () => RepositorioDeRepertorios(banco).observarAtivos().first,
     );
     expect(todos, hasLength(1));
+    expect(find.byType(TelaDoEstudo, skipOffstage: false), findsOneWidget);
     await fecharApp(tester, banco);
   });
 
@@ -115,7 +123,7 @@ void main() {
       'texto', (tester) async {
     capturarErros();
     final banco = BancoDoApp(NativeDatabase.memory());
-    await tester.pumpWidget(_tela(_RepositorioQueFalha(banco)));
+    await tester.pumpWidget(_tela(_RepositorioQueFalha(banco), banco));
     await _esperarBanco(tester);
     await tester.tap(_chave('criar-repertorio'));
     await tester.pumpAndSettle();
@@ -143,7 +151,7 @@ void main() {
     capturarErros();
     final banco = BancoDoApp(NativeDatabase.memory());
     await tester.pumpWidget(
-      _tela(_RepositorioQueFalha(banco, leituraFalha: true)),
+      _tela(_RepositorioQueFalha(banco, leituraFalha: true), banco),
     );
     await _esperarBanco(tester);
     expect(find.text('Não foi possível abrir os repertórios.'), findsOneWidget);

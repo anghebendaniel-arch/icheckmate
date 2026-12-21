@@ -12,6 +12,7 @@ import '../dados/repositorio_da_arvore_test.dart'
 import '../dados/repositorio_de_repertorios_test.dart'
     as dados_repositorio_de_repertorios;
 import '../dominio/aberturas_test.dart' as dominio_aberturas;
+import '../dominio/linha_do_estudo_test.dart' as dominio_linha_do_estudo;
 import '../dominio/linha_jogada_test.dart' as dominio_linha_jogada;
 import '../dominio/repertorio_test.dart' as dominio_repertorio;
 import '../drift/banco/esquema_test.dart' as drift_banco_esquema;
@@ -35,6 +36,7 @@ void main() {
     dados_repositorio_de_repertorios.main,
   );
   group('dominio/aberturas_test.dart', dominio_aberturas.main);
+  group('dominio/linha_do_estudo_test.dart', dominio_linha_do_estudo.main);
   group('dominio/linha_jogada_test.dart', dominio_linha_jogada.main);
   group('dominio/repertorio_test.dart', dominio_repertorio.main);
   group('drift/banco/esquema_test.dart', drift_banco_esquema.main);

@@ -1,5 +1,5 @@
 // Monta o app inteiro para testes de tela: banco em memória, base de
-// aberturas vazia e versão falsa.
+// aberturas mínima (ou a dada) e versão falsa.
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,14 +15,16 @@ final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
 
 /// Abre o app num banco em memória novo e devolve o banco. No fim do teste,
 /// [fecharApp].
+/// [base]: outra base de aberturas (o estudo usa a real, lida do disco).
 Future<BancoDoApp> abrirAppDeTeste(
   WidgetTester tester, {
   LeitorDeVersao? lerVersao,
+  BaseDeAberturas? base,
 }) async {
   final banco = BancoDoApp(NativeDatabase.memory());
   await tester.pumpWidget(
     ICheckmateApp(
-      carregarAberturas: () async => baseDeTeste,
+      carregarAberturas: () async => base ?? baseDeTeste,
       banco: banco,
       lerVersao:
           lerVersao ??

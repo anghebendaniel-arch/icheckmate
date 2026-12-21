@@ -13,3 +13,4 @@ Um arquivo por funcionalidade entregue, com o que foi feito, as decisões, o que
 | 20/12/2026 | R01c | [Correções da revisão](R01c-correcoes-da-revisao.md): limites contados com emojis, backup do Android declarado, lixeira só do ativo, diálogo travado ao gravar. |
 | 20/12/2026 | R02a | [Árvore do repertório no banco](R02a-arvore-no-banco.md): banco versão 2 (posições e lances), cópia antes de migrar, regras da árvore e repositório para a R02b; nada muda na tela. |
 | 20/12/2026 | R02c | [Correções da revisão](R02c-correcoes-da-revisao.md): migração numa transação com a versão, desfazer do ramo só sem mudança depois, promoção sem peça ilegal, cópia trocada por rename. |
+| 21/12/2026 | R02b+R03+A01 | [Estudo do repertório](R02b-estudo-do-repertorio.md): estudo em tela cheia (tabuleiro com setas, botões, lances guardados, apagar com confirmação, DESFAZER, capa), "↔" do outro caminho, nome da abertura em 2 linhas e cartão com capa e contagem. |

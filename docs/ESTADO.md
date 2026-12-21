@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 20/12/2026 por R02c. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 21/12/2026 por R02b+R03+A01. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -15,15 +15,15 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 | R01+POL-01 | 31339dc | capturas 01-apk-aberto (Meus treinos vazio), 02 a 04 (Tabuleiro livre), 05-novo-repertorio, 06-meus-treinos, 07-filtro-pretas-escuro, 08-menu-do-cartao, 09-lixeira-desfazer, 10-configuracoes e 11-licencas; banco_real_abre e stockfish_responde verdes (CT-005 a CT-012) | instalar o APK por cima do anterior; criar, editar, pesquisar, filtrar, mover para a lixeira e desfazer; fechar e abrir o app e ver os repertórios; Configurações → Licenças | Conferida pelo chat em 19/12. R01b (a2a781d, dd1d6bc): execução 50523716208 verde (build 5 min; emulador 7,7 min, 10 de 10 cenários); capturas 05 com os campos com contorno e 11 com a tela de licenças; a rolagem achou chessground, dartchess, drift e multistockfish. Revisão independente REV-R01 em 20/12: nada que bloqueie; correções na R01c. Falta a fumaça no celular. |
 | R01c | 985a6da | nenhuma captura nova | repertório com emojis no nome; mover duas vezes; tocar fora do diálogo enquanto grava | Conferida pelo chat em 20/12: execução 50634262374 verde (build 6,7 min, 72 testes; emulador 7,5 min, 10 de 10). |
 | R02a | 1350c77 | nenhuma captura nova; banco_real_abre grava 1.e4 e5, reabre e lê igual, confere o caminho do banco e a cascata (CT-013, CT-014) | instalar por cima da R01c: os repertórios ativos e os da lixeira continuam iguais | Conferida pelo chat em 20/12: execução 50661738018 verde (build 6,5 min, 126 testes, APK 97,4 MB; emulador 6,4 min, 10 de 10). Revisão independente REV-R02a em 20/12: nada que bloqueie; correções na R02c. |
-| R02c | (commit desta sprint; ver git log) | igual à R02a; nenhuma captura nova | instalar por cima da R02a: os repertórios ativos e os da lixeira continuam iguais | Correções da REV-R02a: migração numa transação com a versão, desfazer do ramo só sem mudança depois, promoção sem peça ilegal, cópia trocada por rename, resumos agrupados. Nada muda na tela. |
+| R02c | a8dae47 | igual à R02a; nenhuma captura nova | instalar por cima da R02a: os repertórios ativos e os da lixeira continuam iguais | Correções da REV-R02a: migração numa transação com a versão, desfazer do ramo só sem mudança depois, promoção sem peça ilegal, cópia trocada por rename, resumos agrupados. Nada muda na tela. Conferida pelo chat em 20/12: execução 50671600402 verde (build 4,5 min, 132 testes, APK 97,5 MB; emulador 7,1 min, 10 de 10). |
+| R02b+R03+A01 | (commit desta sprint; ver git log) | capturas 12-meus-treinos-capas a 18-lance-repete; 05/06 voltam com ← do estudo (CT-015 a CT-021) | instalar por cima da R02c; CT-022 (criar, promoção, fechar e abrir) | Estudo do repertório, "↔", nome em 2 linhas e cartão com capa. Banco não muda (versão 2). |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
 | --- | --- | --- | --- | --- |
-| 1 | R02b + R03 + A01 | Tela do estudo, nome da abertura em 2 linhas, cartão com capa e contagem | Opus, Alto | — |
-| 2 | TEC-03 | Diagnóstico com `<area>_ultimo_erro` (banco, cópia antes de migrar, aberturas) e mensagem em português para banco de versão maior | a definir pelo chat | — |
-| 3 | R06 | Lixeira de 30 dias em Configurações | a definir pelo chat | — |
-| 4 | A03 | Tabuleiro livre completo | a definir pelo chat | — |
+| 1 | TEC-03 | Diagnóstico com `<area>_ultimo_erro` (banco, cópia antes de migrar, aberturas) e mensagem em português para banco de versão maior | a definir pelo chat | — |
+| 2 | R06 | Lixeira de 30 dias em Configurações | a definir pelo chat | — |
+| 3 | A03 | Tabuleiro livre completo | a definir pelo chat | — |
 Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvore toda ou ramo, velocidade 1x/2x/3x, dica), Bloco 4 (Stockfish: avaliação e 3 melhores lances). V2 e V3 no doc de escopo.
 
 ## Decisões do Daniel (18/12, briefing em https://claude.ai/artifact/S28L5mLGLJjJH5djz9UQnM)
@@ -38,6 +38,7 @@ Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvor
 - 19/12: nome de repertório pode repetir; lance novo grava na hora, com Desfazer; sem principal/alternativo (a ordem de gravação fica só para o PGN; a T05 saiu do escopo); nome da abertura em 2 linhas acima do tabuleiro; Descrição no repertório; tela inicial "Meus treinos" com mini tabuleiro; barra de baixo Meus treinos · Tabuleiro livre · Configurações; Tabuleiro livre (A03) com análise do Stockfish no Bloco 4; Lixeira de 30 dias (R06) em Configurações; mockup do Bloco 1 aprovado (claude/mockup-R01.html, no Project do chat).
 - 20/12: manter o backup automático do Android (o banco vai para a conta Google da pessoa); a política de privacidade cita isso.
 - 20/12: estudo dividido em R02a (banco e regras da árvore, sem tela) e R02b (tela do estudo); lista de lances do estudo com o título "LANCES GUARDADOS" nas duas vezes; lance que repete posição anterior não é gravado e mostra aviso; apagar ramo pede confirmação e depois mostra DESFAZER por 5 s.
+- 21/12: no estudo, o DESFAZER do lance novo volta à posição de onde ele saiu só se a linha atual ainda passa por ele; se a pessoa já andou, fica onde está.
 
 ## Pendências fora do código (loja, política, GitHub)
 - [ ] Antes do 1º envio à Play: e-mail de contato público, política de privacidade publicada e nome conferido na Play.

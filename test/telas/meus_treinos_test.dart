@@ -39,6 +39,16 @@ Future<void> _tocarEGravar(WidgetTester tester, Finder alvo) async {
   await tester.pump();
 }
 
+/// Dá tempo ao banco de avisar os Streams (o estudo lê o repertório e a
+/// árvore).
+Future<void> _esperarBanco(WidgetTester tester) async {
+  await tester.pump();
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 50)),
+  );
+  await tester.pumpAndSettle();
+}
+
 /// Nomes dos cartões na ordem da tela.
 List<String> _nomesNaTela(WidgetTester tester) {
   final cartoes = find.byWidgetPredicate(
@@ -119,22 +129,27 @@ void main() {
     await tester.tap(_chave('cor-pretas'));
     await tester.pump();
     await _tocarEGravar(tester, _chave('confirmar-dialogo'));
-    await tester.pumpAndSettle();
+    await _esperarBanco(tester);
     expect(find.text('Novo repertório'), findsNothing);
+
+    // "Criar" abre o estudo do repertório novo (R02b); ← volta.
+    expect(_chave('estudo-tabuleiro'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
     expect(find.text('Caro-Kann'), findsOneWidget);
     expect(find.text('Tartakower e Clássica'), findsOneWidget);
     expect(find.text('Pretas · nenhum lance ainda'), findsOneWidget);
 
-    // Tocar no cartão: aviso provisório.
+    // Tocar no cartão abre o estudo (R02b); ← volta.
     final id = (await tester.runAsync(
       () => RepositorioDeRepertorios(banco).observarAtivos().first,
     ))!.single.id;
     await tester.tap(_chave('cartao-$id'));
-    await tester.pump();
-    expect(
-      find.text('O estudo do repertório chega na próxima versão.'),
-      findsOneWidget,
-    );
+    await _esperarBanco(tester);
+    expect(_chave('estudo-tabuleiro'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(_chave('estudo-tabuleiro'), findsNothing);
 
     // Editar: sem a escolha de cor; "Salvar".
     await tester.tap(_chave('menu-$id'));

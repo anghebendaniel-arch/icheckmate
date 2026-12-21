@@ -19,10 +19,12 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - "Criar" e "Salvar" desligam enquanto gravam (toque duplo não grava duas vezes). "Cancelar", tocar fora ou o "voltar" não gravam; durante a gravação ficam desligados e o diálogo não fecha (R01, R01c).
 - Gravação que falha: aviso "Não foi possível salvar. Tente de novo.", o erro vai ao capturador do app e o diálogo fica aberto com o texto digitado (R01).
 - O banco não abre: a lista mostra "Não foi possível abrir os repertórios." e o erro vai ao capturador do app (R01).
-- Cartão: mini tabuleiro na posição inicial do lado da cor (pretas embaixo nos de pretas), nome, descrição (até 2 linhas; some se vazia) e "● <cor> · nenhum lance ainda" (R01).
+- Cartão: mini tabuleiro na capa do repertório, do lado da cor (pretas embaixo nos de pretas), sem coordenadas e com o último lance marcado; nome, descrição (até 2 linhas; some se vazia) e "● <cor> · <N> posições" ("1 posição"; sem lances, "nenhum lance ainda") (R01, R02b).
+- Os resumos (capa e contagem) não abrem: o erro vai ao capturador do app e o cartão fica com a posição inicial e só "Brancas"/"Pretas", sem contagem; enquanto carregam, também só a cor (R02b).
 - Ordem alfabética sem diferença de maiúscula e acento; nomes iguais, o mais antigo primeiro (depois, o menor id) (R01).
 - Pesquisa filtra enquanto digita, no nome e na descrição, em qualquer parte, sem diferença de maiúscula e acento, sem contar os espaços das pontas; vale junto com o filtro Todos | Brancas | Pretas. Nada achado: "Nenhum repertório encontrado." Pesquisa e filtro não são guardados (R01).
-- Tocar num cartão mostra "O estudo do repertório chega na próxima versão." (provisório até a R02b) (R01).
+- Tocar num cartão abre o estudo do repertório (dois toques rápidos abrem um só); o ← da barra e o "voltar" do sistema voltam para Meus treinos com a pesquisa e o filtro como estavam (R02b).
+- "Criar" no "Novo repertório" grava e abre o estudo do repertório novo; "Salvar" do "Editar repertório" só fecha o diálogo (R02b).
 - "⋮" → "Editar nome e descrição": mesmo diálogo, "Editar repertório" e "Salvar", sem a cor (a cor não muda depois de criado); muda o atualizado_em, não o criado_em (R01).
 - "⋮" → "Mover para a lixeira", sem confirmação: o cartão some e o aviso "“<nome>” foi para a lixeira" fica 5 s com DESFAZER, que devolve o cartão como estava. O 2º aviso troca o 1º, e o 1º fica na lixeira. Nada é apagado de vez (R01).
 - Repertório na lixeira não aparece em Meus treinos nem na pesquisa; a lixeira não muda o atualizado_em (R01).
@@ -37,7 +39,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Repertório de pretas grava os lances das brancas também; não há trava por cor (R02a).
 - Roque gravado sempre com o rei na casa final (e1g1), venha como vier (e1h1 também vale); promoção com a peça (e7e8q, e8=Q) (R02a).
 - Jogar um lance: já guardado só navega; novo grava na hora (destino novo ou transposição); ilegal não grava (R02a).
-- Lance que repete uma posição anterior (o destino já está na árvore e dele se chega à posição de origem, direto ou por outro caminho) não entra; a R02b mostra "Esse lance repete uma posição anterior e não entra no repertório." (R02a).
+- Lance que repete uma posição anterior (o destino já está na árvore e dele se chega à posição de origem, direto ou por outro caminho) não entra; o estudo mostra "Esse lance repete uma posição anterior e não entra no repertório." (R02a, R02b).
 - "N posições" do cartão: todas as posições menos a inicial (0 sem lances); "posições depois": as alcançáveis a partir da posição, transposição contada uma vez (R02a).
 - Caminho mais curto até uma posição: o de menos lances; no empate, o de menor ordem de gravação, lance a lance a partir da inicial (R02a).
 - "Também se chega aqui por …": só quando chegam 2 ou mais lances à posição; é o caminho mais curto que termina por outro lance (R02a).
@@ -49,6 +51,24 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Gravar ou apagar muda o atualizado_em do repertório; escolher a capa não muda (R02a).
 - Lixeira não apaga a árvore e restaurar devolve tudo; apagar o repertório de vez apaga a árvore junto (R02a).
 - Antes de abrir um banco de versão anterior, o app copia o arquivo para `icheckmate-antes-da-migracao.sqlite` na mesma pasta (a anterior só sai com a nova pronta); se a cópia falhar, o erro vai ao capturador e o app abre assim mesmo. Restaurar a cópia: sem tela, só manual (R02a).
+
+## Estudo do repertório (R02b, R03, A01)
+- Abre em tela cheia, sem a barra de baixo, na posição inicial; o lado do tabuleiro volta ao da cor a cada abertura (⇅ não fica guardado) (R02b).
+- Barra: ←, bolinha da cor, nome do repertório (uma linha, reticências; muda ao salvar o "Editar"), "Treinar" apagado (Bloco 3) e "⋮" com "Usar esta posição como capa" (apagado sem lances; aviso "Esta posição virou a capa do cartão."), "Editar nome e descrição" e "Exportar PGN" apagado (Bloco 2) (R02b).
+- Linha atual: o caminho da inicial até a posição na tela; as fichas mostram os lances ("1. e4" "e5" "2. Nf3"…, a atual destacada) e tocar numa volta para ela (R02b).
+- Nome da abertura acima do tabuleiro em 2 linhas, pela linha atual: "<ECO> <abertura>" (antes do 1º ":") e a ramificação (depois dele, sem espaços nas pontas); sem ":", a 2ª fica vazia; na inicial ou com a base carregando, "Posição inicial"; linha sem nome, as 2 vazias; nome comprido diminui até caber (A01).
+- Tabuleiro: os dois lados jogam (o de pretas grava os lances das brancas também); pretas embaixo no repertório de pretas; coordenadas, último lance, xeque e uma seta verde para cada lance guardado da posição; fim de partida não aceita lance (R02b).
+- Jogar um lance: já guardado só anda; novo grava na hora, anda e mostra "<lance> entrou no repertório" com DESFAZER por 5 s; repete posição anterior: não grava, o tabuleiro volta e mostra o aviso; promoção pede a peça, e desistir não faz nada (R02b).
+- Enquanto um lance grava (ou um apagar ou desfazer está em curso), nenhum toque no tabuleiro, nos botões, nas fichas, nos itens ou no "↔" vale (R02b).
+- DESFAZER do lance novo apaga o lance; se a linha atual ainda passa por ele, volta à posição de onde ele saiu; se a pessoa já andou para outra posição, fica onde está (pedido do Daniel, 21/12) (R02b).
+- Botões: ⇅ virar · ⏮ inicial · ◀ um lance atrás · ▶ o 1º lance gravado da posição · ⏭ repete o ▶ até a posição sem lances; ⏮ e ◀ apagados na inicial, ▶ e ⏭ sem lance guardado (R02b).
+- "↔ Também se chega aqui por <caminho>" (até 2 linhas) quando a posição tem outro caminho no repertório; tocar troca a linha atual por ele (R03).
+- "LANCES GUARDADOS": cada lance da posição na ordem de gravação, numerado ("4. c3", "5… exf6"), com o nome a que leva (some sem nome) e "<N> posições depois" / "1 posição depois" / "sem continuação"; tocar só anda; sem lances, "Nenhum lance guardado daqui. Jogue no tabuleiro para gravar." (R02b).
+- 🗑 pede confirmação pelo que sai (R = posições que saem): R = 0 "Apagar só o lance <lance>? A posição continua por outro caminho."; R = 1 "Apagar <lance>?"; R = 2 "… e a posição depois dele?"; R > 2 "… e as <R − 1> posições depois dele?". Apagar mostra "<lance> saiu do repertório" com DESFAZER por 5 s (R02b).
+- DESFAZER que não vale mais (o repertório mudou depois): "Não deu para desfazer: o repertório mudou depois."; outra falha ao gravar, apagar ou desfazer: "Não foi possível salvar. Tente de novo.", o erro vai ao capturador e o tabuleiro volta à posição de antes (R02b).
+- A árvore não abre: "Não foi possível abrir o repertório." no lugar do painel, e o erro vai ao capturador (R02b).
+- A cada mudança na árvore (lance novo, DESFAZER, ramo apagado), a linha atual é cortada antes do 1º lance que saiu (R02b).
+- Dois avisos seguidos: o 2º troca o 1º e o DESFAZER do 1º some; sair do estudo tira o aviso (R02b).
 
 ## Configurações
 - Seção "Sobre" com "Licenças" e "Versão" (POL-01).
