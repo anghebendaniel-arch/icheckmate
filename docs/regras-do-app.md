@@ -52,6 +52,19 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Lixeira não apaga a árvore e restaurar devolve tudo; apagar o repertório de vez apaga a árvore junto (R02a).
 - Antes de abrir um banco de versão anterior, o app copia o arquivo para `icheckmate-antes-da-migracao.sqlite` na mesma pasta (a anterior só sai com a nova pronta); se a cópia falhar, o erro vai ao Diagnóstico, em "Cópia antes de atualizar", e o app abre assim mesmo. Restaurar a cópia: sem tela, só manual (R02a).
 
+## Importação de PGN (P01a; tela na P01b)
+- Lê o PGN e o texto puro do Chess Prep e PGN de outros lugares; arquivo em UTF-8 ou, se o UTF-8 for inválido, Latin-1; o BOM do começo sai; CRLF e LF valem igual (P01a).
+- O texto de lances é conferido palavra a palavra (fora do cabeçalho, das chaves e das linhas que começam com ";" ou "%"): número de lance, lance com sinais grudados (`e4!?`, `Qg7#`, `e8=Q+`), NAG, resultado e parênteses valem; o resto ("3. Cf3", "Nf3xyz") é lance ilegal (P01a).
+- A árvore lida segue as regras do estudo: transposição é um nó só, um lance por origem e uci, roque com o rei na casa final, promoção com a peça; ordem a partir de 1, na ordem em que o lance sai daquela posição pela 1ª vez no texto (P01a).
+- Lance ilegal, que não se entende, nulo (`--`, `Z0`, `0000`, `@@@@`) ou promoção sem peça: erro com o número do jogo e o lance numerado ("12… Kg8"); nada é devolvido pela metade (P01a).
+- Lance que repete uma posição anterior não entra; a linha continua da posição de destino, com aviso. Idas e voltas do rei (Kh1, Kg1…) entram como lances normais (decisão de 22/12) (P01a).
+- Nome: o 1º Event do arquivo sem espaços nas pontas; ausente, vazio ou "?" fica sem nome (a P01b pede) (P01a).
+- Vários jogos no mesmo arquivo entram na mesma árvore, em ordem. Jogo que começa fora da posição inicial (FEN diferente ou inválido, outra variante) fica de fora, com aviso. Sem nenhum lance (arquivo vazio, só espaços, só cabeçalho, nenhum jogo que sobrou): erro (P01a).
+- Comentário: o texto entre chaves logo depois do lance; vários seguidos viram um, separados por espaço; sem espaços nas pontas e sem os comandos entre colchetes (`[%cal …]`, `[%clk …]`); vazio fica sem comentário (P01a).
+- O mesmo lance com comentários diferentes por dois caminhos: fica o 1º não vazio, com aviso. Comentário antes do 1º lance do jogo ou de uma variante, ou de um lance que repete: fica de fora, com aviso (P01a).
+- NAGs e resultado não mudam nada e não geram aviso (P01a).
+- Cor sugerida: conta, na árvore juntada, as posições com 2 ou mais lances, pela cor de quem joga; o repertório é da cor que ramifica menos; empate, inclusive 0 a 0, fica sem sugestão (a P01b pergunta) (P01a, regra da P02).
+
 ## Estudo do repertório (R02b, R03, A01, R07)
 - Abre em tela cheia, sem a barra de baixo, na posição inicial; o lado do tabuleiro volta ao da cor a cada abertura (⇅ não fica guardado) (R02b).
 - Barra: ←, bolinha da cor, nome do repertório (uma linha, reticências; muda ao salvar o "Editar"), "Treinar" apagado (Bloco 3) e "⋮" com "Usar esta posição como capa" (apagado sem lances; aviso "Esta posição virou a capa do cartão."), "Editar nome e descrição" e "Exportar PGN" apagado (Bloco 2) (R02b).

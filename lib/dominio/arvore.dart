@@ -316,15 +316,9 @@ class ArvoreDoRepertorio {
     } on PositionSetupException {
       return const Jogada.ilegal();
     }
-    if (lance is! NormalMove ||
-        !origem.isLegal(lance) ||
-        _promoveSemPeca(origem, lance)) {
-      return const Jogada.ilegal();
-    }
-    final noTabuleiro = origem.normalizeMove(lance); // roque: rei na torre
-    final (destino, san) = origem.makeSan(noTabuleiro);
-    final uci = _uciPadrao(origem, noTabuleiro as NormalMove);
-    final chaveDeDestino = chaveDaPosicao(destino);
+    final normalizado = normalizarLance(origem, lance);
+    if (normalizado == null) return const Jogada.ilegal();
+    final (:uci, :san, :chaveDeDestino, destino: _) = normalizado;
 
     final de = _porChave[deChave];
     if (de != null) {
@@ -349,17 +343,6 @@ class ArvoreDoRepertorio {
       san: san,
       chaveDeDestino: chaveDeDestino,
     );
-  }
-
-  /// UCI na forma padrão: roque com o rei na casa final (e1g1, e1c1, e8g8,
-  /// e8c8), venha ele como vier, para a mesma jogada nunca virar duas linhas.
-  static String _uciPadrao(Position origem, NormalMove lance) {
-    final ehRoque =
-        origem.board.roleAt(lance.from) == Role.king &&
-        origem.board.bySide(origem.turn).has(lance.to);
-    if (!ehRoque) return lance.uci;
-    final coluna = lance.to > lance.from ? 'g' : 'c';
-    return '${lance.from.name}$coluna${lance.from.rank.name}';
   }
 
   /// O que sai ao apagar [lance]: ele e tudo o que deixar de se alcançar a
@@ -388,12 +371,51 @@ class ArvoreDoRepertorio {
       quantidadeDePosicoes: saem.length - (saem.contains(r.id) ? 1 : 0),
     );
   }
-
-  /// Peão que chega à última fila sem a peça da promoção (a7a8): o isLegal do
-  /// dartchess 0.15 só confere a peça quando ela vem, e o lance gravaria um
-  /// nó com peão na última fila (R02c).
-  static bool _promoveSemPeca(Position origem, NormalMove lance) =>
-      lance.promotion == null &&
-      origem.board.roleAt(lance.from) == Role.pawn &&
-      (lance.to.rank == Rank.first || lance.to.rank == Rank.eighth);
 }
+
+/// Um lance legal na forma padrão (ver [Jogada]) e a posição a que ele leva.
+typedef LanceNormalizado = ({
+  String uci,
+  String san,
+  Position destino,
+  String chaveDeDestino,
+});
+
+/// [lance] jogado em [origem], na forma padrão; nulo se é ilegal. Não
+/// depende da árvore: usado pelo estudo
+/// ([ArvoreDoRepertorio.oQueAconteceAoJogar]) e pela importação de PGN. O roque vale com o rei na casa final (e1g1) ou
+/// na torre (e1h1).
+LanceNormalizado? normalizarLance(Position origem, Move lance) {
+  if (lance is! NormalMove ||
+      !origem.isLegal(lance) ||
+      _promoveSemPeca(origem, lance)) {
+    return null;
+  }
+  final noTabuleiro = origem.normalizeMove(lance); // roque: rei na torre
+  final (destino, san) = origem.makeSan(noTabuleiro);
+  return (
+    uci: _uciPadrao(origem, noTabuleiro as NormalMove),
+    san: san,
+    destino: destino,
+    chaveDeDestino: chaveDaPosicao(destino),
+  );
+}
+
+/// UCI na forma padrão: roque com o rei na casa final (e1g1, e1c1, e8g8,
+/// e8c8), venha ele como vier, para a mesma jogada nunca virar duas linhas.
+String _uciPadrao(Position origem, NormalMove lance) {
+  final ehRoque =
+      origem.board.roleAt(lance.from) == Role.king &&
+      origem.board.bySide(origem.turn).has(lance.to);
+  if (!ehRoque) return lance.uci;
+  final coluna = lance.to > lance.from ? 'g' : 'c';
+  return '${lance.from.name}$coluna${lance.from.rank.name}';
+}
+
+/// Peão que chega à última fila sem a peça da promoção (a7a8): o isLegal do
+/// dartchess 0.15 só confere a peça quando ela vem, e o lance gravaria um
+/// nó com peão na última fila (R02c).
+bool _promoveSemPeca(Position origem, NormalMove lance) =>
+    lance.promotion == null &&
+    origem.board.roleAt(lance.from) == Role.pawn &&
+    (lance.to.rank == Rank.first || lance.to.rank == Rank.eighth);

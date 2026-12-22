@@ -25,7 +25,8 @@ Formato de uma linha: `- Árvore do repertório e transposições: lib/dominio/a
 
 ## Domínio (Dart puro, lib/dominio/)
 - Nome da abertura pela posição: lib/dominio/aberturas.dart (`BaseDeAberturas.deTsv`, `daLinha`, `chaveDaPosicao`, `posicoesDaLinha`); carregamento dos assets com compute em lib/app/carregar_aberturas.dart.
-- Árvore do repertório (transposição, caminho mais curto, outro caminho, capa, lance que repete, plano de apagar): lib/dominio/arvore.dart (`ArvoreDoRepertorio`, `chaveInicial`, `posicaoDaChave`).
+- Árvore do repertório (transposição, caminho mais curto, outro caminho, capa, lance que repete, plano de apagar): lib/dominio/arvore.dart (`ArvoreDoRepertorio`, `chaveInicial`, `posicaoDaChave`, `normalizarLance`, usado também pela importação).
+- Leitor de PGN (Chess Prep e outros; árvore juntada, cor sugerida, avisos e erros; sem tela nem banco): lib/dominio/leitor_de_pgn.dart (`lerPgn`, `lerPgnDosBytes`, `PgnLido`, `LanceLido`, `AvisoDoPgn`); conferência do texto de lances antes do dartchess e `ErroDePgn`: lib/dominio/conferencia_do_pgn.dart (P01a).
 - Linha jogada no Tabuleiro livre (lance legal, roque, fim de partida, posição mostrada e navegação, corte da linha): lib/dominio/linha_jogada.dart (`LinhaJogada`). Bifurcações do estudo: `LinhaDoEstudo.bifurcacaoAnterior` e `proximaBifurcacao` em lib/dominio/linha_do_estudo.dart (R07).
 - Linha atual do estudo (voltar, ficha, ▶, ⏭, outro caminho, corte depois de mudar a árvore), numeração dos lances, nome em 2 linhas e o R − 1 do 🗑: lib/dominio/linha_do_estudo.dart (`LinhaDoEstudo`, `lanceNumerado`, `textoDoCaminho`, `NomeEmDuasLinhas`, `posicoesDepoisDoLanceApagado`).
 - Repertório (limites, espaços, nome válido, pesquisa sem acento, filtro e ordem): lib/dominio/repertorio.dart (`Repertorio`, `CorDoRepertorio`, `normalizar`, `filtrarEOrdenar`).

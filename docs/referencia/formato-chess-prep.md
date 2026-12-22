@@ -25,7 +25,7 @@ Conferido em 18/12/2026 com 4 exports reais do Daniel (repertório de brancas co
 4. Aceitar mais de um lance do próprio lado na mesma posição. No treino, vale qualquer um deles ou só o principal (o 1º), conforme opção.
 5. Guardar por posição e juntar transposições: a mesma posição vinda de ordens de lances diferentes é um nó só (para não treinar duas vezes nem ter duas cópias para editar).
 6. Ler comentários e exportar com ou sem eles.
-7. Aceitar "lances de espera": no repertório de pretas real há cerca de 30 idas e voltas do rei branco (`Kh1`, `Kg1`, `Kh1`…) que só mostram o plano das pretas. São lances legais e entram como lances normais do adversário. Decisão em aberto no ESTADO: um jeito próprio de anotar "plano".
+7. Aceitar "lances de espera": no repertório de pretas real há cerca de 30 idas e voltas do rei branco (`Kh1`, `Kg1`, `Kh1`…) que só mostram o plano das pretas. São lances legais e entram como lances normais do adversário. Um jeito próprio de anotar "plano" é a R08, depois do Bloco 3 (decisão de 22/12).
 8. Exportar no mesmo formato, para o arquivo voltar ao Chess Prep sem perda (a ser conferido pelo Daniel com um arquivo exportado pelo iCheckmate).
 
 ## Amostras sintéticas (`test/amostras/chess_prep/`) e resultados esperados
@@ -35,6 +35,8 @@ Conferido em 18/12/2026 com 4 exports reais do Daniel (repertório de brancas co
 | `amostra-italiana-brancas-comentarios.pgn` | 88 | 7 | 25 | Brancas | 3 / 1 | 0 | 3 | mesma árvore; comentário com acento e espaço sobrando; número repetido depois do comentário (`3... Bc5`) |
 | `amostra-albin-pretas.pgn` | 57 | 7 | 20 | Pretas | 3 / 1 | 8 | 0 | subpromoção com xeque (`fxg1=N+`), roque grande das pretas, transposição (`4. g3 Nc6 5. Nf3` = `4. Nf3 Nc6 5. g3`), idas e voltas do rei (`Kh1`, `Kg1`) |
 | `amostra-albin-pretas-texto.txt` | 57 | 7 | 20 | Pretas | 3 / 1 | 8 | 0 | mesma árvore, sem cabeçalho, com CRLF |
+
+A tabela acima conta a árvore do arquivo (python-chess, sem juntar). A árvore do app, juntada por posição (P01a, `test/dominio/leitor_de_pgn_test.dart`), dá: Italiana, com e sem comentários, 88 lances, 88 posições sem a inicial e 0 posições com mais de um caminho; Albin, `.pgn` e `.txt`, 50 lances, 49 posições sem a inicial e 1 posição com mais de um caminho.
 
 Nomes de abertura esperados no fim da linha principal (base do Lichess, `lichess-org/chess-openings`, 3.865 aberturas em 18/12/2026):
 - Italiana: `C54 Italian Game: Classical Variation, Greco Gambit, Traditional Line` (36 posições com nome no repertório).
