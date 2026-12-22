@@ -136,6 +136,14 @@
   "@baseDeAberturasLicenca": {
     "description": "Licença da base de aberturas na tela de licenças."
   },
+  "pecasDoIconeNome": "Peças do ícone do app (conjunto cburnett, lichess-org/lila)",
+  "@pecasDoIconeNome": {
+    "description": "Nome das peças do ícone na lista da tela de licenças."
+  },
+  "pecasDoIconeLicenca": "Desenho de Colin M. L. Burnett, licença GPL versão 2 ou posterior. https://www.gnu.org/licenses/gpl-2.0.txt",
+  "@pecasDoIconeLicenca": {
+    "description": "Licença das peças do ícone na tela de licenças."
+  },
   "foiParaALixeira": "“{nome}” foi para a lixeira",
   "@foiParaALixeira": {
     "description": "Aviso depois de mover um repertório para a lixeira.",

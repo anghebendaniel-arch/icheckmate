@@ -39,3 +39,4 @@ Formato de uma linha: `- Árvore do repertório e transposições: lib/dominio/a
 
 ## Android
 - android/app/build.gradle.kts: tipo profile = APK de teste (`.teste`, "iCheckmate teste"), chave android/app/debug.keystore (versionada, regra 8); nome do app no manifest por `${nomeDoApp}`.
+- Ícone (POL-02): ferramentas/icone/gerar_icone.py gera, a partir de ferramentas/icone/pecas/ (cburnett, ORIGEM.md), os SVG de ferramentas/icone/svg/, os PNG de android/app/src/main/res/mipmap-* (frente, mono, ic_launcher) e de src/profile/res/mipmap-* (azuis), as cores `icone_fundo` (values/cores_do_icone.xml) e docs/loja/icone-play-512.png; o XML adaptável é mipmap-anydpi-v26/ic_launcher.xml.

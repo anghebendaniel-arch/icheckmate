@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone adaptável (Android 8+) com camada monocromática para os ícones
+     temáticos (Android 13+). PNG gerados por ferramentas/icone/gerar_icone.py
+     (POL-02); o APK de teste troca só a frente e a cor do fundo (src/profile). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/icone_fundo" />
+    <foreground android:drawable="@mipmap/ic_launcher_frente" />
+    <monochrome android:drawable="@mipmap/ic_launcher_mono" />
+</adaptive-icon>

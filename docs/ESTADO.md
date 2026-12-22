@@ -17,6 +17,7 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 | R02a | 1350c77 | nenhuma captura nova; banco_real_abre grava 1.e4 e5, reabre e lê igual, confere o caminho do banco e a cascata (CT-013, CT-014) | instalar por cima da R01c: os repertórios ativos e os da lixeira continuam iguais | Conferida pelo chat em 20/12: execução 50661738018 verde (build 6,5 min, 126 testes, APK 97,4 MB; emulador 6,4 min, 10 de 10). Revisão independente REV-R02a em 20/12: nada que bloqueie; correções na R02c. |
 | R02c | a8dae47 | igual à R02a; nenhuma captura nova | instalar por cima da R02a: os repertórios ativos e os da lixeira continuam iguais | Correções da REV-R02a: migração numa transação com a versão, desfazer do ramo só sem mudança depois, promoção sem peça ilegal, cópia trocada por rename, resumos agrupados. Nada muda na tela. Conferida pelo chat em 20/12: execução 50671600402 verde (build 4,5 min, 132 testes, APK 97,5 MB; emulador 7,1 min, 10 de 10). |
 | R02b+R03+A01 | (commit desta sprint; ver git log) | capturas 12-meus-treinos-capas a 18-lance-repete; 05/06 voltam com ← do estudo (CT-015 a CT-021) | instalar por cima da R02c; CT-022 (criar, promoção, fechar e abrir) | Estudo do repertório, "↔", nome em 2 linhas e cartão com capa. Banco não muda (versão 2). |
+| POL-02 | (commit desta sprint; ver git log) | nenhuma captura nova; o chat confere os PNG gerados | CT-023 (APK de teste com o ícone azul) e CT-024 (ícones temáticos no Android 13+) | Ícone adaptável com camada mono, azul no APK de teste, docs/loja/icone-play-512.png e licença das peças cburnett. Banco não muda. |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
@@ -39,9 +40,10 @@ Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvor
 - 20/12: manter o backup automático do Android (o banco vai para a conta Google da pessoa); a política de privacidade cita isso.
 - 20/12: estudo dividido em R02a (banco e regras da árvore, sem tela) e R02b (tela do estudo); lista de lances do estudo com o título "LANCES GUARDADOS" nas duas vezes; lance que repete posição anterior não é gravado e mostra aviso; apagar ramo pede confirmação e depois mostra DESFAZER por 5 s.
 - 21/12: no estudo, o DESFAZER do lance novo volta à posição de onde ele saiu só se a linha atual ainda passa por ele; se a pessoa já andou, fica onde está.
+- 21/12: ícone do app aprovado (tabuleiro 2x2 no tema marrom, peças cburnett, dama e duas torres dando mate no rei preto, três setas verdes até o rei; APK de teste no tema azul; mockup claude/mockup-POL-02.html no Project).
 
 ## Pendências fora do código (loja, política, GitHub)
-- [ ] Antes do 1º envio à Play: e-mail de contato público, política de privacidade publicada e nome conferido na Play.
+- [ ] Antes do 1º envio à Play: e-mail de contato público, política de privacidade publicada e nome conferido na Play; imagem do ícone pronta em docs/loja/icone-play-512.png (POL-02).
 - [ ] Restaurar a cópia de antes da migração (icheckmate-antes-da-migracao.sqlite): sem tela; hoje só manual (R02a).
 - [ ] Política de privacidade: citar o backup automático do Android (R01c).
 - [ ] APK de teste passou de 86 para 97,3 MB com a R01: investigar no post-mortem (Medir o APK).

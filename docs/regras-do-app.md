@@ -72,8 +72,11 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 
 ## Configurações
 - Seção "Sobre" com "Licenças" e "Versão" (POL-01).
-- "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01).
+- "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01) e as peças cburnett do ícone (GPLv2+) (POL-02).
 - "Versão" mostra "<versão> (build <número>)" lida do app instalado; sem leitura, fica sem subtítulo (POL-01).
+
+## Ícone do app (POL-02)
+- Na tela inicial, ícone adaptável (Android 8+): tabuleiro 2x2 com dama e duas torres brancas dando mate no rei preto e três setas verdes; fundo marrom. Ícones temáticos (Android 13+): versão de uma cor só. O APK de teste tem o mesmo desenho no tema azul. Desenho em docs/mockups/POL-02.md.
 
 ## Tabuleiro livre e nome da abertura
 - O Tabuleiro livre (barra de baixo) mostra o tabuleiro na posição inicial, brancas embaixo, e o texto "Posição inicial" abaixo dele; título "Tabuleiro livre" (TEC-02, R01).

@@ -4,6 +4,7 @@
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
 import 'package:flutter_test/flutter_test.dart';
 
+import '../app/icone_test.dart' as app_icone;
 import '../app/servicos_reais_test.dart' as app_servicos_reais;
 import '../dados/copia_antes_da_migracao_test.dart'
     as dados_copia_antes_da_migracao;
@@ -22,6 +23,7 @@ import '../suite/entradas_test.dart' as suite_entradas;
 import '../telas/meus_treinos_casos_test.dart' as telas_meus_treinos_casos;
 
 void main() {
+  group('app/icone_test.dart', app_icone.main);
   group('app/servicos_reais_test.dart', app_servicos_reais.main);
   group(
     'dados/copia_antes_da_migracao_test.dart',

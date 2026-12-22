@@ -70,8 +70,8 @@ void main() {
     await fecharApp(tester, banco);
   });
 
-  testWidgets('Configurações: Versão e Licenças com GPL-3 e a base do '
-      'Lichess', (tester) async {
+  testWidgets('Configurações: Versão e Licenças com GPL-3, a base do '
+      'Lichess e as peças do ícone', (tester) async {
     registrarLicencas();
     final banco = await abrirAppDeTeste(
       tester,
@@ -109,13 +109,19 @@ void main() {
       );
       await tester.pump();
       if (find
-          .textContaining('Base de aberturas do Lichess')
-          .evaluate()
-          .isNotEmpty) {
+              .textContaining('Base de aberturas do Lichess')
+              .evaluate()
+              .isNotEmpty &&
+          find.textContaining('Peças do ícone do app').evaluate().isNotEmpty) {
         break;
       }
     }
     expect(find.textContaining('Base de aberturas do Lichess'), findsWidgets);
+    // As peças cburnett do ícone (POL-02, GPLv2+).
+    expect(
+      find.textContaining('Peças do ícone do app (conjunto cburnett'),
+      findsWidgets,
+    );
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

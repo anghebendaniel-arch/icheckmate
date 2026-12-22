@@ -117,6 +117,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'CC0 1.0 Universal: dedicada ao domínio público. https://creativecommons.org/publicdomain/zero/1.0/';
 
   @override
+  String get pecasDoIconeNome =>
+      'Peças do ícone do app (conjunto cburnett, lichess-org/lila)';
+
+  @override
+  String get pecasDoIconeLicenca =>
+      'Desenho de Colin M. L. Burnett, licença GPL versão 2 ou posterior. https://www.gnu.org/licenses/gpl-2.0.txt';
+
+  @override
   String foiParaALixeira(String nome) {
     return '“$nome” foi para a lixeira';
   }
