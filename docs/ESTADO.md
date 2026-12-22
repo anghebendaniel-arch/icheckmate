@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 21/12/2026 por R02b+R03+A01. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 22/12/2026 por A03+R02d+R07. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -12,19 +12,19 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 ## No main, esperando validação
 | ID | Commit | Emulador | Fumaça no celular | Observação |
 | --- | --- | --- | --- | --- |
-| R01+POL-01 | 31339dc | capturas 01-apk-aberto (Meus treinos vazio), 02 a 04 (Tabuleiro livre), 05-novo-repertorio, 06-meus-treinos, 07-filtro-pretas-escuro, 08-menu-do-cartao, 09-lixeira-desfazer, 10-configuracoes e 11-licencas; banco_real_abre e stockfish_responde verdes (CT-005 a CT-012) | instalar o APK por cima do anterior; criar, editar, pesquisar, filtrar, mover para a lixeira e desfazer; fechar e abrir o app e ver os repertórios; Configurações → Licenças | Conferida pelo chat em 19/12. R01b (a2a781d, dd1d6bc): execução 50523716208 verde (build 5 min; emulador 7,7 min, 10 de 10 cenários); capturas 05 com os campos com contorno e 11 com a tela de licenças; a rolagem achou chessground, dartchess, drift e multistockfish. Revisão independente REV-R01 em 20/12: nada que bloqueie; correções na R01c. Falta a fumaça no celular. |
+| R01+POL-01 | 31339dc | capturas 01-apk-aberto (Meus treinos vazio), 02 a 04 (Tabuleiro livre), 05-novo-repertorio, 06-meus-treinos, 07-filtro-pretas-escuro, 08-menu-do-cartao, 09-lixeira-desfazer, 10-configuracoes e 11-licencas; banco_real_abre e stockfish_responde verdes (CT-005 a CT-012) | instalar o APK por cima do anterior; criar, editar, pesquisar, filtrar, mover para a lixeira e desfazer; fechar e abrir o app e ver os repertórios; Configurações → Licenças; 22/12: no Tabuleiro livre, promoção, en passant e roque funcionam (Daniel) | Conferida pelo chat em 19/12. R01b (a2a781d, dd1d6bc): execução 50523716208 verde (build 5 min; emulador 7,7 min, 10 de 10 cenários); capturas 05 com os campos com contorno e 11 com a tela de licenças; a rolagem achou chessground, dartchess, drift e multistockfish. Revisão independente REV-R01 em 20/12: nada que bloqueie; correções na R01c. Falta a fumaça no celular. |
 | R01c | 985a6da | nenhuma captura nova | repertório com emojis no nome; mover duas vezes; tocar fora do diálogo enquanto grava | Conferida pelo chat em 20/12: execução 50634262374 verde (build 6,7 min, 72 testes; emulador 7,5 min, 10 de 10). |
 | R02a | 1350c77 | nenhuma captura nova; banco_real_abre grava 1.e4 e5, reabre e lê igual, confere o caminho do banco e a cascata (CT-013, CT-014) | instalar por cima da R01c: os repertórios ativos e os da lixeira continuam iguais | Conferida pelo chat em 20/12: execução 50661738018 verde (build 6,5 min, 126 testes, APK 97,4 MB; emulador 6,4 min, 10 de 10). Revisão independente REV-R02a em 20/12: nada que bloqueie; correções na R02c. |
 | R02c | a8dae47 | igual à R02a; nenhuma captura nova | instalar por cima da R02a: os repertórios ativos e os da lixeira continuam iguais | Correções da REV-R02a: migração numa transação com a versão, desfazer do ramo só sem mudança depois, promoção sem peça ilegal, cópia trocada por rename, resumos agrupados. Nada muda na tela. Conferida pelo chat em 20/12: execução 50671600402 verde (build 4,5 min, 132 testes, APK 97,5 MB; emulador 7,1 min, 10 de 10). |
-| R02b+R03+A01 | (commit desta sprint; ver git log) | capturas 12-meus-treinos-capas a 18-lance-repete; 05/06 voltam com ← do estudo (CT-015 a CT-021) | instalar por cima da R02c; CT-022 (criar, promoção, fechar e abrir) | Estudo do repertório, "↔", nome em 2 linhas e cartão com capa. Banco não muda (versão 2). |
-| POL-02 | (commit desta sprint; ver git log) | nenhuma captura nova; o chat confere os PNG gerados | CT-023 (APK de teste com o ícone azul) e CT-024 (ícones temáticos no Android 13+) | Ícone adaptável com camada mono, azul no APK de teste, docs/loja/icone-play-512.png e licença das peças cburnett. Banco não muda. |
+| R02b+R03+A01 | 3bec63e | capturas 12-meus-treinos-capas a 18-lance-repete; 05/06 voltam com ← do estudo (CT-015 a CT-021) | instalar por cima da R02c; CT-022 (criar, promoção, fechar e abrir) | Estudo do repertório, "↔", nome em 2 linhas e cartão com capa. Banco não muda (versão 2). Conferida pelo chat em 22/12: execução 50708382296 verde (build 7,8 min, 160 testes, APK 97,9 MB; emulador 6,7 min, 14 de 14); capturas 12 a 18 conferidas com o mockup. Ajustes na R02d. |
+| POL-02 | 37ba4e9 | nenhuma captura nova; o chat confere os PNG gerados | CT-023 (APK de teste com o ícone azul) e CT-024 (ícones temáticos no Android 13+) | Ícone do app. Conferida pelo chat em 22/12: execução 51058220984 verde (build 5,7 min, 165 testes, APK 98,1 MB; emulador 7,3 min, 14 de 14); PNG conferidos com o mockup. Falta CT-023 e CT-024 no celular. |
+| A03+R02d+R07 | (commit desta sprint; ver git log) | capturas 02-posicao-inicial, 03-italiana, 04-lance-anterior, 19-outra-linha e 20-virado (Tabuleiro livre novo); 16 e 17 com os ajustes da R02d; 21-bifurcacao-escuro (CT-025 a CT-028, CT-030 a CT-032) | CT-029 (ficha, trocar de aba e voltar); conferir no celular CT-025 a CT-032 | Tabuleiro livre com nome em 2 linhas, 5 botões e fichas, sem "Recomeçar"; "↔" virou ícone e a coluna do lance cresce; « e » no estudo. Junção a pedido do Daniel para economizar execuções do Actions; mesmos componentes. Banco não muda (versão 2). |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
 | --- | --- | --- | --- | --- |
 | 1 | TEC-03 | Diagnóstico com `<area>_ultimo_erro` (banco, cópia antes de migrar, aberturas) e mensagem em português para banco de versão maior | a definir pelo chat | — |
 | 2 | R06 | Lixeira de 30 dias em Configurações | a definir pelo chat | — |
-| 3 | A03 | Tabuleiro livre completo | a definir pelo chat | — |
 Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvore toda ou ramo, velocidade 1x/2x/3x, dica), Bloco 4 (Stockfish: avaliação e 3 melhores lances). V2 e V3 no doc de escopo.
 
 ## Decisões do Daniel (18/12, briefing em https://claude.ai/artifact/S28L5mLGLJjJH5djz9UQnM)
@@ -41,18 +41,19 @@ Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvor
 - 20/12: estudo dividido em R02a (banco e regras da árvore, sem tela) e R02b (tela do estudo); lista de lances do estudo com o título "LANCES GUARDADOS" nas duas vezes; lance que repete posição anterior não é gravado e mostra aviso; apagar ramo pede confirmação e depois mostra DESFAZER por 5 s.
 - 21/12: no estudo, o DESFAZER do lance novo volta à posição de onde ele saiu só se a linha atual ainda passa por ele; se a pessoa já andou, fica onde está.
 - 21/12: ícone do app aprovado (tabuleiro 2x2 no tema marrom, peças cburnett, dama e duas torres dando mate no rei preto, três setas verdes até o rei; APK de teste no tema azul; mockup claude/mockup-POL-02.html no Project).
+- 22/12: botões « e » no estudo para ir à bifurcação anterior e à próxima (R07), com 7 botões na fileira; o Tabuleiro livre perde o "Recomeçar" (⏮ e um lance novo fazem isso).
 
 ## Pendências fora do código (loja, política, GitHub)
-- [ ] Antes do 1º envio à Play: e-mail de contato público, política de privacidade publicada e nome conferido na Play; imagem do ícone pronta em docs/loja/icone-play-512.png (POL-02).
+- [ ] Antes do 1º envio à Play: e-mail de contato público, política de privacidade publicada e nome conferido na Play; imagem do ícone pronta em docs/loja/icone-play-512.png (POL-02). (no escopo, a política de privacidade e o e-mail de contato passaram a ser POL-04 em 22/12; a POL-02 é o ícone)
 - [ ] Restaurar a cópia de antes da migração (icheckmate-antes-da-migracao.sqlite): sem tela; hoje só manual (R02a).
 - [ ] Política de privacidade: citar o backup automático do Android (R01c).
 - [ ] APK de teste passou de 86 para 97,3 MB com a R01: investigar no post-mortem (Medir o APK).
 
 ## Decisões em aberto (dependem do Daniel)
-- Jeito próprio de anotar "plano" no repertório, no lugar dos lances de espera do rei (visto nos arquivos do Chess Prep, 18/12): avaliar no Bloco 1 ou 2.
+- Jeito próprio de anotar "plano" no repertório, no lugar dos lances de espera do rei: R08 no escopo (Bloco 2, em aberto).
 
 ## Ideias sem ID (passam pelo critério de entrada antes de virar sprint)
-- APK de teste com 86 MB (Flutter 24 MB nas 2 arquiteturas; Stockfish 26 MB nos 3 sabores, contando armeabi-v7a, que o APK não usa; código sem encolher no modo profile). Avaliar depois do Bloco 4: tirar as bibliotecas armeabi-v7a e os sabores do Stockfish que o app não usar.
+- APK de teste menor (tirar armeabi-v7a e os sabores do Stockfish que não servem, encolher o código): TEC-05 no escopo (depois do MVP).
 - O APK de teste foi de 86 para 97,3 MB na R01 + POL-01 (entraram sqlite3, jni e path_provider); ver as bibliotecas nativas no resumo da etapa Medir o APK.
 
 ## Em stand by

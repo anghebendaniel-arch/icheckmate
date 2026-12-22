@@ -5,11 +5,16 @@ import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../dominio/aberturas.dart';
+import '../dominio/linha_do_estudo.dart';
 import '../dominio/linha_jogada.dart';
 import '../l10n/app_localizations.dart';
+import 'estudo_navegacao.dart';
+import 'fichas_da_linha.dart';
+import 'nome_da_abertura.dart';
 
-/// Tabuleiro livre (TEC-02; na barra de baixo desde a R01): tabuleiro, nome
-/// da abertura da linha jogada e o botão "Recomeçar".
+/// Tabuleiro livre (TEC-02, A03; na barra de baixo desde a R01): os dois
+/// lados jogam sem gravar. De cima para baixo: nome da abertura em 2 linhas,
+/// tabuleiro, os 5 botões do estudo e o painel com as fichas da linha.
 class TelaTabuleiroLivre extends StatefulWidget {
   const TelaTabuleiroLivre({super.key, required this.carregarAberturas});
 
@@ -21,6 +26,7 @@ class TelaTabuleiroLivre extends StatefulWidget {
 
 class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
   LinhaJogada _linha = LinhaJogada.inicial();
+  bool _pretasEmbaixo = false;
 
   /// `null` enquanto a base carrega: o texto fica "Posição inicial" e o
   /// tabuleiro já aceita lances.
@@ -75,45 +81,73 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
   void _aoMover(Move lance, {bool? viaDragAndDrop}) {
     final proxima = _linha.jogar(lance);
     if (proxima == null) return;
-    setState(() => _linha = proxima);
-    _tabuleiro.updatePosition(_dadosDoTabuleiro());
+    _irPara(proxima);
   }
 
-  void _recomecar() {
-    setState(() => _linha = LinhaJogada.inicial());
+  void _irPara(LinhaJogada linha) {
+    setState(() => _linha = linha);
     _tabuleiro.updatePosition(_dadosDoTabuleiro(), resetPremove: true);
   }
+
+  /// Ir para [destino]; se não muda nada, botão apagado.
+  VoidCallback? _ir(LinhaJogada destino) =>
+      identical(destino, _linha) ? null : () => _irPara(destino);
 
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
-    final abertura = _base?.daLinha(_linha.posicoes);
+    final cores = Theme.of(context).colorScheme;
+    final abertura = _base?.daLinha(_linha.ateAMostrada);
+    final sans = _linha.sans;
     return Scaffold(
       appBar: AppBar(title: Text(textos.tabuleiroLivre)),
       body: LayoutBuilder(
         builder: (context, limites) {
           // Quadrado na largura da tela; deitado, cabe na altura.
-          final lado = math.min(limites.maxWidth, limites.maxHeight * 0.75);
+          final lado = math.min(limites.maxWidth, limites.maxHeight * 0.6);
           return Column(
             children: [
+              NomeDaAbertura(
+                abertura: abertura,
+                posicaoInicial: _linha.noInicio || _base == null,
+              ),
               Chessboard(
                 key: const Key('tabuleiro'),
                 size: lado,
                 controller: _tabuleiro,
-                orientation: Side.white,
+                orientation: _pretasEmbaixo ? Side.black : Side.white,
                 onMove: _aoMover,
               ),
-              const SizedBox(height: 16),
-              Text(
-                abertura?.rotulo ?? textos.posicaoInicial,
-                key: const Key('nome-da-abertura'),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
+              NavegacaoDoEstudo(
+                aoVirar: () => setState(() => _pretasEmbaixo = !_pretasEmbaixo),
+                aoIrAoInicio: _ir(_linha.irAoInicio()),
+                aoVoltar: _ir(_linha.voltar()),
+                aoAvancar: _ir(_linha.avancar()),
+                aoIrAoFim: _ir(_linha.irAoFim()),
               ),
-              TextButton(
-                key: const Key('recomecar'),
-                onPressed: _recomecar,
-                child: Text(textos.recomecar),
+              Expanded(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: cores.surfaceContainer,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(16),
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(top: 12, bottom: 12),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FichasDaLinha(
+                        fichas: [
+                          for (var i = 0; i < sans.length; i++)
+                            textoDaFicha(i, sans[i]),
+                        ],
+                        atual: _linha.indice - 1,
+                        aoTocar: (i) => _irPara(_linha.irPara(i + 1)),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
           );

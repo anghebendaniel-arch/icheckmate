@@ -104,6 +104,61 @@ void main() {
     });
   });
 
+  group('bifurcações (R07)', () {
+    test('sem bifurcação: « e » nulos', () {
+      final so = Montador()..linha('e4 e5 Nf3');
+      final meio = linhaPor(so.arvore, 'e4 e5');
+      expect(meio.bifurcacaoAnterior(so.arvore), isNull);
+      expect(meio.proximaBifurcacao(so.arvore), isNull);
+      expect(LinhaDoEstudo.inicial.bifurcacaoAnterior(so.arvore), isNull);
+    });
+
+    test('« uma e duas seguidas para trás', () {
+      m.linha('e4 e5 Nf3 Nc6 Bb5');
+      final d4 = linhaPor(m.arvore, 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4');
+      final primeira = d4.bifurcacaoAnterior(m.arvore)!;
+      expect(sansDe(primeira), 'e4 e5 Nf3 Nc6 Bc4 Bc5'.split(' '));
+      final segunda = primeira.bifurcacaoAnterior(m.arvore)!;
+      expect(sansDe(segunda), 'e4 e5 Nf3 Nc6'.split(' '));
+      expect(segunda.bifurcacaoAnterior(m.arvore), isNull);
+    });
+
+    test('» a partir do início e a partir de uma bifurcação', () {
+      m.linha('e4 e5 Nf3 Nc6 Bb5');
+      final primeira = LinhaDoEstudo.inicial.proximaBifurcacao(m.arvore)!;
+      expect(sansDe(primeira), 'e4 e5 Nf3 Nc6'.split(' '));
+      final segunda = primeira.proximaBifurcacao(m.arvore)!;
+      expect(sansDe(segunda), 'e4 e5 Nf3 Nc6 Bc4 Bc5'.split(' '));
+      expect(segunda.proximaBifurcacao(m.arvore), isNull);
+    });
+
+    test('a posição mostrada com 2 lances não conta', () {
+      final bc5 = linhaPor(m.arvore, 'e4 e5 Nf3 Nc6 Bc4 Bc5');
+      expect(bc5.lancesDaPosicao(m.arvore), hasLength(2));
+      expect(bc5.bifurcacaoAnterior(m.arvore), isNull);
+      expect(bc5.proximaBifurcacao(m.arvore), isNull);
+    });
+
+    test('caminho em frente que acaba sem bifurcação: nulo', () {
+      final c3 = linhaPor(m.arvore, 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3');
+      expect(c3.proximaBifurcacao(m.arvore), isNull);
+      expect(sansDe(c3.bifurcacaoAnterior(m.arvore)!).last, 'Bc5');
+    });
+
+    test('bifurcação na posição inicial', () {
+      m.linha('d4 d5');
+      final e5 = linhaPor(m.arvore, 'e4 e5');
+      expect(e5.bifurcacaoAnterior(m.arvore)!.naInicial, isTrue);
+      final d5 = linhaPor(m.arvore, 'd4 d5');
+      expect(d5.bifurcacaoAnterior(m.arvore)!.naInicial, isTrue);
+      expect(LinhaDoEstudo.inicial.bifurcacaoAnterior(m.arvore), isNull);
+      expect(
+        sansDe(LinhaDoEstudo.inicial.proximaBifurcacao(m.arvore)!),
+        'e4 e5 Nf3 Nc6 Bc4 Bc5'.split(' '),
+      );
+    });
+  });
+
   group('outro caminho (R03)', () {
     late Montador caro;
     setUp(() {

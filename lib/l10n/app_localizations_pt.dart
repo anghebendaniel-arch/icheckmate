@@ -16,9 +16,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get posicaoInicial => 'Posição inicial';
 
   @override
-  String get recomecar => 'Recomeçar';
-
-  @override
   String get tabuleiroLivre => 'Tabuleiro livre';
 
   @override
@@ -165,7 +162,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String tambemSeChegaAquiPor(String caminho) {
-    return '↔ Também se chega aqui por $caminho';
+    return 'Também se chega aqui por $caminho';
   }
 
   @override
@@ -237,6 +234,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get proximoLance => 'Próximo lance';
+
+  @override
+  String get bifurcacaoAnterior => 'Bifurcação anterior';
+
+  @override
+  String get proximaBifurcacao => 'Próxima bifurcação';
 
   @override
   String get ateOFimDaLinha => 'Até o fim da linha';

@@ -8,10 +8,6 @@
   "@posicaoInicial": {
     "description": "Nome da abertura na posição inicial (Tabuleiro livre e estudo) e dica do botão ⏮ do estudo."
   },
-  "recomecar": "Recomeçar",
-  "@recomecar": {
-    "description": "Botão que volta o tabuleiro à posição inicial."
-  },
   "tabuleiroLivre": "Tabuleiro livre",
   "@tabuleiroLivre": {
     "description": "Título da tela do tabuleiro livre e rótulo do botão dela na barra de baixo."
@@ -202,7 +198,7 @@
   "@posicaoVirouACapa": {
     "description": "Aviso depois de escolher a capa no estudo."
   },
-  "tambemSeChegaAquiPor": "↔ Também se chega aqui por {caminho}",
+  "tambemSeChegaAquiPor": "Também se chega aqui por {caminho}",
   "@tambemSeChegaAquiPor": {
     "description": "Outro caminho do repertório até a posição atual (toque troca a linha).",
     "placeholders": {
@@ -294,6 +290,14 @@
   "proximoLance": "Próximo lance",
   "@proximoLance": {
     "description": "Dica do botão ▶ do estudo."
+  },
+  "bifurcacaoAnterior": "Bifurcação anterior",
+  "@bifurcacaoAnterior": {
+    "description": "Dica do botão « do estudo (R07)."
+  },
+  "proximaBifurcacao": "Próxima bifurcação",
+  "@proximaBifurcacao": {
+    "description": "Dica do botão » do estudo (R07)."
   },
   "ateOFimDaLinha": "Até o fim da linha",
   "@ateOFimDaLinha": {

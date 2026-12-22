@@ -103,12 +103,6 @@ abstract class AppLocalizations {
   /// **'Posição inicial'**
   String get posicaoInicial;
 
-  /// Botão que volta o tabuleiro à posição inicial.
-  ///
-  /// In pt, this message translates to:
-  /// **'Recomeçar'**
-  String get recomecar;
-
   /// Título da tela do tabuleiro livre e rótulo do botão dela na barra de baixo.
   ///
   /// In pt, this message translates to:
@@ -358,7 +352,7 @@ abstract class AppLocalizations {
   /// Outro caminho do repertório até a posição atual (toque troca a linha).
   ///
   /// In pt, this message translates to:
-  /// **'↔ Também se chega aqui por {caminho}'**
+  /// **'Também se chega aqui por {caminho}'**
   String tambemSeChegaAquiPor(String caminho);
 
   /// Título da lista de lances guardados da posição, no estudo.
@@ -444,6 +438,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Próximo lance'**
   String get proximoLance;
+
+  /// Dica do botão « do estudo (R07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Bifurcação anterior'**
+  String get bifurcacaoAnterior;
+
+  /// Dica do botão » do estudo (R07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima bifurcação'**
+  String get proximaBifurcacao;
 
   /// Dica do botão ⏭ do estudo.
   ///

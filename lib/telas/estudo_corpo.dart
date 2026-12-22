@@ -11,7 +11,7 @@ import 'estudo_painel.dart';
 import 'estudo_vista.dart';
 import 'nome_da_abertura.dart';
 
-/// O corpo do estudo, de cima para baixo: nome da abertura, tabuleiro, os 5
+/// O corpo do estudo, de cima para baixo: nome da abertura, tabuleiro, os 7
 /// botões e o painel. Toda navegação vira uma linha nova em [aoIrPara];
 /// com [ocupado], nenhum toque vale (um lance grava ou um apagar está em
 /// curso).
@@ -57,11 +57,17 @@ class CorpoDoEstudo extends StatelessWidget {
           if (!ocupado) acao();
         };
 
+  /// Ir para [destino]; nulo, botão apagado.
+  VoidCallback? _ir(LinhaDoEstudo? destino) =>
+      destino == null ? null : () => aoIrPara(destino);
+
   @override
   Widget build(BuildContext context) {
     final a = arvore;
     final semLances = vista.itens.isEmpty || a == null;
     final caminho = vista.outroCaminho;
+    final anterior = a == null ? null : linha.bifurcacaoAnterior(a);
+    final proxima = a == null ? null : linha.proximaBifurcacao(a);
     return LayoutBuilder(
       builder: (context, limites) {
         // Quadrado na largura da tela; deitado, cabe na altura.
@@ -94,6 +100,9 @@ class CorpoDoEstudo extends StatelessWidget {
               aoIrAoFim: _seLivre(
                 semLances ? null : () => aoIrPara(linha.ateOFim(a)),
               ),
+              comBifurcacoes: true,
+              aoIrABifurcacaoAnterior: _seLivre(_ir(anterior)),
+              aoIrAProximaBifurcacao: _seLivre(_ir(proxima)),
             ),
             Expanded(
               child: a == null && !falhou

@@ -59,14 +59,25 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tapAt(Offset(r.left + 4.5 * lado, r.top + 4.5 * lado));
     await tester.pumpAndSettle();
-    String nome() => tester.widget<Text>(_chave('nome-da-abertura')).data!;
+    String nome() => [
+      for (final e
+          in find
+              .descendant(
+                of: _chave('estudo-nome-1'),
+                matching: find.byType(Text),
+              )
+              .evaluate())
+        (e.widget as Text).data ?? '',
+    ].join(' ');
     expect(nome(), "B00 King's Pawn Game");
+    expect(find.byKey(const Key('ficha-0')), findsOneWidget);
 
     await tester.tap(_chave('aba-meus-treinos'));
     await tester.pumpAndSettle();
     await tester.tap(_chave('aba-tabuleiro-livre'));
     await tester.pumpAndSettle();
     expect(nome(), "B00 King's Pawn Game");
+    expect(find.byKey(const Key('ficha-0')), findsOneWidget);
     await fecharApp(tester, banco);
   });
 

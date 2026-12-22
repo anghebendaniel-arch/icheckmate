@@ -71,6 +71,36 @@ class LinhaDoEstudo {
     }
   }
 
+  /// Bifurcação: posição com 2 ou mais lances guardados (R07).
+  static bool _bifurca(LinhaDoEstudo linha, ArvoreDoRepertorio arvore) =>
+      linha.lancesDaPosicao(arvore).length >= 2;
+
+  /// A bifurcação mais próxima antes da posição atual, na linha (o « ); nula
+  /// se não há. A posição atual nunca conta.
+  LinhaDoEstudo? bifurcacaoAnterior(ArvoreDoRepertorio arvore) {
+    for (var n = lances.length - 1; n >= 0; n--) {
+      final linha = LinhaDoEstudo(lances.sublist(0, n));
+      if (_bifurca(linha, arvore)) return linha;
+    }
+    return null;
+  }
+
+  /// A 1ª bifurcação depois da posição atual pelo 1º lance de cada posição
+  /// (o » ); nula se o caminho acaba antes. Como o [ateOFim], não passa duas
+  /// vezes pela mesma posição.
+  LinhaDoEstudo? proximaBifurcacao(ArvoreDoRepertorio arvore) {
+    var linha = this;
+    final visitadas = <String>{...chaves(arvore)};
+    while (true) {
+      final saem = linha.lancesDaPosicao(arvore);
+      if (saem.isEmpty) return null;
+      final destino = arvore.posicaoPorId(saem.first.paraPosicaoId);
+      if (destino == null || !visitadas.add(destino.chave)) return null;
+      linha = linha.com(saem.first);
+      if (_bifurca(linha, arvore)) return linha;
+    }
+  }
+
   /// O outro caminho até a posição atual, para o "↔"; nulo se não há.
   List<LanceDaArvore>? outroCaminho(ArvoreDoRepertorio arvore) {
     final posicao = posicaoAtual(arvore);

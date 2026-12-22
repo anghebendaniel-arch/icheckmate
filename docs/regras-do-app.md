@@ -52,7 +52,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Lixeira não apaga a árvore e restaurar devolve tudo; apagar o repertório de vez apaga a árvore junto (R02a).
 - Antes de abrir um banco de versão anterior, o app copia o arquivo para `icheckmate-antes-da-migracao.sqlite` na mesma pasta (a anterior só sai com a nova pronta); se a cópia falhar, o erro vai ao capturador e o app abre assim mesmo. Restaurar a cópia: sem tela, só manual (R02a).
 
-## Estudo do repertório (R02b, R03, A01)
+## Estudo do repertório (R02b, R03, A01, R07)
 - Abre em tela cheia, sem a barra de baixo, na posição inicial; o lado do tabuleiro volta ao da cor a cada abertura (⇅ não fica guardado) (R02b).
 - Barra: ←, bolinha da cor, nome do repertório (uma linha, reticências; muda ao salvar o "Editar"), "Treinar" apagado (Bloco 3) e "⋮" com "Usar esta posição como capa" (apagado sem lances; aviso "Esta posição virou a capa do cartão."), "Editar nome e descrição" e "Exportar PGN" apagado (Bloco 2) (R02b).
 - Linha atual: o caminho da inicial até a posição na tela; as fichas mostram os lances ("1. e4" "e5" "2. Nf3"…, a atual destacada) e tocar numa volta para ela (R02b).
@@ -62,7 +62,8 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Enquanto um lance grava (ou um apagar ou desfazer está em curso), nenhum toque no tabuleiro, nos botões, nas fichas, nos itens ou no "↔" vale (R02b).
 - DESFAZER do lance novo apaga o lance; se a linha atual ainda passa por ele, volta à posição de onde ele saiu; se a pessoa já andou para outra posição, fica onde está (pedido do Daniel, 21/12) (R02b).
 - Botões: ⇅ virar · ⏮ inicial · ◀ um lance atrás · ▶ o 1º lance gravado da posição · ⏭ repete o ▶ até a posição sem lances; ⏮ e ◀ apagados na inicial, ▶ e ⏭ sem lance guardado (R02b).
-- "↔ Também se chega aqui por <caminho>" (até 2 linhas) quando a posição tem outro caminho no repertório; tocar troca a linha atual por ele (R03).
+- « e » (entre ⏮ e ◀ e entre ▶ e ⏭; 7 botões): bifurcação é uma posição com 2 ou mais lances guardados (seus ou do adversário); a posição mostrada nunca conta. « vai à bifurcação mais próxima antes da posição mostrada, na linha atual (as fichas depois dela somem, como no ◀); » segue o 1º lance guardado de cada posição e para na 1ª bifurcação. Sem bifurcação no caminho, o botão fica apagado; enquanto um lance grava, ficam travados como os outros (R07).
+- "Também se chega aqui por <caminho>" (até 2 linhas), com o ícone ⇄ (swap_horiz) antes, quando a posição tem outro caminho no repertório; tocar troca a linha atual por ele (R03).
 - "LANCES GUARDADOS": cada lance da posição na ordem de gravação, numerado ("4. c3", "5… exf6"), com o nome a que leva (some sem nome) e "<N> posições depois" / "1 posição depois" / "sem continuação"; tocar só anda; sem lances, "Nenhum lance guardado daqui. Jogue no tabuleiro para gravar." (R02b).
 - 🗑 pede confirmação pelo que sai (R = posições que saem): R = 0 "Apagar só o lance <lance>? A posição continua por outro caminho."; R = 1 "Apagar <lance>?"; R = 2 "… e a posição depois dele?"; R > 2 "… e as <R − 1> posições depois dele?". Apagar mostra "<lance> saiu do repertório" com DESFAZER por 5 s (R02b).
 - DESFAZER que não vale mais (o repertório mudou depois): "Não deu para desfazer: o repertório mudou depois."; outra falha ao gravar, apagar ou desfazer: "Não foi possível salvar. Tente de novo.", o erro vai ao capturador e o tabuleiro volta à posição de antes (R02b).
@@ -79,9 +80,11 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Na tela inicial, ícone adaptável (Android 8+): tabuleiro 2x2 com dama e duas torres brancas dando mate no rei preto e três setas verdes; fundo marrom. Ícones temáticos (Android 13+): versão de uma cor só. O APK de teste tem o mesmo desenho no tema azul. Desenho em docs/mockups/POL-02.md.
 
 ## Tabuleiro livre e nome da abertura
-- O Tabuleiro livre (barra de baixo) mostra o tabuleiro na posição inicial, brancas embaixo, e o texto "Posição inicial" abaixo dele; título "Tabuleiro livre" (TEC-02, R01).
+- O Tabuleiro livre (barra de baixo), título "Tabuleiro livre", mostra de cima para baixo: o nome da abertura em 2 linhas, igual ao do estudo ("Posição inicial" antes do 1º lance), o tabuleiro (brancas embaixo), os 5 botões do estudo (⇅ ⏮ ◀ ▶ ⏭, sem « e ») e o painel com as fichas da linha jogada, com a ficha da posição mostrada destacada; na posição inicial o painel fica vazio. Os lances não são gravados em repertório (TEC-02, R01, A03).
+- ◀ e ⏮ voltam na linha sem apagá-la; ▶ e ⏭ avançam de novo; tocar numa ficha vai para aquela posição. Botão sem efeito fica apagado (A03).
+- Jogar a partir de uma posição do meio: se o lance é o mesmo que já vem depois na linha, só avança; se é outro, a linha passa a ser a nova a partir dali e o resto da antiga some, sem aviso. ⏮ e um lance novo começam outra linha (A03).
+- ⇅ põe as pretas embaixo; tocar de novo volta. Trocar de aba e voltar mantém a linha, a posição mostrada e o lado do tabuleiro (A03).
 - O tabuleiro aceita lances legais dos dois lados, tocando a peça e a casa ou arrastando; promoção com a peça que a pessoa escolher (TEC-02).
-- A cada lance, o texto mostra "<ECO> <nome>" da última posição da linha que está na base do Lichess (busca pela posição, então vale por transposição); se a linha sair da base, continua o último nome achado; antes do 1º nome, "Posição inicial" (TEC-02).
+- A cada lance ou navegação, o nome mostra "<ECO> <nome>" (em 2 linhas) da última posição, até a mostrada, da linha que está na base do Lichess (busca pela posição, então vale por transposição); se a linha sair da base, continua o último nome achado; antes do 1º nome, "Posição inicial" (TEC-02).
 - Enquanto a base carrega, o texto fica "Posição inicial" e o tabuleiro já aceita lances; ao terminar, o nome é calculado para a linha já jogada (TEC-02).
-- Xeque-mate, afogamento ou material insuficiente: o tabuleiro para de aceitar lances e o texto continua com o último nome (TEC-02).
-- "Recomeçar" volta o tabuleiro à posição inicial e o texto a "Posição inicial" (TEC-02).
+- Xeque-mate, afogamento ou material insuficiente: o tabuleiro para de aceitar lances naquela posição e o nome continua com o último achado; ◀ volta e, de uma posição anterior, dá para jogar outro lance (TEC-02, A03).

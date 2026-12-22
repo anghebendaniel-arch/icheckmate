@@ -4,7 +4,7 @@
 //     --target=integration_test/cenarios_test.dart
 // Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
-// neste arquivo, com o nome da captura começando pelo número seguinte (19-…).
+// neste arquivo, com o nome da captura começando pelo número seguinte (22-…).
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho.
@@ -32,12 +32,30 @@ void main() {
     await abrirApp(tester);
     await abrirTabuleiroLivre(tester);
     expect(nomeNaTela(tester), 'Posição inicial');
+    expect(chave('estudo-fim'), findsOneWidget);
+    expect(chave('estudo-bifurcacao-anterior'), findsNothing);
+    expect(fichas(tester), isEmpty);
     await capturar(tester, '02-posicao-inicial');
   });
 
-  testWidgets('03-italiana e 04-recomecar', (tester) async {
+  testWidgets('03-italiana, 04-lance-anterior, 19-outra-linha e 20-virado', (
+    tester,
+  ) async {
     await abrirApp(tester);
     await abrirTabuleiroLivre(tester);
+    bool ligado(String c) =>
+        tester.widget<IconButton>(chave(c)).onPressed != null;
+    bool destacada(int i) =>
+        tester
+            .widget<Text>(
+              find.descendant(
+                of: chave('ficha-$i'),
+                matching: find.byType(Text),
+              ),
+            )
+            .style
+            ?.fontWeight ==
+        FontWeight.w600;
     // 1. e4 e5 2. Nf3 Nc6 3. Bc4
     await jogar(tester, 'e2', 'e4');
     await jogar(tester, 'e7', 'e5');
@@ -45,12 +63,35 @@ void main() {
     await jogar(tester, 'b8', 'c6');
     await jogar(tester, 'f1', 'c4');
     await esperarNome(tester, 'C50 Italian Game');
+    expect(fichas(tester), ['1. e4', 'e5', '2. Nf3', 'Nc6', '3. Bc4']);
+    expect(destacada(4), isTrue);
     await capturar(tester, '03-italiana');
 
-    await tester.tap(find.byKey(const Key('recomecar')));
+    // ◀ ◀: a linha fica, a ficha de 2. Nf3 fica destacada.
+    await tester.tap(chave('estudo-voltar'));
     await tester.pumpAndSettle();
-    expect(nomeNaTela(tester), 'Posição inicial');
-    await capturar(tester, '04-recomecar');
+    await tester.tap(chave('estudo-voltar'));
+    await tester.pumpAndSettle();
+    expect(nomeNaTela(tester), "C40 King's Knight Opening");
+    expect(fichas(tester), hasLength(5));
+    expect(destacada(2), isTrue);
+    expect(ligado('estudo-avancar'), isTrue);
+    expect(ligado('estudo-fim'), isTrue);
+    await capturar(tester, '04-lance-anterior');
+
+    // 2… d6: a linha antiga some.
+    await jogar(tester, 'd7', 'd6');
+    expect(nomeNaTela(tester), 'C41 Philidor Defense');
+    expect(fichas(tester), ['1. e4', 'e5', '2. Nf3', 'd6']);
+    await capturar(tester, '19-outra-linha');
+
+    await tester.tap(chave('estudo-virar'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Chessboard>(chave('tabuleiro')).orientation,
+      Side.black,
+    );
+    await capturar(tester, '20-virado');
   });
 
   testWidgets('05-novo-repertorio e 06-meus-treinos', (tester) async {
@@ -302,9 +343,8 @@ void main() {
     await esperar(tester, chave('lance-$c3'));
   });
 
-  testWidgets('16-estudo-pretas-escuro e 17-transposicao-escuro', (
-    tester,
-  ) async {
+  testWidgets('16-estudo-pretas-escuro, 17-transposicao-escuro e '
+      '21-bifurcacao-escuro', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     final app = await abrirApp(tester);
@@ -346,7 +386,7 @@ void main() {
     expect(textoDe(tester, 'estudo-nome-2'), '');
     expect(
       textoDe(tester, 'outro-caminho'),
-      '↔ Também se chega aqui por 1. e4 c6 2. Nc3 d5 3. d4',
+      'Também se chega aqui por 1. e4 c6 2. Nc3 d5 3. d4',
     );
     expect(find.text('3… dxe4'), findsOneWidget);
     expect(find.text('5 posições depois'), findsOneWidget);
@@ -356,8 +396,31 @@ void main() {
     expect(fichas(tester), ['1. e4', 'c6', '2. Nc3', 'd5', '3. d4']);
     expect(
       textoDe(tester, 'outro-caminho'),
-      '↔ Também se chega aqui por 1. e4 c6 2. d4 d5 3. Nc3',
+      'Também se chega aqui por 1. e4 c6 2. d4 d5 3. Nc3',
     );
+
+    // 21: em 5. Nxf6+, o » apagado; « vai a 1… c6 (R07).
+    bool ligado(String c) =>
+        tester.widget<IconButton>(chave(c)).onPressed != null;
+    await tester.tap(chave('estudo-fim'));
+    await tester.pumpAndSettle();
+    await tester.tap(chave('estudo-voltar'));
+    await tester.pumpAndSettle();
+    expect(fichas(tester).last, '5. Nxf6+');
+    expect(ligado('estudo-bifurcacao-proxima'), isFalse);
+    await tester.tap(chave('estudo-bifurcacao-anterior'));
+    await tester.pumpAndSettle();
+    expect(textoDe(tester, 'estudo-nome-1'), 'B10 Caro-Kann Defense');
+    expect(fichas(tester), ['1. e4', 'c6']);
+    expect(find.text('2. d4'), findsOneWidget);
+    expect(find.text('2. Nc3'), findsOneWidget);
+    expect(ligado('estudo-bifurcacao-anterior'), isFalse);
+    await capturar(tester, '21-bifurcacao-escuro');
+    await tester.tap(chave('estudo-bifurcacao-proxima'));
+    await tester.pumpAndSettle();
+    expect(fichas(tester).last, '5. Nxf6+');
+    expect(find.text('5… exf6'), findsOneWidget);
+    expect(find.text('5… gxf6'), findsOneWidget);
   });
 
   testWidgets('18-lance-repete', (tester) async {

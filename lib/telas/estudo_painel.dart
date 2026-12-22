@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dominio/arvore.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../l10n/app_localizations.dart';
+import 'fichas_da_linha.dart';
 
 /// Um lance guardado da posição, já com o que o painel mostra (calculado uma
 /// vez por árvore ou posição nova, não a cada build).
@@ -72,36 +73,34 @@ class PainelDoEstudo extends StatelessWidget {
       ];
     } else {
       conteudo = [
-        if (fichas.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-            child: Wrap(
-              spacing: 3,
-              runSpacing: 3,
-              children: [
-                for (var i = 0; i < fichas.length; i++)
-                  _Ficha(
-                    key: Key('ficha-$i'),
-                    texto: fichas[i],
-                    atual: i == fichas.length - 1,
-                    aoTocar: aoTocarFicha == null
-                        ? null
-                        : () => aoTocarFicha!(i),
-                  ),
-              ],
-            ),
-          ),
+        FichasDaLinha(
+          fichas: fichas,
+          atual: fichas.length - 1,
+          aoTocar: aoTocarFicha,
+        ),
         if (outroCaminho != null)
           InkWell(
             key: const Key('outro-caminho'),
             onTap: aoTocarOutroCaminho,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              child: Text(
-                textos.tambemSeChegaAquiPor(outroCaminho!),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: secundario,
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.swap_horiz,
+                    size: 14,
+                    color: cores.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      textos.tambemSeChegaAquiPor(outroCaminho!),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: secundario,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -156,13 +155,17 @@ class PainelDoEstudo extends StatelessWidget {
         padding: const EdgeInsets.only(left: 14),
         child: Row(
           children: [
-            SizedBox(
-              width: 58,
-              child: Text(
-                item.numerado,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+            // Ao menos 58 dp; cresce com o lance ("3… dxe4"), 8 dp até o nome.
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 58),
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Text(
+                  item.numerado,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -191,43 +194,6 @@ class PainelDoEstudo extends StatelessWidget {
               onPressed: aoApagar == null ? null : () => aoApagar!(item),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Ficha extends StatelessWidget {
-  const _Ficha({
-    super.key,
-    required this.texto,
-    required this.atual,
-    required this.aoTocar,
-  });
-
-  final String texto;
-  final bool atual;
-  final VoidCallback? aoTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
-    return InkWell(
-      onTap: aoTocar,
-      borderRadius: const BorderRadius.all(Radius.circular(6)),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-        decoration: BoxDecoration(
-          color: atual ? cores.secondaryContainer : null,
-          borderRadius: const BorderRadius.all(Radius.circular(6)),
-        ),
-        child: Text(
-          texto,
-          style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: atual ? FontWeight.w600 : null,
-            color: atual ? cores.onSecondaryContainer : cores.onSurface,
-          ),
         ),
       ),
     );

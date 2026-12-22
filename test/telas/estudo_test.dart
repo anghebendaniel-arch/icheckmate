@@ -377,8 +377,8 @@ void main() {
     await fecharApp(tester, banco);
   });
 
-  testWidgets('Caro-Kann: pretas embaixo, xeque, "Main Line", e o "↔" troca '
-      'o caminho (R03)', (tester) async {
+  testWidgets('Caro-Kann: pretas embaixo, xeque, "Main Line", o "↔" troca '
+      'o caminho (R03), « e » (R07)', (tester) async {
     final banco = await _abrir(tester);
     final id = await _criar(
       tester,
@@ -413,7 +413,7 @@ void main() {
     expect(_texto(tester, 'estudo-nome-2'), '');
     expect(
       _texto(tester, 'outro-caminho'),
-      '↔ Também se chega aqui por 1. e4 c6 2. Nc3 d5 3. d4',
+      'Também se chega aqui por 1. e4 c6 2. Nc3 d5 3. d4',
     );
     expect(find.text('3… dxe4'), findsOneWidget);
     expect(find.text('5 posições depois'), findsOneWidget);
@@ -422,8 +422,40 @@ void main() {
     expect(_fichas(tester), ['1. e4', 'c6', '2. Nc3', 'd5', '3. d4']);
     expect(
       _texto(tester, 'outro-caminho'),
-      '↔ Também se chega aqui por 1. e4 c6 2. d4 d5 3. Nc3',
+      'Também se chega aqui por 1. e4 c6 2. d4 d5 3. Nc3',
     );
+    expect(
+      find.descendant(
+        of: _chave('outro-caminho'),
+        matching: find.byIcon(Icons.swap_horiz),
+      ),
+      findsOneWidget,
+    );
+
+    // R07: em 5. Nxf6+, » apagado; « vai a 1… c6 e » volta pelo 1º ramo.
+    bool ligado(String chave) =>
+        tester.widget<IconButton>(_chave(chave)).onPressed != null;
+    expect(find.byType(IconButton), findsAtLeastNWidgets(7));
+    expect(
+      tester.getSize(_chave('estudo-bifurcacao-anterior')),
+      const Size(46, 36),
+    );
+    await _tocar(tester, _chave('estudo-fim'));
+    await _tocar(tester, _chave('estudo-voltar'));
+    expect(_fichas(tester).last, '5. Nxf6+');
+    expect(ligado('estudo-bifurcacao-proxima'), isFalse);
+    await _tocar(tester, _chave('estudo-bifurcacao-anterior'));
+    expect(_fichas(tester), ['1. e4', 'c6']);
+    expect(_texto(tester, 'estudo-nome-1'), 'B10 Caro-Kann Defense');
+    expect(find.text('2. d4'), findsOneWidget);
+    expect(find.text('2. Nc3'), findsOneWidget);
+    expect(ligado('estudo-bifurcacao-anterior'), isFalse);
+    await _tocar(tester, _chave('estudo-bifurcacao-proxima'));
+    expect(_fichas(tester).sublist(2, 4), ['2. d4', 'd5']);
+    expect(_fichas(tester).last, '5. Nxf6+');
+    expect(find.text('5… exf6'), findsOneWidget);
+    expect(find.text('5… gxf6'), findsOneWidget);
+    expect(ligado('estudo-bifurcacao-proxima'), isFalse);
     await fecharApp(tester, banco);
   });
 

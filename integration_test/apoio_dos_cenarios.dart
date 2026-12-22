@@ -214,8 +214,13 @@ Future<void> jogar(
   }
 }
 
-String nomeNaTela(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(const Key('nome-da-abertura'))).data!;
+/// O nome da abertura nas 2 linhas, como o rótulo da base ("C50 Italian
+/// Game", "B15 Caro-Kann Defense: Main Line").
+String nomeNaTela(WidgetTester tester) {
+  final primeira = textoDe(tester, 'estudo-nome-1');
+  final segunda = textoDe(tester, 'estudo-nome-2');
+  return segunda.isEmpty ? primeira : '$primeira: $segunda';
+}
 
 /// Espera o texto do nome da abertura (a base carrega num isolate).
 Future<void> esperarNome(WidgetTester tester, String esperado) async {
