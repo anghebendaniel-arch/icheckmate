@@ -1,14 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/registro_de_erros.dart';
 import '../app/relatar_erro.dart';
 import '../app/versao.dart';
+import '../dominio/diagnostico.dart';
 import '../l10n/app_localizations.dart';
+import 'diagnostico.dart';
 
-/// Configurações (POL-01): seção "Sobre" com Licenças e Versão.
+/// Configurações (POL-01): seção "Ajuda" com o Diagnóstico (TEC-03) e seção
+/// "Sobre" com Licenças e Versão.
 class TelaConfiguracoes extends StatefulWidget {
-  const TelaConfiguracoes({super.key, required this.lerVersao});
+  const TelaConfiguracoes({
+    super.key,
+    required this.lerVersao,
+    required this.registro,
+  });
 
   final LeitorDeVersao lerVersao;
+  final RegistroDeErros registro;
 
   @override
   State<TelaConfiguracoes> createState() => _TelaConfiguracoesState();
@@ -27,7 +36,7 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
       },
       onError: (Object erro, StackTrace pilha) {
         // Sem a versão, o item "Versão" fica sem subtítulo.
-        relatarErro(erro, pilha, 'ao ler a versão do app');
+        relatarErro(erro, pilha, AcaoDoApp.lerVersao);
       },
     );
   }
@@ -35,7 +44,6 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
-    final tema = Theme.of(context);
     final versao = _versao;
     final textoDaVersao = versao == null
         ? null
@@ -44,15 +52,28 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
       appBar: AppBar(title: Text(textos.configuracoes)),
       body: ListView(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              textos.sobre,
-              style: tema.textTheme.titleSmall?.copyWith(
-                color: tema.colorScheme.primary,
+          TituloDaSecao(textos.ajuda),
+          ListenableBuilder(
+            listenable: widget.registro,
+            builder: (context, _) => ListTile(
+              key: const Key('diagnostico'),
+              leading: const Icon(Icons.troubleshoot),
+              title: Text(textos.diagnostico),
+              subtitle: Text(
+                textos.errosRegistrados(widget.registro.quantidade),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => TelaDiagnostico(
+                    registro: widget.registro,
+                    versao: _versao,
+                  ),
+                ),
               ),
             ),
           ),
+          TituloDaSecao(textos.sobre),
           ListTile(
             key: const Key('licencas'),
             leading: const Icon(Icons.copyright),
@@ -73,6 +94,27 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
             subtitle: textoDaVersao == null ? null : Text(textoDaVersao),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Título de seção de Configurações e do Diagnóstico ("Ajuda", "Sobre").
+class TituloDaSecao extends StatelessWidget {
+  const TituloDaSecao(this.texto, {super.key});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Text(
+        texto,
+        style: tema.textTheme.titleSmall?.copyWith(
+          color: tema.colorScheme.primary,
+        ),
       ),
     );
   }

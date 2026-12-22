@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../dominio/arvore_test.dart' as dominio_arvore;
+import '../dominio/diagnostico_test.dart' as dominio_diagnostico;
 import '../drift/banco/migration_test.dart' as drift_banco_migration;
 import '../guarda_de_tamanho_test.dart' as guarda_de_tamanho;
 import '../guarda_de_textos_test.dart' as guarda_de_textos;
@@ -18,6 +19,7 @@ import '../telas/tela_principal_test.dart' as telas_tela_principal;
 
 void main() {
   group('dominio/arvore_test.dart', dominio_arvore.main);
+  group('dominio/diagnostico_test.dart', dominio_diagnostico.main);
   group('drift/banco/migration_test.dart', drift_banco_migration.main);
   group('guarda_de_tamanho_test.dart', guarda_de_tamanho.main);
   group('guarda_de_textos_test.dart', guarda_de_textos.main);

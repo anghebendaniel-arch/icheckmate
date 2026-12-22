@@ -9,10 +9,12 @@ import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
+import '../dominio/diagnostico.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'dialogo_de_repertorio.dart';
+import 'estudo_aviso.dart';
 import 'estudo_barra.dart';
 import 'estudo_corpo.dart';
 import 'estudo_painel.dart';
@@ -85,7 +87,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
       },
       onError: (Object erro, StackTrace pilha) {
         // Sem a base, o nome fica "Posição inicial" (como no Tabuleiro livre).
-        relatarErro(erro, pilha, 'ao carregar a base de aberturas');
+        relatarErro(erro, pilha, AcaoDoApp.carregarAberturas);
       },
     );
   }
@@ -101,17 +103,12 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
     unawaited(_ativos?.cancel());
     unawaited(_observacao?.cancel());
     _tabuleiro.dispose();
-    _tirarAviso();
+    _mensageiro.tirarAvisoDoEstudo();
     super.dispose();
   }
 
-  /// O DESFAZER não vale fora do estudo.
-  void _tirarAviso() {
-    if (_mensageiro.mounted) _mensageiro.removeCurrentSnackBar();
-  }
-
   void _falhaAoAbrir(Object erro, StackTrace pilha) {
-    relatarErro(erro, pilha, 'ao abrir o repertório');
+    relatarErro(erro, pilha, AcaoDoApp.abrirRepertorio);
     if (mounted) setState(() => _falhou = true);
   }
 
@@ -142,26 +139,10 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
     if (mounted) _tabuleiro.updatePosition(_dadosDoTabuleiro());
   }
 
-  void _avisar(String texto, {VoidCallback? desfazer}) {
-    _mensageiro
-      ..removeCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(texto),
-          duration: Duration(seconds: desfazer == null ? 4 : 5),
-          // Com ação, o padrão do material_ui é não sumir sozinho.
-          persist: false,
-          action: desfazer == null
-              ? null
-              : SnackBarAction(
-                  label: AppLocalizations.of(context).desfazer,
-                  onPressed: desfazer,
-                ),
-        ),
-      );
-  }
+  void _avisar(String texto, {VoidCallback? desfazer}) =>
+      _mensageiro.avisarNoEstudo(texto, desfazer: desfazer);
 
-  void _falhaAoSalvar(Object erro, StackTrace pilha, String ao) {
+  void _falhaAoSalvar(Object erro, StackTrace pilha, AcaoDoApp ao) {
     relatarErro(erro, pilha, ao);
     if (mounted) _avisar(AppLocalizations.of(context).naoFoiPossivelSalvar);
   }
@@ -223,7 +204,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
       );
     } catch (erro, pilha) {
       _desistirDoPendente();
-      _falhaAoSalvar(erro, pilha, 'ao gravar um lance');
+      _falhaAoSalvar(erro, pilha, AcaoDoApp.gravarLance);
       return;
     }
     if (!mounted) return;
@@ -285,7 +266,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
       // O lance já não existe: o repertório mudou depois.
       if (mounted) _avisar(AppLocalizations.of(context).naoDeuParaDesfazer);
     } catch (erro, pilha) {
-      _falhaAoSalvar(erro, pilha, 'ao desfazer um lance');
+      _falhaAoSalvar(erro, pilha, AcaoDoApp.desfazerLance);
     } finally {
       _ocupar(false);
     }
@@ -306,7 +287,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
     try {
       ramo = await widget.arvores.apagarRamo(item.lance.id);
     } catch (erro, pilha) {
-      _falhaAoSalvar(erro, pilha, 'ao apagar um lance');
+      _falhaAoSalvar(erro, pilha, AcaoDoApp.apagarLance);
       return;
     } finally {
       _ocupar(false);
@@ -326,7 +307,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
       // O restaurarRamo recusa: o repertório mudou depois do apagar.
       if (mounted) _avisar(AppLocalizations.of(context).naoDeuParaDesfazer);
     } catch (erro, pilha) {
-      _falhaAoSalvar(erro, pilha, 'ao desfazer um apagar');
+      _falhaAoSalvar(erro, pilha, AcaoDoApp.desfazerApagar);
     } finally {
       _ocupar(false);
     }
@@ -342,7 +323,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
         _linha.chaveAtual(arvore),
       );
     } catch (erro, pilha) {
-      _falhaAoSalvar(erro, pilha, 'ao escolher a capa');
+      _falhaAoSalvar(erro, pilha, AcaoDoApp.escolherCapa);
       return;
     }
     if (mounted) _avisar(textos.posicaoVirouACapa);
@@ -360,7 +341,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
     final r = _repertorio;
     return PopScope(
       onPopInvokedWithResult: (saiu, _) {
-        if (saiu) _tirarAviso();
+        if (saiu) _mensageiro.tirarAvisoDoEstudo();
       },
       child: Scaffold(
         appBar: barraDoEstudo(

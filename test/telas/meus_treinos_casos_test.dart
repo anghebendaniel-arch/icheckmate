@@ -3,9 +3,12 @@
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
+import 'package:icheckmate/dados/erros_do_banco.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
 import 'package:icheckmate/telas/estudo.dart';
@@ -26,14 +29,16 @@ Future<void> _esperarBanco(WidgetTester tester) async {
 
 /// Repositório cujas gravações (ou a leitura) falham.
 class _RepositorioQueFalha extends RepositorioDeRepertorios {
-  _RepositorioQueFalha(super.banco, {this.leituraFalha = false});
+  _RepositorioQueFalha(super.banco, {this.erroDeLeitura});
 
-  final bool leituraFalha;
+  /// Com valor, a leitura falha com ele.
+  final Object? erroDeLeitura;
 
   @override
-  Stream<List<Repertorio>> observarAtivos() => leituraFalha
-      ? Stream.error(StateError('banco corrompido'))
-      : super.observarAtivos();
+  Stream<List<Repertorio>> observarAtivos() => switch (erroDeLeitura) {
+    final erro? => Stream.error(erro),
+    null => super.observarAtivos(),
+  };
 
   @override
   Future<int> criar({
@@ -151,11 +156,49 @@ void main() {
     capturarErros();
     final banco = BancoDoApp(NativeDatabase.memory());
     await tester.pumpWidget(
-      _tela(_RepositorioQueFalha(banco, leituraFalha: true), banco),
+      _tela(
+        _RepositorioQueFalha(
+          banco,
+          erroDeLeitura: StateError('banco corrompido'),
+        ),
+        banco,
+      ),
     );
     await _esperarBanco(tester);
     expect(find.text('Não foi possível abrir os repertórios.'), findsOneWidget);
+    expect(find.text('Atualize o iCheckmate'), findsNothing);
+    expect(_chave('criar-repertorio'), findsOneWidget);
     expect(relatados.single.exception, isA<StateError>());
+    await fecharApp(tester, banco);
+  });
+
+  testWidgets('banco de versão maior (CT-037): "Atualize o iCheckmate", sem '
+      '"Criar", e o erro vai ao Diagnóstico', (tester) async {
+    capturarErros();
+    final banco = BancoDoApp(NativeDatabase.memory());
+    await tester.pumpWidget(
+      _tela(
+        _RepositorioQueFalha(
+          banco,
+          erroDeLeitura: const BancoDeVersaoMaior(3, 2),
+        ),
+        banco,
+      ),
+    );
+    await _esperarBanco(tester);
+    expect(find.text('Atualize o iCheckmate'), findsOneWidget);
+    expect(
+      find.text(
+        'Seus repertórios foram salvos por uma versão mais nova do app. Eles '
+        'continuam guardados: instale a versão mais nova para abrir.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Não foi possível abrir os repertórios.'), findsNothing);
+    expect(_chave('criar-repertorio'), findsNothing);
+    final relatado = relatados.single as DetalhesDoErroDoApp;
+    expect(relatado.exception, isA<BancoDeVersaoMaior>());
+    expect(relatado.acao.area, AreaDoDiagnostico.repertorios);
     await fecharApp(tester, banco);
   });
 }

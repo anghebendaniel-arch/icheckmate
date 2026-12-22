@@ -243,4 +243,127 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ateOFimDaLinha => 'Até o fim da linha';
+
+  @override
+  String get ajuda => 'Ajuda';
+
+  @override
+  String get diagnostico => 'Diagnóstico';
+
+  @override
+  String errosRegistrados(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade erros registrados',
+      one: '1 erro registrado',
+      zero: 'Nenhum erro registrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nenhumErroRegistrado => 'Nenhum erro registrado';
+
+  @override
+  String get ultimoErroDeCadaArea => 'Último erro de cada área';
+
+  @override
+  String get areaRepertorios => 'Repertórios';
+
+  @override
+  String get areaCopia => 'Cópia antes de atualizar';
+
+  @override
+  String get areaAberturas => 'Aberturas';
+
+  @override
+  String get areaOutros => 'Outros';
+
+  @override
+  String dataEHora(String data, String hora) {
+    return '$data às $hora';
+  }
+
+  @override
+  String get acaoAbrirRepertorios => 'Ao abrir os repertórios';
+
+  @override
+  String get acaoAbrirResumos => 'Ao abrir os resumos das árvores';
+
+  @override
+  String get acaoGravarRepertorio => 'Ao gravar um repertório';
+
+  @override
+  String get acaoAbrirRepertorio => 'Ao abrir o repertório';
+
+  @override
+  String get acaoGravarLance => 'Ao gravar um lance';
+
+  @override
+  String get acaoDesfazerLance => 'Ao desfazer um lance';
+
+  @override
+  String get acaoApagarLance => 'Ao apagar um lance';
+
+  @override
+  String get acaoDesfazerApagar => 'Ao desfazer um apagar';
+
+  @override
+  String get acaoEscolherCapa => 'Ao escolher a capa';
+
+  @override
+  String get acaoCopiarBanco => 'Ao copiar o banco antes de atualizar';
+
+  @override
+  String get acaoCarregarAberturas => 'Ao carregar a base de aberturas';
+
+  @override
+  String get acaoLerVersao => 'Ao ler a versão do app';
+
+  @override
+  String get acaoUsoDoApp => 'Durante o uso do app';
+
+  @override
+  String get esteApp => 'Este app';
+
+  @override
+  String get bancoDeDados => 'Banco de dados';
+
+  @override
+  String versaoDoBanco(int versao) {
+    return 'Versão $versao';
+  }
+
+  @override
+  String get copiarTudo => 'Copiar tudo';
+
+  @override
+  String get limpar => 'Limpar';
+
+  @override
+  String get copiado => 'Copiado.';
+
+  @override
+  String get textoCopiadoTitulo => 'iCheckmate · Diagnóstico';
+
+  @override
+  String textoCopiadoVersaoDoApp(String versao) {
+    return 'Versão do app: $versao';
+  }
+
+  @override
+  String get versaoNaoLida => 'não lida';
+
+  @override
+  String textoCopiadoVersaoDoBanco(int versao) {
+    return 'Banco de dados: versão $versao';
+  }
+
+  @override
+  String get atualizeOICheckmate => 'Atualize o iCheckmate';
+
+  @override
+  String get bancoMaisNovo =>
+      'Seus repertórios foram salvos por uma versão mais nova do app. Eles continuam guardados: instale a versão mais nova para abrir.';
 }

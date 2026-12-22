@@ -1,0 +1,230 @@
+// O registro do Diagnóstico (TEC-03): grava, relê do disco, o último vence,
+// limpa, tolera arquivo corrompido e falha de gravação sem laço. O
+// capturador do main.dart põe cada erro relatado na área da ação e mantém o
+// tratador anterior.
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/registro_de_erros.dart';
+import 'package:icheckmate/app/relatar_erro.dart';
+import 'package:icheckmate/dominio/diagnostico.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory pasta;
+  late File arquivo;
+  final agora = DateTime(2026, 12, 22, 14, 5);
+
+  setUp(() {
+    pasta = Directory.systemTemp.createTempSync('registro_de_erros');
+    arquivo = File('${pasta.path}/$nomeDoArquivoDoRegistro');
+  });
+  tearDown(() => pasta.deleteSync(recursive: true));
+
+  Future<RegistroDeErros> abrir() =>
+      RegistroDeErros.abrir(arquivo, agora: () => agora);
+
+  test('arquivo ausente: sem erros', () async {
+    expect((await abrir()).erros, isEmpty);
+  });
+
+  test('grava e relê do disco ao abrir de novo', () async {
+    final registro = await abrir();
+    registro.registrar(AcaoDoApp.gravarRepertorio, StateError('disco cheio'));
+    await registro.gravado;
+
+    final relido = await abrir();
+    expect(relido.quantidade, 1);
+    expect(
+      relido.erros[AreaDoDiagnostico.repertorios],
+      ErroRegistrado(
+        quando: agora,
+        acao: AcaoDoApp.gravarRepertorio,
+        mensagem: 'StateError: disco cheio',
+      ),
+    );
+    expect(File('${arquivo.path}.tmp').existsSync(), isFalse);
+  });
+
+  test('dois erros na mesma área: fica o último', () async {
+    final registro = await abrir();
+    registro
+      ..registrar(AcaoDoApp.gravarRepertorio, StateError('1º'))
+      ..registrar(AcaoDoApp.gravarLance, StateError('2º'))
+      ..registrar(AcaoDoApp.carregarAberturas, StateError('base'));
+    await registro.gravado;
+
+    final relido = await abrir();
+    expect(relido.quantidade, 2);
+    expect(
+      relido.erros[AreaDoDiagnostico.repertorios]!.acao,
+      AcaoDoApp.gravarLance,
+    );
+    expect(
+      relido.erros[AreaDoDiagnostico.aberturas]!.mensagem,
+      'StateError: base',
+    );
+  });
+
+  test('vários erros seguidos, durante a gravação: o disco fica com o estado '
+      'mais novo', () async {
+    final registro = await abrir();
+    for (var i = 0; i < 20; i++) {
+      registro.registrar(
+        AcaoDoApp.values[i % AcaoDoApp.values.length],
+        StateError('erro $i'),
+      );
+    }
+    await registro.gravado;
+    expect((await abrir()).erros, registro.erros);
+  });
+
+  test('limpar apaga os registros, também no meio de uma gravação', () async {
+    final registro = await abrir();
+    registro
+      ..registrar(AcaoDoApp.copiarBanco, StateError('x'))
+      ..limpar();
+    await registro.gravado;
+    expect(registro.erros, isEmpty);
+    expect((await abrir()).erros, isEmpty);
+  });
+
+  test('arquivo corrompido: abre sem erros', () async {
+    arquivo.writeAsStringSync('{isto não é json');
+    expect((await abrir()).erros, isEmpty);
+    arquivo.writeAsStringSync('[1, 2]');
+    expect((await abrir()).erros, isEmpty);
+  });
+
+  test('área ou ação desconhecida (versão mais nova): só aquele item é '
+      'ignorado', () async {
+    arquivo.writeAsStringSync('''{
+      "repertorios_ultimo_erro": {"quando": "2026-12-22T14:05:00.000",
+        "acao": "gravarRepertorio", "mensagem": "m"},
+      "aberturas_ultimo_erro": {"quando": "2026-12-22T14:05:00.000",
+        "acao": "acaoDoFuturo", "mensagem": "m"},
+      "stockfish_ultimo_erro": {"quando": "2026-12-22T14:05:00.000",
+        "acao": "gravarRepertorio", "mensagem": "m"},
+      "outros_ultimo_erro": {"quando": 5, "acao": "lerVersao"}
+    }''');
+    final registro = await abrir();
+    expect(registro.erros.keys, [AreaDoDiagnostico.repertorios]);
+  });
+
+  test('falha ao gravar: fica em memória, não lança e não vira outro '
+      'registro (sem laço)', () async {
+    // A pasta do arquivo não existe: toda gravação falha.
+    final semPasta = File('${pasta.path}/nao/existe/$nomeDoArquivoDoRegistro');
+    final registro = await RegistroDeErros.abrir(semPasta, agora: () => agora);
+    final anterior = FlutterError.onError;
+    final recebidos = <FlutterErrorDetails>[];
+    FlutterError.onError = recebidos.add;
+    final desinstalar = instalarCapturadorDeErros(registro);
+    addTearDown(() {
+      desinstalar();
+      FlutterError.onError = anterior;
+    });
+
+    relatarErro(
+      StateError('disco cheio'),
+      StackTrace.current,
+      AcaoDoApp.gravarRepertorio,
+    );
+    await registro.gravado;
+    await Future<void>.delayed(Duration.zero);
+
+    expect(recebidos, hasLength(1));
+    expect(registro.quantidade, 1);
+    expect(semPasta.existsSync(), isFalse);
+  });
+
+  test('o arquivo não guarda a pilha nem o texto do erro além da mensagem '
+      'técnica', () async {
+    final registro = await abrir();
+    registro.registrar(
+      AcaoDoApp.gravarRepertorio,
+      ArgumentError.value('Nome Secreto', 'nome', 'vazio'),
+    );
+    await registro.gravado;
+    final texto = arquivo.readAsStringSync();
+    expect(texto, isNot(contains('Nome Secreto')));
+    expect(texto, contains('repertorios_ultimo_erro'));
+  });
+
+  group('capturador', () {
+    late FlutterExceptionHandler? anterior;
+    late ErrorCallback? anteriorDaPlataforma;
+    late List<FlutterErrorDetails> recebidos;
+    late RegistroDeErros registro;
+    late VoidCallback desinstalar;
+
+    setUp(() {
+      anterior = FlutterError.onError;
+      anteriorDaPlataforma = PlatformDispatcher.instance.onError;
+      recebidos = [];
+      FlutterError.onError = recebidos.add;
+      registro = RegistroDeErros.emMemoria(agora: () => agora);
+      desinstalar = instalarCapturadorDeErros(registro);
+    });
+    tearDown(() {
+      desinstalar();
+      FlutterError.onError = anterior;
+      PlatformDispatcher.instance.onError = anteriorDaPlataforma;
+    });
+
+    test('relatarErro: a área da ação, uma vez só, e o tratador anterior '
+        'continua', () {
+      relatarErro(StateError('x'), StackTrace.current, AcaoDoApp.lerVersao);
+      expect(registro.erros.keys, [AreaDoDiagnostico.outros]);
+      expect(registro.erros.values.single.acao, AcaoDoApp.lerVersao);
+      expect(recebidos.single.exception, isA<StateError>());
+    });
+
+    test('erro não previsto vai a Outros, "Durante o uso do app"', () {
+      FlutterError.reportError(FlutterErrorDetails(exception: StateError('y')));
+      expect(
+        registro.erros[AreaDoDiagnostico.outros]!.acao,
+        AcaoDoApp.usoDoApp,
+      );
+      expect(recebidos, hasLength(1));
+    });
+
+    test('PlatformDispatcher.onError registra e devolve o do anterior', () {
+      desinstalar();
+      PlatformDispatcher.instance.onError = (_, _) => true;
+      desinstalar = instalarCapturadorDeErros(registro);
+      final tratado = PlatformDispatcher.instance.onError!(
+        StateError('z'),
+        StackTrace.current,
+      );
+      expect(tratado, isTrue);
+      expect(
+        registro.erros[AreaDoDiagnostico.outros]!.acao,
+        AcaoDoApp.usoDoApp,
+      );
+    });
+
+    test('desinstalar põe os tratadores anteriores de volta', () {
+      desinstalar();
+      expect(FlutterError.onError, recebidos.add);
+      FlutterError.reportError(FlutterErrorDetails(exception: StateError('w')));
+      expect(registro.erros, isEmpty);
+      expect(recebidos, hasLength(1));
+      desinstalar = () {};
+    });
+  });
+
+  testWidgets('avisa as telas depois do quadro, nunca na hora', (tester) async {
+    final registro = RegistroDeErros.emMemoria();
+    var avisos = 0;
+    registro.addListener(() => avisos++);
+    registro
+      ..registrar(AcaoDoApp.gravarLance, StateError('a'))
+      ..registrar(AcaoDoApp.apagarLance, StateError('b'));
+    expect(avisos, 0);
+    await tester.pump();
+    expect(avisos, 1);
+  });
+}

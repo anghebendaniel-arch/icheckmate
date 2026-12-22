@@ -1,9 +1,11 @@
 // Monta o app inteiro para testes de tela: banco em memória, base de
-// aberturas mínima (ou a dada) e versão falsa.
+// aberturas mínima (ou a dada), versão falsa e registro de erros em memória
+// (ou o dado).
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
+import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
@@ -16,10 +18,12 @@ final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
 /// Abre o app num banco em memória novo e devolve o banco. No fim do teste,
 /// [fecharApp].
 /// [base]: outra base de aberturas (o estudo usa a real, lida do disco).
+/// [registro]: o registro do Diagnóstico (o padrão é um novo, em memória).
 Future<BancoDoApp> abrirAppDeTeste(
   WidgetTester tester, {
   LeitorDeVersao? lerVersao,
   BaseDeAberturas? base,
+  RegistroDeErros? registro,
 }) async {
   final banco = BancoDoApp(NativeDatabase.memory());
   await tester.pumpWidget(
@@ -29,6 +33,7 @@ Future<BancoDoApp> abrirAppDeTeste(
       lerVersao:
           lerVersao ??
           () async => const VersaoDoApp(versao: '1.0.0', build: '1'),
+      registro: registro ?? RegistroDeErros.emMemoria(),
     ),
   );
   await tester.pumpAndSettle();

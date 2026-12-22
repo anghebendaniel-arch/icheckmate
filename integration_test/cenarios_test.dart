@@ -4,23 +4,32 @@
 //     --target=integration_test/cenarios_test.dart
 // Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
-// neste arquivo, com o nome da captura começando pelo número seguinte (22-…).
+// neste arquivo, com o nome da captura começando pelo número seguinte (25-…).
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
-// fechado no fim; só o banco_real_abre usa o banco do aparelho.
+// fechado no fim; só o banco_real_abre usa o banco do aparelho (o
+// 24-banco-mais-novo usa um arquivo próprio, apagado no fim).
 import 'dart:io' as io;
 
 import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart';
+import 'package:drift/native.dart';
+import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/registro_de_erros.dart';
+import 'package:icheckmate/app/relatar_erro.dart';
+import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/conexao.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/arvore.dart';
+import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:multistockfish/multistockfish.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import 'apoio_dos_cenarios.dart';
 
@@ -203,6 +212,8 @@ void main() {
         matching: find.textContaining('(build '),
       ),
     );
+    expect(find.text('Ajuda'), findsOneWidget);
+    expect(find.text('Nenhum erro registrado'), findsOneWidget);
     await capturar(tester, '10-configuracoes');
 
     String notices;
@@ -454,6 +465,110 @@ void main() {
     final arvore = await app.arvores.observarArvore(id).first;
     expect(arvore.lances, hasLength(3));
     expect(fichas(tester), ['1. Nf3', 'Nf6', '2. Ng1']);
+  });
+
+  testWidgets('22-diagnostico-sem-erros', (tester) async {
+    // CT-033: aberto pelo item de Configurações.
+    await abrirApp(tester);
+    await tester.tap(chave('aba-configuracoes'));
+    await tester.pumpAndSettle();
+    await tester.tap(chave('diagnostico'));
+    await tester.pumpAndSettle();
+    await esperar(
+      tester,
+      find.descendant(
+        of: chave('diagnostico-versao'),
+        matching: find.textContaining('(build '),
+      ),
+    );
+    expect(find.text('Nenhum erro registrado'), findsNWidgets(4));
+    expect(find.text('Versão 2'), findsOneWidget);
+    await capturar(tester, '22-diagnostico-sem-erros');
+  });
+
+  testWidgets('23-diagnostico-com-erro-escuro', (tester) async {
+    // CT-034: o erro chega pelo caminho real (relatarErro com o capturador
+    // instalado); o tratador do teste fica de lado só durante o relato.
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final registro = RegistroDeErros.emMemoria();
+    await abrirApp(tester, registro: registro);
+    final doTeste = FlutterError.onError;
+    FlutterError.onError = (_) {};
+    final desinstalar = instalarCapturadorDeErros(registro);
+    try {
+      relatarErro(
+        SqliteException(
+          extendedResultCode: 13,
+          message: 'database or disk is full',
+          causingStatement: 'INSERT INTO repertorios (nome) VALUES (?)',
+          parametersToStatement: ['Caro-Kann'],
+        ),
+        StackTrace.current,
+        AcaoDoApp.gravarRepertorio,
+      );
+    } finally {
+      desinstalar();
+      FlutterError.onError = doTeste;
+    }
+    await tester.tap(chave('aba-configuracoes'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 erro registrado'), findsOneWidget);
+    await tester.tap(chave('diagnostico'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('SqliteException(13): database or disk is full'),
+      findsOneWidget,
+    );
+    expect(find.text('Ao gravar um repertório'), findsOneWidget);
+    expect(find.textContaining('Caro-Kann'), findsNothing);
+    await capturar(tester, '23-diagnostico-com-erro-escuro');
+  });
+
+  testWidgets('24-banco-mais-novo', (tester) async {
+    // CT-037: um banco num arquivo só deste cenário (nunca o do aparelho),
+    // com user_version 3, aberto pelo driftDatabase com o isolate, como no
+    // app. Mostra "Atualize o iCheckmate", sem "Criar", e o arquivo não muda.
+    const nome = 'cenario-banco-mais-novo';
+    final pasta = await getApplicationDocumentsDirectory();
+    final arquivo = io.File('${pasta.path}/$nome.sqlite');
+    // Registrado antes do abrirApp: roda depois de o banco fechar.
+    addTearDown(() {
+      if (arquivo.existsSync()) arquivo.deleteSync();
+    });
+    final preparo = BancoDoApp(NativeDatabase(arquivo));
+    await RepositorioDeRepertorios(preparo)
+        .criar(nome: 'Siciliana', descricao: '', cor: CorDoRepertorio.pretas);
+    await preparo.close();
+    sqlite3.open(arquivo.path)
+      ..execute('PRAGMA user_version = 3')
+      ..close();
+
+    final registro = RegistroDeErros.emMemoria();
+    final doTeste = FlutterError.onError;
+    FlutterError.onError = (_) {};
+    final desinstalar = instalarCapturadorDeErros(registro);
+    try {
+      await abrirApp(
+        tester,
+        banco: BancoDoApp(driftDatabase(name: nome)),
+        registro: registro,
+      );
+      await esperar(tester, find.text('Atualize o iCheckmate'));
+      expect(chave('criar-repertorio'), findsNothing);
+      expect(registro.erros.keys, contains(AreaDoDiagnostico.repertorios));
+      await capturar(tester, '24-banco-mais-novo');
+    } finally {
+      desinstalar();
+      FlutterError.onError = doTeste;
+    }
+    final db = sqlite3.open(arquivo.path);
+    try {
+      expect(db.select('PRAGMA user_version').single.values.single, 3);
+      expect(db.select('SELECT nome FROM repertorios'), hasLength(1));
+    } finally {
+      db.close();
+    }
   });
 
   testWidgets('banco_real_abre', (tester) async {

@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/licencas.dart';
+import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
@@ -83,29 +84,35 @@ typedef AppDoCenario = ({
 });
 
 /// Abre o app como o main.dart (base dos assets, versão do app instalado,
-/// licenças), mas num banco em memória novo; devolve o banco e os
+/// licenças), mas num banco em memória novo (ou [banco], do cenário) e com o
+/// registro de erros em memória (ou [registro]); devolve o banco e os
 /// repositórios para preparar dados. O app sai da tela e o banco fecha no
 /// fim do cenário.
-Future<AppDoCenario> abrirApp(WidgetTester tester) async {
+Future<AppDoCenario> abrirApp(
+  WidgetTester tester, {
+  BancoDoApp? banco,
+  RegistroDeErros? registro,
+}) async {
   registrarLicencas();
   _registrarLicencasDosPacotes();
-  final banco = BancoDoApp(NativeDatabase.memory());
+  final bancoDoCenario = banco ?? BancoDoApp(NativeDatabase.memory());
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());
-    await banco.close();
+    await bancoDoCenario.close();
   });
   await tester.pumpWidget(
     ICheckmateApp(
       carregarAberturas: carregarAberturasDosAssets,
-      banco: banco,
+      banco: bancoDoCenario,
       lerVersao: lerVersaoDoAparelho,
+      registro: registro ?? RegistroDeErros.emMemoria(),
     ),
   );
   await tester.pumpAndSettle();
   return (
-    banco: banco,
-    repertorios: RepositorioDeRepertorios(banco),
-    arvores: RepositorioDaArvore(banco),
+    banco: bancoDoCenario,
+    repertorios: RepositorioDeRepertorios(bancoDoCenario),
+    arvores: RepositorioDaArvore(bancoDoCenario),
   );
 }
 

@@ -5,9 +5,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../app/icone_test.dart' as app_icone;
+import '../app/registro_de_erros_test.dart' as app_registro_de_erros;
 import '../app/servicos_reais_test.dart' as app_servicos_reais;
+import '../dados/banco_versao_maior_test.dart' as dados_banco_versao_maior;
 import '../dados/copia_antes_da_migracao_test.dart'
     as dados_copia_antes_da_migracao;
+import '../dados/mensagem_tecnica_test.dart' as dados_mensagem_tecnica;
 import '../dados/repositorio_da_arvore_test.dart'
     as dados_repositorio_da_arvore;
 import '../dados/repositorio_de_repertorios_test.dart'
@@ -20,15 +23,19 @@ import '../drift/banco/esquema_test.dart' as drift_banco_esquema;
 import '../guarda_de_dependencias_test.dart' as guarda_de_dependencias;
 import '../guarda_de_erros_test.dart' as guarda_de_erros;
 import '../suite/entradas_test.dart' as suite_entradas;
+import '../telas/diagnostico_test.dart' as telas_diagnostico;
 import '../telas/meus_treinos_casos_test.dart' as telas_meus_treinos_casos;
 
 void main() {
   group('app/icone_test.dart', app_icone.main);
+  group('app/registro_de_erros_test.dart', app_registro_de_erros.main);
   group('app/servicos_reais_test.dart', app_servicos_reais.main);
+  group('dados/banco_versao_maior_test.dart', dados_banco_versao_maior.main);
   group(
     'dados/copia_antes_da_migracao_test.dart',
     dados_copia_antes_da_migracao.main,
   );
+  group('dados/mensagem_tecnica_test.dart', dados_mensagem_tecnica.main);
   group(
     'dados/repositorio_da_arvore_test.dart',
     dados_repositorio_da_arvore.main,
@@ -45,5 +52,6 @@ void main() {
   group('guarda_de_dependencias_test.dart', guarda_de_dependencias.main);
   group('guarda_de_erros_test.dart', guarda_de_erros.main);
   group('suite/entradas_test.dart', suite_entradas.main);
+  group('telas/diagnostico_test.dart', telas_diagnostico.main);
   group('telas/meus_treinos_casos_test.dart', telas_meus_treinos_casos.main);
 }

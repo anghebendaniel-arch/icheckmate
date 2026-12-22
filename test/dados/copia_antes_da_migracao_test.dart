@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/conexao.dart';
 import 'package:icheckmate/dados/copia_antes_da_migracao.dart';
+import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../drift/banco/generated/schema_v1.dart' as v1;
@@ -147,9 +148,9 @@ void main() {
   });
 
   group('copiarBancoAntesDeAbrir (o ponto que o main.dart chama)', () {
-    final relatados = <(Object, String)>[];
-    void relatar(Object erro, StackTrace pilha, String ao) =>
-        relatados.add((erro, ao));
+    final relatados = <(Object, AcaoDoApp)>[];
+    void relatar(Object erro, StackTrace pilha, AcaoDoApp acao) =>
+        relatados.add((erro, acao));
     setUp(relatados.clear);
 
     test('copia o icheckmate.sqlite da pasta de documentos', () async {
@@ -175,7 +176,8 @@ void main() {
       expect(resultado, isA<CopiaFalhou>());
       expect(relatados, hasLength(1));
       expect(relatados.single.$1, isA<SqliteException>());
-      expect(relatados.single.$2, 'ao copiar o banco antes de migrar');
+      expect(relatados.single.$2, AcaoDoApp.copiarBanco);
+      expect(AcaoDoApp.copiarBanco.area, AreaDoDiagnostico.copia);
       // O banco abre e migra assim mesmo, com os repertórios.
       final banco = BancoDoApp(NativeDatabase(File(caminho)));
       addTearDown(banco.close);

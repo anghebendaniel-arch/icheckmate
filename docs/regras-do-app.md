@@ -17,10 +17,10 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - "Criar" abre "Novo repertório": Nome (até 60, uma linha), Descrição (opcional, até 200, aceita quebra de linha) e Brancas | Pretas, que começa em Brancas (R01).
 - Nome e descrição perdem os espaços das pontas; nome vazio ou só com espaços desliga "Criar" e "Salvar"; nome repetido é permitido; descrição vazia vira '' (R01).
 - "Criar" e "Salvar" desligam enquanto gravam (toque duplo não grava duas vezes). "Cancelar", tocar fora ou o "voltar" não gravam; durante a gravação ficam desligados e o diálogo não fecha (R01, R01c).
-- Gravação que falha: aviso "Não foi possível salvar. Tente de novo.", o erro vai ao capturador do app e o diálogo fica aberto com o texto digitado (R01).
-- O banco não abre: a lista mostra "Não foi possível abrir os repertórios." e o erro vai ao capturador do app (R01).
+- Gravação que falha: aviso "Não foi possível salvar. Tente de novo.", o erro vai ao Diagnóstico, em Repertórios, e o diálogo fica aberto com o texto digitado (R01, TEC-03).
+- O banco não abre: a lista mostra "Não foi possível abrir os repertórios." e o erro vai ao Diagnóstico, em Repertórios (R01). Banco gravado por uma versão mais nova do app: no lugar do aviso, "Atualize o iCheckmate" com a explicação de que os repertórios continuam guardados, sem o botão "Criar"; o arquivo não muda e o erro também vai ao Diagnóstico, em Repertórios (TEC-03).
 - Cartão: mini tabuleiro na capa do repertório, do lado da cor (pretas embaixo nos de pretas), sem coordenadas e com o último lance marcado; nome, descrição (até 2 linhas; some se vazia) e "● <cor> · <N> posições" ("1 posição"; sem lances, "nenhum lance ainda") (R01, R02b).
-- Os resumos (capa e contagem) não abrem: o erro vai ao capturador do app e o cartão fica com a posição inicial e só "Brancas"/"Pretas", sem contagem; enquanto carregam, também só a cor (R02b).
+- Os resumos (capa e contagem) não abrem: o erro vai ao Diagnóstico, em Repertórios, e o cartão fica com a posição inicial e só "Brancas"/"Pretas", sem contagem; enquanto carregam, também só a cor (R02b).
 - Ordem alfabética sem diferença de maiúscula e acento; nomes iguais, o mais antigo primeiro (depois, o menor id) (R01).
 - Pesquisa filtra enquanto digita, no nome e na descrição, em qualquer parte, sem diferença de maiúscula e acento, sem contar os espaços das pontas; vale junto com o filtro Todos | Brancas | Pretas. Nada achado: "Nenhum repertório encontrado." Pesquisa e filtro não são guardados (R01).
 - Tocar num cartão abre o estudo do repertório (dois toques rápidos abrem um só); o ← da barra e o "voltar" do sistema voltam para Meus treinos com a pesquisa e o filtro como estavam (R02b).
@@ -50,7 +50,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Gravar lance, apagar ramo e desfazer só em repertório ativo: na lixeira ou inexistente, erro e nada muda (R02a).
 - Gravar ou apagar muda o atualizado_em do repertório; escolher a capa não muda (R02a).
 - Lixeira não apaga a árvore e restaurar devolve tudo; apagar o repertório de vez apaga a árvore junto (R02a).
-- Antes de abrir um banco de versão anterior, o app copia o arquivo para `icheckmate-antes-da-migracao.sqlite` na mesma pasta (a anterior só sai com a nova pronta); se a cópia falhar, o erro vai ao capturador e o app abre assim mesmo. Restaurar a cópia: sem tela, só manual (R02a).
+- Antes de abrir um banco de versão anterior, o app copia o arquivo para `icheckmate-antes-da-migracao.sqlite` na mesma pasta (a anterior só sai com a nova pronta); se a cópia falhar, o erro vai ao Diagnóstico, em "Cópia antes de atualizar", e o app abre assim mesmo. Restaurar a cópia: sem tela, só manual (R02a).
 
 ## Estudo do repertório (R02b, R03, A01, R07)
 - Abre em tela cheia, sem a barra de baixo, na posição inicial; o lado do tabuleiro volta ao da cor a cada abertura (⇅ não fica guardado) (R02b).
@@ -66,15 +66,26 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - "Também se chega aqui por <caminho>" (até 2 linhas), com o ícone ⇄ (swap_horiz) antes, quando a posição tem outro caminho no repertório; tocar troca a linha atual por ele (R03).
 - "LANCES GUARDADOS": cada lance da posição na ordem de gravação, numerado ("4. c3", "5… exf6"), com o nome a que leva (some sem nome) e "<N> posições depois" / "1 posição depois" / "sem continuação"; tocar só anda; sem lances, "Nenhum lance guardado daqui. Jogue no tabuleiro para gravar." (R02b).
 - 🗑 pede confirmação pelo que sai (R = posições que saem): R = 0 "Apagar só o lance <lance>? A posição continua por outro caminho."; R = 1 "Apagar <lance>?"; R = 2 "… e a posição depois dele?"; R > 2 "… e as <R − 1> posições depois dele?". Apagar mostra "<lance> saiu do repertório" com DESFAZER por 5 s (R02b).
-- DESFAZER que não vale mais (o repertório mudou depois): "Não deu para desfazer: o repertório mudou depois."; outra falha ao gravar, apagar ou desfazer: "Não foi possível salvar. Tente de novo.", o erro vai ao capturador e o tabuleiro volta à posição de antes (R02b).
-- A árvore não abre: "Não foi possível abrir o repertório." no lugar do painel, e o erro vai ao capturador (R02b).
+- DESFAZER que não vale mais (o repertório mudou depois): "Não deu para desfazer: o repertório mudou depois."; outra falha ao gravar, apagar ou desfazer: "Não foi possível salvar. Tente de novo.", o erro vai ao Diagnóstico, em Repertórios, e o tabuleiro volta à posição de antes (R02b).
+- A árvore não abre: "Não foi possível abrir o repertório." no lugar do painel, e o erro vai ao Diagnóstico, em Repertórios (R02b).
 - A cada mudança na árvore (lance novo, DESFAZER, ramo apagado), a linha atual é cortada antes do 1º lance que saiu (R02b).
 - Dois avisos seguidos: o 2º troca o 1º e o DESFAZER do 1º some; sair do estudo tira o aviso (R02b).
 
 ## Configurações
+- Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).
 - Seção "Sobre" com "Licenças" e "Versão" (POL-01).
 - "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01) e as peças cburnett do ícone (GPLv2+) (POL-02).
-- "Versão" mostra "<versão> (build <número>)" lida do app instalado; sem leitura, fica sem subtítulo (POL-01).
+- "Versão" mostra "<versão> (build <número>)" lida do app instalado; sem leitura, fica sem subtítulo e o erro vai ao Diagnóstico, em Outros (POL-01, TEC-03).
+
+## Diagnóstico (TEC-03)
+- Abre por Configurações → Diagnóstico, por cima da barra de baixo, com ←. A tela inteira rola. Desenho em docs/mockups/TEC-03.md.
+- 4 áreas, sempre nesta ordem: Repertórios, Cópia antes de atualizar, Aberturas, Outros. Cada uma guarda só o último erro (dois seguidos: fica o último): data e hora do aparelho ("22/12/2026 às 14:05"), o que o app fazia ("Ao gravar um repertório") e a mensagem técnica, em inglês, inteira. Sem erro: "Nenhum erro registrado".
+- Outros: falha ao ler a versão do app e todo erro não previsto ("Durante o uso do app").
+- A mensagem técnica nunca leva nome ou descrição de repertório nem posição: do erro do SQLite, só o código e a mensagem; dos outros, o tipo e a 1ª linha, até 300 caracteres. A pilha não é gravada.
+- Seção "Este app": "Versão" (como em Configurações) e "Banco de dados" / "Versão 2".
+- "Copiar tudo" copia a versão do app ("não lida" se a leitura falhou), a do banco e as 4 áreas, com erro ou sem, e mostra "Copiado.". "Limpar" apaga os registros na hora, sem confirmação, e nunca mexe nos repertórios; sem erros, fica apagado.
+- Com a tela aberta, um erro novo aparece sozinho. Os registros continuam depois de fechar e abrir o app (arquivo `diagnostico.json` na pasta de suporte do app, fora do banco, no backup automático do Android). Arquivo ausente: sem erros; corrompido, ou com área ou ação de uma versão mais nova: ignora só o que não entende. Falha ao ler ou gravar o arquivo nunca impede o app de abrir: o registro fica em memória até fechar o app.
+- Nada é enviado: o texto só sai do aparelho se a pessoa copiar e colar.
 
 ## Ícone do app (POL-02)
 - Na tela inicial, ícone adaptável (Android 8+): tabuleiro 2x2 com dama e duas torres brancas dando mate no rei preto e três setas verdes; fundo marrom. Ícones temáticos (Android 13+): versão de uma cor só. O APK de teste tem o mesmo desenho no tema azul. Desenho em docs/mockups/POL-02.md.

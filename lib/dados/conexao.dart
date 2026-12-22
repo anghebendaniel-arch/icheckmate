@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../dominio/diagnostico.dart';
 import 'banco.dart';
 import 'copia_antes_da_migracao.dart';
 
@@ -29,7 +30,7 @@ Future<String> caminhoDoBancoDoAparelho({
 typedef RelatorDaCopia = void Function(
   Object erro,
   StackTrace pilha,
-  String ao,
+  AcaoDoApp acao,
 );
 
 /// Copia o banco do aparelho antes de abrir, se ele for de versão anterior
@@ -48,7 +49,7 @@ Future<ResultadoDaCopia> copiarBancoAntesDeAbrir({
     resultado = CopiaFalhou(erro, pilha);
   }
   if (resultado case CopiaFalhou(:final erro, :final pilha)) {
-    relatar(erro, pilha, 'ao copiar o banco antes de migrar');
+    relatar(erro, pilha, AcaoDoApp.copiarBanco);
   }
   return resultado;
 }

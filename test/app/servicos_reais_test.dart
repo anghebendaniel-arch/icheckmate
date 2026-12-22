@@ -1,13 +1,19 @@
 // O app instala os serviços reais (regra 5 do CLAUDE.md): os testes de tela
 // usam banco em memória e versão falsa, então este confere que o main.dart
 // passa o banco do aparelho, o leitor de versão do package_info_plus,
-// registra as licenças e copia o banco antes de abri-lo (R02a). O banco real abrir no Android, o cenário
-// banco_real_abre do emulador prova.
+// registra as licenças, copia o banco antes de abri-lo (R02a) e abre o
+// registro do Diagnóstico com o capturador antes da cópia (TEC-03). O banco
+// real abrir no Android, o cenário banco_real_abre do emulador prova.
 import 'dart:io';
+import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/registro_de_erros.dart';
+import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/conexao.dart';
+import 'package:icheckmate/dominio/diagnostico.dart';
 
 void main() {
   final main = File('lib/main.dart').readAsStringSync();
@@ -47,5 +53,62 @@ void main() {
       lessThan(main.indexOf(copiar)),
     );
     expect(copiar.allMatches(main), hasLength(1), reason: 'uma cópia só');
+  });
+
+  test('o main.dart abre o registro real e instala o capturador antes da '
+      'cópia do banco, e passa o registro ao app', () {
+    const abrir = 'final registro = await abrirRegistroDoAparelho();';
+    const instalar = 'instalarCapturadorDeErros(registro);';
+    const copiar = 'await copiarBancoAntesDeAbrir(';
+    final ordem = [
+      'WidgetsFlutterBinding.ensureInitialized();',
+      abrir,
+      instalar,
+      'registrarLicencas();',
+      copiar,
+      'runApp(',
+    ].map(main.indexOf).toList();
+    expect(ordem.every((i) => i > 0), isTrue, reason: '$ordem');
+    expect(ordem, [...ordem]..sort());
+    expect(main, contains('registro: registro,'));
+  });
+
+  group('registro real e capturador', () {
+    late FlutterExceptionHandler? anterior;
+    late ErrorCallback? anteriorDaPlataforma;
+    late Directory pasta;
+
+    setUp(() {
+      anterior = FlutterError.onError;
+      anteriorDaPlataforma = PlatformDispatcher.instance.onError;
+      pasta = Directory.systemTemp.createTempSync('servicos_reais');
+    });
+    tearDown(() {
+      FlutterError.onError = anterior;
+      PlatformDispatcher.instance.onError = anteriorDaPlataforma;
+      pasta.deleteSync(recursive: true);
+    });
+
+    test('abrirRegistroDoAparelho grava diagnostico.json na pasta de suporte, '
+        'e um erro relatado chega ao arquivo', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final registro = await abrirRegistroDoAparelho(pasta: () async => pasta);
+      FlutterError.onError = (_) {};
+      instalarCapturadorDeErros(registro);
+      relatarErro(StateError('x'), StackTrace.current, AcaoDoApp.copiarBanco);
+      await registro.gravado;
+      final arquivo = File('${pasta.path}/$nomeDoArquivoDoRegistro');
+      expect(arquivo.readAsStringSync(), contains('copia_ultimo_erro'));
+    });
+
+    test(
+      'sem a pasta de suporte, o registro fica em memória e o app abre',
+      () async {
+        final registro = await abrirRegistroDoAparelho(
+          pasta: () async => throw const FileSystemException('sem pasta'),
+        );
+        expect(registro.erros, isEmpty);
+      },
+    );
   });
 }

@@ -1,0 +1,56 @@
+// Mensagem técnica do Diagnóstico (TEC-03): o texto do erro sem dados da
+// pessoa. O toString() do SqliteException traz o comando SQL e os
+// parâmetros (o nome e a descrição do repertório); o do ArgumentError.value,
+// o valor recusado; o StateError do gravarLance, a posição. Por isso cada
+// tipo conhecido só passa campos que não carregam esses dados. Sem Flutter.
+import 'package:drift/drift.dart';
+import 'package:sqlite3/common.dart';
+
+import 'erros_do_banco.dart';
+
+/// Tamanho máximo da mensagem gravada.
+const limiteDaMensagemTecnica = 300;
+
+/// Posição de xadrez no texto (FEN completo ou só os 4 primeiros campos, a
+/// chave do repertório).
+final _posicao = RegExp(
+  r'[pnbrqkPNBRQK1-8]+(?:/[pnbrqkPNBRQK1-8]+){7}'
+  r'(?:\s+[wb](?:\s+(?:[KQkq]+|-))?(?:\s+(?:[a-h][1-8]|-))?'
+  r'(?:\s+\d+\s+\d+)?)?',
+);
+
+/// O texto que o Diagnóstico grava para [erro], já sem os embrulhos do
+/// drift (erroOriginal). A pilha nunca entra.
+String mensagemTecnica(Object erro) {
+  final original = erroOriginal(erro);
+  final texto = switch (original) {
+    // Só o código e a message: sem explanation, causingStatement nem
+    // parametersToStatement.
+    SqliteException() =>
+      'SqliteException(${original.extendedResultCode}): ${original.message}',
+    // Nome do campo e motivo, sem o valor recusado (RangeError também).
+    ArgumentError(:final name, :final message) => [
+      '${original.runtimeType}',
+      if (name != null) '($name)',
+      if (message != null) ': $message',
+    ].join(),
+    FormatException() => 'FormatException: ${original.message}',
+    StateError() => 'StateError: ${_primeiraLinha(original.message)}',
+    // Sem cause (senão erroOriginal já teria desembrulhado): a explicação
+    // do drift, que não traz dados.
+    DriftWrappedException() => 'DriftWrappedException: ${original.message}',
+    _ => _tipoEPrimeiraLinha(original),
+  };
+  final semPosicao = texto.replaceAll(_posicao, '<posição>');
+  return semPosicao.length <= limiteDaMensagemTecnica
+      ? semPosicao
+      : semPosicao.substring(0, limiteDaMensagemTecnica);
+}
+
+String _primeiraLinha(String texto) => texto.split('\n').first.trim();
+
+String _tipoEPrimeiraLinha(Object erro) {
+  final tipo = '${erro.runtimeType}';
+  final linha = _primeiraLinha('$erro');
+  return linha.startsWith(tipo) ? linha : '$tipo: $linha';
+}

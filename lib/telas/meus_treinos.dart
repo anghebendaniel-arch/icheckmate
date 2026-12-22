@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/relatar_erro.dart';
+import '../dados/erros_do_banco.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
 import '../dominio/aberturas.dart';
+import '../dominio/diagnostico.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'cartao_de_repertorio.dart';
@@ -36,8 +38,8 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
   late final Stream<List<Repertorio>> _ativos = widget.repertorios
       .observarAtivos()
       .handleError((Object erro, StackTrace pilha) {
-        relatarErro(erro, pilha, 'ao abrir os repertórios');
-        throw _FalhaAoAbrir();
+        relatarErro(erro, pilha, AcaoDoApp.abrirRepertorios);
+        throw _falhaAoAbrir(erro);
       });
 
   /// Capa e contagem de cada repertório. Com falha, o erro vai ao capturador
@@ -45,11 +47,23 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
   late final Stream<Map<int, ResumoDaArvore>> _resumos = widget.arvores
       .observarResumos()
       .handleError((Object erro, StackTrace pilha) {
-        relatarErro(erro, pilha, 'ao abrir os resumos das árvores');
-        throw _FalhaAoAbrir();
+        relatarErro(erro, pilha, AcaoDoApp.abrirResumos);
+        throw _falhaAoAbrir(erro);
       });
   final TextEditingController _pesquisa = TextEditingController();
   FiltroDeCor _filtro = FiltroDeCor.todos;
+
+  /// O banco é de uma versão mais nova do app (TEC-03): sem "Criar".
+  bool _bancoMaisNovo = false;
+
+  /// Chamado na entrega do erro do Stream (fora do build).
+  _FalhaAoAbrir _falhaAoAbrir(Object erro) {
+    final maisNovo = ehBancoDeVersaoMaior(erro);
+    if (maisNovo && !_bancoMaisNovo && mounted) {
+      setState(() => _bancoMaisNovo = true);
+    }
+    return _FalhaAoAbrir(bancoMaisNovo: maisNovo);
+  }
 
   @override
   void dispose() {
@@ -64,7 +78,7 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
   }
 
   void _avisarFalhaAoSalvar(Object erro, StackTrace pilha) {
-    relatarErro(erro, pilha, 'ao gravar um repertório');
+    relatarErro(erro, pilha, AcaoDoApp.gravarRepertorio);
     if (!mounted) return;
     final textos = AppLocalizations.of(context);
     _avisar(SnackBar(content: Text(textos.naoFoiPossivelSalvar)));
@@ -155,15 +169,16 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
       appBar: AppBar(
         title: Text(textos.meusTreinos),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton.tonalIcon(
-              key: const Key('criar-repertorio'),
-              onPressed: () => unawaited(_criar()),
-              icon: const Icon(Icons.add),
-              label: Text(textos.criar),
+          if (!_bancoMaisNovo)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: FilledButton.tonalIcon(
+                key: const Key('criar-repertorio'),
+                onPressed: () => unawaited(_criar()),
+                icon: const Icon(Icons.add),
+                label: Text(textos.criar),
+              ),
             ),
-          ),
         ],
       ),
       // Os resumos por fora: o StreamBuilder deles não é remontado quando a
@@ -173,6 +188,11 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
         builder: (context, resumos) => StreamBuilder<List<Repertorio>>(
           stream: _ativos,
           builder: (context, retrato) {
+            if (retrato.error case _FalhaAoAbrir(:final bancoMaisNovo)) {
+              return bancoMaisNovo
+                  ? const _BancoMaisNovo()
+                  : _TextoNoCentro(textos.naoFoiPossivelAbrir);
+            }
             if (retrato.hasError) {
               return _TextoNoCentro(textos.naoFoiPossivelAbrir);
             }
@@ -256,9 +276,55 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
   );
 }
 
-/// O banco não abriu (repertórios ou resumos): o erro já foi para o
-/// capturador.
-class _FalhaAoAbrir implements Exception {}
+/// O banco não abriu (repertórios ou resumos): o erro já foi ao
+/// Diagnóstico. [bancoMaisNovo]: o arquivo é de uma versão mais nova do app.
+class _FalhaAoAbrir implements Exception {
+  const _FalhaAoAbrir({required this.bancoMaisNovo});
+
+  final bool bancoMaisNovo;
+}
+
+/// Banco gravado por uma versão mais nova do app: "Atualize o iCheckmate".
+class _BancoMaisNovo extends StatelessWidget {
+  const _BancoMaisNovo();
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    final tema = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.system_update,
+              size: 44,
+              color: tema.colorScheme.primary,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              textos.atualizeOICheckmate,
+              key: const Key('banco-mais-novo'),
+              style: const TextStyle(fontSize: 20),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              textos.bancoMaisNovo,
+              style: TextStyle(
+                fontSize: 15,
+                color: tema.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _TextoNoCentro extends StatelessWidget {
   const _TextoNoCentro(this.texto);

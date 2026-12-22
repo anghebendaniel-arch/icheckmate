@@ -30,16 +30,18 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - O hook de início pode desfazer arquivos travados que o SDK da sessão altera ao instalar dependências; se a sprint muda as dependências de propósito, instale de novo e mande o arquivo de travas novo no commit.
 - Workflow alterado: valide o YAML antes do commit (`python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" <arquivo>`).
 - Commit só em `docs/**`, `*.md` ou `.claude/**` não deve rodar o Actions (`paths-ignore`): poupa minutos da conta.
-- (iCheckmate, TEC-02) A sessão do Code e o Actions usam a mesma versão do Flutter (3.50.3): os testes da sessão valem para o Actions. Só o que precisa do Android SDK (APK, Gradle, Stockfish nativo) fica para o Actions provar.
+- (iCheckmate, TEC-02) A sessão do Code e o Actions usavam a mesma versão do Flutter (3.50.3); em 22/12 a sessão veio com a 3.50.4: vale o resultado do Actions. Só o que precisa do Android SDK (APK, Gradle, Stockfish nativo) fica para o Actions provar.
 - O chat não baixa artefato do Actions (o download vai para um servidor que a rede dele não alcança): o que ele precisa conferir vai para um branch ou para a pré-release (TEC-02b).
 - (Flutter 3.50) O Material saiu do SDK para o pacote `material_ui` (`flutter/material.dart` está obsoleto). Use `package:material_ui/material_ui.dart` e os delegates de `AppLocalizations.localizationsDelegates`, que já trazem a `GlobalMaterialLocalizations` do `material_ui`; a do `flutter_localizations` é de outro tipo e a tela não a acha.
 - (Android) O tipo `profile` é criado pelo plugin Gradle do Flutter com `initWith(debug)`; no `build.gradle.kts` dá para configurá-lo com `getByName("profile")` dentro de `buildTypes`.
 
 - (material_ui, R01) SnackBar com ação não some sozinho (`persist` padrão = `action != null`): passe `persist: false` quando o aviso tem prazo.
 - (drift, R01) Na versão 1, o `make-migrations` só exporta o JSON; os auxiliares do teste de esquema saem de `dart run drift_dev schema generate drift_schemas/banco/ test/drift/banco/generated/`.
+- (Actions, TEC-06) Cache com chave que não muda nunca é regravado: o `cache: gradle` do setup-java só olhava os .gradle e parou em 18/12, com os pacotes novos baixados a cada build. Ponha na chave o que muda o conteúdo (pubspec.lock) e use `restore-keys` para aproveitar o anterior.
 
 ## Erros e Diagnóstico
 - Tratamento de erro vazio registra no capturador de erros; ignorar só com `// erro-ignorado: <motivo>` na linha ou na de cima, e um teste de guarda falha sem a marca.
+- (sqlite3, TEC-03) O `toString()` do SqliteException traz o comando SQL e os parâmetros (nome e descrição do repertório); o do ArgumentError.value, o valor recusado. Para o Diagnóstico, só `mensagemTecnica` (código e message). O drift embrulha o erro do isolate em DriftRemoteException, às vezes duas vezes (erro do onUpgrade): desembrulhe em laço (`erroOriginal`).
 
 ## Rede e serviços externos
 - A sessão do Code não alcança sites externos: guarde respostas reais de amostra em `test/` e rode o teste de contrato agendado no Actions.

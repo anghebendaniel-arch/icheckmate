@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 
 import '../dominio/repertorio.dart';
 import 'banco.steps.dart';
+import 'erros_do_banco.dart';
 
 part 'banco.g.dart';
 
@@ -98,13 +99,18 @@ class BancoDoApp extends _$BancoDoApp {
   /// o passo feito e a versão antiga. Antes de migrar, o app já copiou o
   /// arquivo (copiarBancoAntesDeAbrir). Toda abertura liga as chaves
   /// estrangeiras, fora da transação (dentro dela o SQLite ignora o PRAGMA):
-  /// sem isso, o SQLite ignora o cascade da árvore.
+  /// sem isso, o SQLite ignora o cascade da árvore. Banco de uma versão
+  /// mais nova do app (TEC-03): BancoDeVersaoMaior antes da transação, sem
+  /// gravar nada (Meus treinos mostra "Atualize o iCheckmate").
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (m, de, para) => transaction(() async {
-      await stepByStep(from1To2: _passoDe1Para2)(m, de, para);
-      await customStatement('PRAGMA user_version = $para');
-    }),
+    onUpgrade: (m, de, para) {
+      if (de > para) throw BancoDeVersaoMaior(de, para);
+      return transaction(() async {
+        await stepByStep(from1To2: _passoDe1Para2)(m, de, para);
+        await customStatement('PRAGMA user_version = $para');
+      });
+    },
     beforeOpen: (detalhes) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

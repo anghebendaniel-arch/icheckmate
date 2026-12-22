@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/relatar_erro.dart';
+import '../dominio/diagnostico.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 
@@ -65,7 +66,7 @@ class _DialogoDeRepertorioState extends State<_DialogoDeRepertorio> {
       // O diálogo não fecha durante a gravação (PopScope); aqui ainda está aberto.
       if (mounted) navegador.pop();
     } catch (erro, pilha) {
-      relatarErro(erro, pilha, 'ao gravar um repertório');
+      relatarErro(erro, pilha, AcaoDoApp.gravarRepertorio);
       avisos
         ..removeCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(textos.naoFoiPossivelSalvar)));

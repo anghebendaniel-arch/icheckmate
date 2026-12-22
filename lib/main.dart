@@ -3,21 +3,27 @@ import 'package:material_ui/material_ui.dart';
 import 'app/carregar_aberturas.dart';
 import 'app/icheckmate_app.dart';
 import 'app/licencas.dart';
+import 'app/registro_de_erros.dart';
 import 'app/relatar_erro.dart';
 import 'app/versao.dart';
 import 'dados/conexao.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // O Diagnóstico (TEC-03) abre antes de tudo: o capturador guarda o último
+  // erro de cada área e mantém o log do sistema. Nunca impede a abertura.
+  final registro = await abrirRegistroDoAparelho();
+  instalarCapturadorDeErros(registro);
   registrarLicencas();
   // Antes de o drift migrar, uma cópia do banco antigo (R02a). Falhou: o erro
-  // vai ao capturador e o app abre assim mesmo.
+  // vai ao Diagnóstico e o app abre assim mesmo.
   await copiarBancoAntesDeAbrir(relatar: relatarErro);
   runApp(
     ICheckmateApp(
       carregarAberturas: carregarAberturasDosAssets,
       banco: abrirBancoDoAparelho(),
       lerVersao: lerVersaoDoAparelho,
+      registro: registro,
     ),
   );
 }

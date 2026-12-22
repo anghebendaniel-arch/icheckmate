@@ -302,5 +302,173 @@
   "ateOFimDaLinha": "Até o fim da linha",
   "@ateOFimDaLinha": {
     "description": "Dica do botão ⏭ do estudo."
+  },
+  "ajuda": "Ajuda",
+  "@ajuda": {
+    "description": "Título de seção em Configurações (TEC-03)."
+  },
+  "diagnostico": "Diagnóstico",
+  "@diagnostico": {
+    "description": "Item de Configurações e título da tela de Diagnóstico (TEC-03)."
+  },
+  "errosRegistrados": "{quantidade, plural, =0{Nenhum erro registrado} =1{1 erro registrado} other{{quantidade} erros registrados}}",
+  "@errosRegistrados": {
+    "description": "Subtítulo do Diagnóstico em Configurações: áreas com erro.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "nenhumErroRegistrado": "Nenhum erro registrado",
+  "@nenhumErroRegistrado": {
+    "description": "Área do Diagnóstico sem erro, na tela e no texto copiado."
+  },
+  "ultimoErroDeCadaArea": "Último erro de cada área",
+  "@ultimoErroDeCadaArea": {
+    "description": "Título de seção do Diagnóstico."
+  },
+  "areaRepertorios": "Repertórios",
+  "@areaRepertorios": {
+    "description": "Área do Diagnóstico."
+  },
+  "areaCopia": "Cópia antes de atualizar",
+  "@areaCopia": {
+    "description": "Área do Diagnóstico: a cópia do banco antes de migrar."
+  },
+  "areaAberturas": "Aberturas",
+  "@areaAberturas": {
+    "description": "Área do Diagnóstico: a base de aberturas."
+  },
+  "areaOutros": "Outros",
+  "@areaOutros": {
+    "description": "Área do Diagnóstico."
+  },
+  "dataEHora": "{data} às {hora}",
+  "@dataEHora": {
+    "description": "Quando o erro aconteceu, no Diagnóstico: 22/12/2026 às 14:05.",
+    "placeholders": {
+      "data": {
+        "type": "String"
+      },
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
+  "acaoAbrirRepertorios": "Ao abrir os repertórios",
+  "@acaoAbrirRepertorios": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoAbrirResumos": "Ao abrir os resumos das árvores",
+  "@acaoAbrirResumos": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoGravarRepertorio": "Ao gravar um repertório",
+  "@acaoGravarRepertorio": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoAbrirRepertorio": "Ao abrir o repertório",
+  "@acaoAbrirRepertorio": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoGravarLance": "Ao gravar um lance",
+  "@acaoGravarLance": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoDesfazerLance": "Ao desfazer um lance",
+  "@acaoDesfazerLance": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoApagarLance": "Ao apagar um lance",
+  "@acaoApagarLance": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoDesfazerApagar": "Ao desfazer um apagar",
+  "@acaoDesfazerApagar": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoEscolherCapa": "Ao escolher a capa",
+  "@acaoEscolherCapa": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoCopiarBanco": "Ao copiar o banco antes de atualizar",
+  "@acaoCopiarBanco": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoCarregarAberturas": "Ao carregar a base de aberturas",
+  "@acaoCarregarAberturas": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoLerVersao": "Ao ler a versão do app",
+  "@acaoLerVersao": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoUsoDoApp": "Durante o uso do app",
+  "@acaoUsoDoApp": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "esteApp": "Este app",
+  "@esteApp": {
+    "description": "Título de seção do Diagnóstico."
+  },
+  "bancoDeDados": "Banco de dados",
+  "@bancoDeDados": {
+    "description": "Item do Diagnóstico."
+  },
+  "versaoDoBanco": "Versão {versao}",
+  "@versaoDoBanco": {
+    "description": "Versão do esquema do banco, no Diagnóstico.",
+    "placeholders": {
+      "versao": {
+        "type": "int"
+      }
+    }
+  },
+  "copiarTudo": "Copiar tudo",
+  "@copiarTudo": {
+    "description": "Botão do Diagnóstico."
+  },
+  "limpar": "Limpar",
+  "@limpar": {
+    "description": "Botão do Diagnóstico: apaga os registros de erro."
+  },
+  "copiado": "Copiado.",
+  "@copiado": {
+    "description": "Aviso depois de \"Copiar tudo\"."
+  },
+  "textoCopiadoTitulo": "iCheckmate · Diagnóstico",
+  "@textoCopiadoTitulo": {
+    "description": "1ª linha do texto copiado do Diagnóstico."
+  },
+  "textoCopiadoVersaoDoApp": "Versão do app: {versao}",
+  "@textoCopiadoVersaoDoApp": {
+    "description": "Linha do texto copiado do Diagnóstico.",
+    "placeholders": {
+      "versao": {
+        "type": "String"
+      }
+    }
+  },
+  "versaoNaoLida": "não lida",
+  "@versaoNaoLida": {
+    "description": "Texto copiado do Diagnóstico quando a versão do app não foi lida."
+  },
+  "textoCopiadoVersaoDoBanco": "Banco de dados: versão {versao}",
+  "@textoCopiadoVersaoDoBanco": {
+    "description": "Linha do texto copiado do Diagnóstico.",
+    "placeholders": {
+      "versao": {
+        "type": "int"
+      }
+    }
+  },
+  "atualizeOICheckmate": "Atualize o iCheckmate",
+  "@atualizeOICheckmate": {
+    "description": "Meus treinos quando o banco é de uma versão mais nova do app (TEC-03)."
+  },
+  "bancoMaisNovo": "Seus repertórios foram salvos por uma versão mais nova do app. Eles continuam guardados: instale a versão mais nova para abrir.",
+  "@bancoMaisNovo": {
+    "description": "Meus treinos quando o banco é de uma versão mais nova do app (TEC-03)."
   }
 }

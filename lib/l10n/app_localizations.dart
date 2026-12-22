@@ -456,6 +456,216 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Até o fim da linha'**
   String get ateOFimDaLinha;
+
+  /// Título de seção em Configurações (TEC-03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuda'**
+  String get ajuda;
+
+  /// Item de Configurações e título da tela de Diagnóstico (TEC-03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Diagnóstico'**
+  String get diagnostico;
+
+  /// Subtítulo do Diagnóstico em Configurações: áreas com erro.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Nenhum erro registrado} =1{1 erro registrado} other{{quantidade} erros registrados}}'**
+  String errosRegistrados(int quantidade);
+
+  /// Área do Diagnóstico sem erro, na tela e no texto copiado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum erro registrado'**
+  String get nenhumErroRegistrado;
+
+  /// Título de seção do Diagnóstico.
+  ///
+  /// In pt, this message translates to:
+  /// **'Último erro de cada área'**
+  String get ultimoErroDeCadaArea;
+
+  /// Área do Diagnóstico.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repertórios'**
+  String get areaRepertorios;
+
+  /// Área do Diagnóstico: a cópia do banco antes de migrar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cópia antes de atualizar'**
+  String get areaCopia;
+
+  /// Área do Diagnóstico: a base de aberturas.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberturas'**
+  String get areaAberturas;
+
+  /// Área do Diagnóstico.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros'**
+  String get areaOutros;
+
+  /// Quando o erro aconteceu, no Diagnóstico: 22/12/2026 às 14:05.
+  ///
+  /// In pt, this message translates to:
+  /// **'{data} às {hora}'**
+  String dataEHora(String data, String hora);
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao abrir os repertórios'**
+  String get acaoAbrirRepertorios;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao abrir os resumos das árvores'**
+  String get acaoAbrirResumos;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao gravar um repertório'**
+  String get acaoGravarRepertorio;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao abrir o repertório'**
+  String get acaoAbrirRepertorio;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao gravar um lance'**
+  String get acaoGravarLance;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao desfazer um lance'**
+  String get acaoDesfazerLance;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao apagar um lance'**
+  String get acaoApagarLance;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao desfazer um apagar'**
+  String get acaoDesfazerApagar;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao escolher a capa'**
+  String get acaoEscolherCapa;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao copiar o banco antes de atualizar'**
+  String get acaoCopiarBanco;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao carregar a base de aberturas'**
+  String get acaoCarregarAberturas;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao ler a versão do app'**
+  String get acaoLerVersao;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Durante o uso do app'**
+  String get acaoUsoDoApp;
+
+  /// Título de seção do Diagnóstico.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este app'**
+  String get esteApp;
+
+  /// Item do Diagnóstico.
+  ///
+  /// In pt, this message translates to:
+  /// **'Banco de dados'**
+  String get bancoDeDados;
+
+  /// Versão do esquema do banco, no Diagnóstico.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão {versao}'**
+  String versaoDoBanco(int versao);
+
+  /// Botão do Diagnóstico.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar tudo'**
+  String get copiarTudo;
+
+  /// Botão do Diagnóstico: apaga os registros de erro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar'**
+  String get limpar;
+
+  /// Aviso depois de "Copiar tudo".
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiado.'**
+  String get copiado;
+
+  /// 1ª linha do texto copiado do Diagnóstico.
+  ///
+  /// In pt, this message translates to:
+  /// **'iCheckmate · Diagnóstico'**
+  String get textoCopiadoTitulo;
+
+  /// Linha do texto copiado do Diagnóstico.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão do app: {versao}'**
+  String textoCopiadoVersaoDoApp(String versao);
+
+  /// Texto copiado do Diagnóstico quando a versão do app não foi lida.
+  ///
+  /// In pt, this message translates to:
+  /// **'não lida'**
+  String get versaoNaoLida;
+
+  /// Linha do texto copiado do Diagnóstico.
+  ///
+  /// In pt, this message translates to:
+  /// **'Banco de dados: versão {versao}'**
+  String textoCopiadoVersaoDoBanco(int versao);
+
+  /// Meus treinos quando o banco é de uma versão mais nova do app (TEC-03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualize o iCheckmate'**
+  String get atualizeOICheckmate;
+
+  /// Meus treinos quando o banco é de uma versão mais nova do app (TEC-03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus repertórios foram salvos por uma versão mais nova do app. Eles continuam guardados: instale a versão mais nova para abrir.'**
+  String get bancoMaisNovo;
 }
 
 class _AppLocalizationsDelegate

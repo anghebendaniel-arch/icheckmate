@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/registro_de_erros.dart';
 import '../app/versao.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
@@ -19,12 +20,14 @@ class TelaPrincipal extends StatefulWidget {
     required this.arvores,
     required this.carregarAberturas,
     required this.lerVersao,
+    required this.registro,
   });
 
   final RepositorioDeRepertorios repertorios;
   final RepositorioDaArvore arvores;
   final Future<BaseDeAberturas> Function() carregarAberturas;
   final LeitorDeVersao lerVersao;
+  final RegistroDeErros registro;
 
   @override
   State<TelaPrincipal> createState() => _TelaPrincipalState();
@@ -51,7 +54,10 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               carregarAberturas: widget.carregarAberturas,
             ),
             TelaTabuleiroLivre(carregarAberturas: widget.carregarAberturas),
-            TelaConfiguracoes(lerVersao: widget.lerVersao),
+            TelaConfiguracoes(
+              lerVersao: widget.lerVersao,
+              registro: widget.registro,
+            ),
           ],
         ),
         bottomNavigationBar: NavigationBar(

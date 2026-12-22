@@ -1,0 +1,144 @@
+// A mensagem técnica do Diagnóstico (TEC-03) nunca leva dados da pessoa: o
+// toString() do SqliteException traz o comando e os parâmetros (o nome do
+// repertório), e o drift embrulha o erro do isolate uma ou mais vezes.
+import 'dart:io';
+
+import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/native.dart';
+// ignore: experimental_member_use, só para conferir o tipo do embrulho
+import 'package:drift/remote.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/dados/erros_do_banco.dart';
+import 'package:icheckmate/dados/mensagem_tecnica.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+const _segredo = 'Nome Secreto';
+
+/// Um SqliteException real, de um comando com o parâmetro "Nome Secreto".
+SqliteException _sqliteComSegredo() {
+  final db = sqlite3.openInMemory();
+  addTearDown(db.close);
+  db.execute('CREATE TABLE r (nome TEXT NOT NULL UNIQUE)');
+  db.execute('INSERT INTO r (nome) VALUES (?)', [_segredo]);
+  try {
+    db.execute('INSERT INTO r (nome) VALUES (?)', [_segredo]);
+  } on SqliteException catch (erro) {
+    return erro;
+  }
+  fail('o 2º INSERT devia falhar');
+}
+
+void main() {
+  test('SqliteException: só o código e a message, sem SQL nem parâmetros', () {
+    final erro = _sqliteComSegredo();
+    // O toString() traz o segredo: é por isso que ele não é usado.
+    expect('$erro', contains(_segredo));
+
+    final mensagem = mensagemTecnica(erro);
+
+    expect(mensagem, isNot(contains(_segredo)));
+    expect(mensagem, isNot(contains('INSERT')));
+    expect(
+      mensagem,
+      'SqliteException(${erro.extendedResultCode}): ${erro.message}',
+    );
+  });
+
+  test('SqliteException dentro da DriftRemoteException (banco no isolate)', () async {
+    final pasta = Directory.systemTemp.createTempSync('mensagem_tecnica');
+    addTearDown(() => pasta.deleteSync(recursive: true));
+    final banco = _BancoCru(
+      NativeDatabase.createInBackground(File('${pasta.path}/b.sqlite')),
+    );
+    addTearDown(banco.close);
+    await banco.customStatement('CREATE TABLE r (nome TEXT NOT NULL UNIQUE)');
+    await banco.customStatement('INSERT INTO r (nome) VALUES (?)', [_segredo]);
+
+    Object? erro;
+    try {
+      await banco.customStatement('INSERT INTO r (nome) VALUES (?)', [
+        _segredo,
+      ]);
+    } catch (e) {
+      erro = e;
+    }
+
+    expect(erro, isA<DriftRemoteException>());
+    expect('$erro', contains(_segredo));
+    expect(erroOriginal(erro!), isA<SqliteException>());
+    final mensagem = mensagemTecnica(erro);
+    expect(mensagem, startsWith('SqliteException('));
+    expect(mensagem, isNot(contains(_segredo)));
+  });
+
+  test('DriftWrappedException: desembrulha pela cause', () {
+    final erro = DriftWrappedException(
+      message: 'uso errado da API',
+      cause: _sqliteComSegredo(),
+    );
+    expect('$erro', contains(_segredo));
+    final mensagem = mensagemTecnica(erro);
+    expect(mensagem, startsWith('SqliteException('));
+    expect(mensagem, isNot(contains(_segredo)));
+  });
+
+  test('DriftWrappedException sem cause: a explicação do drift', () {
+    expect(
+      mensagemTecnica(DriftWrappedException(message: 'uso errado da API')),
+      'DriftWrappedException: uso errado da API',
+    );
+  });
+
+  test('CouldNotRollBackException: desembrulha pela cause (o erro original)', () {
+    final erro = CouldNotRollBackException(
+      _sqliteComSegredo(),
+      StackTrace.current,
+      StateError('rollback falhou'),
+    );
+    final mensagem = mensagemTecnica(erro);
+    expect(mensagem, startsWith('SqliteException('));
+    expect(mensagem, isNot(contains(_segredo)));
+    expect(mensagem, isNot(contains('rollback')));
+  });
+
+  test('ArgumentError: o campo e o motivo, sem o valor recusado', () {
+    final erro = ArgumentError.value(_segredo, 'nome', 'vazio ou maior');
+    expect('$erro', contains(_segredo));
+    expect(mensagemTecnica(erro), 'ArgumentError(nome): vazio ou maior');
+  });
+
+  test('FormatException: só a message, sem o texto lido', () {
+    const erro = FormatException('linha inválida', _segredo, 3);
+    expect('$erro', contains(_segredo));
+    expect(mensagemTecnica(erro), 'FormatException: linha inválida');
+  });
+
+  test('StateError do gravarLance: sem a posição', () {
+    const chave = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -';
+    final mensagem = mensagemTecnica(
+      StateError('a posição $chave não está na árvore'),
+    );
+    expect(mensagem, 'StateError: a posição <posição> não está na árvore');
+  });
+
+  test('outros tipos: tipo e 1ª linha, até 300 caracteres', () {
+    expect(
+      mensagemTecnica(const FileSystemException('sem espaço')),
+      startsWith('FileSystemException: sem espaço'),
+    );
+    final longa = mensagemTecnica(Exception('x' * 500));
+    expect(longa.length, limiteDaMensagemTecnica);
+    expect(mensagemTecnica(Exception('1ª\n2ª linha')), endsWith('1ª'));
+  });
+}
+
+/// Um banco do drift sem tabelas, só para comandos soltos.
+class _BancoCru extends GeneratedDatabase {
+  _BancoCru(super.executor);
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  Iterable<TableInfo<Table, dynamic>> get allTables => const [];
+}

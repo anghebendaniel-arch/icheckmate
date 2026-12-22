@@ -4,7 +4,9 @@ import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/relatar_erro.dart';
 import '../dominio/aberturas.dart';
+import '../dominio/diagnostico.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/linha_jogada.dart';
 import '../l10n/app_localizations.dart';
@@ -44,16 +46,9 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
         if (mounted) setState(() => _base = base);
       },
       onError: (Object erro, StackTrace pilha) {
-        // Sem a base, a tela segue com "Posição inicial". O registro em
-        // aberturas_ultimo_erro e a tela de Diagnóstico vêm na TEC-03.
-        FlutterError.reportError(
-          FlutterErrorDetails(
-            exception: erro,
-            stack: pilha,
-            library: 'iCheckmate',
-            context: ErrorDescription('ao carregar a base de aberturas'),
-          ),
-        );
+        // Sem a base, a tela segue com "Posição inicial"; o erro vai ao
+        // Diagnóstico, em Aberturas.
+        relatarErro(erro, pilha, AcaoDoApp.carregarAberturas);
       },
     );
   }

@@ -6,6 +6,7 @@ import '../dados/repositorio_de_repertorios.dart';
 import '../dominio/aberturas.dart';
 import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
+import 'registro_de_erros.dart';
 import 'versao.dart';
 
 /// O app: tema padrão do Material 3 (claro e escuro conforme o sistema) e
@@ -16,6 +17,7 @@ class ICheckmateApp extends StatefulWidget {
     required this.carregarAberturas,
     required this.banco,
     required this.lerVersao,
+    required this.registro,
   });
 
   /// Carrega a base de aberturas; no app, a dos assets
@@ -27,6 +29,10 @@ class ICheckmateApp extends StatefulWidget {
 
   /// Versão do app instalado; no app, [lerVersaoDoAparelho].
   final LeitorDeVersao lerVersao;
+
+  /// Último erro de cada área (Diagnóstico); no app, o do aparelho
+  /// ([abrirRegistroDoAparelho]); nos testes, um em memória.
+  final RegistroDeErros registro;
 
   @override
   State<ICheckmateApp> createState() => _ICheckmateAppState();
@@ -58,6 +64,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
         arvores: _arvores,
         carregarAberturas: _carregarAberturas,
         lerVersao: widget.lerVersao,
+        registro: widget.registro,
       ),
     );
   }

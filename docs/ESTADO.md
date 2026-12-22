@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 22/12/2026 por A03+R02d+R07. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 22/12/2026 por TEC-03+TEC-06. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -18,13 +18,13 @@ Sprint que entrou numa versão enviada à loja sai de "No main, esperando valida
 | R02c | a8dae47 | igual à R02a; nenhuma captura nova | instalar por cima da R02a: os repertórios ativos e os da lixeira continuam iguais | Correções da REV-R02a: migração numa transação com a versão, desfazer do ramo só sem mudança depois, promoção sem peça ilegal, cópia trocada por rename, resumos agrupados. Nada muda na tela. Conferida pelo chat em 20/12: execução 50671600402 verde (build 4,5 min, 132 testes, APK 97,5 MB; emulador 7,1 min, 10 de 10). |
 | R02b+R03+A01 | 3bec63e | capturas 12-meus-treinos-capas a 18-lance-repete; 05/06 voltam com ← do estudo (CT-015 a CT-021) | instalar por cima da R02c; CT-022 (criar, promoção, fechar e abrir) | Estudo do repertório, "↔", nome em 2 linhas e cartão com capa. Banco não muda (versão 2). Conferida pelo chat em 22/12: execução 50708382296 verde (build 7,8 min, 160 testes, APK 97,9 MB; emulador 6,7 min, 14 de 14); capturas 12 a 18 conferidas com o mockup. Ajustes na R02d. |
 | POL-02 | 37ba4e9 | nenhuma captura nova; o chat confere os PNG gerados | CT-023 (APK de teste com o ícone azul) e CT-024 (ícones temáticos no Android 13+) | Ícone do app. Conferida pelo chat em 22/12: execução 51058220984 verde (build 5,7 min, 165 testes, APK 98,1 MB; emulador 7,3 min, 14 de 14); PNG conferidos com o mockup. Falta CT-023 e CT-024 no celular. |
-| A03+R02d+R07 | (commit desta sprint; ver git log) | capturas 02-posicao-inicial, 03-italiana, 04-lance-anterior, 19-outra-linha e 20-virado (Tabuleiro livre novo); 16 e 17 com os ajustes da R02d; 21-bifurcacao-escuro (CT-025 a CT-028, CT-030 a CT-032) | CT-029 (ficha, trocar de aba e voltar); conferir no celular CT-025 a CT-032 | Tabuleiro livre com nome em 2 linhas, 5 botões e fichas, sem "Recomeçar"; "↔" virou ícone e a coluna do lance cresce; « e » no estudo. Junção a pedido do Daniel para economizar execuções do Actions; mesmos componentes. Banco não muda (versão 2). |
+| A03+R02d+R07 | 99d1159 | capturas 02-posicao-inicial, 03-italiana, 04-lance-anterior, 19-outra-linha e 20-virado (Tabuleiro livre novo); 16 e 17 com os ajustes da R02d; 21-bifurcacao-escuro (CT-025 a CT-028, CT-030 a CT-032) | CT-029 (ficha, trocar de aba e voltar); conferir no celular CT-025 a CT-032; 22/12: instalado por cima, repertório com 20 posições intacto (Daniel) | Tabuleiro livre com nome em 2 linhas, 5 botões e fichas, sem "Recomeçar"; "↔" virou ícone e a coluna do lance cresce; « e » no estudo. Junção a pedido do Daniel para economizar execuções do Actions; mesmos componentes. Banco não muda (versão 2). Conferida pelo chat em 22/12: execução 51085592425 verde na 2ª tentativa (a 1ª falhou por erro 429 do Maven Central; build 7,4 min, 180 testes, APK 98,1 MB; emulador 7,4 min, 14 de 14); capturas 02, 03, 04, 16, 17, 19, 20 e 21 conferidas com o mockup. Falta CT-029 no celular. |
+| TEC-03+TEC-06 | (commit desta sprint; ver git log) | capturas 10-configuracoes (seção Ajuda), 22-diagnostico-sem-erros, 23-diagnostico-com-erro-escuro e 24-banco-mais-novo (CT-033, CT-034, CT-036, CT-037); 2ª execução sem baixar NDK nem pacotes do Gradle (CT-038) | CT-035 (Copiar tudo e colar numa conversa); CT-033 no celular | Diagnóstico com o último erro de cada área (fora do banco, sem nomes de repertórios) e "Atualize o iCheckmate" para banco de versão maior; cache do Gradle por job com o pubspec.lock na chave, NDK e CMake em cache. Junção a pedido do Daniel para economizar execuções do Actions. Banco não muda (versão 2). |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
 | --- | --- | --- | --- | --- |
-| 1 | TEC-03 | Diagnóstico com `<area>_ultimo_erro` (banco, cópia antes de migrar, aberturas) e mensagem em português para banco de versão maior | a definir pelo chat | — |
-| 2 | R06 | Lixeira de 30 dias em Configurações | a definir pelo chat | — |
+| 1 | R06 | Lixeira de 30 dias em Configurações | a definir pelo chat | — |
 Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvore toda ou ramo, velocidade 1x/2x/3x, dica), Bloco 4 (Stockfish: avaliação e 3 melhores lances). V2 e V3 no doc de escopo.
 
 ## Decisões do Daniel (18/12, briefing em https://claude.ai/artifact/S28L5mLGLJjJH5djz9UQnM)
@@ -41,20 +41,21 @@ Depois: Bloco 2 (PGN: importar o Chess Prep e exportar), Bloco 3 (treino: árvor
 - 20/12: estudo dividido em R02a (banco e regras da árvore, sem tela) e R02b (tela do estudo); lista de lances do estudo com o título "LANCES GUARDADOS" nas duas vezes; lance que repete posição anterior não é gravado e mostra aviso; apagar ramo pede confirmação e depois mostra DESFAZER por 5 s.
 - 21/12: no estudo, o DESFAZER do lance novo volta à posição de onde ele saiu só se a linha atual ainda passa por ele; se a pessoa já andou, fica onde está.
 - 21/12: ícone do app aprovado (tabuleiro 2x2 no tema marrom, peças cburnett, dama e duas torres dando mate no rei preto, três setas verdes até o rei; APK de teste no tema azul; mockup claude/mockup-POL-02.html no Project).
+- 22/12: sem limite de mudanças de regra por semana; o chat avalia se cada sugestão é viável antes.
+- 22/12: mockup do Diagnóstico aprovado (TEC-03): último erro por área, fora do banco, sem nomes de repertórios; nada é enviado sozinho.
 - 22/12: botões « e » no estudo para ir à bifurcação anterior e à próxima (R07), com 7 botões na fileira; o Tabuleiro livre perde o "Recomeçar" (⏮ e um lance novo fazem isso).
 
 ## Pendências fora do código (loja, política, GitHub)
 - [ ] Antes do 1º envio à Play: e-mail de contato público, política de privacidade publicada e nome conferido na Play; imagem do ícone pronta em docs/loja/icone-play-512.png (POL-02). (no escopo, a política de privacidade e o e-mail de contato passaram a ser POL-04 em 22/12; a POL-02 é o ícone)
 - [ ] Restaurar a cópia de antes da migração (icheckmate-antes-da-migracao.sqlite): sem tela; hoje só manual (R02a).
 - [ ] Política de privacidade: citar o backup automático do Android (R01c).
-- [ ] APK de teste passou de 86 para 97,3 MB com a R01: investigar no post-mortem (Medir o APK).
+- [ ] Flutter da sessão do Code (3.50.4) diferente do Actions (3.50.3), visto em 22/12 (TEC-03): o Actions continua no 3.50.3 e vale o resultado dele; mudar só em sprint própria.
 
 ## Decisões em aberto (dependem do Daniel)
 - Jeito próprio de anotar "plano" no repertório, no lugar dos lances de espera do rei: R08 no escopo (Bloco 2, em aberto).
 
 ## Ideias sem ID (passam pelo critério de entrada antes de virar sprint)
-- APK de teste menor (tirar armeabi-v7a e os sabores do Stockfish que não servem, encolher o código): TEC-05 no escopo (depois do MVP).
-- O APK de teste foi de 86 para 97,3 MB na R01 + POL-01 (entraram sqlite3, jni e path_provider); ver as bibliotecas nativas no resumo da etapa Medir o APK.
+- APK de teste menor (tirar armeabi-v7a e os sabores do Stockfish que não servem, encolher o código): TEC-05 no escopo (depois do MVP) (medido em 22/12: 98,1 MB, dos quais x86_64 36,8, só para o emulador, e armeabi-v7a 6,8, sem uso).
 
 ## Em stand by
 - (nada)
