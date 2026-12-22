@@ -16,6 +16,7 @@ import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -262,6 +263,23 @@ Future<int> criarComArvore(
 Future<int> idDoLance(AppDoCenario app, int repertorioId, String san) async {
   final arvore = await app.arvores.observarArvore(repertorioId).first;
   return arvore.lances.singleWhere((l) => l.san == san).id;
+}
+
+/// O id do último lance da linha [sans] ("e4 c6 d4 d5 Nc3"), achado pela
+/// posição de onde ele sai: para um SAN que aparece mais de uma vez na árvore.
+Future<int> idDoFimDaLinha(
+  AppDoCenario app,
+  int repertorioId,
+  String sans,
+) async {
+  final arvore = await app.arvores.observarArvore(repertorioId).first;
+  var posicao = arvore.raiz!;
+  late LanceDaArvore lance;
+  for (final san in sans.split(' ')) {
+    lance = arvore.lancesDe(posicao).singleWhere((l) => l.san == san);
+    posicao = arvore.posicaoPorId(lance.paraPosicaoId)!;
+  }
+  return lance.id;
 }
 
 /// Os textos dentro do widget de [chaveDoWidget], juntos por espaço.

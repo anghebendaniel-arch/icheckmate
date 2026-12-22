@@ -44,11 +44,14 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Caminho mais curto até uma posição: o de menos lances; no empate, o de menor ordem de gravação, lance a lance a partir da inicial (R02a).
 - "Também se chega aqui por …": só quando chegam 2 ou mais lances à posição; é o caminho mais curto que termina por outro lance (R02a).
 - Capa: a posição escolhida, se ainda está na árvore; se não, a automática: da inicial, seguir enquanto há um lance só; sem lances, a inicial. O mini tabuleiro marca o último lance do caminho mais curto até ela (R02a).
-- O desfazer de um ramo apagado só vale se o repertório não mudou depois (outro lance gravado ou outro ramo apagado); se mudou, nada volta (R02c).
+- O desfazer de um ramo apagado só vale se o repertório não mudou depois (outro lance gravado, outro ramo apagado ou um comentário mudado); se mudou, nada volta (R02c, P03).
 - Apagar um lance tira também o que deixar de se alcançar sem ele; posição que ainda se alcança por outro caminho fica, com o que vem depois. A quantidade de posições não conta a inicial e conta o destino do lance quando ele sai (R02a).
 - Desfazer o apagar põe de volta as mesmas linhas e o atualizado_em de antes; se o mesmo lance foi gravado de novo, nada muda e o erro chega a quem pediu (R02a).
-- Gravar lance, apagar ramo e desfazer só em repertório ativo: na lixeira ou inexistente, erro e nada muda (R02a).
-- Gravar ou apagar muda o atualizado_em do repertório; escolher a capa não muda (R02a).
+- Gravar lance, comentar, apagar ramo e desfazer só em repertório ativo: na lixeira ou inexistente, erro e nada muda (R02a).
+- Gravar lance, apagar ou mudar um comentário muda o atualizado_em do repertório; escolher a capa não muda (R02a, P03).
+- Comentário: um por lance, opcional, sem limite de tamanho; na transposição, cada lance que chega à posição tem o seu (P03).
+- O comentário é limpo antes de gravar: quebras viram LF, espaços e linhas vazias saem das pontas, `{` vira `(` e `}` vira `)` (as chaves delimitam o comentário no PGN); vazio apaga o comentário. Texto igual ao gravado não grava nada nem muda o atualizado_em (P03).
+- Apagar um ramo leva os comentários dele e o desfazer os devolve; mover para a lixeira e voltar não os muda (P03).
 - Lixeira não apaga a árvore e restaurar devolve tudo; apagar o repertório de vez apaga a árvore junto (R02a).
 - Antes de abrir um banco de versão anterior, o app copia o arquivo para `icheckmate-antes-da-migracao.sqlite` na mesma pasta (a anterior só sai com a nova pronta); se a cópia falhar, o erro vai ao Diagnóstico, em "Cópia antes de atualizar", e o app abre assim mesmo. Restaurar a cópia: sem tela, só manual (R02a).
 
@@ -65,14 +68,14 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - NAGs e resultado não mudam nada e não geram aviso (P01a).
 - Cor sugerida: conta, na árvore juntada, as posições com 2 ou mais lances, pela cor de quem joga; o repertório é da cor que ramifica menos; empate, inclusive 0 a 0, fica sem sugestão (a P01b pergunta) (P01a, regra da P02).
 
-## Estudo do repertório (R02b, R03, A01, R07)
+## Estudo do repertório (R02b, R03, A01, R07, P03)
 - Abre em tela cheia, sem a barra de baixo, na posição inicial; o lado do tabuleiro volta ao da cor a cada abertura (⇅ não fica guardado) (R02b).
-- Barra: ←, bolinha da cor, nome do repertório (uma linha, reticências; muda ao salvar o "Editar"), "Treinar" apagado (Bloco 3) e "⋮" com "Usar esta posição como capa" (apagado sem lances; aviso "Esta posição virou a capa do cartão."), "Editar nome e descrição" e "Exportar PGN" apagado (Bloco 2) (R02b).
+- Barra: ←, bolinha da cor, nome do repertório (uma linha, reticências; muda ao salvar o "Editar"), "Treinar" apagado (Bloco 3) e "⋮" com "Comentar <lance>" ou "Editar comentário de <lance>" ("Comentar o lance", apagado, na inicial ou se a árvore não abriu), "Usar esta posição como capa" (apagado sem lances; aviso "Esta posição virou a capa do cartão."), "Editar nome e descrição" e "Exportar PGN" apagado (Bloco 2) (R02b, P03).
 - Linha atual: o caminho da inicial até a posição na tela; as fichas mostram os lances ("1. e4" "e5" "2. Nf3"…, a atual destacada) e tocar numa volta para ela (R02b).
 - Nome da abertura acima do tabuleiro em 2 linhas, pela linha atual: "<ECO> <abertura>" (antes do 1º ":") e a ramificação (depois dele, sem espaços nas pontas); sem ":", a 2ª fica vazia; na inicial ou com a base carregando, "Posição inicial"; linha sem nome, as 2 vazias; nome comprido diminui até caber (A01).
 - Tabuleiro: os dois lados jogam (o de pretas grava os lances das brancas também); pretas embaixo no repertório de pretas; coordenadas, último lance, xeque e uma seta verde para cada lance guardado da posição; fim de partida não aceita lance (R02b).
 - Jogar um lance: já guardado só anda; novo grava na hora, anda e mostra "<lance> entrou no repertório" com DESFAZER por 5 s; repete posição anterior: não grava, o tabuleiro volta e mostra o aviso; promoção pede a peça, e desistir não faz nada (R02b).
-- Enquanto um lance grava (ou um apagar ou desfazer está em curso), nenhum toque no tabuleiro, nos botões, nas fichas, nos itens ou no "↔" vale (R02b).
+- Enquanto um lance grava (ou um apagar ou desfazer está em curso), nenhum toque no tabuleiro, nos botões, nas fichas, nos itens, no "↔", no ícone ou no quadro do comentário, ou no item de comentar do "⋮" vale (R02b, P03).
 - DESFAZER do lance novo apaga o lance; se a linha atual ainda passa por ele, volta à posição de onde ele saiu; se a pessoa já andou para outra posição, fica onde está (pedido do Daniel, 21/12) (R02b).
 - Botões: ⇅ virar · ⏮ inicial · ◀ um lance atrás · ▶ o 1º lance gravado da posição · ⏭ repete o ▶ até a posição sem lances; ⏮ e ◀ apagados na inicial, ▶ e ⏭ sem lance guardado (R02b).
 - « e » (entre ⏮ e ◀ e entre ▶ e ⏭; 7 botões): bifurcação é uma posição com 2 ou mais lances guardados (seus ou do adversário); a posição mostrada nunca conta. « vai à bifurcação mais próxima antes da posição mostrada, na linha atual (as fichas depois dela somem, como no ◀); » segue o 1º lance guardado de cada posição e para na 1ª bifurcação. Sem bifurcação no caminho, o botão fica apagado; enquanto um lance grava, ficam travados como os outros (R07).
@@ -80,7 +83,12 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - "LANCES GUARDADOS": cada lance da posição na ordem de gravação, numerado ("4. c3", "5… exf6"), com o nome a que leva (some sem nome) e "<N> posições depois" / "1 posição depois" / "sem continuação"; tocar só anda; sem lances, "Nenhum lance guardado daqui. Jogue no tabuleiro para gravar." (R02b).
 - 🗑 pede confirmação pelo que sai (R = posições que saem): R = 0 "Apagar só o lance <lance>? A posição continua por outro caminho."; R = 1 "Apagar <lance>?"; R = 2 "… e a posição depois dele?"; R > 2 "… e as <R − 1> posições depois dele?". Apagar mostra "<lance> saiu do repertório" com DESFAZER por 5 s (R02b).
 - DESFAZER que não vale mais (o repertório mudou depois): "Não deu para desfazer: o repertório mudou depois."; outra falha ao gravar, apagar ou desfazer: "Não foi possível salvar. Tente de novo.", o erro vai ao Diagnóstico, em Repertórios, e o tabuleiro volta à posição de antes (R02b).
-- A árvore não abre: "Não foi possível abrir o repertório." no lugar do painel, e o erro vai ao Diagnóstico, em Repertórios (R02b).
+- Comentário (P03): é do último lance da linha atual. Com comentário, um quadro logo abaixo das fichas mostra o texto inteiro; sem, um ícone de balão no fim da linha de lances, à direita, na altura da 1ª linha. Na inicial, nem um nem outro. Desenho em docs/mockups/P03.md.
+- Tocar no ícone, no quadro ou no 1º item do "⋮" abre a janela "Comentário de <lance>", com o texto atual; o "⋮" comenta o lance do momento em que abriu. Abrir a janela tira o aviso da tela, com o DESFAZER dele (P03).
+- Janela do comentário: "Salvar" grava e fecha, sem aviso (vazio apaga; sem mudança, só fecha); "Cancelar" e o voltar do Android fecham sem gravar; tocar fora não fecha. Enquanto grava, nada fecha, os botões ficam desligados e o campo só leitura. Falha: "Não foi possível salvar. Tente de novo." como erro do campo, até voltar a digitar, com o texto mantido, e o erro vai ao Diagnóstico, em Repertórios (P03).
+- Em "LANCES GUARDADOS", o lance com comentário tem uma 3ª linha com o ícone e o começo do texto, numa linha só, com reticências (P03).
+- Com o teclado aberto (janela do comentário ou "Editar nome e descrição"), o tabuleiro atrás não muda de tamanho; o campo e os botões ficam acima do teclado (P03).
+- A árvore não abre: "Não foi possível abrir o repertório." no lugar do painel, sem ícone nem quadro de comentário, e o erro vai ao Diagnóstico, em Repertórios (R02b).
 - A cada mudança na árvore (lance novo, DESFAZER, ramo apagado), a linha atual é cortada antes do 1º lance que saiu (R02b).
 - Dois avisos seguidos: o 2º troca o 1º e o DESFAZER do 1º some; sair do estudo tira o aviso (R02b).
 
@@ -94,8 +102,8 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Abre por Configurações → Diagnóstico, por cima da barra de baixo, com ←. A tela inteira rola. Desenho em docs/mockups/TEC-03.md.
 - 4 áreas, sempre nesta ordem: Repertórios, Cópia antes de atualizar, Aberturas, Outros. Cada uma guarda só o último erro (dois seguidos: fica o último): data e hora do aparelho ("22/12/2026 às 14:05"), o que o app fazia ("Ao gravar um repertório") e a mensagem técnica, em inglês, inteira. Sem erro: "Nenhum erro registrado".
 - Outros: falha ao ler a versão do app e todo erro não previsto ("Durante o uso do app").
-- A mensagem técnica nunca leva nome ou descrição de repertório nem posição: do erro do SQLite, só o código e a mensagem; dos outros, o tipo e a 1ª linha, até 300 caracteres. A pilha não é gravada.
-- Seção "Este app": "Versão" (como em Configurações) e "Banco de dados" / "Versão 2".
+- A mensagem técnica nunca leva nome ou descrição de repertório, comentário nem posição: do erro do SQLite, só o código e a mensagem; dos outros, o tipo e a 1ª linha, até 300 caracteres. A pilha não é gravada.
+- Seção "Este app": "Versão" (como em Configurações) e "Banco de dados" / "Versão 3".
 - "Copiar tudo" copia a versão do app ("não lida" se a leitura falhou), a do banco e as 4 áreas, com erro ou sem, e mostra "Copiado.". "Limpar" apaga os registros na hora, sem confirmação, e nunca mexe nos repertórios; sem erros, fica apagado.
 - Com a tela aberta, um erro novo aparece sozinho. Os registros continuam depois de fechar e abrir o app (arquivo `diagnostico.json` na pasta de suporte do app, fora do banco, no backup automático do Android). Arquivo ausente: sem erros; corrompido, ou com área ou ação de uma versão mais nova: ignora só o que não entende. Falha ao ler ou gravar o arquivo nunca impede o app de abrir: o registro fica em memória até fechar o app.
 - Nada é enviado: o texto só sai do aparelho se a pessoa copiar e colar.

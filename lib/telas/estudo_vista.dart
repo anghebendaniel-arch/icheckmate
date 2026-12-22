@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
+import '../dominio/comentario.dart';
 import '../dominio/linha_do_estudo.dart';
+import 'estudo_comentario.dart';
 import 'estudo_painel.dart';
 
 /// Cor das setas dos lances guardados (rgba 21, 120, 27, 0,80).
@@ -17,6 +19,7 @@ class VistaDoEstudo {
   const VistaDoEstudo._({
     required this.chave,
     required this.fichas,
+    required this.ultimoLance,
     required this.abertura,
     required this.itens,
     required this.outroCaminho,
@@ -26,6 +29,7 @@ class VistaDoEstudo {
   static const inicial = VistaDoEstudo._(
     chave: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -',
     fichas: [],
+    ultimoLance: null,
     abertura: null,
     itens: [],
     outroCaminho: null,
@@ -55,6 +59,10 @@ class VistaDoEstudo {
             posicaoDaChave(destino.chave),
           ])?.rotulo,
           posicoesDepois: a.posicoesDepois(destino),
+          comentario: switch (l.comentario) {
+            final texto? => comentarioNumaLinha(texto),
+            null => null,
+          },
         ),
       );
       final lance = Move.parse(l.uci);
@@ -67,6 +75,13 @@ class VistaDoEstudo {
       fichas: [
         for (var i = 0; i < n; i++) textoDaFicha(i, linha.lances[i].san),
       ],
+      ultimoLance: arvore == null || linha.naInicial
+          ? null
+          : (
+              id: linha.lances.last.id,
+              numerado: lanceNumerado(n - 1, linha.lances.last.san),
+              comentario: linha.lances.last.comentario,
+            ),
       abertura: base?.daLinha(posicoes),
       itens: List.unmodifiable(itens),
       outroCaminho: arvore == null ? null : linha.outroCaminho(a),
@@ -79,6 +94,9 @@ class VistaDoEstudo {
 
   /// "1. e4" "e5" "2. Nf3" …; a última é a atual.
   final List<String> fichas;
+
+  /// O último lance da linha, para o comentário (P03); nulo na inicial.
+  final LanceAComentar? ultimoLance;
 
   /// A abertura da última posição da linha que está na base.
   final Abertura? abertura;

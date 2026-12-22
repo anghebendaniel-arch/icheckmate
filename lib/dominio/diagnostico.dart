@@ -30,6 +30,7 @@ enum AcaoDoApp {
   apagarLance(AreaDoDiagnostico.repertorios),
   desfazerApagar(AreaDoDiagnostico.repertorios),
   escolherCapa(AreaDoDiagnostico.repertorios),
+  gravarComentario(AreaDoDiagnostico.repertorios),
   copiarBanco(AreaDoDiagnostico.copia),
   carregarAberturas(AreaDoDiagnostico.aberturas),
   lerVersao(AreaDoDiagnostico.outros),

@@ -186,6 +186,41 @@
   "@treinar": {
     "description": "Botão da barra do estudo (desligado até o Bloco 3)."
   },
+  "comentarLance": "Comentar {lance}",
+  "@comentarLance": {
+    "description": "1º item do ⋮ do estudo e dica do ícone de comentário, num lance sem comentário (\"Comentar 3… Bc5\").",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "editarComentarioDoLance": "Editar comentário de {lance}",
+  "@editarComentarioDoLance": {
+    "description": "1º item do ⋮ do estudo, num lance que já tem comentário.",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "comentarOLance": "Comentar o lance",
+  "@comentarOLance": {
+    "description": "1º item do ⋮ do estudo, apagado: na posição inicial ou se a árvore não abriu."
+  },
+  "comentarioDoLance": "Comentário de {lance}",
+  "@comentarioDoLance": {
+    "description": "Título da janela do comentário (\"Comentário de 3… Bc5\").",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "comentario": "Comentário",
+  "@comentario": {
+    "description": "Rótulo do campo da janela do comentário."
+  },
   "usarEstaPosicaoComoCapa": "Usar esta posição como capa",
   "@usarEstaPosicaoComoCapa": {
     "description": "Opção do ⋮ do estudo: a posição atual vira a capa do cartão."
@@ -386,6 +421,10 @@
   },
   "acaoDesfazerApagar": "Ao desfazer um apagar",
   "@acaoDesfazerApagar": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoGravarComentario": "Ao gravar um comentário",
+  "@acaoGravarComentario": {
     "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
   },
   "acaoEscolherCapa": "Ao escolher a capa",

@@ -8,12 +8,17 @@ import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
+import 'package:icheckmate/app/registro_de_erros.dart';
+import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/arvore.dart';
+import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/telas/estudo_painel.dart';
+import 'package:icheckmate/telas/fichas_da_linha.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
@@ -48,11 +53,14 @@ Future<void> _esperarBanco(WidgetTester tester) async {
 }
 
 /// Abre o app num celular de 411 × 914 dp com a base real.
-Future<BancoDoApp> _abrir(WidgetTester tester) async {
+Future<BancoDoApp> _abrir(
+  WidgetTester tester, {
+  RegistroDeErros? registro,
+}) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
-  return abrirAppDeTeste(tester, base: _base);
+  return abrirAppDeTeste(tester, base: _base, registro: registro);
 }
 
 /// Roda [acao] no banco na mesma zona do app, dando pumps até terminar. No
@@ -525,5 +533,393 @@ void main() {
     expect(_miniDe(tester, italiana).fen, _chaveDe('e4'));
     expect(_miniDe(tester, italiana).lastMove, Move.parse('e2e4'));
     await fecharApp(tester, banco);
+  });
+
+  group('comentário do lance (P03)', () {
+    /// A Italiana aberta em 3… Bc5.
+    Future<(BancoDoApp, int)> abrirEmBc5(
+      WidgetTester tester, {
+      RegistroDeErros? registro,
+    }) async {
+      final banco = await _abrir(tester, registro: registro);
+      final id = await _criar(
+        tester,
+        banco,
+        'Italiana',
+        CorDoRepertorio.brancas,
+        _italiana,
+      );
+      await _abrirEstudo(tester, id);
+      await _tocar(tester, _chave('estudo-fim'));
+      await _tocar(tester, _chave('ficha-5'));
+      return (banco, id);
+    }
+
+    Future<void> comentar(
+      WidgetTester tester,
+      BancoDoApp banco,
+      int id,
+      String texto,
+    ) async {
+      await _noBanco(
+        tester,
+        () => RepositorioDaArvore(banco).gravarComentario(id, texto),
+      );
+      await _esperarBanco(tester);
+    }
+
+    String noCampo(WidgetTester tester) =>
+        tester.widget<TextField>(_chave('campo-comentario')).controller!.text;
+
+    /// O item de comentar do ⋮, já aberto: texto e se está ligado.
+    (String, bool) itemDoMenu(WidgetTester tester) => (
+      _texto(tester, 'estudo-comentar'),
+      tester
+          .widget<PopupMenuItem<VoidCallback>>(_chave('estudo-comentar'))
+          .enabled,
+    );
+
+    double topoDosGuardados(WidgetTester tester) =>
+        tester.getTopLeft(find.text('LANCES GUARDADOS')).dy;
+
+    /// Em _noBanco, faz o banco recusar (ou voltar a aceitar) comentários.
+    Future<void> recusar(BancoDoApp banco, {required bool sim}) =>
+        banco.customStatement(
+          sim
+              ? 'CREATE TRIGGER recusa BEFORE UPDATE ON lances '
+                    "BEGIN SELECT RAISE(ABORT, 'recusado'); END"
+              : 'DROP TRIGGER recusa',
+        );
+
+    testWidgets('ícone → escrever → Salvar → quadro e 3ª linha; quadro → '
+        'editar; Cancelar; salvar vazio devolve o ícone', (tester) async {
+      final (banco, id) = await abrirEmBc5(tester);
+      final bc5 = _idDe(await _arvore(tester, banco, id), 'Bc5');
+
+      // Na inicial: nem ícone nem quadro, e o item apagado.
+      await _tocar(tester, _chave('estudo-inicio'));
+      expect(_chave('comentar'), findsNothing);
+      expect(_chave('comentario'), findsNothing);
+      await _tocar(tester, _chave('estudo-menu'));
+      expect(itemDoMenu(tester), ('Comentar o lance', false));
+      expect(
+        tester.widget(find.bySubtype<PopupMenuItem<VoidCallback>>().first).key,
+        const Key('estudo-comentar'),
+      );
+      await tester.tapAt(const Offset(5, 500)); // fecha o ⋮
+      await tester.pumpAndSettle();
+
+      await _tocar(tester, _chave('estudo-fim'));
+      await _tocar(tester, _chave('ficha-5'));
+      expect(find.byTooltip('Comentar 3… Bc5'), findsOneWidget);
+      expect(_chave('comentario'), findsNothing);
+
+      // A borda de cima do ícone, acima das fichas, também recebe o toque.
+      final icone = tester.getRect(_chave('comentar'));
+      await tester.tapAt(icone.topCenter + const Offset(0, 1.5));
+      await _esperarBanco(tester);
+      expect(find.text('Comentário de 3… Bc5'), findsOneWidget);
+      expect(noCampo(tester), isEmpty);
+      expect(tester.testTextInput.isVisible, isTrue, reason: 'cursor no campo');
+      await tester.enterText(
+        _chave('campo-comentario'),
+        ' Bispo mira f7.\n\nResposta  mais comum. ',
+      );
+      await _tocar(tester, _chave('salvar-comentario'));
+      expect(find.text('Comentário de 3… Bc5'), findsNothing);
+      expect(
+        _texto(tester, 'comentario'),
+        'Bispo mira f7.\n\nResposta  mais comum.',
+      );
+      expect(_chave('comentar'), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+
+      // 3ª linha do lance guardado, na posição de antes, numa linha só.
+      await _tocar(tester, _chave('estudo-voltar'));
+      expect(_chave('comentar'), findsOneWidget);
+      expect(
+        _texto(tester, 'comentario-$bc5'),
+        'Bispo mira f7. Resposta mais comum.',
+      );
+      final linha = tester.widget<Text>(
+        find.descendant(
+          of: _chave('comentario-$bc5'),
+          matching: find.byType(Text),
+        ),
+      );
+      expect((linha.maxLines, linha.overflow), (1, TextOverflow.ellipsis));
+      await _tocar(tester, _chave('lance-$bc5'));
+
+      // Editar pelo quadro: Cancelar não grava; Salvar troca.
+      await _tocar(tester, _chave('comentario'));
+      expect(noCampo(tester), 'Bispo mira f7.\n\nResposta  mais comum.');
+      await tester.enterText(_chave('campo-comentario'), 'Outro');
+      await _tocar(tester, find.text('Cancelar'));
+      expect(
+        _texto(tester, 'comentario'),
+        'Bispo mira f7.\n\nResposta  mais comum.',
+      );
+      await _tocar(tester, _chave('comentario'));
+      await tester.enterText(_chave('campo-comentario'), 'Mira f7');
+      await _tocar(tester, _chave('salvar-comentario'));
+      expect(_texto(tester, 'comentario'), 'Mira f7');
+
+      // Pelo ⋮: "Editar comentário de"; salvar vazio apaga.
+      await _tocar(tester, _chave('estudo-menu'));
+      expect(itemDoMenu(tester), ('Editar comentário de 3… Bc5', true));
+      await _tocar(tester, _chave('estudo-comentar'));
+      expect(noCampo(tester), 'Mira f7');
+      await tester.enterText(_chave('campo-comentario'), ' \n ');
+      await _tocar(tester, _chave('salvar-comentario'));
+      expect(_chave('comentario'), findsNothing);
+      expect(_chave('comentar'), findsOneWidget);
+      expect(
+        (await _arvore(tester, banco, id)).lancePorId(bc5)!.comentario,
+        isNull,
+      );
+      await fecharApp(tester, banco);
+    });
+
+    testWidgets('falha ao gravar: a janela fica com o texto, o aviso some ao '
+        'digitar e o Diagnóstico não traz o comentário', (tester) async {
+      final registro = RegistroDeErros.emMemoria();
+      final (banco, _) = await abrirEmBc5(tester, registro: registro);
+      final doTeste = FlutterError.onError;
+      FlutterError.onError = (_) {}; // erro-ignorado: o teste provoca a falha
+      final desinstalar = instalarCapturadorDeErros(registro);
+      try {
+        await _noBanco(tester, () => recusar(banco, sim: true));
+        await _tocar(tester, _chave('comentar'));
+        await tester.enterText(_chave('campo-comentario'), 'Texto secreto');
+        await _tocar(tester, _chave('salvar-comentario'));
+      } finally {
+        desinstalar();
+        FlutterError.onError = doTeste;
+      }
+      const aviso = 'Não foi possível salvar. Tente de novo.';
+      expect(
+        find.descendant(
+          of: _chave('campo-comentario'),
+          matching: find.text(aviso),
+        ),
+        findsOneWidget,
+      );
+      expect(noCampo(tester), 'Texto secreto');
+      final erro = registro.erros[AreaDoDiagnostico.repertorios]!;
+      expect(erro.acao, AcaoDoApp.gravarComentario);
+      expect(erro.mensagem, contains('recusado'));
+      expect(erro.mensagem, isNot(contains('secreto')));
+
+      await tester.enterText(_chave('campo-comentario'), 'Texto secreto 2');
+      await tester.pumpAndSettle();
+      expect(find.text(aviso), findsNothing);
+      await _noBanco(tester, () => recusar(banco, sim: false));
+      await _tocar(tester, _chave('salvar-comentario'));
+      expect(_texto(tester, 'comentario'), 'Texto secreto 2');
+      await fecharApp(tester, banco);
+    });
+
+    testWidgets('ícone na altura da 1ª linha de fichas, sem descer o que vem '
+        'embaixo; com comentário, as fichas usam a largura toda', (
+      tester,
+    ) async {
+      final (banco, id) = await abrirEmBc5(tester);
+      final arvore = await _arvore(tester, banco, id);
+      final painel = find.byType(PainelDoEstudo);
+
+      void conferirIcone() {
+        final icone = tester.getRect(_chave('comentar'));
+        final ficha = tester.getRect(_chave('ficha-0'));
+        expect(icone.size, const Size(40, 40));
+        expect(icone.center.dy, closeTo(ficha.center.dy, 3));
+        expect(icone.right, tester.getRect(painel).right - 4);
+        for (var i = 0; i < _fichas(tester).length; i++) {
+          expect(
+            tester.getRect(_chave('ficha-$i')).right,
+            lessThanOrEqualTo(icone.left),
+          );
+        }
+      }
+
+      // Uma linha de fichas: "LANCES GUARDADOS" no mesmo lugar que sem o
+      // ícone (na inicial não há fichas: 12 dp de respiro e 8 do título).
+      await _tocar(tester, _chave('ficha-1'));
+      conferirIcone();
+      expect(
+        topoDosGuardados(tester),
+        closeTo(tester.getRect(_chave('ficha-0')).bottom + 8 + 8, 0.01),
+      );
+      await _tocar(tester, _chave('estudo-inicio'));
+      expect(
+        topoDosGuardados(tester),
+        closeTo(tester.getRect(painel).top + 12 + 8, 0.01),
+      );
+
+      // Duas linhas de fichas, e a fonte do sistema maior.
+      await _tocar(tester, _chave('estudo-fim'));
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final escala in [1.0, 1.5, 2.0]) {
+        tester.platformDispatcher.textScaleFactorTestValue = escala;
+        await tester.pumpAndSettle();
+        conferirIcone();
+      }
+      expect(
+        tester.getRect(_chave('ficha-8')).top,
+        greaterThan(tester.getRect(_chave('ficha-0')).bottom),
+      );
+      tester.platformDispatcher.textScaleFactorTestValue = 1;
+      await tester.pumpAndSettle();
+      final larguraCom = tester.getSize(find.byType(FichasDaLinha)).width;
+      await comentar(tester, banco, _idDe(arvore, 'd4'), 'Rompe o centro');
+      expect(_chave('comentar'), findsNothing);
+      expect(tester.getSize(find.byType(FichasDaLinha)).width, larguraCom + 44);
+      await fecharApp(tester, banco);
+    });
+
+    testWidgets('Caro-Kann: cada lance que chega à posição tem o seu '
+        'comentário; ordem no painel; "↔" troca o comentário', (tester) async {
+      final banco = await _abrir(tester);
+      final id = await _criar(
+        tester,
+        banco,
+        'Caro-Kann',
+        CorDoRepertorio.pretas,
+        _caroKann,
+      );
+      final arvore = await _arvore(tester, banco, id);
+      final posicao = arvore.posicaoDaChaveGuardada(_chaveDe('e4 c6 d4 d5'))!;
+      final nc3 = arvore.lancesDe(posicao).single;
+      const texto = '1º parágrafo\n2º parágrafo\n3º, com ação 🔥';
+      await comentar(tester, banco, nc3.id, texto);
+      await _abrirEstudo(tester, id);
+      await _tocar(tester, _chave('estudo-fim'));
+      await _tocar(tester, _chave('ficha-4'));
+      expect(_texto(tester, 'comentario'), texto);
+      final topos = [
+        tester.getRect(_chave('ficha-0')).bottom,
+        tester.getTopLeft(_chave('comentario')).dy,
+        tester.getTopLeft(_chave('outro-caminho')).dy,
+        topoDosGuardados(tester),
+      ];
+      expect(topos, [...topos]..sort());
+
+      await _tocar(tester, _chave('outro-caminho'));
+      expect(_fichas(tester).last, '3. d4');
+      expect(_chave('comentario'), findsNothing);
+      expect(find.byTooltip('Comentar 3. d4'), findsOneWidget);
+      await fecharApp(tester, banco);
+    });
+
+    testWidgets('abrir a janela tira o aviso com o DESFAZER; o ⋮ aberto '
+        'enquanto um lance grava comenta o lance do título', (tester) async {
+      final (banco, id) = await abrirEmBc5(tester);
+      final arvore = await _arvore(tester, banco, id);
+      await _tocar(tester, _chave('apagar-${_idDe(arvore, 'd3')}'));
+      await _tocar(tester, _chave('confirmar-apagar'));
+      expect(find.text('DESFAZER'), findsOneWidget);
+      await _tocar(tester, _chave('comentar'));
+      expect(find.text('DESFAZER'), findsNothing);
+      await _tocar(tester, find.text('Cancelar'));
+
+      // 4. b4 grava (o banco espera a transação do teste): o ícone não abre
+      // nada; o ⋮ abre com 3… Bc5.
+      final soltar = Completer<void>();
+      unawaited(banco.transaction(() => soltar.future));
+      await tester.pump();
+      await tester.tapAt(_casa(tester, 'b2'));
+      await tester.pump();
+      await tester.tapAt(_casa(tester, 'b4'));
+      await tester.pump();
+      await tester.tap(_chave('comentar'));
+      await tester.pumpAndSettle();
+      expect(_chave('campo-comentario'), findsNothing);
+      await tester.tap(_chave('estudo-menu'));
+      await tester.pumpAndSettle();
+      expect(_fichas(tester).last, 'Bc5', reason: 'ainda gravando');
+      soltar.complete();
+      await _esperarBanco(tester);
+      expect(_fichas(tester).last, '4. b4');
+      expect(itemDoMenu(tester), ('Comentar 3… Bc5', true));
+      await _tocar(tester, _chave('estudo-comentar'));
+      expect(find.text('Comentário de 3… Bc5'), findsOneWidget);
+      await tester.enterText(_chave('campo-comentario'), 'Mira f2');
+      await _tocar(tester, _chave('salvar-comentario'));
+      expect(_chave('comentario'), findsNothing, reason: 'a linha é 4. b4');
+      expect(
+        (await _arvore(
+          tester,
+          banco,
+          id,
+        )).lancePorId(_idDe(arvore, 'Bc5'))!.comentario,
+        'Mira f2',
+      );
+      await fecharApp(tester, banco);
+    });
+
+    testWidgets('a árvore deixou de abrir: sem ícone nem quadro, e o item do '
+        '⋮ apagado', (tester) async {
+      final (banco, id) = await abrirEmBc5(tester);
+      final bc5 = _idDe(await _arvore(tester, banco, id), 'Bc5');
+      await comentar(tester, banco, bc5, 'Mira f7');
+      expect(_chave('comentario'), findsOneWidget);
+      final doTeste = FlutterError.onError;
+      FlutterError.onError = (_) {}; // erro-ignorado: o teste provoca a falha
+      try {
+        await _noBanco(tester, () async {
+          await banco.customStatement('ALTER TABLE lances RENAME TO sumiu');
+          banco.markTablesUpdated([banco.lances]);
+        });
+        await _esperarBanco(tester);
+      } finally {
+        FlutterError.onError = doTeste;
+      }
+      expect(find.text('Não foi possível abrir o repertório.'), findsOneWidget);
+      expect(_chave('comentario'), findsNothing);
+      expect(_chave('comentar'), findsNothing);
+      await _tocar(tester, _chave('estudo-menu'));
+      expect(itemDoMenu(tester), ('Comentar o lance', false));
+      await fecharApp(tester, banco);
+    });
+
+    testWidgets('teclado aberto: o tabuleiro não encolhe nas duas janelas, e '
+        'o campo e os botões ficam acima dele', (tester) async {
+      final (banco, _) = await abrirEmBc5(tester);
+      final antes = tester.getRect(_chave('estudo-tabuleiro'));
+      const alturaDoTeclado = 320.0;
+      final topoDoTeclado =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio -
+          alturaDoTeclado;
+      Future<void> teclado({required bool aberto}) async {
+        tester.view.viewInsets = FakeViewPadding(
+          bottom: aberto ? alturaDoTeclado * tester.view.devicePixelRatio : 0,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await _tocar(tester, _chave('comentar'));
+      await tester.enterText(_chave('campo-comentario'), 'linha\n' * 12);
+      await teclado(aberto: true);
+      expect(tester.getRect(_chave('estudo-tabuleiro')), antes);
+      for (final alvo in [
+        _chave('campo-comentario'),
+        _chave('salvar-comentario'),
+        find.text('Cancelar'),
+      ]) {
+        expect(tester.getRect(alvo).bottom, lessThan(topoDoTeclado));
+        expect(tester.getRect(alvo).top, greaterThan(0));
+        expect(alvo.hitTestable(), findsOneWidget);
+      }
+      await teclado(aberto: false);
+      await _tocar(tester, find.text('Cancelar'));
+
+      await _tocar(tester, _chave('estudo-menu'));
+      await _tocar(tester, find.text('Editar nome e descrição'));
+      await teclado(aberto: true);
+      expect(_chave('campo-nome'), findsOneWidget);
+      expect(tester.getRect(_chave('estudo-tabuleiro')), antes);
+      await teclado(aberto: false);
+      await _tocar(tester, find.text('Cancelar'));
+      await fecharApp(tester, banco);
+    });
   });
 }

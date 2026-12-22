@@ -13,6 +13,7 @@ import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../drift/banco/generated/schema_v1.dart' as v1;
+import '../drift/banco/generated/schema_v2.dart' as v2;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -123,9 +124,16 @@ void main() {
     await criarBancoV1(['Siciliana']);
     expect(copiarAntesDeMigrar(caminho, 1), isA<NadaACopiar>());
     final banco = BancoDoApp(NativeDatabase(File(caminho)));
-    await banco.select(banco.repertorios).get(); // migra para a v2
+    await banco.select(banco.repertorios).get(); // migra até a do app
     await banco.close();
-    expect(copiarAntesDeMigrar(caminho, 2), isA<NadaACopiar>());
+    expect(
+      copiarAntesDeMigrar(caminho, BancoDoApp.versaoDoEsquema),
+      isA<NadaACopiar>(),
+    );
+    expect(
+      copiarAntesDeMigrar(caminho, BancoDoApp.versaoDoEsquema - 1),
+      isA<NadaACopiar>(),
+    );
     expect(File(copia).existsSync(), isFalse);
   });
 
@@ -162,6 +170,43 @@ void main() {
       expect(resultado, isA<Copiou>());
       expect(relatados, isEmpty);
       conferirArquivo(copia, 1, ['Siciliana']);
+    });
+
+    test('banco da v2 com árvore: copia na versão 2, antes de subir para a '
+        '3 (P03)', () async {
+      final antigo = v2.DatabaseAtV2(NativeDatabase(File(caminho)));
+      await antigo.customStatement(
+        "INSERT INTO repertorios (id, nome, descricao, cor, criado_em, "
+        "atualizado_em) VALUES (1, 'Siciliana', '', 'pretas', 0, 0)",
+      );
+      await antigo.customStatement(
+        'INSERT INTO posicoes (id, repertorio_id, chave, criado_em) '
+        "VALUES (1, 1, 'a', 0), (2, 1, 'b', 0)",
+      );
+      await antigo.customStatement(
+        'INSERT INTO lances (repertorio_id, de_posicao_id, para_posicao_id, '
+        "uci, san, ordem, criado_em) VALUES (1, 1, 2, 'e2e4', 'e4', 1, 0)",
+      );
+      await antigo.close();
+
+      final resultado = await copiarBancoAntesDeAbrir(
+        relatar: relatar,
+        pasta: () async => pasta,
+      );
+      expect(resultado, isA<Copiou>());
+      expect(relatados, isEmpty);
+      final banco = BancoDoApp(NativeDatabase(File(caminho)));
+      final lance = await banco.select(banco.lances).getSingle();
+      await banco.close();
+      expect((lance.san, lance.comentario), ('e4', null));
+      conferirArquivo(caminho, 3, ['Siciliana']);
+      // A cópia ficou como era: versão 2, com o lance e sem a coluna nova.
+      conferirArquivo(copia, 2, ['Siciliana']);
+      final copiado = sqlite3.open(copia, mode: OpenMode.readOnly);
+      addTearDown(copiado.close);
+      final lances = copiado.select('SELECT * FROM lances');
+      expect(lances.single['san'], 'e4');
+      expect(lances.columnNames, isNot(contains('comentario')));
     });
 
     test('a falha chega a relatarErro e a abertura segue', () async {

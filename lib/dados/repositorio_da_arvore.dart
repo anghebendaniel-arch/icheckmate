@@ -4,6 +4,7 @@ import 'package:dartchess/dartchess.dart';
 import 'package:drift/drift.dart';
 
 import '../dominio/arvore.dart';
+import '../dominio/comentario.dart';
 import 'banco.dart';
 
 /// Para o cartão de Meus treinos (R02b): o "N posições" e a capa.
@@ -68,8 +69,9 @@ class RamoApagado {
 
 /// Leitura e gravação da árvore do repertório (R02a). As regras ficam em
 /// [ArvoreDoRepertorio]; aqui, a árvore inteira é lida com uma consulta por
-/// tabela. Gravar, apagar e restaurar exigem repertório ativo (na lixeira ou
-/// inexistente: StateError e nada muda). Erros do banco chegam a quem chamou.
+/// tabela. Gravar, comentar, apagar e restaurar exigem repertório ativo (na
+/// lixeira ou inexistente: StateError e nada muda). Erros do banco chegam a
+/// quem chamou.
 class RepositorioDaArvore {
   RepositorioDaArvore(this._banco, {DateTime Function()? agora})
     : _agora = agora ?? DateTime.now;
@@ -157,6 +159,7 @@ class RepositorioDaArvore {
         uci: l.uci,
         san: l.san,
         ordem: l.ordem,
+        comentario: l.comentario,
       ),
     ),
   );
@@ -274,14 +277,33 @@ class RepositorioDaArvore {
     return ResultadoDaGravacao(jogada, lanceId);
   });
 
-  /// Apaga o lance e o que deixar de se alcançar sem ele
-  /// (ArvoreDoRepertorio.planoDeApagar). Devolve as linhas que saíram. Também
-  /// é o DESFAZER da gravação de um lance novo.
-  Future<RamoApagado> apagarRamo(int lanceId) => _banco.transaction(() async {
+  /// Grava o comentário do lance, já limpo (limparComentario): vazio ou nulo
+  /// apaga. Igual ao gravado: nada muda, nem o atualizado_em. Lance
+  /// inexistente: StateError.
+  Future<void> gravarComentario(int lanceId, String? comentario) =>
+      _banco.transaction(() async {
+        final linha = await _linhaDoLance(lanceId);
+        await _repertorioAtivo(linha.repertorioId);
+        final limpo = limparComentario(comentario);
+        if (limpo == linha.comentario) return;
+        await (_banco.update(_banco.lances)..where((t) => t.id.equals(lanceId)))
+            .write(LancesCompanion(comentario: Value(limpo)));
+        await _mudarAtualizadoEm(linha.repertorioId, _agora());
+      });
+
+  Future<LinhaDeLance> _linhaDoLance(int lanceId) async {
     final linha = await (_banco.select(
       _banco.lances,
     )..where((t) => t.id.equals(lanceId))).getSingleOrNull();
     if (linha == null) throw StateError('lance $lanceId não encontrado');
+    return linha;
+  }
+
+  /// Apaga o lance e o que deixar de se alcançar sem ele
+  /// (ArvoreDoRepertorio.planoDeApagar). Devolve as linhas que saíram. Também
+  /// é o DESFAZER da gravação de um lance novo.
+  Future<RamoApagado> apagarRamo(int lanceId) => _banco.transaction(() async {
+    final linha = await _linhaDoLance(lanceId);
     final repertorio = await _repertorioAtivo(linha.repertorioId);
     final linhas = await _lerLinhas(repertorio.id);
     final arvore = _arvoreDe(linhas);

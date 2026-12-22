@@ -331,6 +331,36 @@ abstract class AppLocalizations {
   /// **'Treinar'**
   String get treinar;
 
+  /// 1º item do ⋮ do estudo e dica do ícone de comentário, num lance sem comentário ("Comentar 3… Bc5").
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentar {lance}'**
+  String comentarLance(String lance);
+
+  /// 1º item do ⋮ do estudo, num lance que já tem comentário.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar comentário de {lance}'**
+  String editarComentarioDoLance(String lance);
+
+  /// 1º item do ⋮ do estudo, apagado: na posição inicial ou se a árvore não abriu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentar o lance'**
+  String get comentarOLance;
+
+  /// Título da janela do comentário ("Comentário de 3… Bc5").
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentário de {lance}'**
+  String comentarioDoLance(String lance);
+
+  /// Rótulo do campo da janela do comentário.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comentário'**
+  String get comentario;
+
   /// Opção do ⋮ do estudo: a posição atual vira a capa do cartão.
   ///
   /// In pt, this message translates to:
@@ -564,6 +594,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ao desfazer um apagar'**
   String get acaoDesfazerApagar;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao gravar um comentário'**
+  String get acaoGravarComentario;
 
   /// O que o app fazia quando o erro aconteceu (Diagnóstico).
   ///

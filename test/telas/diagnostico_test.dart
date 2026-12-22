@@ -97,7 +97,7 @@ void main() {
     ];
     expect(topos, [...topos]..sort());
     expect(find.text('1.0.0 (build 1)'), findsOneWidget);
-    expect(find.text('Versão 2'), findsOneWidget);
+    expect(find.text('Versão 3'), findsOneWidget);
     expect(
       tester.widget<OutlinedButton>(_chave('limpar-diagnostico')).enabled,
       isFalse,
@@ -176,7 +176,7 @@ void main() {
 
     expect(find.text('Copiado.'), findsOneWidget);
     expect(copiado, contains('Versão do app: 1.0.0 (build 1)'));
-    expect(copiado, contains('Banco de dados: versão 2'));
+    expect(copiado, contains('Banco de dados: versão 3'));
     expect(copiado, contains('StateError: sem espaço'));
     await fecharApp(tester, banco);
   });
@@ -187,7 +187,7 @@ void main() {
     final texto = textoDoDiagnostico(
       textos,
       versao: null,
-      versaoDoBanco: 2,
+      versaoDoBanco: 3,
       erros: {
         AreaDoDiagnostico.aberturas: ErroRegistrado(
           quando: _agora,
@@ -199,7 +199,7 @@ void main() {
     expect(texto, '''
 iCheckmate · Diagnóstico
 Versão do app: não lida
-Banco de dados: versão 2
+Banco de dados: versão 3
 
 Repertórios
 Nenhum erro registrado
@@ -218,7 +218,7 @@ Nenhum erro registrado''');
     final comVersao = textoDoDiagnostico(
       textos,
       versao: const VersaoDoApp(versao: '1.0.0', build: '1'),
-      versaoDoBanco: 2,
+      versaoDoBanco: 3,
       erros: const {},
     );
     expect(comVersao, contains('Versão do app: 1.0.0 (build 1)'));

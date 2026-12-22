@@ -8,8 +8,13 @@ import 'package:drift/native.dart';
 // ignore: experimental_member_use, só para conferir o tipo do embrulho
 import 'package:drift/remote.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/erros_do_banco.dart';
 import 'package:icheckmate/dados/mensagem_tecnica.dart';
+import 'package:icheckmate/dados/repositorio_da_arvore.dart';
+import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dominio/arvore.dart';
+import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 const _segredo = 'Nome Secreto';
@@ -44,30 +49,62 @@ void main() {
     );
   });
 
-  test('SqliteException dentro da DriftRemoteException (banco no isolate)', () async {
-    final pasta = Directory.systemTemp.createTempSync('mensagem_tecnica');
-    addTearDown(() => pasta.deleteSync(recursive: true));
-    final banco = _BancoCru(
-      NativeDatabase.createInBackground(File('${pasta.path}/b.sqlite')),
-    );
-    addTearDown(banco.close);
-    await banco.customStatement('CREATE TABLE r (nome TEXT NOT NULL UNIQUE)');
-    await banco.customStatement('INSERT INTO r (nome) VALUES (?)', [_segredo]);
-
-    Object? erro;
-    try {
+  test(
+    'SqliteException dentro da DriftRemoteException (banco no isolate)',
+    () async {
+      final pasta = Directory.systemTemp.createTempSync('mensagem_tecnica');
+      addTearDown(() => pasta.deleteSync(recursive: true));
+      final banco = _BancoCru(
+        NativeDatabase.createInBackground(File('${pasta.path}/b.sqlite')),
+      );
+      addTearDown(banco.close);
+      await banco.customStatement('CREATE TABLE r (nome TEXT NOT NULL UNIQUE)');
       await banco.customStatement('INSERT INTO r (nome) VALUES (?)', [
         _segredo,
       ]);
+
+      Object? erro;
+      try {
+        await banco.customStatement('INSERT INTO r (nome) VALUES (?)', [
+          _segredo,
+        ]);
+      } catch (e) {
+        erro = e;
+      }
+
+      expect(erro, isA<DriftRemoteException>());
+      expect('$erro', contains(_segredo));
+      expect(erroOriginal(erro!), isA<SqliteException>());
+      final mensagem = mensagemTecnica(erro);
+      expect(mensagem, startsWith('SqliteException('));
+      expect(mensagem, isNot(contains(_segredo)));
+    },
+  );
+
+  test('falha ao gravar um comentário: o erro do banco traz o texto, a '
+      'mensagem não (P03)', () async {
+    final banco = BancoDoApp(NativeDatabase.memory());
+    addTearDown(banco.close);
+    final id = await RepositorioDeRepertorios(banco)
+        .criar(nome: 'Italiana', descricao: '', cor: CorDoRepertorio.brancas);
+    final arvores = RepositorioDaArvore(banco);
+    final e4 = await arvores.gravarLance(id, chaveInicial, 'e2e4');
+    await banco.customStatement(
+      'CREATE TRIGGER recusa BEFORE UPDATE ON lances '
+      "BEGIN SELECT RAISE(ABORT, 'recusado'); END",
+    );
+
+    Object? erro;
+    try {
+      await arvores.gravarComentario(e4.lanceId!, _segredo);
     } catch (e) {
       erro = e;
     }
 
-    expect(erro, isA<DriftRemoteException>());
     expect('$erro', contains(_segredo));
-    expect(erroOriginal(erro!), isA<SqliteException>());
-    final mensagem = mensagemTecnica(erro);
+    final mensagem = mensagemTecnica(erro!);
     expect(mensagem, startsWith('SqliteException('));
+    expect(mensagem, endsWith('recusado'));
     expect(mensagem, isNot(contains(_segredo)));
   });
 
@@ -89,17 +126,20 @@ void main() {
     );
   });
 
-  test('CouldNotRollBackException: desembrulha pela cause (o erro original)', () {
-    final erro = CouldNotRollBackException(
-      _sqliteComSegredo(),
-      StackTrace.current,
-      StateError('rollback falhou'),
-    );
-    final mensagem = mensagemTecnica(erro);
-    expect(mensagem, startsWith('SqliteException('));
-    expect(mensagem, isNot(contains(_segredo)));
-    expect(mensagem, isNot(contains('rollback')));
-  });
+  test(
+    'CouldNotRollBackException: desembrulha pela cause (o erro original)',
+    () {
+      final erro = CouldNotRollBackException(
+        _sqliteComSegredo(),
+        StackTrace.current,
+        StateError('rollback falhou'),
+      );
+      final mensagem = mensagemTecnica(erro);
+      expect(mensagem, startsWith('SqliteException('));
+      expect(mensagem, isNot(contains(_segredo)));
+      expect(mensagem, isNot(contains('rollback')));
+    },
+  );
 
   test('ArgumentError: o campo e o motivo, sem o valor recusado', () {
     final erro = ArgumentError.value(_segredo, 'nome', 'vazio ou maior');

@@ -930,6 +930,17 @@ class $LancesTable extends Lances with TableInfo<$LancesTable, LinhaDeLance> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _comentarioMeta = const VerificationMeta(
+    'comentario',
+  );
+  @override
+  late final GeneratedColumn<String> comentario = GeneratedColumn<String>(
+    'comentario',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -940,6 +951,7 @@ class $LancesTable extends Lances with TableInfo<$LancesTable, LinhaDeLance> {
     san,
     ordem,
     criadoEm,
+    comentario,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1021,6 +1033,12 @@ class $LancesTable extends Lances with TableInfo<$LancesTable, LinhaDeLance> {
     } else if (isInserting) {
       context.missing(_criadoEmMeta);
     }
+    if (data.containsKey('comentario')) {
+      context.handle(
+        _comentarioMeta,
+        comentario.isAcceptableOrUnknown(data['comentario']!, _comentarioMeta),
+      );
+    }
     return context;
   }
 
@@ -1066,6 +1084,10 @@ class $LancesTable extends Lances with TableInfo<$LancesTable, LinhaDeLance> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}criado_em'],
       )!,
+      comentario: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}comentario'],
+      ),
     );
   }
 
@@ -1091,6 +1113,10 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
   /// em 1, a próxima é a maior + 1 (buracos depois de apagar são normais).
   final int ordem;
   final DateTime criadoEm;
+
+  /// Comentário do lance (P03), já limpo por limparComentario
+  /// (lib/dominio/comentario.dart); nulo = sem comentário, nunca vazio.
+  final String? comentario;
   const LinhaDeLance({
     required this.id,
     required this.repertorioId,
@@ -1100,6 +1126,7 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
     required this.san,
     required this.ordem,
     required this.criadoEm,
+    this.comentario,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1112,6 +1139,9 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
     map['san'] = Variable<String>(san);
     map['ordem'] = Variable<int>(ordem);
     map['criado_em'] = Variable<DateTime>(criadoEm);
+    if (!nullToAbsent || comentario != null) {
+      map['comentario'] = Variable<String>(comentario);
+    }
     return map;
   }
 
@@ -1125,6 +1155,9 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
       san: Value(san),
       ordem: Value(ordem),
       criadoEm: Value(criadoEm),
+      comentario: comentario == null && nullToAbsent
+          ? const Value.absent()
+          : Value(comentario),
     );
   }
 
@@ -1142,6 +1175,7 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
       san: serializer.fromJson<String>(json['san']),
       ordem: serializer.fromJson<int>(json['ordem']),
       criadoEm: serializer.fromJson<DateTime>(json['criadoEm']),
+      comentario: serializer.fromJson<String?>(json['comentario']),
     );
   }
   @override
@@ -1156,6 +1190,7 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
       'san': serializer.toJson<String>(san),
       'ordem': serializer.toJson<int>(ordem),
       'criadoEm': serializer.toJson<DateTime>(criadoEm),
+      'comentario': serializer.toJson<String?>(comentario),
     };
   }
 
@@ -1168,6 +1203,7 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
     String? san,
     int? ordem,
     DateTime? criadoEm,
+    Value<String?> comentario = const Value.absent(),
   }) => LinhaDeLance(
     id: id ?? this.id,
     repertorioId: repertorioId ?? this.repertorioId,
@@ -1177,6 +1213,7 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
     san: san ?? this.san,
     ordem: ordem ?? this.ordem,
     criadoEm: criadoEm ?? this.criadoEm,
+    comentario: comentario.present ? comentario.value : this.comentario,
   );
   LinhaDeLance copyWithCompanion(LancesCompanion data) {
     return LinhaDeLance(
@@ -1194,6 +1231,9 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
       san: data.san.present ? data.san.value : this.san,
       ordem: data.ordem.present ? data.ordem.value : this.ordem,
       criadoEm: data.criadoEm.present ? data.criadoEm.value : this.criadoEm,
+      comentario: data.comentario.present
+          ? data.comentario.value
+          : this.comentario,
     );
   }
 
@@ -1207,7 +1247,8 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
           ..write('uci: $uci, ')
           ..write('san: $san, ')
           ..write('ordem: $ordem, ')
-          ..write('criadoEm: $criadoEm')
+          ..write('criadoEm: $criadoEm, ')
+          ..write('comentario: $comentario')
           ..write(')'))
         .toString();
   }
@@ -1222,6 +1263,7 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
     san,
     ordem,
     criadoEm,
+    comentario,
   );
   @override
   bool operator ==(Object other) =>
@@ -1234,7 +1276,8 @@ class LinhaDeLance extends DataClass implements Insertable<LinhaDeLance> {
           other.uci == this.uci &&
           other.san == this.san &&
           other.ordem == this.ordem &&
-          other.criadoEm == this.criadoEm);
+          other.criadoEm == this.criadoEm &&
+          other.comentario == this.comentario);
 }
 
 class LancesCompanion extends UpdateCompanion<LinhaDeLance> {
@@ -1246,6 +1289,7 @@ class LancesCompanion extends UpdateCompanion<LinhaDeLance> {
   final Value<String> san;
   final Value<int> ordem;
   final Value<DateTime> criadoEm;
+  final Value<String?> comentario;
   const LancesCompanion({
     this.id = const Value.absent(),
     this.repertorioId = const Value.absent(),
@@ -1255,6 +1299,7 @@ class LancesCompanion extends UpdateCompanion<LinhaDeLance> {
     this.san = const Value.absent(),
     this.ordem = const Value.absent(),
     this.criadoEm = const Value.absent(),
+    this.comentario = const Value.absent(),
   });
   LancesCompanion.insert({
     this.id = const Value.absent(),
@@ -1265,6 +1310,7 @@ class LancesCompanion extends UpdateCompanion<LinhaDeLance> {
     required String san,
     required int ordem,
     required DateTime criadoEm,
+    this.comentario = const Value.absent(),
   }) : repertorioId = Value(repertorioId),
        dePosicaoId = Value(dePosicaoId),
        paraPosicaoId = Value(paraPosicaoId),
@@ -1281,6 +1327,7 @@ class LancesCompanion extends UpdateCompanion<LinhaDeLance> {
     Expression<String>? san,
     Expression<int>? ordem,
     Expression<DateTime>? criadoEm,
+    Expression<String>? comentario,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1291,6 +1338,7 @@ class LancesCompanion extends UpdateCompanion<LinhaDeLance> {
       if (san != null) 'san': san,
       if (ordem != null) 'ordem': ordem,
       if (criadoEm != null) 'criado_em': criadoEm,
+      if (comentario != null) 'comentario': comentario,
     });
   }
 
@@ -1303,6 +1351,7 @@ class LancesCompanion extends UpdateCompanion<LinhaDeLance> {
     Value<String>? san,
     Value<int>? ordem,
     Value<DateTime>? criadoEm,
+    Value<String?>? comentario,
   }) {
     return LancesCompanion(
       id: id ?? this.id,
@@ -1313,6 +1362,7 @@ class LancesCompanion extends UpdateCompanion<LinhaDeLance> {
       san: san ?? this.san,
       ordem: ordem ?? this.ordem,
       criadoEm: criadoEm ?? this.criadoEm,
+      comentario: comentario ?? this.comentario,
     );
   }
 
@@ -1343,6 +1393,9 @@ class LancesCompanion extends UpdateCompanion<LinhaDeLance> {
     if (criadoEm.present) {
       map['criado_em'] = Variable<DateTime>(criadoEm.value);
     }
+    if (comentario.present) {
+      map['comentario'] = Variable<String>(comentario.value);
+    }
     return map;
   }
 
@@ -1356,7 +1409,8 @@ class LancesCompanion extends UpdateCompanion<LinhaDeLance> {
           ..write('uci: $uci, ')
           ..write('san: $san, ')
           ..write('ordem: $ordem, ')
-          ..write('criadoEm: $criadoEm')
+          ..write('criadoEm: $criadoEm, ')
+          ..write('comentario: $comentario')
           ..write(')'))
         .toString();
   }
@@ -2353,6 +2407,7 @@ typedef $$LancesTableCreateCompanionBuilder = LancesCompanion Function({
   required String san,
   required int ordem,
   required DateTime criadoEm,
+  Value<String?> comentario,
 });
 typedef $$LancesTableUpdateCompanionBuilder = LancesCompanion Function({
   Value<int> id,
@@ -2363,6 +2418,7 @@ typedef $$LancesTableUpdateCompanionBuilder = LancesCompanion Function({
   Value<String> san,
   Value<int> ordem,
   Value<DateTime> criadoEm,
+  Value<String?> comentario,
 });
 
 final class $$LancesTableReferences
@@ -2451,6 +2507,11 @@ class $$LancesTableFilterComposer extends Composer<_$BancoDoApp, $LancesTable> {
 
   ColumnFilters<DateTime> get criadoEm => $composableBuilder(
     column: $table.criadoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get comentario => $composableBuilder(
+    column: $table.comentario,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2558,6 +2619,11 @@ class $$LancesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get comentario => $composableBuilder(
+    column: $table.comentario,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RepertoriosTableOrderingComposer get repertorioId {
     final $$RepertoriosTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2651,6 +2717,11 @@ class $$LancesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get criadoEm =>
       $composableBuilder(column: $table.criadoEm, builder: (column) => column);
+
+  GeneratedColumn<String> get comentario => $composableBuilder(
+    column: $table.comentario,
+    builder: (column) => column,
+  );
 
   $$RepertoriosTableAnnotationComposer get repertorioId {
     final $$RepertoriosTableAnnotationComposer composer = $composerBuilder(
@@ -2762,6 +2833,7 @@ class $$LancesTableTableManager
                 Value<String> san = const Value.absent(),
                 Value<int> ordem = const Value.absent(),
                 Value<DateTime> criadoEm = const Value.absent(),
+                Value<String?> comentario = const Value.absent(),
               }) => LancesCompanion(
                 id: id,
                 repertorioId: repertorioId,
@@ -2771,6 +2843,7 @@ class $$LancesTableTableManager
                 san: san,
                 ordem: ordem,
                 criadoEm: criadoEm,
+                comentario: comentario,
               ),
           createCompanionCallback:
               ({
@@ -2782,6 +2855,7 @@ class $$LancesTableTableManager
                 required String san,
                 required int ordem,
                 required DateTime criadoEm,
+                Value<String?> comentario = const Value.absent(),
               }) => LancesCompanion.insert(
                 id: id,
                 repertorioId: repertorioId,
@@ -2791,6 +2865,7 @@ class $$LancesTableTableManager
                 san: san,
                 ordem: ordem,
                 criadoEm: criadoEm,
+                comentario: comentario,
               ),
           withReferenceMapper: (p0) => p0
               .map(

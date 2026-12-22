@@ -247,6 +247,77 @@ void main() {
     await restaurarRecusado(ramo);
   });
 
+  group('comentário do lance (P03)', () {
+    Future<LinhaDeLance> lanceDe(String uci) => (banco.select(
+      banco.lances,
+    )..where((t) => t.uci.equals(uci))).getSingle();
+
+    test('gravar, trocar e apagar: chega limpo à árvore e muda o '
+        'atualizado_em', () async {
+      await linha('e2e4 e7e5');
+      final id = (await lanceDe('e7e5')).id;
+      expect((await arvore()).lancePorId(id)!.comentario, isNull);
+      for (final (texto, gravado) in [
+        ('  Simétrica {ideia: d4}\r\n\r\n🔥 ', 'Simétrica (ideia: d4)\n\n🔥'),
+        ('Outro texto', 'Outro texto'),
+        (' \n ', null),
+      ]) {
+        final antes = await atualizadoEm();
+        await arvores.gravarComentario(id, texto);
+        expect((await arvore()).lancePorId(id)!.comentario, gravado);
+        expect((await atualizadoEm()).isAfter(antes), isTrue);
+      }
+      expect((await lanceDe('e2e4')).comentario, isNull);
+      expect(await contar(), (3, 2));
+    });
+
+    test('texto igual ao gravado, ou vazio onde não há: nada muda', () async {
+      await linha('e2e4 e7e5');
+      final e4 = (await lanceDe('e2e4')).id;
+      final e5 = (await lanceDe('e7e5')).id;
+      await arvores.gravarComentario(e4, 'Centro');
+      final antes = await atualizadoEm();
+      await arvores.gravarComentario(e4, ' Centro\n');
+      await arvores.gravarComentario(e5, ' ');
+      await arvores.gravarComentario(e5, null);
+      expect(await atualizadoEm(), antes);
+      expect((await lanceDe('e2e4')).comentario, 'Centro');
+      expect((await lanceDe('e7e5')).comentario, isNull);
+    });
+
+    test('lance inexistente ou repertório na lixeira: StateError e nada '
+        'muda; a lixeira não mexe no comentário', () async {
+      await linha('e2e4');
+      final id = (await lanceDe('e2e4')).id;
+      await arvores.gravarComentario(id, 'Centro');
+      await expectLater(arvores.gravarComentario(999, 'x'), throwsStateError);
+      await repertorios.moverParaALixeira(rep);
+      final antes = await atualizadoEm();
+      await expectLater(arvores.gravarComentario(id, 'x'), throwsStateError);
+      expect(await atualizadoEm(), antes);
+      await repertorios.desfazerLixeira(rep);
+      expect((await lanceDe('e2e4')).comentario, 'Centro');
+    });
+
+    test('apagar o ramo leva o comentário e restaurar o devolve', () async {
+      await linha('e2e4 e7e5 g1f3');
+      await arvores.gravarComentario((await lanceDe('g1f3')).id, 'Ataca e5');
+      final antes = await banco.select(banco.lances).get();
+      final ramo = await arvores.apagarRamo((await lanceDe('e7e5')).id);
+      expect(await contar(), (2, 1));
+      await arvores.restaurarRamo(ramo);
+      expect(await banco.select(banco.lances).get(), antes);
+      expect((await lanceDe('g1f3')).comentario, 'Ataca e5');
+    });
+
+    test('restaurar depois de comentar outro lance: recusado', () async {
+      await linha('e2e4 e7e5');
+      final ramo = await arvores.apagarRamo((await lanceDe('e7e5')).id);
+      await arvores.gravarComentario((await lanceDe('e2e4')).id, 'Centro');
+      await restaurarRecusado(ramo);
+    });
+  });
+
   test('relógio parado: restaurar logo vale; depois de um lance gravado no '
       'mesmo segundo, recusado pelo id (R02c)', () async {
     final parado = DateTime(2026, 12, 20, 11, 0, 0, 500);

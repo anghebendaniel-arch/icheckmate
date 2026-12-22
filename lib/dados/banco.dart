@@ -73,6 +73,10 @@ class Lances extends Table {
   IntColumn get ordem => integer()();
   DateTimeColumn get criadoEm => dateTime()();
 
+  /// Comentário do lance (P03), já limpo por limparComentario
+  /// (lib/dominio/comentario.dart); nulo = sem comentário, nunca vazio.
+  TextColumn get comentario => text().nullable()();
+
   @override
   List<Set<Column>> get uniqueKeys => [
     {dePosicaoId, uci},
@@ -87,7 +91,7 @@ class BancoDoApp extends _$BancoDoApp {
   /// (lib/dados/copia_antes_da_migracao.dart), que roda antes de o banco
   /// abrir. Campo da classe porque o drift_dev só lê o schemaVersion de um
   /// número ou de um campo constante da classe.
-  static const versaoDoEsquema = 2;
+  static const versaoDoEsquema = 3;
 
   @override
   int get schemaVersion => versaoDoEsquema;
@@ -107,7 +111,11 @@ class BancoDoApp extends _$BancoDoApp {
     onUpgrade: (m, de, para) {
       if (de > para) throw BancoDeVersaoMaior(de, para);
       return transaction(() async {
-        await stepByStep(from1To2: _passoDe1Para2)(m, de, para);
+        await stepByStep(from1To2: _passoDe1Para2, from2To3: _passoDe2Para3)(
+          m,
+          de,
+          para,
+        );
         await customStatement('PRAGMA user_version = $para');
       });
     },
@@ -129,4 +137,10 @@ class BancoDoApp extends _$BancoDoApp {
     ).getSingleOrNull();
     if (existe == null) await m.createIndex(indice);
   }
+
+  /// Comentário por lance (P03): só a coluna nova, nula em todos os lances.
+  /// Não precisa tolerar a coluna já criada: desde a R02c, passo e versão
+  /// entram juntos.
+  Future<void> _passoDe2Para3(Migrator m, Schema3 schema) =>
+      m.addColumn(schema.lances, schema.lances.comentario);
 }

@@ -22,6 +22,7 @@ String nomeDaAcao(AppLocalizations textos, AcaoDoApp acao) => switch (acao) {
   AcaoDoApp.apagarLance => textos.acaoApagarLance,
   AcaoDoApp.desfazerApagar => textos.acaoDesfazerApagar,
   AcaoDoApp.escolherCapa => textos.acaoEscolherCapa,
+  AcaoDoApp.gravarComentario => textos.acaoGravarComentario,
   AcaoDoApp.copiarBanco => textos.acaoCopiarBanco,
   AcaoDoApp.carregarAberturas => textos.acaoCarregarAberturas,
   AcaoDoApp.lerVersao => textos.acaoLerVersao,

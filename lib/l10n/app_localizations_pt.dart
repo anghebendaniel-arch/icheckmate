@@ -152,6 +152,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get treinar => 'Treinar';
 
   @override
+  String comentarLance(String lance) {
+    return 'Comentar $lance';
+  }
+
+  @override
+  String editarComentarioDoLance(String lance) {
+    return 'Editar comentário de $lance';
+  }
+
+  @override
+  String get comentarOLance => 'Comentar o lance';
+
+  @override
+  String comentarioDoLance(String lance) {
+    return 'Comentário de $lance';
+  }
+
+  @override
+  String get comentario => 'Comentário';
+
+  @override
   String get usarEstaPosicaoComoCapa => 'Usar esta posição como capa';
 
   @override
@@ -308,6 +329,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get acaoDesfazerApagar => 'Ao desfazer um apagar';
+
+  @override
+  String get acaoGravarComentario => 'Ao gravar um comentário';
 
   @override
   String get acaoEscolherCapa => 'Ao escolher a capa';

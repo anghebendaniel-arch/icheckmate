@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dominio/arvore.dart';
 import '../dominio/linha_do_estudo.dart';
+import 'estudo_comentario.dart';
 import 'estudo_navegacao.dart';
 import 'estudo_painel.dart';
 import 'estudo_vista.dart';
@@ -31,6 +32,7 @@ class CorpoDoEstudo extends StatelessWidget {
     required this.aoVirar,
     required this.aoIrPara,
     required this.aoApagar,
+    required this.aoComentar,
   });
 
   /// Nula enquanto não chega (ou se não abriu: [falhou]).
@@ -49,6 +51,7 @@ class CorpoDoEstudo extends StatelessWidget {
   final VoidCallback aoVirar;
   final ValueChanged<LinhaDoEstudo> aoIrPara;
   final ValueChanged<ItemDoLance> aoApagar;
+  final ValueChanged<LanceAComentar> aoComentar;
 
   /// [acao] só vale sem nada em curso; nula, botão apagado.
   VoidCallback? _seLivre(VoidCallback? acao) => acao == null
@@ -66,6 +69,7 @@ class CorpoDoEstudo extends StatelessWidget {
     final a = arvore;
     final semLances = vista.itens.isEmpty || a == null;
     final caminho = vista.outroCaminho;
+    final ultimo = vista.ultimoLance;
     final anterior = a == null ? null : linha.bifurcacaoAnterior(a);
     final proxima = a == null ? null : linha.proximaBifurcacao(a);
     return LayoutBuilder(
@@ -110,6 +114,10 @@ class CorpoDoEstudo extends StatelessWidget {
                   : PainelDoEstudo(
                       falhou: falhou,
                       fichas: vista.fichas,
+                      ultimoLance: ultimo,
+                      aoComentar: _seLivre(
+                        ultimo == null ? null : () => aoComentar(ultimo),
+                      ),
                       outroCaminho: vista.textoDoOutroCaminho,
                       itens: vista.itens,
                       aoTocarFicha: (i) {

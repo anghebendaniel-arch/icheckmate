@@ -3,15 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'cartao_de_repertorio.dart';
+import 'estudo_comentario.dart';
 
 /// Barra de cima do estudo: ←, a bolinha da cor, o nome do repertório (uma
-/// linha, reticências), "Treinar" apagado (Bloco 3) e "⋮" com "Usar esta
-/// posição como capa" (apagado sem lances), "Editar nome e descrição" e
-/// "Exportar PGN" apagado (Bloco 2). Sem [repertorio] (carregando): só ←.
+/// linha, reticências), "Treinar" apagado (Bloco 3) e "⋮" com o item de
+/// comentar (P03), "Usar esta posição como capa" (apagado sem lances), "Editar
+/// nome e descrição" e "Exportar PGN" apagado (Bloco 2). Sem [repertorio]
+/// (carregando): só ←. [aComentar]: o último lance da linha; nulo, "Comentar
+/// o lance" apagado. Cada item do "⋮" leva a sua ação do momento em que o
+/// menu abriu: um lance que acaba de gravar com ele aberto não troca o lance
+/// comentado.
 AppBar barraDoEstudo(
   BuildContext context, {
   required Repertorio? repertorio,
   required bool temLances,
+  required LanceAComentar? aComentar,
+  required ValueChanged<LanceAComentar> aoComentar,
   required VoidCallback aoUsarComoCapa,
   required VoidCallback aoEditar,
 }) {
@@ -47,26 +54,35 @@ AppBar barraDoEstudo(
           icon: const Icon(Icons.keyboard_double_arrow_right),
           label: Text(textos.treinar),
         ),
-        PopupMenuButton<_Opcao>(
+        PopupMenuButton<VoidCallback>(
           key: const Key('estudo-menu'),
           tooltip: textos.maisOpcoes,
           icon: const Icon(Icons.more_vert),
-          onSelected: (opcao) => switch (opcao) {
-            _Opcao.capa => aoUsarComoCapa(),
-            _Opcao.editar => aoEditar(),
-          },
+          onSelected: (acao) => acao(),
           itemBuilder: (context) => [
             PopupMenuItem(
+              key: const Key('estudo-comentar'),
+              value: aComentar == null ? null : () => aoComentar(aComentar),
+              enabled: aComentar != null,
+              child: Text(switch (aComentar) {
+                null => textos.comentarOLance,
+                (:final numerado, comentario: null, id: _) =>
+                  textos.comentarLance(numerado),
+                (:final numerado, comentario: _, id: _) =>
+                  textos.editarComentarioDoLance(numerado),
+              }),
+            ),
+            PopupMenuItem(
               key: const Key('estudo-capa'),
-              value: _Opcao.capa,
+              value: aoUsarComoCapa,
               enabled: temLances,
               child: Text(textos.usarEstaPosicaoComoCapa),
             ),
             PopupMenuItem(
-              value: _Opcao.editar,
+              value: aoEditar,
               child: Text(textos.editarNomeEDescricao),
             ),
-            PopupMenuItem<_Opcao>(
+            PopupMenuItem(
               enabled: false, // Exportar PGN chega no Bloco 2.
               child: Text(textos.exportarPgn),
             ),
@@ -76,5 +92,3 @@ AppBar barraDoEstudo(
     ],
   );
 }
-
-enum _Opcao { capa, editar }

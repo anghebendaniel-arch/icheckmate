@@ -16,8 +16,9 @@ import '../l10n/app_localizations.dart';
 import 'dialogo_de_repertorio.dart';
 import 'estudo_aviso.dart';
 import 'estudo_barra.dart';
+import 'estudo_comentario.dart';
 import 'estudo_corpo.dart';
-import 'estudo_painel.dart';
+import 'estudo_ramos.dart';
 import 'estudo_vista.dart';
 
 /// O estudo do repertório (R02b, R03, A01), em tela cheia por cima da
@@ -43,11 +44,13 @@ class TelaDoEstudo extends StatefulWidget {
   State<TelaDoEstudo> createState() => _EstadoDoEstudo();
 }
 
-class _EstadoDoEstudo extends State<TelaDoEstudo> {
+class _EstadoDoEstudo extends State<TelaDoEstudo> with RamosDoEstudo {
   StreamSubscription<List<Repertorio>>? _ativos;
   StreamSubscription<ArvoreDoRepertorio>? _observacao;
   Repertorio? _repertorio;
   ArvoreDoRepertorio? _arvore;
+  @override
+  ArvoreDoRepertorio? get arvore => _arvore;
   bool _falhou = false;
   BaseDeAberturas? _base;
   LinhaDoEstudo _linha = LinhaDoEstudo.inicial;
@@ -55,7 +58,8 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
 
   /// Um lance grava, ou um apagar ou desfazer está em curso: nenhum toque
   /// vale (dois toques rápidos não gravam dois lances).
-  bool _ocupado = false;
+  @override
+  bool ocupado = false;
   bool _virado = false;
   VistaDoEstudo _vista = VistaDoEstudo.inicial;
   late ScaffoldMessengerState _mensageiro;
@@ -132,30 +136,34 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
     _pendente?.chave ?? _vista.chave,
     _pendente?.lance ??
         (_linha.naInicial ? null : Move.parse(_linha.lances.last.uci)),
-    aceita: _pendente == null && !_ocupado && _arvore != null,
+    aceita: _pendente == null && !ocupado && _arvore != null,
   );
 
   void _atualizarTabuleiro() {
     if (mounted) _tabuleiro.updatePosition(_dadosDoTabuleiro());
   }
 
-  void _avisar(String texto, {VoidCallback? desfazer}) =>
+  @override
+  void avisar(String texto, {VoidCallback? desfazer}) =>
       _mensageiro.avisarNoEstudo(texto, desfazer: desfazer);
 
-  void _falhaAoSalvar(Object erro, StackTrace pilha, AcaoDoApp ao) {
+  @override
+  void falhaAoSalvar(Object erro, StackTrace pilha, AcaoDoApp ao) {
     relatarErro(erro, pilha, ao);
-    if (mounted) _avisar(AppLocalizations.of(context).naoFoiPossivelSalvar);
+    if (mounted) avisar(AppLocalizations.of(context).naoFoiPossivelSalvar);
   }
 
-  void _ocupar(bool ocupado) {
+  @override
+  void ocupar(bool ocupado) {
     if (!mounted) return;
-    setState(() => _ocupado = ocupado);
+    setState(() => this.ocupado = ocupado);
     _atualizarTabuleiro();
   }
 
   /// [acao] só vale sem nada em curso.
-  VoidCallback _seLivre(VoidCallback acao) => () {
-    if (!_ocupado) acao();
+  @override
+  VoidCallback seLivre(VoidCallback acao) => () {
+    if (!ocupado) acao();
   };
 
   void _irPara(LinhaDoEstudo linha) {
@@ -168,7 +176,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
 
   void _aoMover(Move lance, {bool? viaDragAndDrop}) {
     final arvore = _arvore;
-    if (arvore == null || _ocupado || _pendente != null) return;
+    if (arvore == null || ocupado || _pendente != null) return;
     final deChave = _linha.chaveAtual(arvore);
     final jogada = arvore.oQueAconteceAoJogar(deChave, lance);
     switch (jogada.tipo) {
@@ -177,7 +185,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
       case TipoDeJogada.novo:
         unawaited(_gravar(deChave, jogada));
       case TipoDeJogada.repete:
-        _avisar(AppLocalizations.of(context).lanceRepetePosicao);
+        avisar(AppLocalizations.of(context).lanceRepetePosicao);
         _atualizarTabuleiro();
       case TipoDeJogada.ilegal:
         _atualizarTabuleiro();
@@ -192,7 +200,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
     );
     setState(() {
       _pendente = pendente;
-      _ocupado = true;
+      ocupado = true;
     });
     _atualizarTabuleiro();
     final ResultadoDaGravacao resultado;
@@ -204,7 +212,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
       );
     } catch (erro, pilha) {
       _desistirDoPendente();
-      _falhaAoSalvar(erro, pilha, AcaoDoApp.gravarLance);
+      falhaAoSalvar(erro, pilha, AcaoDoApp.gravarLance);
       return;
     }
     if (!mounted) return;
@@ -212,7 +220,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
       // O banco viu outra árvore (o lance já existe ou repete): nada gravou.
       _desistirDoPendente();
       if (resultado.tipo == TipoDeJogada.repete) {
-        _avisar(AppLocalizations.of(context).lanceRepetePosicao);
+        avisar(AppLocalizations.of(context).lanceRepetePosicao);
       }
       return;
     }
@@ -224,7 +232,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
     if (!mounted) return;
     setState(() {
       _pendente = null;
-      _ocupado = false;
+      ocupado = false;
     });
     _atualizarTabuleiro();
   }
@@ -246,70 +254,29 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
     setState(() {
       _linha = linha;
       _pendente = null;
-      _ocupado = false;
+      ocupado = false;
       _recalcular();
     });
     _atualizarTabuleiro();
-    _avisar(
+    avisar(
       AppLocalizations.of(context)
           .entrouNoRepertorio(lanceNumerado(pendente.indice, lance.san)),
-      desfazer: _seLivre(() => unawaited(_desfazerLanceNovo(id))),
+      desfazer: seLivre(() => unawaited(_desfazerLanceNovo(id))),
     );
   }
 
   Future<void> _desfazerLanceNovo(int lanceId) async {
-    _ocupar(true);
+    ocupar(true);
     try {
       await widget.arvores.apagarRamo(lanceId);
       if (mounted) _irPara(_linha.semOLanceDesfeito(lanceId));
     } on StateError {
       // O lance já não existe: o repertório mudou depois.
-      if (mounted) _avisar(AppLocalizations.of(context).naoDeuParaDesfazer);
+      if (mounted) avisar(AppLocalizations.of(context).naoDeuParaDesfazer);
     } catch (erro, pilha) {
-      _falhaAoSalvar(erro, pilha, AcaoDoApp.desfazerLance);
+      falhaAoSalvar(erro, pilha, AcaoDoApp.desfazerLance);
     } finally {
-      _ocupar(false);
-    }
-  }
-
-  Future<void> _apagar(ItemDoLance item) async {
-    final arvore = _arvore;
-    if (arvore == null) return;
-    final textos = AppLocalizations.of(context);
-    final r = arvore.planoDeApagar(item.lance).quantidadeDePosicoes;
-    if (!await confirmarApagar(context, item.numerado, r) ||
-        !mounted ||
-        _ocupado) {
-      return;
-    }
-    _ocupar(true);
-    final RamoApagado ramo;
-    try {
-      ramo = await widget.arvores.apagarRamo(item.lance.id);
-    } catch (erro, pilha) {
-      _falhaAoSalvar(erro, pilha, AcaoDoApp.apagarLance);
-      return;
-    } finally {
-      _ocupar(false);
-    }
-    if (!mounted) return;
-    _avisar(
-      textos.saiuDoRepertorio(item.numerado),
-      desfazer: _seLivre(() => unawaited(_restaurar(ramo))),
-    );
-  }
-
-  Future<void> _restaurar(RamoApagado ramo) async {
-    _ocupar(true);
-    try {
-      await widget.arvores.restaurarRamo(ramo);
-    } on StateError {
-      // O restaurarRamo recusa: o repertório mudou depois do apagar.
-      if (mounted) _avisar(AppLocalizations.of(context).naoDeuParaDesfazer);
-    } catch (erro, pilha) {
-      _falhaAoSalvar(erro, pilha, AcaoDoApp.desfazerApagar);
-    } finally {
-      _ocupar(false);
+      ocupar(false);
     }
   }
 
@@ -323,10 +290,10 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
         _linha.chaveAtual(arvore),
       );
     } catch (erro, pilha) {
-      _falhaAoSalvar(erro, pilha, AcaoDoApp.escolherCapa);
+      falhaAoSalvar(erro, pilha, AcaoDoApp.escolherCapa);
       return;
     }
-    if (mounted) _avisar(textos.posicaoVirouACapa);
+    if (mounted) avisar(textos.posicaoVirouACapa);
   }
 
   Future<void> _editar(Repertorio r) => mostrarDialogoDeRepertorio(
@@ -336,6 +303,18 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
         widget.repertorios.editar(r.id, nome: nome, descricao: descricao),
   );
 
+  void _comentar(LanceAComentar lance) {
+    if (ocupado) return;
+    _mensageiro.tirarAvisoDoEstudo();
+    unawaited(
+      mostrarJanelaDoComentario(
+        context,
+        lance: lance,
+        gravar: (texto) => widget.arvores.gravarComentario(lance.id, texto),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final r = _repertorio;
@@ -344,15 +323,19 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
         if (saiu) _mensageiro.tirarAvisoDoEstudo();
       },
       child: Scaffold(
+        // O teclado só abre numa janela: o tabuleiro não encolhe atrás dela.
+        resizeToAvoidBottomInset: false,
         appBar: barraDoEstudo(
           context,
           repertorio: r,
           temLances: _arvore?.lances.isNotEmpty ?? false,
+          aComentar: _falhou ? null : _vista.ultimoLance,
+          aoComentar: _comentar,
           aoUsarComoCapa: () {
-            if (!_ocupado) unawaited(_usarComoCapa());
+            if (!ocupado) unawaited(_usarComoCapa());
           },
           aoEditar: () {
-            if (!_ocupado && r != null) unawaited(_editar(r));
+            if (!ocupado && r != null) unawaited(_editar(r));
           },
         ),
         body: r == null ? const SizedBox.shrink() : _corpo(r),
@@ -369,10 +352,11 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> {
     tabuleiro: _tabuleiro,
     pretasEmbaixo: (r.cor == CorDoRepertorio.pretas) != _virado,
     mostrarSetas: _pendente == null,
-    ocupado: _ocupado,
+    ocupado: ocupado,
     aoMover: _aoMover,
     aoVirar: () => setState(() => _virado = !_virado),
     aoIrPara: _irPara,
-    aoApagar: (item) => unawaited(_apagar(item)),
+    aoApagar: (item) => unawaited(apagar(item)),
+    aoComentar: _comentar,
   );
 }

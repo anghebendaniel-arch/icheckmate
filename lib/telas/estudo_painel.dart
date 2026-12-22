@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dominio/arvore.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../l10n/app_localizations.dart';
+import 'estudo_comentario.dart';
 import 'fichas_da_linha.dart';
 
 /// Um lance guardado da posição, já com o que o painel mostra (calculado uma
@@ -13,6 +14,7 @@ class ItemDoLance {
     required this.numerado,
     required this.nome,
     required this.posicoesDepois,
+    required this.comentario,
   });
 
   final LanceDaArvore lance;
@@ -23,19 +25,25 @@ class ItemDoLance {
   /// O rótulo da base pela linha atual mais este lance; nulo sem nome.
   final String? nome;
   final int posicoesDepois;
+
+  /// O comentário do lance numa linha só (P03); nulo sem comentário.
+  final String? comentario;
 }
 
-/// O painel embaixo do tabuleiro do estudo: as fichas da linha atual, o "↔"
-/// do outro caminho e os lances guardados da posição. Rola se não couber.
+/// O painel embaixo do tabuleiro do estudo: as fichas da linha atual, o
+/// comentário do último lance (ou o ícone para comentar), o "↔" do outro
+/// caminho e os lances guardados da posição. Rola se não couber.
 /// Ações nulas: nada acontece ao tocar (um lance está gravando).
 class PainelDoEstudo extends StatelessWidget {
   const PainelDoEstudo({
     super.key,
     required this.falhou,
     required this.fichas,
+    required this.ultimoLance,
     required this.outroCaminho,
     required this.itens,
     required this.aoTocarFicha,
+    required this.aoComentar,
     required this.aoTocarOutroCaminho,
     required this.aoTocarItem,
     required this.aoApagar,
@@ -45,13 +53,20 @@ class PainelDoEstudo extends StatelessWidget {
   final bool falhou;
   final List<String> fichas;
 
+  /// O último lance da linha, para o comentário; nulo na inicial.
+  final LanceAComentar? ultimoLance;
+
   /// O texto do outro caminho ("1. e4 c6 2. Nc3 …"); nulo sem "↔".
   final String? outroCaminho;
   final List<ItemDoLance> itens;
   final ValueChanged<int>? aoTocarFicha;
+  final VoidCallback? aoComentar;
   final VoidCallback? aoTocarOutroCaminho;
   final ValueChanged<LanceDaArvore>? aoTocarItem;
   final ValueChanged<ItemDoLance>? aoApagar;
+
+  /// Espaço acima das fichas (e do aviso).
+  static const _respiro = 12.0;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +78,7 @@ class PainelDoEstudo extends StatelessWidget {
     if (falhou) {
       conteudo = [
         Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(24, _respiro + 24, 24, 24),
           child: Text(
             textos.naoFoiPossivelAbrirORepertorio,
             textAlign: TextAlign.center,
@@ -73,11 +88,9 @@ class PainelDoEstudo extends StatelessWidget {
       ];
     } else {
       conteudo = [
-        FichasDaLinha(
-          fichas: fichas,
-          atual: fichas.length - 1,
-          aoTocar: aoTocarFicha,
-        ),
+        _fichasEIcone(),
+        if (ultimoLance?.comentario case final texto?)
+          QuadroDoComentario(texto: texto, aoTocar: aoComentar),
         if (outroCaminho != null)
           InkWell(
             key: const Key('outro-caminho'),
@@ -135,12 +148,40 @@ class PainelDoEstudo extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: 12, bottom: 12),
+        padding: const EdgeInsets.only(bottom: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: conteudo,
         ),
       ),
+    );
+  }
+
+  /// As fichas com o respiro do alto e, se o último lance não tem
+  /// comentário, o ícone à direita delas. O respiro fica aqui, e não no
+  /// padding da rolagem, porque o ícone sobe por ele: fora do bloco, essa
+  /// parte apareceria sem receber toque.
+  Widget _fichasEIcone() {
+    final lance = ultimoLance;
+    final linha = Padding(
+      padding: const EdgeInsets.only(top: _respiro),
+      child: FichasDaLinha(
+        fichas: fichas,
+        atual: fichas.length - 1,
+        aoTocar: aoTocarFicha,
+      ),
+    );
+    if (lance == null || lance.comentario != null) return linha;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: linha),
+        IconeDeComentar(
+          numerado: lance.numerado,
+          respiro: _respiro,
+          aoTocar: aoComentar,
+        ),
+      ],
     );
   }
 
@@ -184,6 +225,8 @@ class PainelDoEstudo extends StatelessWidget {
                     textos.posicoesDepois(item.posicoesDepois),
                     style: secundario.copyWith(fontSize: 11.5),
                   ),
+                  if (item.comentario case final texto?)
+                    ComentarioNaLista(key: Key('comentario-$id'), texto: texto),
                 ],
               ),
             ),

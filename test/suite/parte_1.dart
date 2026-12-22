@@ -16,6 +16,7 @@ import '../dados/repositorio_da_arvore_test.dart'
 import '../dados/repositorio_de_repertorios_test.dart'
     as dados_repositorio_de_repertorios;
 import '../dominio/aberturas_test.dart' as dominio_aberturas;
+import '../dominio/comentario_test.dart' as dominio_comentario;
 import '../dominio/leitor_de_pgn_test.dart' as dominio_leitor_de_pgn;
 import '../dominio/linha_do_estudo_test.dart' as dominio_linha_do_estudo;
 import '../dominio/linha_jogada_test.dart' as dominio_linha_jogada;
@@ -25,6 +26,7 @@ import '../guarda_de_dependencias_test.dart' as guarda_de_dependencias;
 import '../guarda_de_erros_test.dart' as guarda_de_erros;
 import '../suite/entradas_test.dart' as suite_entradas;
 import '../telas/diagnostico_test.dart' as telas_diagnostico;
+import '../telas/janela_do_comentario_test.dart' as telas_janela_do_comentario;
 import '../telas/meus_treinos_casos_test.dart' as telas_meus_treinos_casos;
 
 void main() {
@@ -46,6 +48,7 @@ void main() {
     dados_repositorio_de_repertorios.main,
   );
   group('dominio/aberturas_test.dart', dominio_aberturas.main);
+  group('dominio/comentario_test.dart', dominio_comentario.main);
   group('dominio/leitor_de_pgn_test.dart', dominio_leitor_de_pgn.main);
   group('dominio/linha_do_estudo_test.dart', dominio_linha_do_estudo.main);
   group('dominio/linha_jogada_test.dart', dominio_linha_jogada.main);
@@ -55,5 +58,9 @@ void main() {
   group('guarda_de_erros_test.dart', guarda_de_erros.main);
   group('suite/entradas_test.dart', suite_entradas.main);
   group('telas/diagnostico_test.dart', telas_diagnostico.main);
+  group(
+    'telas/janela_do_comentario_test.dart',
+    telas_janela_do_comentario.main,
+  );
   group('telas/meus_treinos_casos_test.dart', telas_meus_treinos_casos.main);
 }

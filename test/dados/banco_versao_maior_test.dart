@@ -12,12 +12,16 @@ import 'package:icheckmate/dados/erros_do_banco.dart';
 import 'package:icheckmate/dados/mensagem_tecnica.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+/// A versão do app mais 1: continua maior quando o esquema subir.
+const _versaoMaior = BancoDoApp.versaoDoEsquema + 1;
+
 void main() {
   late Directory pasta;
   late File arquivo;
 
-  /// Um banco no esquema de hoje com um repertório, marcado como versão 3.
-  Future<void> criarBancoV3() async {
+  /// Um banco no esquema de hoje com um repertório, marcado como
+  /// [_versaoMaior].
+  Future<void> criarBancoMaior() async {
     final banco = BancoDoApp(NativeDatabase(arquivo));
     await banco.customStatement(
       "INSERT INTO repertorios (nome, descricao, cor, criado_em, "
@@ -25,14 +29,14 @@ void main() {
     );
     await banco.close();
     final db = sqlite3.open(arquivo.path);
-    db.execute('PRAGMA user_version = 3');
+    db.execute('PRAGMA user_version = $_versaoMaior');
     db.close();
   }
 
   void conferirArquivoIntacto() {
     final db = sqlite3.open(arquivo.path);
     addTearDown(db.close);
-    expect(db.select('PRAGMA user_version').single.values.single, 3);
+    expect(db.select('PRAGMA user_version').single.values.single, _versaoMaior);
     expect(db.select('SELECT nome FROM repertorios').map((l) => l['nome']), [
       'Siciliana',
     ]);
@@ -41,7 +45,7 @@ void main() {
   setUp(() async {
     pasta = Directory.systemTemp.createTempSync('banco_versao_maior');
     arquivo = File('${pasta.path}/icheckmate-teste.sqlite');
-    await criarBancoV3();
+    await criarBancoMaior();
   });
   tearDown(() => pasta.deleteSync(recursive: true));
 
@@ -57,7 +61,10 @@ void main() {
 
     expect(erro, isA<BancoDeVersaoMaior>());
     final maior = erro! as BancoDeVersaoMaior;
-    expect((maior.doArquivo, maior.doApp), (3, 2));
+    expect(
+      (maior.doArquivo, maior.doApp),
+      (_versaoMaior, BancoDoApp.versaoDoEsquema),
+    );
     expect(ehBancoDeVersaoMaior(erro), isTrue);
     conferirArquivoIntacto();
   });
@@ -82,7 +89,8 @@ void main() {
     expect(erroOriginal(erro), isA<BancoDeVersaoMaior>());
     expect(
       mensagemTecnica(erro),
-      'BancoDeVersaoMaior: banco na versão 3, app na versão 2',
+      'BancoDeVersaoMaior: banco na versão $_versaoMaior, app na versão '
+      '${BancoDoApp.versaoDoEsquema}',
     );
     conferirArquivoIntacto();
   });

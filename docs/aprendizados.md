@@ -22,6 +22,8 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - O binding de teste (flutter_test) não registra as licenças dos pacotes; para conferir a tela de licenças no emulador, registre no cenário um coletor que lê o NOTICES.Z, como o ServicesBinding (R01b).
 - (Flutter) Teste de tela com banco e stream aberto: uma gravação por `tester.runAsync`, com `pump` entre elas; rode arquivo de teste novo com `timeout`.
 - (drift, R01) O toque vai no relógio falso; só a espera do banco vai no `runAsync`. Tocar dentro do `runAsync` deixa a animação do aviso terminar depois do fim do teste (`'mounted': is not true`). No fim, desmonte o app e feche o banco no `runAsync`.
+- (drift, P03) Com o banco em memória, a gravação termina antes de o teste ver o "gravando". Para testar a tela nesse meio tempo, abra no teste uma `banco.transaction(() => soltar.future)`: o app espera até o `soltar.complete()`.
+- (P03) A fonte do `flutter test` é mais larga que a do aparelho: texto que cabe numa linha no celular pode quebrar no teste. Meça com pouco texto.
 - (R01) A tela de licenças no `flutter test` e no flutter-tester só tem o que o app registra; a lista dos pacotes só existe no APK (o cenário do emulador confere).
 
 ## Build, SDK e Actions

@@ -4,7 +4,7 @@
 //     --target=integration_test/cenarios_test.dart
 // Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
-// neste arquivo, com o nome da captura começando pelo número seguinte (25-…).
+// neste arquivo, com o nome da captura começando pelo número seguinte (29-…).
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -467,6 +467,90 @@ void main() {
     expect(fichas(tester), ['1. Nf3', 'Nf6', '2. Ng1']);
   });
 
+  // P03: comentário por lance.
+  testWidgets('25-comentario-janela, 26-comentario-no-estudo e '
+      '27-comentario-no-menu', (tester) async {
+    final app = await abrirApp(tester);
+    final id = await criarComArvore(
+      app,
+      'Italiana',
+      'Giuoco Piano com c3 e d3',
+      CorDoRepertorio.brancas,
+      italiana,
+    );
+    final c3 = await idDoLance(app, id, 'c3');
+    await app.arvores.gravarComentario(c3, 'Prepara d4; se Nf6, jogar d3');
+    await esperar(tester, chave('cartao-$id'));
+    await tester.tap(chave('cartao-$id'));
+    await esperar(tester, chave('estudo-fim'));
+    await tester.tap(chave('estudo-fim'));
+    await esperar(tester, chave('ficha-8'));
+    await tester.tap(chave('ficha-5'));
+    await esperarTexto(tester, 'estudo-nome-2', 'Giuoco Piano');
+    expect(textoDe(tester, 'comentario-$c3'), 'Prepara d4; se Nf6, jogar d3');
+    expect(chave('comentario'), findsNothing);
+
+    await tester.tap(chave('comentar'));
+    await esperar(tester, find.text('Comentário de 3… Bc5'));
+    const texto = 'Bispo mira f7. Resposta mais comum das pretas.';
+    await tester.enterText(chave('campo-comentario'), texto);
+    await capturar(tester, '25-comentario-janela');
+
+    await tester.tap(chave('salvar-comentario'));
+    await esperar(tester, chave('comentario'));
+    expect(textoDe(tester, 'comentario'), texto);
+    expect(chave('comentar'), findsNothing);
+    expect(chave('campo-comentario'), findsNothing);
+    await capturar(tester, '26-comentario-no-estudo');
+
+    await tester.tap(chave('estudo-menu'));
+    await tester.pumpAndSettle();
+    expect(textoDe(tester, 'estudo-comentar'), 'Editar comentário de 3… Bc5');
+    await capturar(tester, '27-comentario-no-menu');
+  });
+
+  testWidgets('28-comentario-comprido-escuro', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final app = await abrirApp(tester);
+    final id = await criarComArvore(
+      app,
+      'Caro-Kann',
+      descricaoDaCaro,
+      CorDoRepertorio.pretas,
+      caroKann,
+    );
+    // Nc3 aparece 2 vezes na árvore: este é o de 3. Nc3.
+    final nc3 = await idDoFimDaLinha(app, id, 'e4 c6 d4 d5 Nc3');
+    const texto =
+        'Defende e4 e desenvolve o cavalo; as pretas quase sempre trocam '
+        'em e4.\n'
+        'Contra 3… g6, seguir com Nf3 e h3, sem pressa.\n'
+        'Se 3… Nf6, avançar e5 e depois f4.';
+    await app.arvores.gravarComentario(nc3, texto);
+    await esperar(tester, chave('cartao-$id'));
+    await tester.tap(chave('cartao-$id'));
+    await esperar(tester, chave('estudo-fim'));
+    await tester.tap(chave('estudo-fim'));
+    await esperar(tester, chave('ficha-9'));
+    await tester.tap(chave('ficha-4'));
+    await esperar(tester, chave('outro-caminho'));
+    await esperarTexto(tester, 'estudo-nome-1', 'B15 Caro-Kann Defense');
+    expect(textoDe(tester, 'comentario'), texto);
+    // Na ordem do mockup: fichas, quadro, "↔" e lances guardados.
+    final topos = [
+      for (final alvo in [
+        chave('ficha-4'),
+        chave('comentario'),
+        chave('outro-caminho'),
+        find.text('LANCES GUARDADOS'),
+      ])
+        tester.getTopLeft(alvo).dy,
+    ];
+    expect(topos, [...topos]..sort());
+    await capturar(tester, '28-comentario-comprido-escuro');
+  });
+
   testWidgets('22-diagnostico-sem-erros', (tester) async {
     // CT-033: aberto pelo item de Configurações.
     await abrirApp(tester);
@@ -482,7 +566,7 @@ void main() {
       ),
     );
     expect(find.text('Nenhum erro registrado'), findsNWidgets(4));
-    expect(find.text('Versão 2'), findsOneWidget);
+    expect(find.text('Versão 3'), findsOneWidget);
     await capturar(tester, '22-diagnostico-sem-erros');
   });
 
@@ -527,9 +611,10 @@ void main() {
 
   testWidgets('24-banco-mais-novo', (tester) async {
     // CT-037: um banco num arquivo só deste cenário (nunca o do aparelho),
-    // com user_version 3, aberto pelo driftDatabase com o isolate, como no
-    // app. Mostra "Atualize o iCheckmate", sem "Criar", e o arquivo não muda.
+    // com a versão do app mais 1, aberto pelo driftDatabase com o isolate,
+    // como no app. Mostra "Atualize o iCheckmate", sem "Criar", e o arquivo não muda.
     const nome = 'cenario-banco-mais-novo';
+    const versaoMaior = BancoDoApp.versaoDoEsquema + 1;
     final pasta = await getApplicationDocumentsDirectory();
     final arquivo = io.File('${pasta.path}/$nome.sqlite');
     // Registrado antes do abrirApp: roda depois de o banco fechar.
@@ -541,7 +626,7 @@ void main() {
         .criar(nome: 'Siciliana', descricao: '', cor: CorDoRepertorio.pretas);
     await preparo.close();
     sqlite3.open(arquivo.path)
-      ..execute('PRAGMA user_version = 3')
+      ..execute('PRAGMA user_version = $versaoMaior')
       ..close();
 
     final registro = RegistroDeErros.emMemoria();
@@ -564,7 +649,10 @@ void main() {
     }
     final db = sqlite3.open(arquivo.path);
     try {
-      expect(db.select('PRAGMA user_version').single.values.single, 3);
+      expect(
+        db.select('PRAGMA user_version').single.values.single,
+        versaoMaior,
+      );
       expect(db.select('SELECT nome FROM repertorios'), hasLength(1));
     } finally {
       db.close();
@@ -573,9 +661,11 @@ void main() {
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a
-    // linha 1.e4 e5 da árvore, fecha, abre de novo e lê igual (CT-013). O
+    // linha 1.e4 e5 da árvore, com um comentário em 1… e5 (CT-044), fecha,
+    // abre de novo e lê igual (CT-013). O
     // arquivo está onde a cópia antes de migrar o procura (CT-014). No fim,
     // apaga o repertório, e a árvore sai junto pela cascata.
+    const comentario = 'Simétrica: 2. Nf3\nou 2. f4 🔥';
     final nome = 'banco_real_abre ${DateTime.now().millisecondsSinceEpoch}';
     final primeiro = abrirBancoDoAparelho();
     final int id;
@@ -591,6 +681,7 @@ void main() {
         'e7e5',
       );
       expect(e5.tipo, TipoDeJogada.novo);
+      await arvores.gravarComentario(e5.lanceId!, comentario);
     } finally {
       await primeiro.close();
     }
@@ -610,6 +701,7 @@ void main() {
           .first;
       expect(arvore.raiz!.chave, chaveInicial);
       expect(arvore.lances.map((l) => l.san), ['e4', 'e5']);
+      expect(arvore.lances.map((l) => l.comentario), [null, comentario]);
       expect(arvore.totalDePosicoes, 2);
     } finally {
       await (segundo.delete(

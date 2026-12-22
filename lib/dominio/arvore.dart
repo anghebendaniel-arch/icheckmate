@@ -39,6 +39,7 @@ class LanceDaArvore {
     required this.uci,
     required this.san,
     required this.ordem,
+    this.comentario,
   });
 
   final int id;
@@ -47,6 +48,9 @@ class LanceDaArvore {
   final String uci;
   final String san;
   final int ordem;
+
+  /// O comentário do lance (P03); nulo = sem comentário.
+  final String? comentario;
 
   @override
   String toString() => 'LanceDaArvore($id, $san)';
