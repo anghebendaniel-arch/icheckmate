@@ -141,6 +141,10 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - ◀ e ⏮ voltam na linha sem apagá-la; ▶ e ⏭ avançam de novo; tocar numa ficha vai para aquela posição. Botão sem efeito fica apagado (A03).
 - Jogar a partir de uma posição do meio: se o lance é o mesmo que já vem depois na linha, só avança; se é outro, a linha passa a ser a nova a partir dali e o resto da antiga some, sem aviso. ⏮ e um lance novo começam outra linha (A03).
 - ⇅ põe as pretas embaixo; tocar de novo volta. Trocar de aba e voltar mantém a linha, a posição mostrada e o lado do tabuleiro (A03).
+- "Colar", à direita do título, abre a janela "Colar FEN ou PGN", com o texto da área de transferência já no campo (só é lida nesse toque). "Abrir" troca a linha sem perguntar; nada é gravado (P05).
+- FEN: abre a posição, com o lado que joga embaixo e sem fichas; só as peças bastam (brancas a jogar, sem roque). PGN: abre no fim da linha principal do 1º jogo, sem mudar o lado; as variantes e os outros jogos ficam de fora, com aviso, mesmo com erro neles. PGN só com cabeçalho FEN vale como um FEN (P05).
+- Numa linha colada, ⏮ volta à posição de partida e as fichas seguem o número do lance dela ("12… Bg7", "13. Nf3"). Sem nome na base até a posição mostrada (ou com a base carregando), o nome é "Posição colada" (P05).
+- Texto que não serve (lance ilegal, FEN impossível, outra variante do xadrez, Chess960 incluído, ou mais de 20.000 caracteres): a janela fica aberta, com o texto e a mensagem (P05).
 - O tabuleiro aceita lances legais dos dois lados, tocando a peça e a casa ou arrastando; promoção com a peça que a pessoa escolher (TEC-02).
 - A cada lance ou navegação, o nome mostra "<ECO> <nome>" (em 2 linhas) da última posição, até a mostrada, da linha que está na base do Lichess (busca pela posição, então vale por transposição); se a linha sair da base, continua o último nome achado; antes do 1º nome, "Posição inicial" (TEC-02).
 - Enquanto a base carrega, o texto fica "Posição inicial" e o tabuleiro já aceita lances; ao terminar, o nome é calculado para a linha já jogada (TEC-02).

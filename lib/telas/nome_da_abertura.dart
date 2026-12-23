@@ -7,17 +7,20 @@ import '../l10n/app_localizations.dart';
 /// O nome da abertura em 2 linhas (A01), num bloco de 50 dp que não muda de
 /// altura: 1ª linha "`<ECO> <abertura>`" (ECO num selo), 2ª a ramificação.
 /// [posicaoInicial]: "Posição inicial" na 1ª linha (na inicial ou enquanto a
-/// base carrega). Sem [abertura]: as 2 linhas vazias. Nome comprido diminui
+/// base carrega). Sem [abertura]: "Posição colada", com [posicaoColada]
+/// (Tabuleiro livre, P05), ou as 2 linhas vazias. Nome comprido diminui
 /// até caber. O A03 reusa no Tabuleiro livre.
 class NomeDaAbertura extends StatelessWidget {
   const NomeDaAbertura({
     super.key,
     required this.abertura,
     required this.posicaoInicial,
+    this.posicaoColada = false,
   });
 
   final Abertura? abertura;
   final bool posicaoInicial;
+  final bool posicaoColada;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +36,9 @@ class NomeDaAbertura extends StatelessWidget {
     if (posicaoInicial) {
       primeira = Text(textos.posicaoInicial, style: principal);
     } else if (a == null) {
-      primeira = const SizedBox.shrink();
+      primeira = posicaoColada
+          ? Text(textos.posicaoColada, style: principal)
+          : const SizedBox.shrink();
     } else {
       primeira = Row(
         mainAxisSize: MainAxisSize.min,

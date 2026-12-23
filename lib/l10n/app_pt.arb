@@ -742,5 +742,62 @@
   "acaoExportarPgn": "Exportar PGN",
   "@acaoExportarPgn": {
     "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "colar": "Colar",
+  "@colar": {
+    "description": "Botão do Tabuleiro livre que abre a janela de colar um FEN ou um PGN."
+  },
+  "colarFenOuPgn": "Colar FEN ou PGN",
+  "@colarFenOuPgn": {
+    "description": "Título da janela do botão Colar."
+  },
+  "colarExplicacao": "Abre a posição ou a linha no Tabuleiro livre. Nada é gravado.",
+  "@colarExplicacao": {
+    "description": "Janela \"Colar FEN ou PGN\" do Tabuleiro livre."
+  },
+  "veioDaAreaDeTransferencia": "Veio da área de transferência",
+  "@veioDaAreaDeTransferencia": {
+    "description": "Ajuda do campo que já vem preenchido."
+  },
+  "textoCopiadoGrandeDemais": "O texto copiado é grande demais. Use “Importar arquivo PGN” em Meus treinos.",
+  "@textoCopiadoGrandeDemais": {
+    "description": "Ajuda ou erro do campo: mais de 20.000 caracteres."
+  },
+  "abrir": "Abrir",
+  "@abrir": {
+    "description": "Botão da janela de colar."
+  },
+  "colarLanceIlegal": "Lance {lance}: lance ilegal ou que não se entende.",
+  "@colarLanceIlegal": {
+    "description": "Erro da janela \"Colar FEN ou PGN\".",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "colarFenInvalido": "FEN inválido: confira as peças e quem joga.",
+  "@colarFenInvalido": {
+    "description": "Erro da janela \"Colar FEN ou PGN\"."
+  },
+  "colarNaoEntendido": "Não deu para ler. Cole um FEN ou um PGN.",
+  "@colarNaoEntendido": {
+    "description": "Erro da janela \"Colar FEN ou PGN\"."
+  },
+  "linhaSemVariantes": "Linha aberta. As variantes ficaram de fora.",
+  "@linhaSemVariantes": {
+    "description": "Aviso depois de abrir um PGN com variantes."
+  },
+  "linhaSoOPrimeiroJogo": "Linha aberta. Só o 1º jogo entrou.",
+  "@linhaSoOPrimeiroJogo": {
+    "description": "Aviso depois de abrir um PGN com mais de um jogo."
+  },
+  "posicaoColada": "Posição colada",
+  "@posicaoColada": {
+    "description": "No lugar do nome da abertura, numa linha que começa fora da posição inicial e sem nome na base."
+  },
+  "acaoLerAreaDeTransferencia": "Ao ler a área de transferência",
+  "@acaoLerAreaDeTransferencia": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
   }
 }

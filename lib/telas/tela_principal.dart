@@ -53,6 +53,9 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
         if (!didPop) setState(() => _aba = 0);
       },
       child: Scaffold(
+        // No Tabuleiro livre só a janela de colar abre o teclado: o tabuleiro
+        // atrás dela não encolhe (P05). O Scaffold dele também desliga.
+        resizeToAvoidBottomInset: _aba != 1,
         body: IndexedStack(
           index: _aba,
           children: [

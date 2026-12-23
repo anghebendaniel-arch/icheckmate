@@ -1,10 +1,14 @@
-/// A linha jogada no Tabuleiro livre (TEC-02, A03).
+/// A linha jogada no Tabuleiro livre (TEC-02, A03) ou colada nele (P05).
 library;
 
 import 'package:dartchess/dartchess.dart';
 
-/// A linha jogada, da posição inicial ao último lance, e a posição mostrada
-/// ([indice]). Imutável: cada lance ou navegação devolve uma linha nova.
+import 'aberturas.dart';
+import 'arvore.dart';
+import 'linha_do_estudo.dart';
+
+/// A linha jogada, da posição de partida (a inicial, salvo num texto colado)
+/// ao último lance, e a posição mostrada ([indice]). Imutável: cada lance ou navegação devolve uma linha nova.
 class LinhaJogada {
   LinhaJogada._(this.posicoes, this.lances, this.sans, this.indice);
 
@@ -12,7 +16,19 @@ class LinhaJogada {
   factory LinhaJogada.inicial() =>
       LinhaJogada._(const [Chess.initial], const [], const [], 0);
 
-  /// Todas as posições da linha, da inicial à do último lance.
+  /// A linha que sai de [partida] com os [lances] já jogados, um depois do
+  /// outro; mostra a última posição.
+  factory LinhaJogada.de(
+    Position partida, [
+    List<LanceNormalizado> lances = const [],
+  ]) => LinhaJogada._(
+    List.unmodifiable([partida, for (final l in lances) l.destino]),
+    List.unmodifiable([for (final l in lances) NormalMove.fromUci(l.uci)]),
+    List.unmodifiable([for (final l in lances) l.san]),
+    lances.length,
+  );
+
+  /// Todas as posições da linha, da de partida à do último lance.
   final List<Position> posicoes;
 
   /// Os lances, como o tabuleiro mandou (lances[i] leva a posicoes[i + 1]).
@@ -21,17 +37,33 @@ class LinhaJogada {
   /// Os lances em SAN ("e4", "Nf3"), para as fichas.
   final List<String> sans;
 
-  /// O índice da posição mostrada em [posicoes] (0 = inicial).
+  /// O índice da posição mostrada em [posicoes] (0 = a de partida).
   final int indice;
 
   /// A posição mostrada.
   Position get atual => posicoes[indice];
 
-  /// As posições da inicial à mostrada, para o nome da abertura.
+  /// As posições da de partida à mostrada, para o nome da abertura.
   List<Position> get ateAMostrada => posicoes.sublist(0, indice + 1);
 
-  /// O lance que levou à posição mostrada; nulo na inicial.
+  /// O lance que levou à posição mostrada; nulo na de partida.
   Move? get ultimoLance => indice == 0 ? null : lances[indice - 1];
+
+  /// A linha começa na posição inicial do xadrez.
+  bool get saiDaInicial => chaveDaPosicao(posicoes.first) == chaveInicial;
+
+  /// Os textos das fichas, numerados pela posição de partida: "1. e4", "e5";
+  /// saindo de uma posição com as pretas a jogar, "12… Bg7", "13. Nf3".
+  List<String> get fichas {
+    // Os lances dos dois lados antes da partida, pelo número do lance e a vez.
+    final antes = posicoes.first.ply;
+    return [
+      for (var i = 0; i < sans.length; i++)
+        i == 0
+            ? lanceNumerado(antes, sans[0])
+            : textoDaFicha(antes + i, sans[i]),
+    ];
+  }
 
   bool get noInicio => indice == 0;
   bool get noFim => indice == posicoes.length - 1;
@@ -57,7 +89,7 @@ class LinhaJogada {
 
   LinhaJogada irAoFim() => _em(posicoes.length - 1);
 
-  /// A posição de índice [i] (0 = inicial; a ficha j é a posição j + 1).
+  /// A posição de índice [i] (0 = a de partida; a ficha j é a posição j + 1).
   LinhaJogada irPara(int i) => _em(i);
 
   /// A linha com [lance] jogado a partir da posição mostrada, ou `null` se o

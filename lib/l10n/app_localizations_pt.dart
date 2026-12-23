@@ -562,4 +562,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get acaoExportarPgn => 'Exportar PGN';
+
+  @override
+  String get colar => 'Colar';
+
+  @override
+  String get colarFenOuPgn => 'Colar FEN ou PGN';
+
+  @override
+  String get colarExplicacao =>
+      'Abre a posição ou a linha no Tabuleiro livre. Nada é gravado.';
+
+  @override
+  String get veioDaAreaDeTransferencia => 'Veio da área de transferência';
+
+  @override
+  String get textoCopiadoGrandeDemais =>
+      'O texto copiado é grande demais. Use “Importar arquivo PGN” em Meus treinos.';
+
+  @override
+  String get abrir => 'Abrir';
+
+  @override
+  String colarLanceIlegal(String lance) {
+    return 'Lance $lance: lance ilegal ou que não se entende.';
+  }
+
+  @override
+  String get colarFenInvalido => 'FEN inválido: confira as peças e quem joga.';
+
+  @override
+  String get colarNaoEntendido => 'Não deu para ler. Cole um FEN ou um PGN.';
+
+  @override
+  String get linhaSemVariantes => 'Linha aberta. As variantes ficaram de fora.';
+
+  @override
+  String get linhaSoOPrimeiroJogo => 'Linha aberta. Só o 1º jogo entrou.';
+
+  @override
+  String get posicaoColada => 'Posição colada';
+
+  @override
+  String get acaoLerAreaDeTransferencia => 'Ao ler a área de transferência';
 }

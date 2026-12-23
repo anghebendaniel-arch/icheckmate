@@ -28,6 +28,7 @@ String nomeDaAcao(AppLocalizations textos, AcaoDoApp acao) => switch (acao) {
   AcaoDoApp.carregarAberturas => textos.acaoCarregarAberturas,
   AcaoDoApp.abrirArquivo => textos.acaoAbrirArquivo,
   AcaoDoApp.exportarPgn => textos.acaoExportarPgn,
+  AcaoDoApp.lerAreaDeTransferencia => textos.acaoLerAreaDeTransferencia,
   AcaoDoApp.lerVersao => textos.acaoLerVersao,
   AcaoDoApp.usoDoApp => textos.acaoUsoDoApp,
 };

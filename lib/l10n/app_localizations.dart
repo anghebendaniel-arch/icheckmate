@@ -930,6 +930,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Exportar PGN'**
   String get acaoExportarPgn;
+
+  /// Botão do Tabuleiro livre que abre a janela de colar um FEN ou um PGN.
+  ///
+  /// In pt, this message translates to:
+  /// **'Colar'**
+  String get colar;
+
+  /// Título da janela do botão Colar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Colar FEN ou PGN'**
+  String get colarFenOuPgn;
+
+  /// Janela "Colar FEN ou PGN" do Tabuleiro livre.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abre a posição ou a linha no Tabuleiro livre. Nada é gravado.'**
+  String get colarExplicacao;
+
+  /// Ajuda do campo que já vem preenchido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veio da área de transferência'**
+  String get veioDaAreaDeTransferencia;
+
+  /// Ajuda ou erro do campo: mais de 20.000 caracteres.
+  ///
+  /// In pt, this message translates to:
+  /// **'O texto copiado é grande demais. Use “Importar arquivo PGN” em Meus treinos.'**
+  String get textoCopiadoGrandeDemais;
+
+  /// Botão da janela de colar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir'**
+  String get abrir;
+
+  /// Erro da janela "Colar FEN ou PGN".
+  ///
+  /// In pt, this message translates to:
+  /// **'Lance {lance}: lance ilegal ou que não se entende.'**
+  String colarLanceIlegal(String lance);
+
+  /// Erro da janela "Colar FEN ou PGN".
+  ///
+  /// In pt, this message translates to:
+  /// **'FEN inválido: confira as peças e quem joga.'**
+  String get colarFenInvalido;
+
+  /// Erro da janela "Colar FEN ou PGN".
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para ler. Cole um FEN ou um PGN.'**
+  String get colarNaoEntendido;
+
+  /// Aviso depois de abrir um PGN com variantes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha aberta. As variantes ficaram de fora.'**
+  String get linhaSemVariantes;
+
+  /// Aviso depois de abrir um PGN com mais de um jogo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha aberta. Só o 1º jogo entrou.'**
+  String get linhaSoOPrimeiroJogo;
+
+  /// No lugar do nome da abertura, numa linha que começa fora da posição inicial e sem nome na base.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posição colada'**
+  String get posicaoColada;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao ler a área de transferência'**
+  String get acaoLerAreaDeTransferencia;
 }
 
 class _AppLocalizationsDelegate

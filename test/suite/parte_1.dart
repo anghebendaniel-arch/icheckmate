@@ -26,11 +26,13 @@ import '../dominio/linha_do_estudo_test.dart' as dominio_linha_do_estudo;
 import '../dominio/linha_jogada_test.dart' as dominio_linha_jogada;
 import '../dominio/nome_da_importacao_test.dart' as dominio_nome_da_importacao;
 import '../dominio/repertorio_test.dart' as dominio_repertorio;
+import '../dominio/texto_colado_test.dart' as dominio_texto_colado;
 import '../drift/banco/esquema_test.dart' as drift_banco_esquema;
 import '../guarda_de_dependencias_test.dart' as guarda_de_dependencias;
 import '../guarda_de_erros_test.dart' as guarda_de_erros;
 import '../guarda_dos_cenarios_test.dart' as guarda_dos_cenarios;
 import '../suite/entradas_test.dart' as suite_entradas;
+import '../telas/colar_test.dart' as telas_colar;
 import '../telas/diagnostico_test.dart' as telas_diagnostico;
 import '../telas/exportar_pgn_test.dart' as telas_exportar_pgn;
 import '../telas/importar_repertorio_test.dart' as telas_importar_repertorio;
@@ -71,11 +73,13 @@ void main() {
     dominio_nome_da_importacao.main,
   );
   group('dominio/repertorio_test.dart', dominio_repertorio.main);
+  group('dominio/texto_colado_test.dart', dominio_texto_colado.main);
   group('drift/banco/esquema_test.dart', drift_banco_esquema.main);
   group('guarda_de_dependencias_test.dart', guarda_de_dependencias.main);
   group('guarda_de_erros_test.dart', guarda_de_erros.main);
   group('guarda_dos_cenarios_test.dart', guarda_dos_cenarios.main);
   group('suite/entradas_test.dart', suite_entradas.main);
+  group('telas/colar_test.dart', telas_colar.main);
   group('telas/diagnostico_test.dart', telas_diagnostico.main);
   group('telas/exportar_pgn_test.dart', telas_exportar_pgn.main);
   group('telas/importar_repertorio_test.dart', telas_importar_repertorio.main);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:chessground/chessground.dart';
@@ -7,16 +8,18 @@ import 'package:material_ui/material_ui.dart';
 import '../app/relatar_erro.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/diagnostico.dart';
-import '../dominio/linha_do_estudo.dart';
 import '../dominio/linha_jogada.dart';
+import '../dominio/texto_colado.dart';
 import '../l10n/app_localizations.dart';
 import 'estudo_navegacao.dart';
 import 'fichas_da_linha.dart';
+import 'janela_de_colar.dart';
 import 'nome_da_abertura.dart';
 
 /// Tabuleiro livre (TEC-02, A03; na barra de baixo desde a R01): os dois
 /// lados jogam sem gravar. De cima para baixo: nome da abertura em 2 linhas,
 /// tabuleiro, os 5 botões do estudo e o painel com as fichas da linha.
+/// "Colar" troca a linha por um FEN ou um PGN (P05).
 class TelaTabuleiroLivre extends StatefulWidget {
   const TelaTabuleiroLivre({super.key, required this.carregarAberturas});
 
@@ -29,9 +32,10 @@ class TelaTabuleiroLivre extends StatefulWidget {
 class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
   LinhaJogada _linha = LinhaJogada.inicial();
   bool _pretasEmbaixo = false;
+  bool _colando = false;
 
-  /// `null` enquanto a base carrega: o texto fica "Posição inicial" e o
-  /// tabuleiro já aceita lances.
+  /// `null` enquanto a base carrega: o texto fica "Posição inicial" (ou
+  /// "Posição colada") e o tabuleiro já aceita lances.
   BaseDeAberturas? _base;
 
   late final ChessboardController _tabuleiro = ChessboardController(
@@ -84,6 +88,34 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
     _tabuleiro.updatePosition(_dadosDoTabuleiro(), resetPremove: true);
   }
 
+  Future<void> _colar() async {
+    // Dois toques: ler a área de transferência demora um pouco.
+    if (_colando) return;
+    _colando = true;
+    try {
+      final copiado = await lerAreaDeTransferencia();
+      // A pessoa pode ter trocado de aba enquanto lia.
+      if (!mounted || !Visibility.of(context)) return;
+      final lido = await mostrarJanelaDeColar(context, copiado: copiado);
+      if (lido != null && mounted) _abrir(lido);
+    } finally {
+      _colando = false;
+    }
+  }
+
+  void _abrir(TextoColado lido) {
+    if (lido.ladoEmbaixo case final lado?) _pretasEmbaixo = lado == Side.black;
+    _irPara(lido.linha);
+    final textos = AppLocalizations.of(context);
+    final aviso = switch (lido.aviso) {
+      AvisoDoTextoColado.semVariantes => textos.linhaSemVariantes,
+      AvisoDoTextoColado.soOPrimeiroJogo => textos.linhaSoOPrimeiroJogo,
+      null => null,
+    };
+    final avisos = ScaffoldMessenger.of(context)..removeCurrentSnackBar();
+    if (aviso != null) avisos.showSnackBar(SnackBar(content: Text(aviso)));
+  }
+
   /// Ir para [destino]; se não muda nada, botão apagado.
   VoidCallback? _ir(LinhaJogada destino) =>
       identical(destino, _linha) ? null : () => _irPara(destino);
@@ -93,9 +125,23 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
     final textos = AppLocalizations.of(context);
     final cores = Theme.of(context).colorScheme;
     final abertura = _base?.daLinha(_linha.ateAMostrada);
-    final sans = _linha.sans;
+    final saiDaInicial = _linha.saiDaInicial;
     return Scaffold(
-      appBar: AppBar(title: Text(textos.tabuleiroLivre)),
+      resizeToAvoidBottomInset: false, // ver tela_principal.dart
+      appBar: AppBar(
+        title: Text(textos.tabuleiroLivre),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton.tonalIcon(
+              key: const Key('colar'),
+              onPressed: () => unawaited(_colar()),
+              icon: const Icon(Icons.content_paste),
+              label: Text(textos.colar),
+            ),
+          ),
+        ],
+      ),
       body: LayoutBuilder(
         builder: (context, limites) {
           // Quadrado na largura da tela; deitado, cabe na altura.
@@ -104,7 +150,9 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
             children: [
               NomeDaAbertura(
                 abertura: abertura,
-                posicaoInicial: _linha.noInicio || _base == null,
+                posicaoInicial:
+                    saiDaInicial && (_linha.noInicio || _base == null),
+                posicaoColada: !saiDaInicial,
               ),
               Chessboard(
                 key: const Key('tabuleiro'),
@@ -133,10 +181,7 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
                     child: SizedBox(
                       width: double.infinity,
                       child: FichasDaLinha(
-                        fichas: [
-                          for (var i = 0; i < sans.length; i++)
-                            textoDaFicha(i, sans[i]),
-                        ],
+                        fichas: _linha.fichas,
                         atual: _linha.indice - 1,
                         aoTocar: (i) => _irPara(_linha.irPara(i + 1)),
                       ),

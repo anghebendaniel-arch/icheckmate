@@ -4,9 +4,9 @@
 //     --target=integration_test/cenarios_test.dart
 // Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
-// neste arquivo (ou em cenarios_de_importar.dart e cenarios_de_exportar.dart,
-// chamados pelo main() daqui), com o nome da captura começando pelo número
-// seguinte (40-…). Texto só pela função digitar.
+// neste arquivo (ou em cenarios_de_importar.dart, cenarios_de_exportar.dart
+// e cenarios_de_colar.dart, chamados pelo main() daqui), com o nome da captura começando pelo número
+// seguinte (45-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -34,6 +34,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'apoio_dos_cenarios.dart';
+import 'cenarios_de_colar.dart';
 import 'cenarios_de_exportar.dart';
 import 'cenarios_de_importar.dart';
 
@@ -672,6 +673,9 @@ void main() {
 
   // P04 e P01c: capturas 36 a 39 e arquivos_reais.
   cenariosDeExportar();
+
+  // P05: capturas 40 a 44.
+  cenariosDeColar();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a
