@@ -3,7 +3,6 @@
 // de borda, cada um com um PGN curto.
 import 'dart:convert';
 import 'dart:io' as io;
-import 'dart:math';
 
 import 'package:dartchess/dartchess.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +10,8 @@ import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/leitor_de_pgn.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+
+import '../apoio/arvore_do_pgn.dart';
 
 PgnLido amostra(String nome) =>
     lerPgnDosBytes(io.File('test/amostras/chess_prep/$nome').readAsBytesSync());
@@ -529,49 +530,10 @@ void main() {
   });
 
   test('custo: 3.000 lances, variantes em 250 níveis, em menos de 5 s', () {
-    // Cada nível: um lance e, entre parênteses, a alternativa, que segue a
-    // linha; posições sempre novas, para todo lance entrar na árvore. Jogos
-    // de até 250 níveis, até somar 1.500 níveis (3.000 lances).
-    final sorteio = Random(7);
-    final texto = StringBuffer();
-    final vistas = <String>{chaveInicial};
-    List<LanceNormalizado> novos(Position p) => {
-      for (final MapEntry(:key, :value) in p.legalMoves.entries)
-        for (final destino in value.squares)
-          for (final peca in [null, Role.queen])
-            if (normalizarLance(
-                  p,
-                  NormalMove(from: key, to: destino, promotion: peca),
-                )
-                case final l? when !vistas.contains(l.chaveDeDestino))
-              l.uci: l,
-    }.values.toList()..shuffle(sorteio);
-    var niveis = 0;
-    while (niveis < 1500) {
-      Position p = Chess.initial;
-      var nivelDoJogo = 0;
-      while (nivelDoJogo < 250 && niveis < 1500) {
-        final candidatos = novos(p);
-        if (candidatos.length < 2) break;
-        // A alternativa, que segue a linha, não pode levar a um beco.
-        final alternativa = candidatos.firstWhere(
-          (l) => novos(l.destino).length >= 3,
-          orElse: () => candidatos.first,
-        );
-        final principal = candidatos.firstWhere((l) => l != alternativa);
-        final numero =
-            '${nivelDoJogo ~/ 2 + 1}${nivelDoJogo.isEven ? '.' : '...'}';
-        texto.write('$numero ${principal.san} ( $numero ${alternativa.san} ');
-        vistas.addAll([principal.chaveDeDestino, alternativa.chaveDeDestino]);
-        p = alternativa.destino;
-        nivelDoJogo++;
-        niveis++;
-      }
-      texto.write('${')' * nivelDoJogo} *\n\n[Event "?"]\n\n');
-    }
+    final (:texto, :niveis) = pgnDe3000Lances;
     expect(niveis, 1500);
     final relogio = Stopwatch()..start();
-    final lido = lerPgn(texto.toString());
+    final lido = lerPgn(texto);
     relogio.stop();
     expect(lido.lances, hasLength(3000));
     expect(lido.avisos, isEmpty);

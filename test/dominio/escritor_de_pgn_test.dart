@@ -8,30 +8,10 @@ import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/escritor_de_pgn.dart';
 import 'package:icheckmate/dominio/leitor_de_pgn.dart';
 
+import '../apoio/arvore_do_pgn.dart';
+
 String _arquivo(String nome) =>
     io.File('test/amostras/chess_prep/$nome').readAsStringSync();
-
-/// A árvore do app com o que foi lido, como a importação grava.
-ArvoreDoRepertorio _arvoreDe(PgnLido lido) {
-  final ids = <String, int>{};
-  int id(String chave) => ids.putIfAbsent(chave, () => ids.length + 1);
-  final lances = [
-    for (final (i, l) in lido.lances.indexed)
-      LanceDaArvore(
-        id: i + 1,
-        dePosicaoId: id(l.chaveDeOrigem),
-        paraPosicaoId: id(l.chaveDeDestino),
-        uci: l.uci,
-        san: l.san,
-        ordem: l.ordem,
-        comentario: l.comentario,
-      ),
-  ];
-  return ArvoreDoRepertorio([
-    for (final MapEntry(:key, :value) in ids.entries)
-      PosicaoDaArvore(id: value, chave: key),
-  ], lances);
-}
 
 /// Os lances guardados, sem depender da ordem do texto entre ramos.
 Set<String> _lances(PgnLido lido) => {
@@ -55,60 +35,20 @@ String _escrever(
 /// O texto dos lances: a linha depois da linha vazia.
 String _textoDosLances(String pgn) => pgn.split('\n\n').last.trimRight();
 
-/// 8 grupos de 2 lances de peão de cada lado, que se jogam em 4 ordens: 4
-/// caminhos por grupo, 65.536 no fim. Poucas posições, texto enorme.
-PgnLido _muitasTransposicoes() {
-  const brancas = [
-    ('a3', 'b3'), ('c3', 'd3'), ('e3', 'f3'), ('g3', 'h3'), //
-    ('a4', 'b4'), ('c4', 'd4'), ('e4', 'f4'), ('g4', 'h4'), //
-  ];
-  const pretas = [
-    ('a6', 'b6'), ('c6', 'd6'), ('e6', 'f6'), ('g6', 'h6'), //
-    ('a5', 'b5'), ('c5', 'd5'), ('e5', 'f5'), ('g5', 'h5'), //
-  ];
-  final jogos = StringBuffer();
-  final antes = <String>[];
-  for (var i = 0; i < brancas.length; i++) {
-    final (b1, b2) = brancas[i];
-    final (p1, p2) = pretas[i];
-    for (final linha in [
-      [b1, p1, b2, p2],
-      [b1, p2, b2, p1],
-      [b2, p1, b1, p2],
-      [b2, p2, b1, p1],
-    ]) {
-      jogos.writeln('[Event "x"]\n');
-      // No fim, uma continuação comum aos 65.536 caminhos.
-      final sans = [
-        ...antes,
-        ...linha,
-        if (i == brancas.length - 1) ...['Nc3', 'Nc6', 'Nf3', 'Nf6'],
-      ];
-      for (final (j, san) in sans.indexed) {
-        if (j.isEven) jogos.write('${j ~/ 2 + 1}. ');
-        jogos.write('$san ');
-      }
-      jogos.writeln('*\n');
-    }
-    antes.addAll([b1, p1, b2, p2]);
-  }
-  return lerPgn(jogos.toString());
-}
-
 void main() {
   const italiana = 'amostra-italiana-brancas.pgn';
   const comentada = 'amostra-italiana-brancas-comentarios.pgn';
 
   test('Italiana: lida e escrita de novo, o mesmo texto de lances', () {
     final original = _arquivo(italiana);
-    final escrito = _escrever(_arvoreDe(lerPgn(original)));
+    final escrito = _escrever(arvoreDoPgn(lerPgn(original)));
     expect(_textoDosLances(escrito), _textoDosLances(original));
   });
 
   test('Italiana comentada: igual, sem o espaço antes de "}"; sem '
       'comentários, igual à Italiana', () {
     final original = _arquivo(comentada);
-    final arvore = _arvoreDe(lerPgn(original));
+    final arvore = arvoreDoPgn(lerPgn(original));
     expect(
       _textoDosLances(_escrever(arvore)),
       _textoDosLances(original).replaceAll(' }', '}'),
@@ -121,7 +61,7 @@ void main() {
   test('Albin: escrita e lida de novo dá a mesma árvore, com a continuação '
       'nos dois caminhos da transposição', () {
     final lido = lerPgn(_arquivo('amostra-albin-pretas.pgn'));
-    final escrito = _escrever(_arvoreDe(lido));
+    final escrito = _escrever(arvoreDoPgn(lido));
     final relido = lerPgn(escrito);
     expect(relido.totalDePosicoes, 49);
     expect(relido.posicoesComMaisDeUmCaminho, 1);
@@ -140,7 +80,7 @@ void main() {
 
   test('cabeçalho exato, com o Event escapado e a data injetada; UTF-8 sem '
       'BOM e só LF', () {
-    final arvore = _arvoreDe(lerPgn('1. e4 *'));
+    final arvore = arvoreDoPgn(lerPgn('1. e4 *'));
     const nome = r'Índia "do" Rei \ 1';
     const esperado =
         '[Event "Índia \\"do\\" Rei \\\\ 1"]\n'
@@ -196,8 +136,8 @@ void main() {
 
   test('texto expandido acima de 2 MB: cada continuação só na 1ª vez, e o '
       'arquivo reimporta igual', () {
-    final lido = _muitasTransposicoes();
-    final arvore = _arvoreDe(lido);
+    final lido = muitasTransposicoes();
+    final arvore = arvoreDoPgn(lido);
     // Sem o corte, ele passaria mesmo de 2 MB.
     final inteiro = _escrever(arvore, limite: 1 << 40);
     expect(inteiro.length, greaterThan(limiteDeBytesDoPgn));
@@ -210,7 +150,7 @@ void main() {
 
   test('o corte conta os bytes do UTF-8 do arquivo inteiro, não os '
       'caracteres', () {
-    final arvore = _arvoreDe(
+    final arvore = arvoreDoPgn(
       lerPgn(
         '1. d4 d5 ( 1... Nf6 2. c4 {ação é útil} 2... d5 3. Nc3 ) '
         '2. c4 Nf6 3. Nc3 *',
@@ -230,7 +170,7 @@ void main() {
   test('comentário com quebra de linha sai em uma linha; o lance seguinte '
       'das pretas leva o número', () {
     final base = lerPgn('1. e4 e5 *').lances;
-    final arvore = _arvoreDe(
+    final arvore = arvoreDoPgn(
       PgnLido(
         nome: null,
         lances: [

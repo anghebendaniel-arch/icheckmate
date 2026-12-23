@@ -115,6 +115,19 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - A cada mudança na árvore (lance novo, DESFAZER, ramo apagado), a linha atual é cortada antes do 1º lance que saiu (R02b).
 - Dois avisos seguidos: o 2º troca o 1º e o DESFAZER do 1º some; sair do estudo tira o aviso (R02b).
 
+## Treino (T01a; tela na T01b)
+- O app joga o adversário e a pessoa joga os lances guardados da cor do repertório; cada um é pedido e respondido uma vez só na sessão, mesmo quando se chega a ele por dois caminhos (T01a).
+- O treino parte da posição inicial ou de outra posição da linha; os lances até o começo aparecem na linha e não são pedidos. Pode pedir só alguns lances (alvos): os outros da pessoa, no caminho, o app joga sozinho, sem contar (T01a).
+- A ordem dos lances do adversário em cada posição é sorteada uma vez, no começo; a dos lances da pessoa é a de gravação. Lance do adversário que não leva a nada que falte não é jogado (T01a).
+- A linha acaba quando não falta mais nada adiante; a próxima começa na posição mais funda dela de onde ainda falta um lance, nunca antes do começo da sessão (decisão do Daniel, 23/12). Sem nada faltando, é o fim do treino, não o da linha (T01a).
+- "Linha N de M": M conta as terminadas e as que faltam, com a atual; muda quando a pessoa escolhe, numa bifurcação dela, um lance que não é o 1º que falta (T01a).
+- Com 2 lances da pessoa faltando na mesma posição, vale qualquer um; o outro é pedido quando o treino voltar ali. Lance guardado que não falta mais (ou fora dos alvos) não é erro, não conta, e a pergunta continua (T01a).
+- Lance legal que não está guardado é erro: a linha não anda e a pergunta continua. Lance ilegal, ou promoção sem a peça, não muda nada (T01a).
+- Resultado, um por pergunta, pelo que aconteceu primeiro: certo (de primeira, sem ajuda), errado (errou antes de pedir ajuda), com dica (pediu a dica antes de errar) ou resposta (viu a resposta sem ter errado antes, com ou sem dica). Vários erros contam um; vai para o lance que a pessoa acabou jogando, com o 1º lance errado guardado (T01a).
+- A dica e a resposta são do 1º lance que falta na posição, na ordem de gravação (T01a).
+- Placar: "a rever" soma o que não é certo e já inclui a pergunta aberta com erro ou ajuda; "faltam" só diminui quando o lance é respondido. Quem para no meio não leva a pergunta aberta para as respostas (T01a).
+- Sem nenhum lance a pedir (repertório vazio, só com lances do adversário ou sem alvos), o treino nasce terminado, com tudo em 0 (T01a).
+
 ## Configurações
 - Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).
 - Seção "Sobre" com "Licenças" e "Versão" (POL-01).

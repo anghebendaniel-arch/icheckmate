@@ -1,4 +1,4 @@
-// tempo-medido: 12 s
+// tempo-medido: 22 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
@@ -27,6 +27,7 @@ import '../dominio/linha_jogada_test.dart' as dominio_linha_jogada;
 import '../dominio/nome_da_importacao_test.dart' as dominio_nome_da_importacao;
 import '../dominio/repertorio_test.dart' as dominio_repertorio;
 import '../dominio/texto_colado_test.dart' as dominio_texto_colado;
+import '../dominio/treino_test.dart' as dominio_treino;
 import '../drift/banco/esquema_test.dart' as drift_banco_esquema;
 import '../guarda_de_dependencias_test.dart' as guarda_de_dependencias;
 import '../guarda_de_erros_test.dart' as guarda_de_erros;
@@ -74,6 +75,7 @@ void main() {
   );
   group('dominio/repertorio_test.dart', dominio_repertorio.main);
   group('dominio/texto_colado_test.dart', dominio_texto_colado.main);
+  group('dominio/treino_test.dart', dominio_treino.main);
   group('drift/banco/esquema_test.dart', drift_banco_esquema.main);
   group('guarda_de_dependencias_test.dart', guarda_de_dependencias.main);
   group('guarda_de_erros_test.dart', guarda_de_erros.main);
