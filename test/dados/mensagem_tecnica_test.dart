@@ -15,6 +15,7 @@ import 'package:icheckmate/dados/mensagem_tecnica.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/arvore.dart';
+import 'package:icheckmate/dominio/erro_de_arquivo.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -36,19 +37,16 @@ SqliteException _sqliteComSegredo() {
 
 void main() {
   test('arquivo da pessoa: sem o endereço do seletor nem o caminho (P01b)', () {
+    const endereco =
+        'content://com.android.externalstorage.documents/document/'
+        'primary%3AMeu%20segredo.pgn';
     expect(
-      mensagemTecnica(
-        PlatformException(
-          code: 'Exception',
-          message:
-              'java.lang.Exception: Failed to read file: content://com.android'
-              '.externalstorage.documents/document/primary%3AMeu%20segredo.pgn',
-        ),
-      ),
-      allOf(
-        contains('Failed to read file: <endereço>'),
-        isNot(contains('segredo')),
-      ),
+      mensagemTecnica(PlatformException(code: 'x', message: endereco)),
+      'PlatformException',
+    );
+    expect(
+      mensagemTecnica(StateError('não abriu $endereco')),
+      'StateError: não abriu <endereço>',
     );
     expect(
       mensagemTecnica(
@@ -190,15 +188,30 @@ void main() {
     expect(mensagem, 'StateError: a posição <posição> não está na árvore');
   });
 
-  test('outros tipos: tipo e 1ª linha, até 300 caracteres', () {
-    expect(
-      mensagemTecnica(const FileSystemException('sem espaço')),
-      startsWith('FileSystemException: sem espaço'),
-    );
-    final longa = mensagemTecnica(Exception('x' * 500));
-    expect(longa.length, limiteDaMensagemTecnica);
-    expect(mensagemTecnica(Exception('1ª\n2ª linha')), endsWith('1ª'));
+  test(
+    'outros tipos: só o tipo, sem a mensagem; textos até 300 caracteres',
+    () {
+      final erro = PlatformException(code: 'x', message: _segredo);
+      expect('$erro', contains(_segredo));
+      expect(mensagemTecnica(erro), 'PlatformException');
+      expect(mensagemTecnica(const _ErroProprio()), '_ErroProprio');
+      final longa = mensagemTecnica(StateError('x' * 500));
+      expect(longa.length, limiteDaMensagemTecnica);
+      expect(mensagemTecnica(StateError('1ª\n2ª linha')), endsWith('1ª'));
+    },
+  );
+
+  test('ErroDeArquivo (canal de arquivos): só o código (P01c)', () {
+    expect(mensagemTecnica(const ErroDeArquivo('nao_gravou')), 'nao_gravou');
   });
+}
+
+/// Um tipo que a mensagemTecnica não conhece, com dados da pessoa no texto.
+class _ErroProprio implements Exception {
+  const _ErroProprio();
+
+  @override
+  String toString() => '_ErroProprio: $_segredo';
 }
 
 /// Um banco do drift sem tabelas, só para comandos soltos.

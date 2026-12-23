@@ -48,7 +48,10 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - Tratamento de erro vazio registra no capturador de erros; ignorar só com `// erro-ignorado: <motivo>` na linha ou na de cima, e um teste de guarda falha sem a marca.
 - (sqlite3, TEC-03) O `toString()` do SqliteException traz o comando SQL e os parâmetros (nome e descrição do repertório); o do ArgumentError.value, o valor recusado. Para o Diagnóstico, só `mensagemTecnica` (código e message). O drift embrulha o erro do isolate em DriftRemoteException, às vezes duas vezes (erro do onUpgrade): desembrulhe em laço (`erroOriginal`).
 
-- (file_selector, P01b) O erro do seletor traz `content://…` com o nome do arquivo, e o do `dart:io`, o caminho: `mensagemTecnica` tira os dois. No Android, o pacote lê o arquivo inteiro para a memória antes de responder e deixa uma cópia no cache.
+- (arquivos, P01c) O file_selector saiu: no Android ele lê o arquivo inteiro para a memória, deixa uma cópia no cache e não tem "Salvar". No canal próprio, exceção que escapa do `onMethodCall` vai ao log do Android com a mensagem (que traz o `content://…` com o nome): o CanalDeArquivos.kt pega todas e responde só um código. O erro do `dart:io` traz o caminho: `mensagemTecnica` tira.
+- (Kotlin na sessão, P01c) Sem SDK do Android, dá para conferir se o Kotlin compila com jars do Maven Central: kotlin-compiler-embeddable, org.robolectric:android-all e o flutter_embedding_debug de storage.googleapis.com/download.flutter.io, com o hash de bin/cache/engine.stamp (um arquivo por vez: em paralelo, erro 429).
+- (testes, P04) Dois `flutter test` ao mesmo tempo na mesma pasta podem corromper `build/test_cache`: o compilador consome toda a memória e o comando trava. Rode um por vez (vários arquivos no mesmo comando); se acontecer, apague essa pasta.
+- (cenários, P04) O teclado do emulador, ao abrir, pode apagar o texto que o `enterText` pôs antes dele: use `digitar`.
 
 ## Rede e serviços externos
 - A sessão do Code não alcança sites externos: guarde respostas reais de amostra em `test/` e rode o teste de contrato agendado no Actions.

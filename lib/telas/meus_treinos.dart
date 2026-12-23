@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../app/escolher_arquivo.dart';
+import '../app/arquivos_do_aparelho.dart';
 import '../app/relatar_erro.dart';
 import '../dados/erros_do_banco.dart';
 import '../dados/importacao_de_repertorio.dart';
@@ -15,13 +15,14 @@ import '../l10n/app_localizations.dart';
 import 'cartao_de_repertorio.dart';
 import 'dialogo_de_repertorio.dart';
 import 'estudo.dart';
+import 'exportar_fluxo.dart';
 import 'importar_fluxo.dart';
 import 'menu_de_criar.dart';
 import 'meus_treinos_estados.dart';
 
 /// Meus treinos (R01): repertórios em cartões (capa e contagem desde a
-/// R02b), pesquisa, filtro por cor, criar, importar (P01b), editar e mover
-/// para a lixeira com DESFAZER. Tocar no cartão, criar ou importar abre o
+/// R02b), pesquisa, filtro por cor, criar, importar (P01b), editar, exportar
+/// (P04) e mover para a lixeira com DESFAZER. Tocar no cartão, criar ou importar abre o
 /// estudo. Pesquisa e filtro não são guardados.
 class TelaMeusTreinos extends StatefulWidget {
   const TelaMeusTreinos({
@@ -30,6 +31,7 @@ class TelaMeusTreinos extends StatefulWidget {
     required this.arvores,
     required this.importacao,
     required this.escolherArquivo,
+    required this.salvarArquivo,
     required this.carregarAberturas,
   });
 
@@ -37,6 +39,7 @@ class TelaMeusTreinos extends StatefulWidget {
   final RepositorioDaArvore arvores;
   final ImportacaoDeRepertorio importacao;
   final EscolherArquivo escolherArquivo;
+  final SalvarArquivo salvarArquivo;
   final Future<BaseDeAberturas> Function() carregarAberturas;
 
   @override
@@ -106,22 +109,12 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
     }
   }
 
-  /// Uma importação por vez: o seletor demora a cobrir a tela.
-  bool _importando = false;
-
   Future<void> _importar() async {
-    if (_importando) return;
-    _importando = true;
-    final int? id;
-    try {
-      id = await importarArquivoPgn(
-        context,
-        escolher: widget.escolherArquivo,
-        importacao: widget.importacao,
-      );
-    } finally {
-      _importando = false;
-    }
+    final id = await importarArquivoPgn(
+      context,
+      escolher: widget.escolherArquivo,
+      importacao: widget.importacao,
+    );
     if (id != null && mounted) await _abrirEstudo(id);
   }
 
@@ -156,6 +149,7 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
             repertorioId: id,
             repertorios: widget.repertorios,
             arvores: widget.arvores,
+            salvarArquivo: widget.salvarArquivo,
             carregarAberturas: widget.carregarAberturas,
           ),
         ),
@@ -170,6 +164,15 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
     editando: r,
     gravar: (nome, descricao, _) =>
         widget.repertorios.editar(r.id, nome: nome, descricao: descricao),
+  );
+
+  /// O cartão não tem a árvore: ela é lida uma vez.
+  Future<void> _exportar(Repertorio r) => exportarPgn(
+    context,
+    nome: r.nome,
+    lerArvore: () => widget.arvores.observarArvore(r.id).first,
+    salvar: widget.salvarArquivo,
+    avisar: (texto) => _avisar(SnackBar(content: Text(texto))),
   );
 
   Future<void> _moverParaALixeira(Repertorio r) async {
@@ -301,6 +304,7 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
                       resumo: resumos[r.id],
                       aoTocar: () => unawaited(_abrirEstudo(r.id)),
                       aoEditar: () => unawaited(_editar(r)),
+                      aoExportar: () => unawaited(_exportar(r)),
                       aoMoverParaALixeira: () =>
                           unawaited(_moverParaALixeira(r)),
                     );

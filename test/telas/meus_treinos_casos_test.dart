@@ -58,6 +58,7 @@ Widget _tela(RepositorioDeRepertorios repo, BancoDoApp banco) => MaterialApp(
     arvores: RepositorioDaArvore(banco),
     importacao: ImportacaoDeRepertorio(banco),
     escolherArquivo: () async => null,
+    salvarArquivo: (_, _) async => false,
     carregarAberturas: () async => baseDeTeste,
   ),
 );

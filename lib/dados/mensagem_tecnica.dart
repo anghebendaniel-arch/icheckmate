@@ -8,6 +8,7 @@ import 'dart:io' show FileSystemException;
 import 'package:drift/drift.dart';
 import 'package:sqlite3/common.dart';
 
+import '../dominio/erro_de_arquivo.dart';
 import 'erros_do_banco.dart';
 
 /// Tamanho máximo da mensagem gravada.
@@ -49,7 +50,12 @@ String mensagemTecnica(Object erro) {
     // Sem cause (senão erroOriginal já teria desembrulhado): a explicação
     // do drift, que não traz dados.
     DriftWrappedException() => 'DriftWrappedException: ${original.message}',
-    _ => _tipoEPrimeiraLinha(original),
+    // Do próprio app: só os números das versões.
+    BancoDeVersaoMaior() => '$original',
+    // Falha do canal de arquivos (P01c): só o código curto.
+    ErroDeArquivo(:final codigo) => codigo,
+    // Tipo desconhecido: a mensagem pode trazer dados da pessoa.
+    _ => '${original.runtimeType}',
   };
   final semPosicao = texto
       .replaceAll(_enderecoDeArquivo, '<endereço>')
@@ -60,9 +66,3 @@ String mensagemTecnica(Object erro) {
 }
 
 String _primeiraLinha(String texto) => texto.split('\n').first.trim();
-
-String _tipoEPrimeiraLinha(Object erro) {
-  final tipo = '${erro.runtimeType}';
-  final linha = _primeiraLinha('$erro');
-  return linha.startsWith(tipo) ? linha : '$tipo: $linha';
-}

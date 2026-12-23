@@ -8,8 +8,8 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
-import 'package:icheckmate/app/escolher_arquivo.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/licencas.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
@@ -38,12 +38,79 @@ void reiniciarCaptura() => _superficieConvertida = false;
 /// precisa virar imagem antes da 1ª captura de cada cenário: o
 /// integration_test desfaz a conversão no fim de cada teste (TEC-02c).
 Future<void> capturar(WidgetTester tester, String nome) async {
+  await prepararCaptura(tester);
+  await binding.takeScreenshot(nome);
+}
+
+/// O que a 1ª captura faz antes da foto. À parte, para adiantar num cenário
+/// que captura um aviso que some.
+Future<void> prepararCaptura(WidgetTester tester) async {
   if (!_superficieConvertida) {
     await binding.convertFlutterSurfaceToImage();
     _superficieConvertida = true;
   }
   await tester.pumpAndSettle();
-  await binding.takeScreenshot(nome);
+}
+
+/// O tema escuro do sistema, até o fim do cenário.
+void temaEscuro(WidgetTester tester) {
+  tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+}
+
+/// Digita [texto] em [campo] (um widget com chave), o único jeito de digitar
+/// nos cenários (test/guarda_dos_cenarios_test.dart). Ao abrir, o teclado do
+/// emulador pode apagar o que foi digitado antes dele: espera o teclado
+/// aparecer (até 5 s), digita, confere o campo e tenta até 3 vezes.
+Future<void> digitar(WidgetTester tester, Finder campo, String texto) async {
+  final editavel = find.descendant(
+    of: campo,
+    matching: find.byType(EditableText),
+    matchRoot: true,
+  );
+  var lido = '';
+  for (var vez = 0; vez < 3; vez++) {
+    await tester.ensureVisible(campo);
+    await tester.pumpAndSettle();
+    await tester.tap(campo);
+    await esperarTeclado(tester, const Duration(seconds: 5));
+    await tester.enterText(campo, texto);
+    // O Android responde depois: um tempo para o campo assentar.
+    for (var i = 0; i < 5; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    lido = tester.widget<EditableText>(editavel).controller.text;
+    if (lido == texto) return;
+  }
+  final chave = switch (tester.widget(campo).key) {
+    ValueKey<String>(:final value) => value,
+    final outra => '$outra',
+  };
+  fail("o campo $chave ficou com '$lido' em vez de '$texto'");
+}
+
+/// Espera o teclado do Android subir por até [limite]. Se o emulador não o
+/// mostrar, o cenário segue.
+Future<void> esperarTeclado(WidgetTester tester, Duration limite) async {
+  final fim = DateTime.now().add(limite);
+  while (tester.view.viewInsets.bottom == 0 && DateTime.now().isBefore(fim)) {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
+/// Tira o foco e espera o teclado descer (até 5 s).
+Future<void> fecharTeclado(WidgetTester tester) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  final fim = DateTime.now().add(const Duration(seconds: 5));
+  while (tester.view.viewInsets.bottom > 0 && DateTime.now().isBefore(fim)) {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
 }
 
 bool _licencasDosPacotesRegistradas = false;
@@ -88,14 +155,16 @@ typedef AppDoCenario = ({
 /// Abre o app como o main.dart (base dos assets, versão do app instalado,
 /// licenças), mas num banco em memória novo (ou [banco], do cenário) e com o
 /// registro de erros em memória (ou [registro]) e um seletor de arquivos que
-/// volta sem escolher (ou [escolherArquivo]); devolve o banco e os
-/// repositórios para preparar dados. O app sai da tela e o banco fecha no
+/// volta sem escolher (ou [escolherArquivo]) e uma tela "Salvar" que volta sem
+/// salvar (ou [salvarArquivo]); devolve o banco e os repositórios para
+/// preparar dados. O app sai da tela e o banco fecha no
 /// fim do cenário.
 Future<AppDoCenario> abrirApp(
   WidgetTester tester, {
   BancoDoApp? banco,
   RegistroDeErros? registro,
   EscolherArquivo? escolherArquivo,
+  SalvarArquivo? salvarArquivo,
 }) async {
   registrarLicencas();
   _registrarLicencasDosPacotes();
@@ -110,6 +179,7 @@ Future<AppDoCenario> abrirApp(
       banco: bancoDoCenario,
       lerVersao: lerVersaoDoAparelho,
       escolherArquivo: escolherArquivo ?? () async => null,
+      salvarArquivo: salvarArquivo ?? (_, _) async => false,
       registro: registro ?? RegistroDeErros.emMemoria(),
     ),
   );

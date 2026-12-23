@@ -76,6 +76,7 @@ class CartaoDeRepertorio extends StatelessWidget {
     required this.resumo,
     required this.aoTocar,
     required this.aoEditar,
+    required this.aoExportar,
     required this.aoMoverParaALixeira,
   });
 
@@ -83,6 +84,7 @@ class CartaoDeRepertorio extends StatelessWidget {
   final ResumoDaArvore? resumo;
   final VoidCallback aoTocar;
   final VoidCallback aoEditar;
+  final VoidCallback aoExportar;
   final VoidCallback aoMoverParaALixeira;
 
   @override
@@ -166,12 +168,18 @@ class CartaoDeRepertorio extends StatelessWidget {
                 icon: const Icon(Icons.more_vert),
                 onSelected: (opcao) => switch (opcao) {
                   _Opcao.editar => aoEditar(),
+                  _Opcao.exportar => aoExportar(),
                   _Opcao.lixeira => aoMoverParaALixeira(),
                 },
                 itemBuilder: (context) => [
                   PopupMenuItem(
                     value: _Opcao.editar,
                     child: Text(textos.editarNomeEDescricao),
+                  ),
+                  PopupMenuItem(
+                    key: Key('exportar-${r.id}'),
+                    value: _Opcao.exportar,
+                    child: Text(textos.exportarPgn),
                   ),
                   PopupMenuItem(
                     value: _Opcao.lixeira,
@@ -187,4 +195,4 @@ class CartaoDeRepertorio extends StatelessWidget {
   }
 }
 
-enum _Opcao { editar, lixeira }
+enum _Opcao { editar, exportar, lixeira }

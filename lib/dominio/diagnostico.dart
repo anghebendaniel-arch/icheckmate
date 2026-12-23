@@ -35,6 +35,7 @@ enum AcaoDoApp {
   copiarBanco(AreaDoDiagnostico.copia),
   carregarAberturas(AreaDoDiagnostico.aberturas),
   abrirArquivo(AreaDoDiagnostico.outros),
+  exportarPgn(AreaDoDiagnostico.outros),
   lerVersao(AreaDoDiagnostico.outros),
 
   /// Erro não previsto, que chegou ao capturador sem ação.

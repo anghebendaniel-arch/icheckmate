@@ -29,11 +29,6 @@ Future<AppDoCenario> _importar(
   return app;
 }
 
-void _temaEscuro(WidgetTester tester) {
-  tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-}
-
 bool _importarLigado(WidgetTester tester) =>
     tester.widget<FilledButton>(chave('importar')).enabled;
 
@@ -72,7 +67,7 @@ void cenariosDeImportar() {
 
   testWidgets('32-importar-empate-escuro', (tester) async {
     // CT-048.
-    _temaEscuro(tester);
+    temaEscuro(tester);
     await _importar(
       tester,
       'amostra-empate-com-avisos.pgn',
@@ -119,8 +114,7 @@ void cenariosDeImportar() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Editar nome e descrição'));
     await tester.pumpAndSettle();
-    await tester.enterText(chave('campo-nome'), 'Caro-Kann Clássica');
-    await _esperarTeclado(tester);
+    await digitar(tester, chave('campo-nome'), 'Caro-Kann Clássica');
 
     final doTeste = FlutterError.onError;
     FlutterError.onError = (_) {}; // erro-ignorado: o cenário provoca a falha
@@ -170,7 +164,7 @@ void cenariosDeImportar() {
 
     await tester.tap(chave('comentar'));
     await esperar(tester, chave('campo-comentario'));
-    await tester.enterText(chave('campo-comentario'), 'Bispo mira f7.');
+    await digitar(tester, chave('campo-comentario'), 'Bispo mira f7.');
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await esperar(tester, find.text('Descartar o comentário?'));
@@ -182,16 +176,4 @@ void cenariosDeImportar() {
     expect(chave('comentario'), findsNothing);
     expect(chave('estudo-tabuleiro'), findsOneWidget);
   });
-}
-
-/// Espera o teclado do Android subir. Se o emulador não o mostrar em 10 s, o
-/// cenário segue: a captura sai sem ele, e o teste de tela cobre o caso.
-Future<void> _esperarTeclado(WidgetTester tester) async {
-  final limite = DateTime.now().add(const Duration(seconds: 10));
-  while (tester.view.viewInsets.bottom == 0 &&
-      DateTime.now().isBefore(limite)) {
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    await tester.pump();
-  }
-  await tester.pumpAndSettle();
 }

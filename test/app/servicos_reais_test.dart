@@ -9,7 +9,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icheckmate/app/escolher_arquivo.dart';
+import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/app/versao.dart';
@@ -27,13 +27,16 @@ void main() {
     expect(leitor, isNotNull);
   });
 
-  test('o main.dart usa o seletor de arquivos do Android (P01b)', () {
+  test('o main.dart usa o "Abrir" e o "Salvar" do Android (P01b, P04)', () {
     expect(main, contains('escolherArquivo: escolherArquivoDoAparelho,'));
+    expect(main, contains('salvarArquivo: salvarArquivoNoAparelho,'));
     const EscolherArquivo escolher = escolherArquivoDoAparelho;
+    const SalvarArquivo salvar = salvarArquivoNoAparelho;
     expect(escolher, isNotNull);
-    // Sem o dublê dos testes, ele abre o seletor do pacote file_selector.
-    final seletor = File('lib/app/escolher_arquivo.dart').readAsStringSync();
-    expect(seletor, contains('abrir = openFile'));
+    expect(salvar, isNotNull);
+    // Os dois falam com o canal do próprio app.
+    final canal = File('lib/app/arquivos_do_aparelho.dart').readAsStringSync();
+    expect(canal, contains("MethodChannel('app.icheckmate/arquivos')"));
   });
 
   test('o main.dart registra as licenças antes de abrir o app', () {

@@ -227,7 +227,7 @@
   },
   "exportarPgn": "Exportar PGN",
   "@exportarPgn": {
-    "description": "Opção do ⋮ do estudo (desligada até o Bloco 2)."
+    "description": "Opção do ⋮ do cartão e do ⋮ do estudo, e título da janela (P04)."
   },
   "posicaoVirouACapa": "Esta posição virou a capa do cartão.",
   "@posicaoVirouACapa": {
@@ -705,6 +705,42 @@
   },
   "acaoImportarRepertorio": "Importar repertório",
   "@acaoImportarRepertorio": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "explicacaoDoExportar": "{nome} · {posicoes}. O arquivo sai no formato do Chess Prep, que outros apps de xadrez também leem.",
+  "@explicacaoDoExportar": {
+    "description": "Texto da janela Exportar PGN; posicoes é o contagemDePosicoes.",
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      },
+      "posicoes": {
+        "type": "String"
+      }
+    }
+  },
+  "incluirComentarios": "Incluir comentários",
+  "@incluirComentarios": {
+    "description": "Chave da janela Exportar PGN."
+  },
+  "exportar": "Exportar",
+  "@exportar": {
+    "description": "Botão da janela Exportar PGN."
+  },
+  "pgnSalvo": "PGN salvo.",
+  "@pgnSalvo": {
+    "description": "Aviso depois de exportar."
+  },
+  "naoFoiPossivelExportar": "Não foi possível exportar. Tente de novo.",
+  "@naoFoiPossivelExportar": {
+    "description": "Aviso quando gerar ou gravar o PGN falha."
+  },
+  "repertorioSemLances": "Este repertório ainda não tem lances.",
+  "@repertorioSemLances": {
+    "description": "Aviso ao exportar pelo cartão um repertório vazio."
+  },
+  "acaoExportarPgn": "Exportar PGN",
+  "@acaoExportarPgn": {
     "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
   }
 }

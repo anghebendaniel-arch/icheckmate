@@ -367,7 +367,7 @@ abstract class AppLocalizations {
   /// **'Usar esta posição como capa'**
   String get usarEstaPosicaoComoCapa;
 
-  /// Opção do ⋮ do estudo (desligada até o Bloco 2).
+  /// Opção do ⋮ do cartão e do ⋮ do estudo, e título da janela (P04).
   ///
   /// In pt, this message translates to:
   /// **'Exportar PGN'**
@@ -888,6 +888,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Importar repertório'**
   String get acaoImportarRepertorio;
+
+  /// Texto da janela Exportar PGN; posicoes é o contagemDePosicoes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{nome} · {posicoes}. O arquivo sai no formato do Chess Prep, que outros apps de xadrez também leem.'**
+  String explicacaoDoExportar(String nome, String posicoes);
+
+  /// Chave da janela Exportar PGN.
+  ///
+  /// In pt, this message translates to:
+  /// **'Incluir comentários'**
+  String get incluirComentarios;
+
+  /// Botão da janela Exportar PGN.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar'**
+  String get exportar;
+
+  /// Aviso depois de exportar.
+  ///
+  /// In pt, this message translates to:
+  /// **'PGN salvo.'**
+  String get pgnSalvo;
+
+  /// Aviso quando gerar ou gravar o PGN falha.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível exportar. Tente de novo.'**
+  String get naoFoiPossivelExportar;
+
+  /// Aviso ao exportar pelo cartão um repertório vazio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este repertório ainda não tem lances.'**
+  String get repertorioSemLances;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar PGN'**
+  String get acaoExportarPgn;
 }
 
 class _AppLocalizationsDelegate

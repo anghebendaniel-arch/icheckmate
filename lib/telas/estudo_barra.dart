@@ -7,9 +7,9 @@ import 'estudo_comentario.dart';
 
 /// Barra de cima do estudo: ←, a bolinha da cor, o nome do repertório (uma
 /// linha, reticências), "Treinar" apagado (Bloco 3) e "⋮" com o item de
-/// comentar (P03), "Usar esta posição como capa" (apagado sem lances), "Editar
-/// nome e descrição" e "Exportar PGN" apagado (Bloco 2). Sem [repertorio]
-/// (carregando): só ←. [aComentar]: o último lance da linha; nulo, "Comentar
+/// comentar (P03), "Usar esta posição como capa", "Editar nome e descrição" e
+/// "Exportar PGN" (P04); a capa e o exportar, apagados sem lances. Sem
+/// [repertorio] (carregando): só ←. [aComentar]: o último lance da linha; nulo, "Comentar
 /// o lance" apagado. Cada item do "⋮" leva a sua ação do momento em que o
 /// menu abriu: um lance que acaba de gravar com ele aberto não troca o lance
 /// comentado.
@@ -21,6 +21,7 @@ AppBar barraDoEstudo(
   required ValueChanged<LanceAComentar> aoComentar,
   required VoidCallback aoUsarComoCapa,
   required VoidCallback aoEditar,
+  required VoidCallback aoExportar,
 }) {
   final textos = AppLocalizations.of(context);
   final r = repertorio;
@@ -83,7 +84,9 @@ AppBar barraDoEstudo(
               child: Text(textos.editarNomeEDescricao),
             ),
             PopupMenuItem(
-              enabled: false, // Exportar PGN chega no Bloco 2.
+              key: const Key('estudo-exportar'),
+              value: aoExportar,
+              enabled: temLances,
               child: Text(textos.exportarPgn),
             ),
           ],

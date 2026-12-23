@@ -1,15 +1,18 @@
 // Importar arquivo PGN (P01b, P02), no app inteiro com o seletor trocado: o
 // menu do "Criar", a tela com e sem sugestão, os erros e a gravação.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icheckmate/app/escolher_arquivo.dart';
+import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
+import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/leitor_de_pgn.dart';
+import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/telas/estudo.dart';
 import 'package:icheckmate/telas/importar_repertorio.dart';
 import 'package:material_ui/material_ui.dart';
@@ -367,6 +370,62 @@ void main() {
     expect(find.text('Lendo o arquivo…'), findsOneWidget);
     await _ate(tester, find.byType(TelaDeImportar));
     expect(find.text('Lendo o arquivo…'), findsNothing);
+    await fecharApp(tester, banco);
+  });
+
+  testWidgets('com o seletor aberto, um toque num cartão e o voltar não fazem '
+      'nada; o 1 s do "Lendo o arquivo…" conta da volta (P01c)', (
+    tester,
+  ) async {
+    final resposta = Completer<ArquivoEscolhido?>();
+    final banco = await abrirAppDeTeste(
+      tester,
+      escolherArquivo: () => resposta.future,
+    );
+    unawaited(
+      RepositorioDeRepertorios(banco)
+          .criar(nome: 'Inglesa', descricao: '', cor: CorDoRepertorio.brancas),
+    );
+    await _ate(tester, find.text('Inglesa'));
+    await tester.tap(_chave('criar-repertorio'));
+    await tester.pumpAndSettle();
+    await tester.tap(_chave('menu-importar-pgn'));
+    // Antes e depois do 1º quadro, com o seletor ainda por abrir.
+    await tester.tap(find.text('Inglesa'), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Inglesa'), warnIfMissed: false);
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(TelaDoEstudo), findsNothing);
+    expect(find.text('Lendo o arquivo…'), findsNothing);
+
+    // O seletor cobre o app por um bom tempo, e a pessoa volta.
+    for (final estado in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(estado);
+    }
+    await tester.pump(const Duration(seconds: 5));
+    for (final estado in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(estado);
+    }
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.text('Lendo o arquivo…'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump();
+    expect(find.text('Lendo o arquivo…'), findsOneWidget);
+
+    resposta.complete(null);
+    await tester.pumpAndSettle();
+    expect(find.text('Lendo o arquivo…'), findsNothing);
+    await tester.tap(find.text('Inglesa'));
+    await _ate(tester, find.byType(TelaDoEstudo));
     await fecharApp(tester, banco);
   });
 }

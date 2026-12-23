@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app/arquivos_do_aparelho.dart';
 import 'app/carregar_aberturas.dart';
-import 'app/escolher_arquivo.dart';
 import 'app/icheckmate_app.dart';
 import 'app/licencas.dart';
 import 'app/registro_de_erros.dart';
@@ -25,6 +25,7 @@ Future<void> main() async {
       banco: abrirBancoDoAparelho(),
       lerVersao: lerVersaoDoAparelho,
       escolherArquivo: escolherArquivoDoAparelho,
+      salvarArquivo: salvarArquivoNoAparelho,
       registro: registro,
     ),
   );

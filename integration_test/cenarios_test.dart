@@ -4,8 +4,9 @@
 //     --target=integration_test/cenarios_test.dart
 // Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
-// neste arquivo (ou em cenarios_de_importar.dart, chamado pelo main() daqui),
-// com o nome da captura começando pelo número seguinte (36-…).
+// neste arquivo (ou em cenarios_de_importar.dart e cenarios_de_exportar.dart,
+// chamados pelo main() daqui), com o nome da captura começando pelo número
+// seguinte (40-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -33,6 +34,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'apoio_dos_cenarios.dart';
+import 'cenarios_de_exportar.dart';
 import 'cenarios_de_importar.dart';
 
 void main() {
@@ -113,8 +115,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(chave('menu-novo-repertorio'));
     await tester.pumpAndSettle();
-    await tester.enterText(chave('campo-nome'), 'Caro-Kann');
-    await tester.enterText(chave('campo-descricao'), descricaoDaCaro);
+    await digitar(tester, chave('campo-nome'), 'Caro-Kann');
+    await digitar(tester, chave('campo-descricao'), descricaoDaCaro);
+    // O teclado cobriria os botões da cor.
+    await fecharTeclado(tester);
     await tester.tap(chave('cor-pretas'));
     await capturar(tester, '05-novo-repertorio');
 
@@ -145,7 +149,7 @@ void main() {
     ]);
     await capturar(tester, '06-meus-treinos');
 
-    await tester.enterText(chave('pesquisa'), 'india');
+    await digitar(tester, chave('pesquisa'), 'india');
     await tester.pumpAndSettle();
     expect(nomesNaTela(tester, nomes), ['Índia do Rei']);
   });
@@ -173,7 +177,7 @@ void main() {
     // Editar: o nome novo muda a ordem.
     await tester.tap(find.text('Editar nome e descrição'));
     await tester.pumpAndSettle();
-    await tester.enterText(chave('campo-nome'), 'Inglesa');
+    await digitar(tester, chave('campo-nome'), 'Inglesa');
     await tester.tap(chave('confirmar-dialogo'));
     await esperar(tester, find.text('Inglesa'));
     expect(nomesNaTela(tester, nomes), [
@@ -230,7 +234,6 @@ void main() {
       'chessground',
       'dartchess',
       'drift',
-      'file_selector',
       'multistockfish',
     ]) {
       if (!notices.contains(pacote)) {
@@ -254,7 +257,6 @@ void main() {
       'chessground',
       'dartchess',
       'drift',
-      'file_selector',
       'multistockfish',
     ]) {
       await tester.scrollUntilVisible(
@@ -499,7 +501,7 @@ void main() {
     await tester.tap(chave('comentar'));
     await esperar(tester, find.text('Comentário de 3… Bc5'));
     const texto = 'Bispo mira f7. Resposta mais comum das pretas.';
-    await tester.enterText(chave('campo-comentario'), texto);
+    await digitar(tester, chave('campo-comentario'), texto);
     await capturar(tester, '25-comentario-janela');
 
     await tester.tap(chave('salvar-comentario'));
@@ -667,6 +669,9 @@ void main() {
 
   // P01b, P02 e P03c: capturas 29 a 35.
   cenariosDeImportar();
+
+  // P04 e P01c: capturas 36 a 39 e arquivos_reais.
+  cenariosDeExportar();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

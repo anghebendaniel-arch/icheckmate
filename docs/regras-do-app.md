@@ -57,7 +57,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Antes de abrir um banco de versão anterior, o app copia o arquivo para `icheckmate-antes-da-migracao.sqlite` na mesma pasta (a anterior só sai com a nova pronta); se a cópia falhar, o erro vai ao Diagnóstico, em "Cópia antes de atualizar", e o app abre assim mesmo. Restaurar a cópia: sem tela, só manual (R02a).
 
 ## Importação de PGN (P01a, P01b, P02)
-- "Importar arquivo PGN" abre o seletor do Android, com todos os arquivos. Voltar sem escolher: nada acontece. O arquivo é lido fora da tela, que fica sem aceitar toques; "Lendo o arquivo…" só depois de 1 s. A cópia que o seletor deixa no cache do app é apagada logo depois da leitura (P01b).
+- "Importar arquivo PGN" abre o seletor do Android, com todos os arquivos. Voltar sem escolher: nada acontece. Do toque no item até o fim da leitura, a tela não aceita toques nem o voltar; "Lendo o arquivo…" só 1 s depois da volta do seletor. O app lê no máximo 2 MB + 1 byte e não deixa cópia no cache (P01b, P01c).
 - Arquivo que não serve: "Não foi possível importar" sobre Meus treinos, com o motivo e "Nada foi importado.": lance ilegal (com o jogo e o lance), sem lances, mais de 2 MB, mais de 10.000 lances guardados. O sistema não entregou o arquivo: "Não foi possível abrir o arquivo.", e só esse erro vai ao Diagnóstico, em Outros (P01b).
 - Tela "Importar repertório", em tela cheia: nome do arquivo, resumo (posições, comentários, transposições juntadas e, se houver, avisos, fechados até um toque, na ordem do leitor), nome, descrição e cor. Desenho em docs/mockups/P01b.md. A extensão mostrada é a que o seletor devolve e pode vir trocada (P01b).
 - Nome inicial: o Event; sem ele, o nome do arquivo sem a extensão; cortado em 60 caracteres. Vazio desliga "Importar". Nomes podem repetir: importar o mesmo arquivo duas vezes cria dois repertórios (P01b).
@@ -78,9 +78,20 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - NAGs e resultado não mudam nada e não geram aviso (P01a).
 - Cor sugerida: conta, na árvore juntada, as posições com 2 ou mais lances, pela cor de quem joga; o repertório é da cor que ramifica menos; empate, inclusive 0 a 0, fica sem sugestão (P01a, regra da P02).
 
+## Exportação de PGN (P04)
+- "Exportar PGN" fica no menu do cartão, entre "Editar nome e descrição" e "Mover para a lixeira", e no "⋮" do estudo. Sem comentários no repertório, abre direto a tela "Salvar" do Android, com "<nome do repertório>.pgn"; com pelo menos um, antes vem a janela com a chave "Incluir comentários", ligada.
+- Salvou: "PGN salvo.". Voltou sem salvar ou cancelou a janela: nada. Falhou: "Não foi possível exportar. Tente de novo.", e o erro vai ao Diagnóstico, em Outros.
+- No cartão, repertório sem lances: "Este repertório ainda não tem lances."; árvore que não abre: "Não foi possível abrir o repertório.", com o erro em Repertórios.
+- Do toque até o fim, a tela não aceita toques nem o voltar (a janela aceita): dois toques abrem um "Salvar" só.
+- O arquivo: 7 linhas de cabeçalho (Event com o nome, Site "iCheckmate", Date com o dia do aparelho, Round, White e Black "?", Result "*"), uma linha vazia e a árvore numa linha só, como o Chess Prep; UTF-8 sem BOM, LF. A cor e a descrição não vão.
+- O 1º lance de cada posição, pela ordem de gravação, é a linha principal; os outros são variantes. Comentário entre chaves, depois do lance, numa linha só.
+- Transposição: cada caminho que chega à posição repete a continuação inteira. Ciclo: a linha para na posição que já está no caminho. Se o arquivo passaria de 2 MB (bytes do UTF-8, com o cabeçalho), cada continuação sai só na 1ª vez em que a posição aparece, para o iCheckmate conseguir reimportar.
+- Nome do arquivo: `\ / : * ? " < > |` e caracteres de controle viram `-`, sem espaços nas pontas; vazio ou só pontos: "repertorio.pgn".
+- Falha no meio da gravação pode deixar um arquivo vazio ou incompleto na pasta escolhida: o app não apaga, porque pode ser um arquivo que a pessoa já tinha.
+
 ## Estudo do repertório (R02b, R03, A01, R07, P03)
 - Abre em tela cheia, sem a barra de baixo, na posição inicial; o lado do tabuleiro volta ao da cor a cada abertura (⇅ não fica guardado) (R02b).
-- Barra: ←, bolinha da cor, nome do repertório (uma linha, reticências; muda ao salvar o "Editar"), "Treinar" apagado (Bloco 3) e "⋮" com "Comentar <lance>" ou "Editar comentário de <lance>" ("Comentar o lance", apagado, na inicial ou se a árvore não abriu), "Usar esta posição como capa" (apagado sem lances; aviso "Esta posição virou a capa do cartão."), "Editar nome e descrição" e "Exportar PGN" apagado (Bloco 2) (R02b, P03).
+- Barra: ←, bolinha da cor, nome do repertório (uma linha, reticências; muda ao salvar o "Editar"), "Treinar" apagado (Bloco 3) e "⋮" com "Comentar <lance>" ou "Editar comentário de <lance>" ("Comentar o lance", apagado, na inicial ou se a árvore não abriu), "Usar esta posição como capa" (apagado sem lances; aviso "Esta posição virou a capa do cartão."), "Editar nome e descrição" e "Exportar PGN" (apagado sem lances ou se a árvore não abriu) (R02b, P03, P04).
 - Linha atual: o caminho da inicial até a posição na tela; as fichas mostram os lances ("1. e4" "e5" "2. Nf3"…, a atual destacada) e tocar numa volta para ela (R02b).
 - Nome da abertura acima do tabuleiro em 2 linhas, pela linha atual: "<ECO> <abertura>" (antes do 1º ":") e a ramificação (depois dele, sem espaços nas pontas); sem ":", a 2ª fica vazia; na inicial ou com a base carregando, "Posição inicial"; linha sem nome, as 2 vazias; nome comprido diminui até caber (A01).
 - Tabuleiro: os dois lados jogam (o de pretas grava os lances das brancas também); pretas embaixo no repertório de pretas; coordenadas, último lance, xeque e uma seta verde para cada lance guardado da posição; fim de partida não aceita lance (R02b).
@@ -114,9 +125,9 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Abre por Configurações → Diagnóstico, por cima da barra de baixo, com ←. A tela inteira rola. Desenho em docs/mockups/TEC-03.md.
 - 4 áreas, sempre nesta ordem: Repertórios, Cópia antes de atualizar, Aberturas, Outros. Cada uma guarda só o último erro (dois seguidos: fica o último): data e hora do aparelho ("22/12/2026 às 14:05"), o que o app fazia ("Ao gravar um repertório") e a mensagem técnica, em inglês, inteira. Sem erro: "Nenhum erro registrado".
 - Outros: falha ao ler a versão do app e todo erro não previsto ("Durante o uso do app").
-- A mensagem técnica nunca leva nome ou descrição de repertório, comentário nem posição: do erro do SQLite, só o código e a mensagem; dos outros, o tipo e a 1ª linha, até 300 caracteres. Também sem o endereço nem o caminho do arquivo importado, que trazem o nome dele (P01b). A pilha não é gravada.
+- A mensagem técnica nunca leva nome ou descrição de repertório, comentário nem posição: do erro do SQLite, só o código e a mensagem; dos tipos que o app conhece, os campos sem dados da pessoa, até 300 caracteres; do canal de arquivos, só o código (`nao_abriu`, `nao_gravou`, `ocupado`, `interrompido`); de qualquer outro tipo, só o tipo (P01c). Também sem o endereço nem o caminho de arquivo, que trazem o nome dele (P01b). A pilha não é gravada.
 - O log do Android recebe a mesma mensagem técnica, com a pilha, de todo erro relatado com ação e de todo erro do banco; outro erro sem ação (de layout, por exemplo) vai inteiro (P03c).
-- Ações da importação: "Abrir arquivo", em Outros, e "Importar repertório", em Repertórios (P01b).
+- Ações dos arquivos: "Abrir arquivo" (P01b) e "Exportar PGN" (P04), em Outros, e "Importar repertório", em Repertórios (P01b).
 - Seção "Este app": "Versão" (como em Configurações) e "Banco de dados" / "Versão 3".
 - "Copiar tudo" copia a versão do app ("não lida" se a leitura falhou), a do banco e as 4 áreas, com erro ou sem, e mostra "Copiado.". "Limpar" apaga os registros na hora, sem confirmação, e nunca mexe nos repertórios; sem erros, fica apagado.
 - Com a tela aberta, um erro novo aparece sozinho. Os registros continuam depois de fechar e abrir o app (arquivo `diagnostico.json` na pasta de suporte do app, fora do banco, no backup automático do Android). Arquivo ausente: sem erros; corrompido, ou com área ou ação de uma versão mais nova: ignora só o que não entende. Falha ao ler ou gravar o arquivo nunca impede o app de abrir: o registro fica em memória até fechar o app.

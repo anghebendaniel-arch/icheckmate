@@ -4,6 +4,7 @@ import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/arquivos_do_aparelho.dart';
 import '../app/relatar_erro.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
@@ -13,11 +14,10 @@ import '../dominio/diagnostico.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
-import 'dialogo_de_repertorio.dart';
 import 'estudo_aviso.dart';
 import 'estudo_barra.dart';
-import 'estudo_comentario.dart';
 import 'estudo_corpo.dart';
+import 'estudo_menu.dart';
 import 'estudo_ramos.dart';
 import 'estudo_vista.dart';
 
@@ -32,19 +32,22 @@ class TelaDoEstudo extends StatefulWidget {
     required this.repertorioId,
     required this.repertorios,
     required this.arvores,
+    required this.salvarArquivo,
     required this.carregarAberturas,
   });
 
   final int repertorioId;
   final RepositorioDeRepertorios repertorios;
   final RepositorioDaArvore arvores;
+  final SalvarArquivo salvarArquivo;
   final Future<BaseDeAberturas> Function() carregarAberturas;
 
   @override
   State<TelaDoEstudo> createState() => _EstadoDoEstudo();
 }
 
-class _EstadoDoEstudo extends State<TelaDoEstudo> with RamosDoEstudo {
+class _EstadoDoEstudo extends State<TelaDoEstudo>
+    with RamosDoEstudo, MenuDoEstudo {
   StreamSubscription<List<Repertorio>>? _ativos;
   StreamSubscription<ArvoreDoRepertorio>? _observacao;
   Repertorio? _repertorio;
@@ -77,10 +80,10 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> with RamosDoEstudo {
             .where((r) => r.id == widget.repertorioId)
             .firstOrNull;
       });
-    }, onError: _falhaAoAbrir);
+    }, onError: falhaAoAbrir);
     _observacao = widget.arvores
         .observarArvore(widget.repertorioId)
-        .listen(_aoChegarArvore, onError: _falhaAoAbrir);
+        .listen(aoChegarArvore, onError: falhaAoAbrir);
     widget.carregarAberturas().then(
       (base) {
         if (!mounted) return;
@@ -111,12 +114,14 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> with RamosDoEstudo {
     super.dispose();
   }
 
-  void _falhaAoAbrir(Object erro, StackTrace pilha) {
+  @override
+  void falhaAoAbrir(Object erro, StackTrace pilha) {
     relatarErro(erro, pilha, AcaoDoApp.abrirRepertorio);
     if (mounted) setState(() => _falhou = true);
   }
 
-  void _aoChegarArvore(ArvoreDoRepertorio arvore) {
+  @override
+  void aoChegarArvore(ArvoreDoRepertorio arvore) {
     if (!mounted) return;
     setState(() {
       _arvore = arvore;
@@ -146,6 +151,12 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> with RamosDoEstudo {
   @override
   void avisar(String texto, {VoidCallback? desfazer}) =>
       _mensageiro.avisarNoEstudo(texto, desfazer: desfazer);
+
+  @override
+  void tirarAviso() => _mensageiro.tirarAvisoDoEstudo();
+
+  @override
+  String chaveNaTela(ArvoreDoRepertorio arvore) => _linha.chaveAtual(arvore);
 
   @override
   void falhaAoSalvar(Object erro, StackTrace pilha, AcaoDoApp ao) {
@@ -280,58 +291,6 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> with RamosDoEstudo {
     }
   }
 
-  Future<void> _usarComoCapa() async {
-    final arvore = _arvore;
-    if (arvore == null) return;
-    final textos = AppLocalizations.of(context);
-    try {
-      await widget.arvores.escolherCapa(
-        widget.repertorioId,
-        _linha.chaveAtual(arvore),
-      );
-    } catch (erro, pilha) {
-      falhaAoSalvar(erro, pilha, AcaoDoApp.escolherCapa);
-      return;
-    }
-    if (mounted) avisar(textos.posicaoVirouACapa);
-  }
-
-  Future<void> _editar(Repertorio r) => mostrarDialogoDeRepertorio(
-    context,
-    editando: r,
-    gravar: (nome, descricao, _) =>
-        widget.repertorios.editar(r.id, nome: nome, descricao: descricao),
-  );
-
-  /// O lance pode ter saído com o "⋮" aberto (DESFAZER): aí nada acontece.
-  void _comentar(LanceAComentar lance) {
-    final (:id, :numerado, comentario: _) = lance;
-    final atual = _arvore?.lancePorId(id);
-    if (ocupado || atual == null) return;
-    _mensageiro.tirarAvisoDoEstudo();
-    unawaited(
-      mostrarJanelaDoComentario(
-        context,
-        lance: (id: id, numerado: numerado, comentario: atual.comentario),
-        gravar: (texto) => _gravarComentario(id, texto),
-      ),
-    );
-  }
-
-  /// Só termina com o texto novo na tela, para reabrir a janela com ele. Lê a
-  /// árvore em vez de esperar a próxima: texto igual não grava, e nenhuma
-  /// chegaria. Se só a releitura falhar, o texto já está salvo.
-  Future<void> _gravarComentario(int lanceId, String texto) async {
-    await widget.arvores.gravarComentario(lanceId, texto);
-    try {
-      _aoChegarArvore(
-        await widget.arvores.observarArvore(widget.repertorioId).first,
-      );
-    } catch (erro, pilha) {
-      _falhaAoAbrir(erro, pilha);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final r = _repertorio;
@@ -347,12 +306,15 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> with RamosDoEstudo {
           repertorio: r,
           temLances: _arvore?.lances.isNotEmpty ?? false,
           aComentar: _falhou ? null : _vista.ultimoLance,
-          aoComentar: _comentar,
+          aoComentar: comentar,
           aoUsarComoCapa: () {
-            if (!ocupado) unawaited(_usarComoCapa());
+            if (!ocupado) unawaited(usarComoCapa());
           },
           aoEditar: () {
-            if (!ocupado && r != null) unawaited(_editar(r));
+            if (!ocupado && r != null) unawaited(editar(r));
+          },
+          aoExportar: () {
+            if (!ocupado && r != null) unawaited(exportar(r));
           },
         ),
         body: r == null ? const SizedBox.shrink() : _corpo(r),
@@ -374,6 +336,6 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> with RamosDoEstudo {
     aoVirar: () => setState(() => _virado = !_virado),
     aoIrPara: _irPara,
     aoApagar: (item) => unawaited(apagar(item)),
-    aoComentar: _comentar,
+    aoComentar: comentar,
   );
 }

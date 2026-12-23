@@ -538,4 +538,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get acaoImportarRepertorio => 'Importar repertório';
+
+  @override
+  String explicacaoDoExportar(String nome, String posicoes) {
+    return '$nome · $posicoes. O arquivo sai no formato do Chess Prep, que outros apps de xadrez também leem.';
+  }
+
+  @override
+  String get incluirComentarios => 'Incluir comentários';
+
+  @override
+  String get exportar => 'Exportar';
+
+  @override
+  String get pgnSalvo => 'PGN salvo.';
+
+  @override
+  String get naoFoiPossivelExportar =>
+      'Não foi possível exportar. Tente de novo.';
+
+  @override
+  String get repertorioSemLances => 'Este repertório ainda não tem lances.';
+
+  @override
+  String get acaoExportarPgn => 'Exportar PGN';
 }

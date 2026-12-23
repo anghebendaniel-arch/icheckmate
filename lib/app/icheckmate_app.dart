@@ -7,7 +7,7 @@ import '../dados/repositorio_de_repertorios.dart';
 import '../dominio/aberturas.dart';
 import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
-import 'escolher_arquivo.dart';
+import 'arquivos_do_aparelho.dart';
 import 'registro_de_erros.dart';
 import 'versao.dart';
 
@@ -20,6 +20,7 @@ class ICheckmateApp extends StatefulWidget {
     required this.banco,
     required this.lerVersao,
     required this.escolherArquivo,
+    required this.salvarArquivo,
     required this.registro,
   });
 
@@ -35,6 +36,9 @@ class ICheckmateApp extends StatefulWidget {
 
   /// O arquivo a importar (P01b); no app, [escolherArquivoDoAparelho].
   final EscolherArquivo escolherArquivo;
+
+  /// Onde gravar o PGN exportado (P04); no app, [salvarArquivoNoAparelho].
+  final SalvarArquivo salvarArquivo;
 
   /// Último erro de cada área (Diagnóstico); no app, o do aparelho
   /// ([abrirRegistroDoAparelho]); nos testes, um em memória.
@@ -73,6 +77,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
         arvores: _arvores,
         importacao: _importacao,
         escolherArquivo: widget.escolherArquivo,
+        salvarArquivo: widget.salvarArquivo,
         carregarAberturas: _carregarAberturas,
         lerVersao: widget.lerVersao,
         registro: widget.registro,

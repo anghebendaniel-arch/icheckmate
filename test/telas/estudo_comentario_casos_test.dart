@@ -121,6 +121,7 @@ void main() {
                   repertorioId: id,
                   repertorios: repertorios,
                   arvores: arvores,
+                  salvarArquivo: (_, _) async => false,
                   carregarAberturas: () async => baseDeTeste,
                 ),
               ),
