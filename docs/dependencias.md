@@ -18,6 +18,7 @@ Toda dependência de `dependencies` e de `dev_dependencies` do `pubspec.yaml` te
 | path_provider | 2.1.7 | BSD-3 | sim | pasta de documentos do app, onde fica o banco, para a cópia antes de migrar (R02a) |
 | package_info_plus | 10.2.2 | BSD-3 | sim | versão e build do app instalado, em Configurações (POL-01) |
 | characters | 1.4.1 | BSD-3 | sim | contar caracteres como a pessoa vê, nos limites do nome e da descrição (R01c) |
+| file_selector | 1.1.0 | BSD-3 | sim | seletor de arquivos do sistema, para importar PGN; sem permissão no manifesto (P01b) |
 | flutter_test | SDK 3.50.3 | BSD-3 | não | testes de domínio e de tela |
 | flutter_lints | 6.0.0 | BSD-3 | não | regras do `flutter analyze` (`analysis_options.yaml`) |
 | integration_test | SDK 3.50.3 | BSD-3 | não | cenários do emulador (`integration_test/`) |
@@ -33,6 +34,9 @@ Toda dependência de `dependencies` e de `dev_dependencies` do `pubspec.yaml` te
 | multistockfish_variant | 0.5.1 | GPL-3 | sim | sabor de variantes do Stockfish (vem com o multistockfish) |
 | cupertino_ui | 1.1.8 | BSD-3 | sim | widgets do Cupertino (vem com o material_ui) |
 | path_provider_android | 2.3.2 | BSD-3 | sim | parte Android do path_provider (vem com o drift_flutter) |
+| file_selector_android | 0.5.2+13 | BSD-3 | sim | parte Android do file_selector (P01b) |
+| file_selector_platform_interface | 2.7.0 | BSD-3 | sim | interface comum do file_selector (P01b) |
+| cross_file | 0.3.5+5 | BSD-3 | sim | o arquivo entregue pelo file_selector (P01b) |
 | jni | 1.3.0 | BSD-3 (cabeçalho JNI do Android, Apache-2.0) | sim | ponte nativa usada pelo path_provider_android |
 | jni_flutter | 1.1.1 | BSD-3 | sim | plugin Android do jni (vem com o path_provider_android) |
 | Base de aberturas do Lichess (chess-openings @48a8c0e) | — | CC0 | sim | nome da abertura pela posição (`assets/aberturas/`, origem em `ORIGEM.md`) |

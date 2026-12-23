@@ -13,11 +13,12 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - O "voltar" do Android em Tabuleiro livre ou Configurações volta para Meus treinos; em Meus treinos, fecha o app; com um diálogo aberto, fecha só o diálogo (R01).
 
 ## Meus treinos
-- Sem repertórios fora da lixeira: tabuleiro inicial pequeno e apagado, "Nenhum repertório ainda" e o convite para tocar em "Criar"; sem pesquisa nem filtro (R01).
-- "Criar" abre "Novo repertório": Nome (até 60, uma linha), Descrição (opcional, até 200, aceita quebra de linha) e Brancas | Pretas, que começa em Brancas (R01).
+- Sem repertórios fora da lixeira: tabuleiro inicial pequeno e apagado, "Nenhum repertório ainda" e o convite para tocar em "Criar", para montar um repertório ou importar um arquivo PGN; sem pesquisa nem filtro (R01, P01b).
+- "＋ Criar" abre um menu logo abaixo do botão: "Novo repertório" e "Importar arquivo PGN" (P01b, ver "Importação de PGN").
+- "Novo repertório": Nome (até 60, uma linha), Descrição (opcional, até 200, aceita quebra de linha) e Brancas | Pretas, que começa em Brancas (R01).
 - Nome e descrição perdem os espaços das pontas; nome vazio ou só com espaços desliga "Criar" e "Salvar"; nome repetido é permitido; descrição vazia vira '' (R01).
-- "Criar" e "Salvar" desligam enquanto gravam (toque duplo não grava duas vezes). "Cancelar", tocar fora ou o "voltar" não gravam; durante a gravação ficam desligados e o diálogo não fecha (R01, R01c).
-- Gravação que falha: aviso "Não foi possível salvar. Tente de novo.", o erro vai ao Diagnóstico, em Repertórios, e o diálogo fica aberto com o texto digitado (R01, TEC-03).
+- "Criar" e "Salvar" desligam enquanto gravam; dois toques, mesmo antes do próximo quadro, gravam uma vez e fecham só o diálogo (P03c). "Cancelar", tocar fora ou o "voltar" não gravam; durante a gravação ficam desligados e o diálogo não fecha (R01, R01c).
+- Gravação que falha em "Novo repertório" ou "Editar repertório": "Não foi possível salvar. Tente de novo." dentro do diálogo, acima dos botões (à vista com o teclado aberto), até tocar em "Criar" ou "Salvar" de novo; o erro vai ao Diagnóstico, em Repertórios, e o diálogo fica aberto com o texto digitado (R01, TEC-03, P03c).
 - O banco não abre: a lista mostra "Não foi possível abrir os repertórios." e o erro vai ao Diagnóstico, em Repertórios (R01). Banco gravado por uma versão mais nova do app: no lugar do aviso, "Atualize o iCheckmate" com a explicação de que os repertórios continuam guardados, sem o botão "Criar"; o arquivo não muda e o erro também vai ao Diagnóstico, em Repertórios (TEC-03).
 - Cartão: mini tabuleiro na capa do repertório, do lado da cor (pretas embaixo nos de pretas), sem coordenadas e com o último lance marcado; nome, descrição (até 2 linhas; some se vazia) e "● <cor> · <N> posições" ("1 posição"; sem lances, "nenhum lance ainda") (R01, R02b).
 - Os resumos (capa e contagem) não abrem: o erro vai ao Diagnóstico, em Repertórios, e o cartão fica com a posição inicial e só "Brancas"/"Pretas", sem contagem; enquanto carregam, também só a cor (R02b).
@@ -55,18 +56,27 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Lixeira não apaga a árvore e restaurar devolve tudo; apagar o repertório de vez apaga a árvore junto (R02a).
 - Antes de abrir um banco de versão anterior, o app copia o arquivo para `icheckmate-antes-da-migracao.sqlite` na mesma pasta (a anterior só sai com a nova pronta); se a cópia falhar, o erro vai ao Diagnóstico, em "Cópia antes de atualizar", e o app abre assim mesmo. Restaurar a cópia: sem tela, só manual (R02a).
 
-## Importação de PGN (P01a; tela na P01b)
+## Importação de PGN (P01a, P01b, P02)
+- "Importar arquivo PGN" abre o seletor do Android, com todos os arquivos. Voltar sem escolher: nada acontece. O arquivo é lido fora da tela, que fica sem aceitar toques; "Lendo o arquivo…" só depois de 1 s. A cópia que o seletor deixa no cache do app é apagada logo depois da leitura (P01b).
+- Arquivo que não serve: "Não foi possível importar" sobre Meus treinos, com o motivo e "Nada foi importado.": lance ilegal (com o jogo e o lance), sem lances, mais de 2 MB, mais de 10.000 lances guardados. O sistema não entregou o arquivo: "Não foi possível abrir o arquivo.", e só esse erro vai ao Diagnóstico, em Outros (P01b).
+- Tela "Importar repertório", em tela cheia: nome do arquivo, resumo (posições, comentários, transposições juntadas e, se houver, avisos, fechados até um toque, na ordem do leitor), nome, descrição e cor. Desenho em docs/mockups/P01b.md. A extensão mostrada é a que o seletor devolve e pode vir trocada (P01b).
+- Nome inicial: o Event; sem ele, o nome do arquivo sem a extensão; cortado em 60 caracteres. Vazio desliga "Importar". Nomes podem repetir: importar o mesmo arquivo duas vezes cria dois repertórios (P01b).
+- Cor: a sugerida já vem marcada e a pessoa pode trocar; a linha abaixo dos botões diz em quantas posições cada lado tem mais de um lance e não muda com a troca. Empate, inclusive 0 a 0: nenhuma cor marcada e "Importar" desligado até escolher (P02).
+- Nada é gravado antes do "Importar", que grava o repertório, as posições e os lances de uma vez (falha em qualquer ponto: nada fica) e abre o estudo; o ← do estudo volta a Meus treinos. Enquanto grava, "Importando…", campos só de leitura e não dá para sair. Falha: a linha de erro acima dos botões, e o erro vai ao Diagnóstico, em Repertórios (P01b).
+- "Cancelar", ← e o voltar do Android saem da tela sem gravar e sem perguntar (P01b).
+- Comentários importados passam pela mesma limpeza dos digitados. Capa: nenhuma escolhida, vale a automática (P01b).
+- Símbolos soltos de avaliação de outros programas ("+-", "-+", "=", "+=", "=+", "+/-", "-/+", "±", "∓", "∞") e "e.p." são aceitos e ignorados (P01b).
 - Lê o PGN e o texto puro do Chess Prep e PGN de outros lugares; arquivo em UTF-8 ou, se o UTF-8 for inválido, Latin-1; o BOM do começo sai; CRLF e LF valem igual (P01a).
 - O texto de lances é conferido palavra a palavra (fora do cabeçalho, das chaves e das linhas que começam com ";" ou "%"): número de lance, lance com sinais grudados (`e4!?`, `Qg7#`, `e8=Q+`), NAG, resultado e parênteses valem; o resto ("3. Cf3", "Nf3xyz") é lance ilegal (P01a).
 - A árvore lida segue as regras do estudo: transposição é um nó só, um lance por origem e uci, roque com o rei na casa final, promoção com a peça; ordem a partir de 1, na ordem em que o lance sai daquela posição pela 1ª vez no texto (P01a).
 - Lance ilegal, que não se entende, nulo (`--`, `Z0`, `0000`, `@@@@`) ou promoção sem peça: erro com o número do jogo e o lance numerado ("12… Kg8"); nada é devolvido pela metade (P01a).
 - Lance que repete uma posição anterior não entra; a linha continua da posição de destino, com aviso. Idas e voltas do rei (Kh1, Kg1…) entram como lances normais (decisão de 22/12) (P01a).
-- Nome: o 1º Event do arquivo sem espaços nas pontas; ausente, vazio ou "?" fica sem nome (a P01b pede) (P01a).
+- Nome: o 1º Event do arquivo sem espaços nas pontas; ausente, vazio ou "?" fica sem nome (a tela usa o nome do arquivo) (P01a).
 - Vários jogos no mesmo arquivo entram na mesma árvore, em ordem. Jogo que começa fora da posição inicial (FEN diferente ou inválido, outra variante) fica de fora, com aviso. Sem nenhum lance (arquivo vazio, só espaços, só cabeçalho, nenhum jogo que sobrou): erro (P01a).
 - Comentário: o texto entre chaves logo depois do lance; vários seguidos viram um, separados por espaço; sem espaços nas pontas e sem os comandos entre colchetes (`[%cal …]`, `[%clk …]`); vazio fica sem comentário (P01a).
 - O mesmo lance com comentários diferentes por dois caminhos: fica o 1º não vazio, com aviso. Comentário antes do 1º lance do jogo ou de uma variante, ou de um lance que repete: fica de fora, com aviso (P01a).
 - NAGs e resultado não mudam nada e não geram aviso (P01a).
-- Cor sugerida: conta, na árvore juntada, as posições com 2 ou mais lances, pela cor de quem joga; o repertório é da cor que ramifica menos; empate, inclusive 0 a 0, fica sem sugestão (a P01b pergunta) (P01a, regra da P02).
+- Cor sugerida: conta, na árvore juntada, as posições com 2 ou mais lances, pela cor de quem joga; o repertório é da cor que ramifica menos; empate, inclusive 0 a 0, fica sem sugestão (P01a, regra da P02).
 
 ## Estudo do repertório (R02b, R03, A01, R07, P03)
 - Abre em tela cheia, sem a barra de baixo, na posição inicial; o lado do tabuleiro volta ao da cor a cada abertura (⇅ não fica guardado) (R02b).
@@ -85,7 +95,9 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - DESFAZER que não vale mais (o repertório mudou depois): "Não deu para desfazer: o repertório mudou depois."; outra falha ao gravar, apagar ou desfazer: "Não foi possível salvar. Tente de novo.", o erro vai ao Diagnóstico, em Repertórios, e o tabuleiro volta à posição de antes (R02b).
 - Comentário (P03): é do último lance da linha atual. Com comentário, um quadro logo abaixo das fichas mostra o texto inteiro; sem, um ícone de balão no fim da linha de lances, à direita, na altura da 1ª linha. Na inicial, nem um nem outro. Desenho em docs/mockups/P03.md.
 - Tocar no ícone, no quadro ou no 1º item do "⋮" abre a janela "Comentário de <lance>", com o texto atual; o "⋮" comenta o lance do momento em que abriu. Abrir a janela tira o aviso da tela, com o DESFAZER dele (P03).
-- Janela do comentário: "Salvar" grava e fecha, sem aviso (vazio apaga; sem mudança, só fecha); "Cancelar" e o voltar do Android fecham sem gravar; tocar fora não fecha. Enquanto grava, nada fecha, os botões ficam desligados e o campo só leitura. Falha: "Não foi possível salvar. Tente de novo." como erro do campo, até voltar a digitar, com o texto mantido, e o erro vai ao Diagnóstico, em Repertórios (P03).
+- Janela do comentário: "Salvar" grava e fecha, sem aviso (vazio apaga; sem mudança, só fecha); "Cancelar" fecha sem gravar nem perguntar; o voltar do Android também, se o texto está igual ao de quando ela abriu; com texto mudado, pergunta "Descartar o comentário?" ("Continuar editando" volta com o texto; "Descartar" fecha as duas) (P03c). Tocar fora não fecha. Enquanto grava, nada fecha, os botões ficam desligados e o campo só leitura. Falha: "Não foi possível salvar. Tente de novo." como erro do campo, até voltar a digitar, com o texto mantido, e o erro vai ao Diagnóstico, em Repertórios (P03).
+- A janela só fecha depois que a árvore com o texto novo está na tela: reabrir logo depois de salvar mostra sempre o texto gravado. Se só essa releitura falhar, a janela fecha (o texto está salvo) e o estudo mostra "Não foi possível abrir o repertório.". Dois toques em "Salvar" gravam uma vez e fecham só a janela (P03c).
+- Lance que saiu com o "⋮" aberto (pelo DESFAZER): tocar em "Comentar <lance>" não faz nada (P03c).
 - Em "LANCES GUARDADOS", o lance com comentário tem uma 3ª linha com o ícone e o começo do texto, numa linha só, com reticências (P03).
 - Com o teclado aberto (janela do comentário ou "Editar nome e descrição"), o tabuleiro atrás não muda de tamanho; o campo e os botões ficam acima do teclado (P03).
 - A árvore não abre: "Não foi possível abrir o repertório." no lugar do painel, sem ícone nem quadro de comentário, e o erro vai ao Diagnóstico, em Repertórios (R02b).
@@ -102,7 +114,9 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Abre por Configurações → Diagnóstico, por cima da barra de baixo, com ←. A tela inteira rola. Desenho em docs/mockups/TEC-03.md.
 - 4 áreas, sempre nesta ordem: Repertórios, Cópia antes de atualizar, Aberturas, Outros. Cada uma guarda só o último erro (dois seguidos: fica o último): data e hora do aparelho ("22/12/2026 às 14:05"), o que o app fazia ("Ao gravar um repertório") e a mensagem técnica, em inglês, inteira. Sem erro: "Nenhum erro registrado".
 - Outros: falha ao ler a versão do app e todo erro não previsto ("Durante o uso do app").
-- A mensagem técnica nunca leva nome ou descrição de repertório, comentário nem posição: do erro do SQLite, só o código e a mensagem; dos outros, o tipo e a 1ª linha, até 300 caracteres. A pilha não é gravada.
+- A mensagem técnica nunca leva nome ou descrição de repertório, comentário nem posição: do erro do SQLite, só o código e a mensagem; dos outros, o tipo e a 1ª linha, até 300 caracteres. Também sem o endereço nem o caminho do arquivo importado, que trazem o nome dele (P01b). A pilha não é gravada.
+- O log do Android recebe a mesma mensagem técnica, com a pilha, de todo erro relatado com ação e de todo erro do banco; outro erro sem ação (de layout, por exemplo) vai inteiro (P03c).
+- Ações da importação: "Abrir arquivo", em Outros, e "Importar repertório", em Repertórios (P01b).
 - Seção "Este app": "Versão" (como em Configurações) e "Banco de dados" / "Versão 3".
 - "Copiar tudo" copia a versão do app ("não lida" se a leitura falhou), a do banco e as 4 áreas, com erro ou sem, e mostra "Copiado.". "Limpar" apaga os registros na hora, sem confirmação, e nunca mexe nos repertórios; sem erros, fica apagado.
 - Com a tela aberta, um erro novo aparece sozinho. Os registros continuam depois de fechar e abrir o app (arquivo `diagnostico.json` na pasta de suporte do app, fora do banco, no backup automático do Android). Arquivo ausente: sem erros; corrompido, ou com área ou ação de uma versão mais nova: ignora só o que não entende. Falha ao ler ou gravar o arquivo nunca impede o app de abrir: o registro fica em memória até fechar o app.

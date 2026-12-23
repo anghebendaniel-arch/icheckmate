@@ -16,7 +16,8 @@ import 'conferencia_do_pgn.dart';
 import 'linha_do_estudo.dart';
 import 'repertorio.dart';
 
-export 'conferencia_do_pgn.dart' show ErroDePgn, TipoDeErroDePgn;
+export 'conferencia_do_pgn.dart'
+    show ErroDePgn, TipoDeErroDePgn, limiteDeBytesDoPgn, limiteDeLancesDoPgn;
 
 /// O que o leitor deixou de fora ou juntou, sem parar a leitura.
 enum TipoDeAviso {
@@ -122,8 +123,12 @@ class PgnLido {
 }
 
 /// Lê [bytes]: UTF-8 e, se o UTF-8 for inválido, Latin-1 (PGN antigo do
-/// Windows). Ver [lerPgn].
+/// Windows). Mais de [limiteDeBytesDoPgn]: erro antes de decodificar. Ver
+/// [lerPgn].
 PgnLido lerPgnDosBytes(List<int> bytes) {
+  if (bytes.length > limiteDeBytesDoPgn) {
+    throw const ErroDePgn(TipoDeErroDePgn.arquivoGrande);
+  }
   String texto;
   try {
     texto = utf8.decode(bytes);
@@ -303,6 +308,9 @@ class _Montagem {
         avisar(TipoDeAviso.comentarioIgnorado, jogo, numerado);
       }
     } else {
+      if (lances.length == limiteDeLancesDoPgn) {
+        throw const ErroDePgn(TipoDeErroDePgn.muitosLances);
+      }
       final novo = _LanceEmMontagem(
         de.chave,
         chaveDeDestino,

@@ -1,10 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/relatar_erro.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
+import 'campos_do_repertorio.dart';
 
 /// Grava o que o diálogo confirmou (nome e descrição ainda sem limpar).
 typedef GravarRepertorio = Future<void> Function(
@@ -14,8 +14,8 @@ typedef GravarRepertorio = Future<void> Function(
 );
 
 /// Abre "Novo repertório" ([editando] nulo) ou "Editar repertório". O
-/// diálogo só fecha depois de gravar; se a gravação falhar, mostra o aviso
-/// e fica aberto, com o texto digitado. Cancelar, tocar fora ou o "voltar"
+/// diálogo só fecha depois de gravar; se a gravação falhar, fica
+/// aberto, com o texto digitado e o aviso acima dos botões (P03c). Cancelar, tocar fora ou o "voltar"
 /// não gravam nada; durante a gravação ficam desligados e o diálogo não fecha.
 Future<void> mostrarDialogoDeRepertorio(
   BuildContext context, {
@@ -48,6 +48,7 @@ class _DialogoDeRepertorioState extends State<_DialogoDeRepertorio> {
   );
   late CorDoRepertorio _cor = widget.editando?.cor ?? CorDoRepertorio.brancas;
   bool _gravando = false;
+  bool _falhou = false;
 
   @override
   void dispose() {
@@ -57,21 +58,28 @@ class _DialogoDeRepertorioState extends State<_DialogoDeRepertorio> {
   }
 
   Future<void> _confirmar() async {
-    setState(() => _gravando = true);
-    final navegador = Navigator.of(context);
-    final avisos = ScaffoldMessenger.of(context);
-    final textos = AppLocalizations.of(context);
+    // Dois toques antes do próximo quadro: o botão ainda parece ligado.
+    if (_gravando) return;
+    setState(() {
+      _gravando = true;
+      _falhou = false;
+    });
     try {
       await widget.gravar(_nome.text, _descricao.text, _cor);
       // O diálogo não fecha durante a gravação (PopScope); aqui ainda está aberto.
-      if (mounted) navegador.pop();
+      if (mounted) fecharRota<void>(context);
     } catch (erro, pilha) {
       relatarErro(erro, pilha, AcaoDoApp.gravarRepertorio);
-      avisos
-        ..removeCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(textos.naoFoiPossivelSalvar)));
-      if (mounted) setState(() => _gravando = false);
+      if (!mounted) return;
+      setState(() {
+        _gravando = false;
+        _falhou = true;
+      });
     }
+  }
+
+  void _cancelar() {
+    if (!_gravando) fecharRota<void>(context);
   }
 
   @override
@@ -86,72 +94,46 @@ class _DialogoDeRepertorioState extends State<_DialogoDeRepertorio> {
       canPop: !_gravando,
       child: AlertDialog(
         title: Text(criando ? textos.novoRepertorio : textos.editarRepertorio),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                key: const Key('campo-nome'),
-                controller: _nome,
-                autofocus: true,
-                maxLength: limiteDoNome,
-                maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                textInputAction: TextInputAction.next,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: textos.nome,
-                  border: const OutlineInputBorder(),
-                  counterText: '',
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const Key('campo-descricao'),
-                controller: _descricao,
-                minLines: 3,
-                maxLines: 3,
-                maxLength: limiteDaDescricao,
-                maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                keyboardType: TextInputType.multiline,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: textos.descricaoOpcional,
-                  helperText: textos.ateDuzentosCaracteres,
-                  border: const OutlineInputBorder(),
-                  counterText: '',
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-              if (criando) ...[
-                const SizedBox(height: 16),
-                SegmentedButton<CorDoRepertorio>(
-                  segments: [
-                    ButtonSegment(
-                      value: CorDoRepertorio.brancas,
-                      label: Text(
-                        textos.brancas,
-                        key: const Key('cor-brancas'),
+        // O erro fica fora da rolagem: com o teclado aberto, continua à vista.
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    CamposDoRepertorio(
+                      nome: _nome,
+                      descricao: _descricao,
+                      focarNoNome: true,
+                      espaco: 12,
+                      aoMudar: () => setState(() {}),
+                    ),
+                    if (criando) ...[
+                      const SizedBox(height: 16),
+                      EscolhaDeCor(
+                        cor: _cor,
+                        aoEscolher: _gravando
+                            ? null
+                            : (cor) => setState(() => _cor = cor),
                       ),
-                    ),
-                    ButtonSegment(
-                      value: CorDoRepertorio.pretas,
-                      label: Text(textos.pretas, key: const Key('cor-pretas')),
-                    ),
+                    ],
                   ],
-                  selected: {_cor},
-                  onSelectionChanged: _gravando
-                      ? null
-                      : (escolha) => setState(() => _cor = escolha.single),
                 ),
-              ],
+              ),
+            ),
+            if (_falhou) ...[
+              const SizedBox(height: 12),
+              const LinhaDeErroAoSalvar(),
             ],
-          ),
+          ],
         ),
         actions: [
           TextButton(
-            onPressed: _gravando ? null : () => Navigator.of(context).pop(),
+            onPressed: _gravando ? null : _cancelar,
             child: Text(textos.cancelar),
           ),
           FilledButton(

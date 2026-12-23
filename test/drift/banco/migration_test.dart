@@ -292,6 +292,54 @@ void main() {
     expect(ligadas.data.values.single, 1);
   });
 
+  test('passo que falha no meio: tudo volta, e o banco continua na v1 '
+      '(P03c)', () async {
+    // `lances` já existe com a coluna da v3: o passo 1 para 2 cria
+    // `posicoes`, e o 2 para 3 falha pela coluna repetida. Sem a transação
+    // do onUpgrade, `posicoes` ficaria.
+    final novo = await verifier.schemaAt(3);
+    final create =
+        novo.rawDatabase
+                .select("SELECT sql FROM sqlite_master WHERE name = 'lances'")
+                .single['sql']
+            as String;
+    novo.rawDatabase.close();
+    expect(create, contains('comentario'));
+
+    final schema = await verifier.schemaAt(1);
+    final bruto = schema.rawDatabase;
+    bruto
+      ..execute(
+        "INSERT INTO repertorios (id, nome, descricao, cor, criado_em, "
+        "atualizado_em) VALUES (1, 'Siciliana', 'Najdorf', 'pretas', "
+        "1766100000, 1766200000), (2, 'Italiana', '', 'brancas', "
+        "1766110000, 1766110000)",
+      )
+      ..execute(create);
+    List<Map<String, Object?>> repertorios() => [
+      for (final l in bruto.select('SELECT * FROM repertorios ORDER BY id'))
+        {...l},
+    ];
+    final antes = repertorios();
+
+    final db = BancoDoApp(schema.newConnection());
+    addTearDown(db.close);
+    await expectLater(
+      db.select(db.repertorios).get(),
+      throwsA(
+        predicate((e) => '$e'.contains('duplicate column name: comentario')),
+      ),
+    );
+
+    expect(bruto.userVersion, 1);
+    expect(
+      bruto.select("SELECT 1 FROM sqlite_master WHERE name = 'posicoes'"),
+      isEmpty,
+    );
+    expect(antes, hasLength(2));
+    expect(repertorios(), antes);
+  });
+
   test(
     'v1 com as tabelas e o índice da v2 já criados (migração interrompida) '
     'abre, chega à versão do app e os repertórios continuam iguais',

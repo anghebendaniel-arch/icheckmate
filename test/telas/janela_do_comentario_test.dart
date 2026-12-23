@@ -49,9 +49,8 @@ void main() {
   setUp(() => tratadorOriginal = FlutterError.onError);
   tearDown(() => FlutterError.onError = tratadorOriginal);
 
-  testWidgets('tocar fora não fecha; o voltar do Android fecha sem gravar', (
-    tester,
-  ) async {
+  testWidgets('tocar fora não fecha; o voltar do Android com o texto mudado '
+      'pergunta antes de descartar (P03c)', (tester) async {
     var gravou = false;
     await _abrir(tester, (_) async => gravou = true, comentario: 'Mira f7');
     await tester.enterText(_campo, 'Outro');
@@ -59,10 +58,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_titulo), findsOneWidget);
     expect(find.text('Outro'), findsOneWidget);
+
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
+    expect(find.text('Descartar o comentário?'), findsOneWidget);
+    expect(find.text('O que você escreveu não será salvo.'), findsOneWidget);
+    await tester.tap(find.text('Continuar editando'));
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar o comentário?'), findsNothing);
+    expect(find.text(_titulo), findsOneWidget);
+    expect(find.text('Outro'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isTrue, reason: 'teclado aberto');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    // Dois toques no mesmo quadro: só as duas janelas fecham.
+    await tester.tap(find.text('Descartar'));
+    await tester.tap(find.text('Descartar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar o comentário?'), findsNothing);
     expect(find.text(_titulo), findsNothing);
+    expect(find.text('abrir'), findsOneWidget);
     expect(gravou, isFalse);
+  });
+
+  testWidgets('voltar com o texto igual ao de quando abriu fecha sem '
+      'perguntar; Cancelar nunca pergunta (P03c)', (tester) async {
+    await _abrir(tester, (_) async {}, comentario: 'Mira f7');
+    await tester.enterText(_campo, 'Outro');
+    await tester.enterText(_campo, 'Mira f7');
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar o comentário?'), findsNothing);
+    expect(find.text(_titulo), findsNothing);
+
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    await tester.enterText(_campo, 'Outro');
+    await tester.pump();
+    await tester.tap(_cancelar);
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar o comentário?'), findsNothing);
+    expect(find.text(_titulo), findsNothing);
+  });
+
+  testWidgets('dois toques em "Salvar" no mesmo quadro: grava uma vez e fecha '
+      'só a janela (P03c)', (tester) async {
+    var gravacoes = 0;
+    final terminar = Completer<void>();
+    await _abrir(tester, (_) {
+      gravacoes++;
+      return terminar.future;
+    });
+    await tester.enterText(_campo, 'Mira f7');
+    await tester.pump();
+    await tester.tap(_salvar);
+    await tester.tap(_salvar);
+    terminar.complete();
+    await tester.pumpAndSettle();
+    expect(gravacoes, 1);
+    expect(find.text(_titulo), findsNothing);
+    expect(find.text('abrir'), findsOneWidget);
   });
 
   testWidgets('enquanto grava, nada fecha, os botões ficam desligados e o '

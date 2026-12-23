@@ -3,6 +3,8 @@
 // parâmetros (o nome e a descrição do repertório); o do ArgumentError.value,
 // o valor recusado; o StateError do gravarLance, a posição. Por isso cada
 // tipo conhecido só passa campos que não carregam esses dados. Sem Flutter.
+import 'dart:io' show FileSystemException;
+
 import 'package:drift/drift.dart';
 import 'package:sqlite3/common.dart';
 
@@ -18,6 +20,9 @@ final _posicao = RegExp(
   r'(?:\s+[wb](?:\s+(?:[KQkq]+|-))?(?:\s+(?:[a-h][1-8]|-))?'
   r'(?:\s+\d+\s+\d+)?)?',
 );
+
+/// Endereço de um arquivo escolhido no seletor do Android: traz o nome dele.
+final _enderecoDeArquivo = RegExp(r'content://\S+');
 
 /// O texto que o Diagnóstico grava para [erro], já sem os embrulhos do
 /// drift (erroOriginal). A pilha nunca entra.
@@ -35,13 +40,20 @@ String mensagemTecnica(Object erro) {
       if (message != null) ': $message',
     ].join(),
     FormatException() => 'FormatException: ${original.message}',
+    // Sem o path: o nome do arquivo importado é da pessoa (P01b).
+    FileSystemException(:final message, :final osError) => [
+      '${original.runtimeType}: $message',
+      if (osError != null) ' (${osError.message}, ${osError.errorCode})',
+    ].join(),
     StateError() => 'StateError: ${_primeiraLinha(original.message)}',
     // Sem cause (senão erroOriginal já teria desembrulhado): a explicação
     // do drift, que não traz dados.
     DriftWrappedException() => 'DriftWrappedException: ${original.message}',
     _ => _tipoEPrimeiraLinha(original),
   };
-  final semPosicao = texto.replaceAll(_posicao, '<posição>');
+  final semPosicao = texto
+      .replaceAll(_enderecoDeArquivo, '<endereço>')
+      .replaceAll(_posicao, '<posição>');
   return semPosicao.length <= limiteDaMensagemTecnica
       ? semPosicao
       : semPosicao.substring(0, limiteDaMensagemTecnica);

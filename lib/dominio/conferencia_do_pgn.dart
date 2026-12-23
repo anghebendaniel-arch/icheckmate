@@ -15,7 +15,19 @@ enum TipoDeErroDePgn {
   /// Nenhum lance (arquivo vazio, só cabeçalho ou só jogos fora da posição
   /// inicial).
   semLances,
+
+  /// Passa de [limiteDeBytesDoPgn].
+  arquivoGrande,
+
+  /// Passa de [limiteDeLancesDoPgn].
+  muitosLances,
 }
+
+/// Maior arquivo que o app importa: 2 MB (P01b).
+const limiteDeBytesDoPgn = 2 * 1024 * 1024;
+
+/// Mais lances guardados que o app importa de um arquivo (P01b).
+const limiteDeLancesDoPgn = 10000;
 
 /// Erro no arquivo. [jogo] começa em 1; [lance] numerado como no estudo
 /// ("3. Cf3", "12… Kg8").
@@ -39,11 +51,17 @@ final _lance = RegExp(
   r'[+#]?(?:[?!]{1,2})?(?:\$\d{1,4})?$',
 );
 final _anotacao = RegExp(r'^(?:[?!]{1,2}|\$\d{1,4})$');
+
+/// Avaliação de outros programas e "e.p.", soltos no texto (P01b): aceitos e
+/// ignorados, como os NAG. O dartchess também pula essas palavras.
+const _simbolos = {
+  '+-', '-+', '=', '+=', '=+', '+/-', '-/+', '±', '∓', '∞', 'e.p.', //
+};
 const _separadores = ' \t\r\f\v(){};';
 
 /// Lança [ErroDePgn] ([TipoDeErroDePgn.lanceIlegal]) na 1ª palavra do texto
 /// de lances que não é número de lance, lance (com sinais grudados), NAG,
-/// resultado ou parêntese. [texto] já vem com LF e sem BOM.
+/// símbolo de avaliação, resultado ou parêntese. [texto] já vem com LF e sem BOM.
 void conferirTextoDosLances(String texto) {
   var jogo = 0;
   var noTextoDeLances = false;
@@ -102,7 +120,8 @@ void conferirTextoDosLances(String texto) {
       noTextoDeLances = true;
       if (_resultado.hasMatch(palavra) ||
           _soNumero.hasMatch(palavra) ||
-          _anotacao.hasMatch(palavra)) {
+          _anotacao.hasMatch(palavra) ||
+          _simbolos.contains(palavra)) {
         continue;
       }
       final semNumero = palavra.replaceFirst(_numeroDoLance, '');

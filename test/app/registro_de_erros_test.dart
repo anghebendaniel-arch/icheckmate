@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
+import 'package:sqlite3/common.dart' show SqliteException;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -179,7 +180,10 @@ void main() {
       relatarErro(StateError('x'), StackTrace.current, AcaoDoApp.lerVersao);
       expect(registro.erros.keys, [AreaDoDiagnostico.outros]);
       expect(registro.erros.values.single.acao, AcaoDoApp.lerVersao);
-      expect(recebidos.single.exception, isA<StateError>());
+      // Ao log vai só a mensagem técnica, com a pilha (P03c).
+      expect(recebidos.single.exception, 'StateError: x');
+      expect(recebidos.single.stack, isNotNull);
+      expect('${recebidos.single}', contains('AcaoDoApp.lerVersao'));
     });
 
     test('erro não previsto vai a Outros, "Durante o uso do app"', () {
@@ -204,6 +208,70 @@ void main() {
         registro.erros[AreaDoDiagnostico.outros]!.acao,
         AcaoDoApp.usoDoApp,
       );
+    });
+
+    group('o log não recebe dados do repertório (P03c)', () {
+      final doBanco = SqliteException(
+        extendedResultCode: 13,
+        message: 'database or disk is full',
+        causingStatement: 'UPDATE lances SET comentario = ?',
+        parametersToStatement: ['Texto secreto'],
+      );
+      const mensagem = 'SqliteException(13): database or disk is full';
+
+      void conferirOLog() {
+        final detalhes = recebidos.single;
+        expect('${detalhes.exception}', mensagem);
+        expect(detalhes.toString(), isNot(contains('secreto')));
+        expect(
+          detalhes.toDiagnosticsNode().toStringDeep(),
+          isNot(contains('secreto')),
+        );
+        expect(detalhes.stack, isNotNull);
+        expect(registro.erros.values.single.mensagem, mensagem);
+      }
+
+      test('erro do banco com ação', () {
+        expect('$doBanco', contains('Texto secreto'));
+        relatarErro(doBanco, StackTrace.current, AcaoDoApp.gravarComentario);
+        conferirOLog();
+        expect(registro.erros.values.single.acao, AcaoDoApp.gravarComentario);
+        expect((recebidos.single as DetalhesDoErroDoApp).library, 'iCheckmate');
+      });
+
+      test('erro do banco sem ação', () {
+        FlutterError.reportError(
+          FlutterErrorDetails(exception: doBanco, stack: StackTrace.current),
+        );
+        conferirOLog();
+      });
+
+      test('erro de outro tipo sem ação segue inteiro', () {
+        final erro = StateError('layout');
+        final detalhes = FlutterErrorDetails(exception: erro);
+        FlutterError.reportError(detalhes);
+        expect(recebidos.single, same(detalhes));
+      });
+
+      test('PlatformDispatcher sem tratador anterior: o do banco vai ao log '
+          'só com a mensagem; outro tipo continua com o motor', () {
+        desinstalar();
+        PlatformDispatcher.instance.onError = null;
+        desinstalar = instalarCapturadorDeErros(registro);
+        final log = <String?>[];
+        final original = debugPrint;
+        debugPrint = (texto, {wrapWidth}) => log.add(texto);
+        try {
+          final pilha = StackTrace.current;
+          final tratar = PlatformDispatcher.instance.onError!;
+          expect(tratar(StateError('z'), pilha), isFalse);
+          expect(log, isEmpty);
+          expect(tratar(doBanco, pilha), isTrue);
+          expect(log.single, 'iCheckmate: $mensagem\n$pilha');
+        } finally {
+          debugPrint = original;
+        }
+      });
     });
 
     test('desinstalar põe os tratadores anteriores de volta', () {

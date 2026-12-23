@@ -12,6 +12,8 @@ import '../guarda_de_textos_test.dart' as guarda_de_textos;
 import '../guarda_do_dominio_test.dart' as guarda_do_dominio;
 import '../telas/dialogo_de_repertorio_test.dart'
     as telas_dialogo_de_repertorio;
+import '../telas/estudo_comentario_casos_test.dart'
+    as telas_estudo_comentario_casos;
 import '../telas/estudo_test.dart' as telas_estudo;
 import '../telas/meus_treinos_test.dart' as telas_meus_treinos;
 import '../telas/tabuleiro_livre_test.dart' as telas_tabuleiro_livre;
@@ -27,6 +29,10 @@ void main() {
   group(
     'telas/dialogo_de_repertorio_test.dart',
     telas_dialogo_de_repertorio.main,
+  );
+  group(
+    'telas/estudo_comentario_casos_test.dart',
+    telas_estudo_comentario_casos.main,
   );
   group('telas/estudo_test.dart', telas_estudo.main);
   group('telas/meus_treinos_test.dart', telas_meus_treinos.main);

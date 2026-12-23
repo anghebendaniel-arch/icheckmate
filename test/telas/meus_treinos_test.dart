@@ -79,7 +79,8 @@ void main() {
     expect(find.text('Nenhum repertório ainda'), findsOneWidget);
     expect(
       find.text(
-        'Toque em “Criar” para montar um repertório de brancas ou de pretas.',
+        'Toque em “Criar” para montar um repertório de brancas ou de pretas, '
+        'ou para importar um arquivo PGN.',
       ),
       findsOneWidget,
     );
@@ -91,6 +92,8 @@ void main() {
       'não grava', (tester) async {
     final banco = await abrirAppDeTeste(tester);
     await tester.tap(_chave('criar-repertorio'));
+    await tester.pumpAndSettle();
+    await tester.tap(_chave('menu-novo-repertorio'));
     await tester.pumpAndSettle();
     expect(find.text('Novo repertório'), findsOneWidget);
     expect(find.text('Até 200 caracteres'), findsOneWidget);
@@ -123,6 +126,8 @@ void main() {
 
     // Criar: Caro-Kann, de pretas.
     await tester.tap(_chave('criar-repertorio'));
+    await tester.pumpAndSettle();
+    await tester.tap(_chave('menu-novo-repertorio'));
     await tester.pumpAndSettle();
     await tester.enterText(_chave('campo-nome'), '  Caro-Kann ');
     await tester.enterText(_chave('campo-descricao'), 'Tartakower e Clássica');
@@ -248,6 +253,8 @@ void main() {
   ) async {
     final banco = await abrirAppDeTeste(tester);
     await tester.tap(_chave('criar-repertorio'));
+    await tester.pumpAndSettle();
+    await tester.tap(_chave('menu-novo-repertorio'));
     await tester.pumpAndSettle();
     await tester.enterText(_chave('campo-nome'), 'Caro');
     await tester.pump();

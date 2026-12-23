@@ -4,12 +4,15 @@
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
 import 'package:flutter_test/flutter_test.dart';
 
+import '../app/escolher_arquivo_test.dart' as app_escolher_arquivo;
 import '../app/icone_test.dart' as app_icone;
 import '../app/registro_de_erros_test.dart' as app_registro_de_erros;
 import '../app/servicos_reais_test.dart' as app_servicos_reais;
 import '../dados/banco_versao_maior_test.dart' as dados_banco_versao_maior;
 import '../dados/copia_antes_da_migracao_test.dart'
     as dados_copia_antes_da_migracao;
+import '../dados/importacao_de_repertorio_test.dart'
+    as dados_importacao_de_repertorio;
 import '../dados/mensagem_tecnica_test.dart' as dados_mensagem_tecnica;
 import '../dados/repositorio_da_arvore_test.dart'
     as dados_repositorio_da_arvore;
@@ -20,16 +23,19 @@ import '../dominio/comentario_test.dart' as dominio_comentario;
 import '../dominio/leitor_de_pgn_test.dart' as dominio_leitor_de_pgn;
 import '../dominio/linha_do_estudo_test.dart' as dominio_linha_do_estudo;
 import '../dominio/linha_jogada_test.dart' as dominio_linha_jogada;
+import '../dominio/nome_da_importacao_test.dart' as dominio_nome_da_importacao;
 import '../dominio/repertorio_test.dart' as dominio_repertorio;
 import '../drift/banco/esquema_test.dart' as drift_banco_esquema;
 import '../guarda_de_dependencias_test.dart' as guarda_de_dependencias;
 import '../guarda_de_erros_test.dart' as guarda_de_erros;
 import '../suite/entradas_test.dart' as suite_entradas;
 import '../telas/diagnostico_test.dart' as telas_diagnostico;
+import '../telas/importar_repertorio_test.dart' as telas_importar_repertorio;
 import '../telas/janela_do_comentario_test.dart' as telas_janela_do_comentario;
 import '../telas/meus_treinos_casos_test.dart' as telas_meus_treinos_casos;
 
 void main() {
+  group('app/escolher_arquivo_test.dart', app_escolher_arquivo.main);
   group('app/icone_test.dart', app_icone.main);
   group('app/registro_de_erros_test.dart', app_registro_de_erros.main);
   group('app/servicos_reais_test.dart', app_servicos_reais.main);
@@ -37,6 +43,10 @@ void main() {
   group(
     'dados/copia_antes_da_migracao_test.dart',
     dados_copia_antes_da_migracao.main,
+  );
+  group(
+    'dados/importacao_de_repertorio_test.dart',
+    dados_importacao_de_repertorio.main,
   );
   group('dados/mensagem_tecnica_test.dart', dados_mensagem_tecnica.main);
   group(
@@ -52,12 +62,17 @@ void main() {
   group('dominio/leitor_de_pgn_test.dart', dominio_leitor_de_pgn.main);
   group('dominio/linha_do_estudo_test.dart', dominio_linha_do_estudo.main);
   group('dominio/linha_jogada_test.dart', dominio_linha_jogada.main);
+  group(
+    'dominio/nome_da_importacao_test.dart',
+    dominio_nome_da_importacao.main,
+  );
   group('dominio/repertorio_test.dart', dominio_repertorio.main);
   group('drift/banco/esquema_test.dart', drift_banco_esquema.main);
   group('guarda_de_dependencias_test.dart', guarda_de_dependencias.main);
   group('guarda_de_erros_test.dart', guarda_de_erros.main);
   group('suite/entradas_test.dart', suite_entradas.main);
   group('telas/diagnostico_test.dart', telas_diagnostico.main);
+  group('telas/importar_repertorio_test.dart', telas_importar_repertorio.main);
   group(
     'telas/janela_do_comentario_test.dart',
     telas_janela_do_comentario.main,

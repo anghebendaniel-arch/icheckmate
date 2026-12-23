@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/escolher_arquivo.dart';
 import '../app/registro_de_erros.dart';
 import '../app/versao.dart';
+import '../dados/importacao_de_repertorio.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
 import '../dominio/aberturas.dart';
@@ -18,6 +20,8 @@ class TelaPrincipal extends StatefulWidget {
     super.key,
     required this.repertorios,
     required this.arvores,
+    required this.importacao,
+    required this.escolherArquivo,
     required this.carregarAberturas,
     required this.lerVersao,
     required this.registro,
@@ -25,6 +29,8 @@ class TelaPrincipal extends StatefulWidget {
 
   final RepositorioDeRepertorios repertorios;
   final RepositorioDaArvore arvores;
+  final ImportacaoDeRepertorio importacao;
+  final EscolherArquivo escolherArquivo;
   final Future<BaseDeAberturas> Function() carregarAberturas;
   final LeitorDeVersao lerVersao;
   final RegistroDeErros registro;
@@ -51,6 +57,8 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
             TelaMeusTreinos(
               repertorios: widget.repertorios,
               arvores: widget.arvores,
+              importacao: widget.importacao,
+              escolherArquivo: widget.escolherArquivo,
               carregarAberturas: widget.carregarAberturas,
             ),
             TelaTabuleiroLivre(carregarAberturas: widget.carregarAberturas),

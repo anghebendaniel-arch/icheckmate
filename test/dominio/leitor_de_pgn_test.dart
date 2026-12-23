@@ -44,6 +44,34 @@ const italiana = 'amostra-italiana-brancas.pgn';
 const italianaComentada = 'amostra-italiana-brancas-comentarios.pgn';
 const albin = 'amostra-albin-pretas.pgn';
 const albinTexto = 'amostra-albin-pretas-texto.txt';
+const empate = 'amostra-empate-com-avisos.pgn';
+
+/// Um PGN com exatamente [quantos] lances diferentes: linhas curtas a partir
+/// da posição inicial, uma por jogo.
+String pgnComLances(int quantos) {
+  final pgn = StringBuffer();
+  final vistos = <String>{};
+  void descer(Position p, List<String> sans, int fundo) {
+    for (final MapEntry(key: de, value: destinos) in p.legalMoves.entries) {
+      for (final para in destinos.squares) {
+        if (vistos.length == quantos) return;
+        // Só peões: nenhum lance volta a uma posição anterior.
+        if (p.board.roleAt(de) != Role.pawn) continue;
+        final (depois, san) = p.makeSan(NormalMove(from: de, to: para));
+        final linha = [...sans, san];
+        if (vistos.add('${chaveDaPosicao(p)} $san')) {
+          pgn.write('[Round "1"]\n\n${linha.join(' ')} *\n\n');
+        }
+        if (fundo > 1) descer(depois, linha, fundo - 1);
+      }
+    }
+  }
+
+  for (var fundo = 1; vistos.length < quantos; fundo++) {
+    descer(Chess.initial, const [], fundo);
+  }
+  return '$pgn';
+}
 
 void main() {
   group('amostras do Chess Prep (árvore juntada)', () {
@@ -139,6 +167,80 @@ void main() {
       expect(pares, hasLength(lido.lances.length));
       final saem = lido.lances.where((l) => l.chaveDeOrigem == noh);
       expect(saem.map((l) => l.san), ['Be6']);
+    });
+  });
+
+  test('amostra de empate: sem sugestão, 3 comentários e 2 avisos, em ordem '
+      '(P01b)', () {
+    final lido = amostra(empate);
+    expect(lido.nome, 'Amostra empate com avisos');
+    expect(lido.lances, hasLength(9));
+    expect(lido.totalDePosicoes, 9);
+    expect(lido.corSugerida, isNull);
+    expect((lido.bifurcacoesDasBrancas, lido.bifurcacoesDasPretas), (1, 1));
+    expect(lido.posicoesComMaisDeUmCaminho, 0);
+    expect(lido.lances.where((l) => l.comentario != null), hasLength(3));
+    expect(lido.avisos, const [
+      AvisoDoPgn(TipoDeAviso.repete, jogo: 1, lance: '3… Nb8'),
+      AvisoDoPgn(TipoDeAviso.posicaoInicialDiferente, jogo: 2),
+    ]);
+  });
+
+  group('limites (P01b)', () {
+    List<int> comBytes(int total) {
+      const antes = '1. e4 e5 {';
+      const depois = '} *';
+      return utf8.encode(
+        '$antes${'a' * (total - antes.length - depois.length)}$depois',
+      );
+    }
+
+    test('2 MB passa; um byte a mais é arquivoGrande', () {
+      expect(limiteDeBytesDoPgn, 2097152);
+      expect(lerPgnDosBytes(comBytes(limiteDeBytesDoPgn)).lances, hasLength(2));
+      expect(
+        () => lerPgnDosBytes(comBytes(limiteDeBytesDoPgn + 1)),
+        throwsA(erro(TipoDeErroDePgn.arquivoGrande)),
+      );
+    });
+
+    test('10.000 lances passam; um a mais é muitosLances', () {
+      expect(limiteDeLancesDoPgn, 10000);
+      expect(
+        lerPgn(pgnComLances(limiteDeLancesDoPgn)).lances,
+        hasLength(limiteDeLancesDoPgn),
+      );
+      expect(
+        () => lerPgn(pgnComLances(limiteDeLancesDoPgn + 1)),
+        throwsA(erro(TipoDeErroDePgn.muitosLances)),
+      );
+    });
+  });
+
+  group('símbolos soltos de outros programas (P01b)', () {
+    const simbolos = [
+      '+-', '-+', '=', '+=', '=+', '+/-', '-/+', '±', '∓', '∞', 'e.p.', //
+    ];
+
+    test('cada um é ignorado: a árvore é a mesma, sem aviso', () {
+      final sem = lerPgn('1. e4 e5 ( 1... c5 2. Nf3 ) 2. Nf3 Nc6 *');
+      for (final s in simbolos) {
+        final com = lerPgn(
+          '1. e4 $s e5 $s ( 1... c5 $s 2. Nf3 $s ) 2. Nf3 $s {ok} Nc6 $s *',
+        );
+        expect(arvoreDe(com), arvoreDe(sem), reason: s);
+        expect(com.avisos, isEmpty, reason: s);
+        expect(lance(com, '1. e4 e5', 'Nf3').comentario, 'ok', reason: s);
+      }
+    });
+
+    test('en passant com e.p.; palavra parecida continua sendo erro', () {
+      final lido = lerPgn('1. e4 a6 2. e5 d5 3. exd6 e.p. +- *');
+      expect(lido.lances.last.san, 'exd6');
+      expect(
+        () => lerPgn('1. e4 =) e5 ep *'),
+        throwsA(erro(TipoDeErroDePgn.lanceIlegal, jogo: 1, lance: '2. ep')),
+      );
     });
   });
 

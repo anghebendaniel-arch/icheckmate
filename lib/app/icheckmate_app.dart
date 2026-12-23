@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/banco.dart';
+import '../dados/importacao_de_repertorio.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
 import '../dominio/aberturas.dart';
 import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
+import 'escolher_arquivo.dart';
 import 'registro_de_erros.dart';
 import 'versao.dart';
 
@@ -17,6 +19,7 @@ class ICheckmateApp extends StatefulWidget {
     required this.carregarAberturas,
     required this.banco,
     required this.lerVersao,
+    required this.escolherArquivo,
     required this.registro,
   });
 
@@ -29,6 +32,9 @@ class ICheckmateApp extends StatefulWidget {
 
   /// Versão do app instalado; no app, [lerVersaoDoAparelho].
   final LeitorDeVersao lerVersao;
+
+  /// O arquivo a importar (P01b); no app, [escolherArquivoDoAparelho].
+  final EscolherArquivo escolherArquivo;
 
   /// Último erro de cada área (Diagnóstico); no app, o do aparelho
   /// ([abrirRegistroDoAparelho]); nos testes, um em memória.
@@ -43,6 +49,9 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
     widget.banco,
   );
   late final RepositorioDaArvore _arvores = RepositorioDaArvore(widget.banco);
+  late final ImportacaoDeRepertorio _importacao = ImportacaoDeRepertorio(
+    widget.banco,
+  );
 
   /// A base é carregada uma vez só e dividida entre o Tabuleiro livre e o
   /// estudo (R02b).
@@ -62,6 +71,8 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
       home: TelaPrincipal(
         repertorios: _repertorios,
         arvores: _arvores,
+        importacao: _importacao,
+        escolherArquivo: widget.escolherArquivo,
         carregarAberturas: _carregarAberturas,
         lerVersao: widget.lerVersao,
         registro: widget.registro,

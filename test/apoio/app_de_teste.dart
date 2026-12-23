@@ -4,6 +4,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/escolher_arquivo.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/versao.dart';
@@ -18,12 +19,14 @@ final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
 /// Abre o app num banco em memória novo e devolve o banco. No fim do teste,
 /// [fecharApp].
 /// [base]: outra base de aberturas (o estudo usa a real, lida do disco).
+/// [escolherArquivo]: o seletor da importação (o padrão volta sem escolher).
 /// [registro]: o registro do Diagnóstico (o padrão é um novo, em memória).
 Future<BancoDoApp> abrirAppDeTeste(
   WidgetTester tester, {
   LeitorDeVersao? lerVersao,
   BaseDeAberturas? base,
   RegistroDeErros? registro,
+  EscolherArquivo? escolherArquivo,
 }) async {
   final banco = BancoDoApp(NativeDatabase.memory());
   await tester.pumpWidget(
@@ -33,6 +36,7 @@ Future<BancoDoApp> abrirAppDeTeste(
       lerVersao:
           lerVersao ??
           () async => const VersaoDoApp(versao: '1.0.0', build: '1'),
+      escolherArquivo: escolherArquivo ?? () async => null,
       registro: registro ?? RegistroDeErros.emMemoria(),
     ),
   );

@@ -303,16 +303,33 @@ class _EstadoDoEstudo extends State<TelaDoEstudo> with RamosDoEstudo {
         widget.repertorios.editar(r.id, nome: nome, descricao: descricao),
   );
 
+  /// O lance pode ter saído com o "⋮" aberto (DESFAZER): aí nada acontece.
   void _comentar(LanceAComentar lance) {
-    if (ocupado) return;
+    final (:id, :numerado, comentario: _) = lance;
+    final atual = _arvore?.lancePorId(id);
+    if (ocupado || atual == null) return;
     _mensageiro.tirarAvisoDoEstudo();
     unawaited(
       mostrarJanelaDoComentario(
         context,
-        lance: lance,
-        gravar: (texto) => widget.arvores.gravarComentario(lance.id, texto),
+        lance: (id: id, numerado: numerado, comentario: atual.comentario),
+        gravar: (texto) => _gravarComentario(id, texto),
       ),
     );
+  }
+
+  /// Só termina com o texto novo na tela, para reabrir a janela com ele. Lê a
+  /// árvore em vez de esperar a próxima: texto igual não grava, e nenhuma
+  /// chegaria. Se só a releitura falhar, o texto já está salvo.
+  Future<void> _gravarComentario(int lanceId, String texto) async {
+    await widget.arvores.gravarComentario(lanceId, texto);
+    try {
+      _aoChegarArvore(
+        await widget.arvores.observarArvore(widget.repertorioId).first,
+      );
+    } catch (erro, pilha) {
+      _falhaAoAbrir(erro, pilha);
+    }
   }
 
   @override

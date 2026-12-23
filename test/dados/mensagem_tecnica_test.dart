@@ -7,6 +7,7 @@ import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 // ignore: experimental_member_use, só para conferir o tipo do embrulho
 import 'package:drift/remote.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/erros_do_banco.dart';
@@ -34,6 +35,34 @@ SqliteException _sqliteComSegredo() {
 }
 
 void main() {
+  test('arquivo da pessoa: sem o endereço do seletor nem o caminho (P01b)', () {
+    expect(
+      mensagemTecnica(
+        PlatformException(
+          code: 'Exception',
+          message:
+              'java.lang.Exception: Failed to read file: content://com.android'
+              '.externalstorage.documents/document/primary%3AMeu%20segredo.pgn',
+        ),
+      ),
+      allOf(
+        contains('Failed to read file: <endereço>'),
+        isNot(contains('segredo')),
+      ),
+    );
+    expect(
+      mensagemTecnica(
+        const PathNotFoundException(
+          '/cache/1/Meu segredo.pgn',
+          OSError('No such file or directory', 2),
+          'Cannot delete file',
+        ),
+      ),
+      'PathNotFoundException: Cannot delete file '
+      '(No such file or directory, 2)',
+    );
+  });
+
   test('SqliteException: só o código e a message, sem SQL nem parâmetros', () {
     final erro = _sqliteComSegredo();
     // O toString() traz o segredo: é por isso que ele não é usado.

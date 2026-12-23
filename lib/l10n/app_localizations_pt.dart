@@ -44,7 +44,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get toqueEmCriar =>
-      'Toque em “Criar” para montar um repertório de brancas ou de pretas.';
+      'Toque em “Criar” para montar um repertório de brancas ou de pretas, ou para importar um arquivo PGN.';
 
   @override
   String get nenhumRepertorioEncontrado => 'Nenhum repertório encontrado.';
@@ -390,4 +390,152 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get bancoMaisNovo =>
       'Seus repertórios foram salvos por uma versão mais nova do app. Eles continuam guardados: instale a versão mais nova para abrir.';
+
+  @override
+  String get menuImportarPgn => 'Importar arquivo PGN';
+
+  @override
+  String get menuImportarPgnAjuda => 'Do Chess Prep ou de outro app';
+
+  @override
+  String get importarRepertorio => 'Importar repertório';
+
+  @override
+  String get importar => 'Importar';
+
+  @override
+  String get importando => 'Importando…';
+
+  @override
+  String get lendoOArquivo => 'Lendo o arquivo…';
+
+  @override
+  String get corDoRepertorio => 'Cor do repertório';
+
+  @override
+  String contagemDeComentarios(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade comentários',
+      one: '1 comentário',
+      zero: 'Nenhum comentário',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transposicoesJuntadas(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade transposições juntadas',
+      one: '1 transposição juntada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String contagemDeAvisos(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade avisos',
+      one: '1 aviso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String avisoPosicaoInicial(int jogo) {
+    return 'Jogo $jogo: começa em outra posição e ficou de fora.';
+  }
+
+  @override
+  String avisoRepete(int jogo, String lance) {
+    return 'Jogo $jogo, $lance: voltaria a uma posição anterior e não entrou.';
+  }
+
+  @override
+  String avisoComentarioDiferente(int jogo, String lance) {
+    return 'Jogo $jogo, $lance: o mesmo lance tem outro comentário; ficou o 1º.';
+  }
+
+  @override
+  String avisoComentarioIgnorado(int jogo, String lance) {
+    return 'Jogo $jogo, $lance: comentário fora de um lance; ficou de fora.';
+  }
+
+  @override
+  String avisoComentarioIgnoradoNoJogo(int jogo) {
+    return 'Jogo $jogo: comentário fora de um lance; ficou de fora.';
+  }
+
+  @override
+  String sugestaoDeCor(String cor, int dasBrancas, int dasPretas) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    String _temp1 = intl.Intl.pluralLogic(
+      dasBrancas,
+      locale: localeName,
+      other: '$dasBrancas posições',
+      one: '1 posição',
+      zero: '0 posições',
+    );
+    return 'Sugestão: $_temp0. No arquivo, as brancas têm mais de um lance em $_temp1, e as pretas em $dasPretas. O lado do repertório costuma ramificar menos.';
+  }
+
+  @override
+  String semSugestaoDeCor(int quantidade) {
+    return 'Escolha a cor: no arquivo, brancas e pretas têm mais de um lance no mesmo número de posições ($quantidade).';
+  }
+
+  @override
+  String get naoFoiPossivelImportar => 'Não foi possível importar';
+
+  @override
+  String get nadaFoiImportado => 'Nada foi importado.';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String erroLanceIlegal(int jogo, String lance) {
+    return 'Jogo $jogo, lance $lance: lance ilegal ou que não se entende.';
+  }
+
+  @override
+  String get erroSemLances =>
+      'O arquivo não tem nenhum lance que comece na posição inicial.';
+
+  @override
+  String get erroArquivoGrande =>
+      'O arquivo passa de 2 MB. O iCheckmate importa repertórios, não bases de partidas.';
+
+  @override
+  String get erroMuitosLances =>
+      'O arquivo passa de 10.000 lances. O iCheckmate importa repertórios, não bases de partidas.';
+
+  @override
+  String get erroAoAbrirArquivo => 'Não foi possível abrir o arquivo.';
+
+  @override
+  String get descartarOComentario => 'Descartar o comentário?';
+
+  @override
+  String get naoSeraSalvo => 'O que você escreveu não será salvo.';
+
+  @override
+  String get continuarEditando => 'Continuar editando';
+
+  @override
+  String get descartar => 'Descartar';
+
+  @override
+  String get acaoAbrirArquivo => 'Abrir arquivo';
+
+  @override
+  String get acaoImportarRepertorio => 'Importar repertório';
 }

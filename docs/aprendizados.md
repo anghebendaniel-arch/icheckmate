@@ -25,6 +25,9 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - (drift, P03) Com o banco em memória, a gravação termina antes de o teste ver o "gravando". Para testar a tela nesse meio tempo, abra no teste uma `banco.transaction(() => soltar.future)`: o app espera até o `soltar.complete()`.
 - (P03) A fonte do `flutter test` é mais larga que a do aparelho: texto que cabe numa linha no celular pode quebrar no teste. Meça com pouco texto.
 - (R01) A tela de licenças no `flutter test` e no flutter-tester só tem o que o app registra; a lista dos pacotes só existe no APK (o cenário do emulador confere).
+- (P01b) Trocar o `FlutterError.onError` num `testWidgets`: guarde o valor dentro do teste (`final doTeste = FlutterError.onError`) e devolva-o antes do `expect`. O do `setUp` é o de fora do teste: com ele, uma falha trava o executor em vez de aparecer.
+- (P03c) Teste de dois toques no mesmo quadro: segure a gravação com um `Completer`. Se ela termina entre um toque e outro, o teste passa mesmo sem a correção.
+- (P01b) Cenário novo do emulador pode ser ensaiado com `flutter test` numa cópia do projeto, com a captura desligada e os canais trocados.
 
 ## Build, SDK e Actions
 - A versão do SDK só muda em sprint própria, longe de release, com o build do Actions como prova: a sessão do Code não tem tudo o que o build tem (no iCan, a sessão não tinha Android SDK e a versão nova pedia Gradle mais novo, o que só apareceu no Actions).
@@ -44,6 +47,8 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 ## Erros e Diagnóstico
 - Tratamento de erro vazio registra no capturador de erros; ignorar só com `// erro-ignorado: <motivo>` na linha ou na de cima, e um teste de guarda falha sem a marca.
 - (sqlite3, TEC-03) O `toString()` do SqliteException traz o comando SQL e os parâmetros (nome e descrição do repertório); o do ArgumentError.value, o valor recusado. Para o Diagnóstico, só `mensagemTecnica` (código e message). O drift embrulha o erro do isolate em DriftRemoteException, às vezes duas vezes (erro do onUpgrade): desembrulhe em laço (`erroOriginal`).
+
+- (file_selector, P01b) O erro do seletor traz `content://…` com o nome do arquivo, e o do `dart:io`, o caminho: `mensagemTecnica` tira os dois. No Android, o pacote lê o arquivo inteiro para a memória antes de responder e deixa uma cópia no cache.
 
 ## Rede e serviços externos
 - A sessão do Code não alcança sites externos: guarde respostas reais de amostra em `test/` e rode o teste de contrato agendado no Actions.

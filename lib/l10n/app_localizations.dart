@@ -160,7 +160,7 @@ abstract class AppLocalizations {
   /// Texto da tela vazia de Meus treinos.
   ///
   /// In pt, this message translates to:
-  /// **'Toque em “Criar” para montar um repertório de brancas ou de pretas.'**
+  /// **'Toque em “Criar” para montar um repertório de brancas ou de pretas, ou para importar um arquivo PGN.'**
   String get toqueEmCriar;
 
   /// Meus treinos com repertórios, mas nenhum passa na pesquisa ou no filtro.
@@ -702,6 +702,192 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Seus repertórios foram salvos por uma versão mais nova do app. Eles continuam guardados: instale a versão mais nova para abrir.'**
   String get bancoMaisNovo;
+
+  /// Item do menu do botão Criar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar arquivo PGN'**
+  String get menuImportarPgn;
+
+  /// 2ª linha do item "Importar arquivo PGN".
+  ///
+  /// In pt, this message translates to:
+  /// **'Do Chess Prep ou de outro app'**
+  String get menuImportarPgnAjuda;
+
+  /// Título da tela de importar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar repertório'**
+  String get importarRepertorio;
+
+  /// Botão da tela de importar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar'**
+  String get importar;
+
+  /// Botão da tela de importar enquanto grava.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importando…'**
+  String get importando;
+
+  /// Aviso quando a leitura do arquivo passa de 1 s.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lendo o arquivo…'**
+  String get lendoOArquivo;
+
+  /// Rótulo dos botões Brancas e Pretas na tela de importar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor do repertório'**
+  String get corDoRepertorio;
+
+  /// Resumo do arquivo na tela de importar.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Nenhum comentário} =1{1 comentário} other{{quantidade} comentários}}'**
+  String contagemDeComentarios(int quantidade);
+
+  /// Resumo do arquivo na tela de importar (some quando é 0).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 transposição juntada} other{{quantidade} transposições juntadas}}'**
+  String transposicoesJuntadas(int quantidade);
+
+  /// Cabeçalho dos avisos na tela de importar.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 aviso} other{{quantidade} avisos}}'**
+  String contagemDeAvisos(int quantidade);
+
+  /// Aviso da importação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogo {jogo}: começa em outra posição e ficou de fora.'**
+  String avisoPosicaoInicial(int jogo);
+
+  /// Aviso da importação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogo {jogo}, {lance}: voltaria a uma posição anterior e não entrou.'**
+  String avisoRepete(int jogo, String lance);
+
+  /// Aviso da importação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogo {jogo}, {lance}: o mesmo lance tem outro comentário; ficou o 1º.'**
+  String avisoComentarioDiferente(int jogo, String lance);
+
+  /// Aviso da importação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogo {jogo}, {lance}: comentário fora de um lance; ficou de fora.'**
+  String avisoComentarioIgnorado(int jogo, String lance);
+
+  /// Aviso da importação, sem lance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogo {jogo}: comentário fora de um lance; ficou de fora.'**
+  String avisoComentarioIgnoradoNoJogo(int jogo);
+
+  /// Embaixo dos botões de cor, na tela de importar (P02).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sugestão: {cor, select, brancas{brancas} other{pretas}}. No arquivo, as brancas têm mais de um lance em {dasBrancas, plural, =0{0 posições} =1{1 posição} other{{dasBrancas} posições}}, e as pretas em {dasPretas}. O lado do repertório costuma ramificar menos.'**
+  String sugestaoDeCor(String cor, int dasBrancas, int dasPretas);
+
+  /// Embaixo dos botões de cor, quando não há sugestão (P02).
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha a cor: no arquivo, brancas e pretas têm mais de um lance no mesmo número de posições ({quantidade}).'**
+  String semSugestaoDeCor(int quantidade);
+
+  /// Título do erro da importação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível importar'**
+  String get naoFoiPossivelImportar;
+
+  /// 2ª linha do erro da importação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada foi importado.'**
+  String get nadaFoiImportado;
+
+  /// Botão que fecha o erro da importação.
+  ///
+  /// In pt, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// Erro da importação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogo {jogo}, lance {lance}: lance ilegal ou que não se entende.'**
+  String erroLanceIlegal(int jogo, String lance);
+
+  /// Erro da importação.
+  ///
+  /// In pt, this message translates to:
+  /// **'O arquivo não tem nenhum lance que comece na posição inicial.'**
+  String get erroSemLances;
+
+  /// Erro da importação.
+  ///
+  /// In pt, this message translates to:
+  /// **'O arquivo passa de 2 MB. O iCheckmate importa repertórios, não bases de partidas.'**
+  String get erroArquivoGrande;
+
+  /// Erro da importação.
+  ///
+  /// In pt, this message translates to:
+  /// **'O arquivo passa de 10.000 lances. O iCheckmate importa repertórios, não bases de partidas.'**
+  String get erroMuitosLances;
+
+  /// Erro da importação: o sistema não entregou o arquivo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir o arquivo.'**
+  String get erroAoAbrirArquivo;
+
+  /// Pergunta do voltar do Android na janela do comentário (P03c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar o comentário?'**
+  String get descartarOComentario;
+
+  /// Texto da pergunta "Descartar o comentário?".
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você escreveu não será salvo.'**
+  String get naoSeraSalvo;
+
+  /// Botão da pergunta "Descartar o comentário?".
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar editando'**
+  String get continuarEditando;
+
+  /// Botão da pergunta "Descartar o comentário?".
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar'**
+  String get descartar;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir arquivo'**
+  String get acaoAbrirArquivo;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar repertório'**
+  String get acaoImportarRepertorio;
 }
 
 class _AppLocalizationsDelegate

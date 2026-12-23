@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/escolher_arquivo.dart';
 import '../app/relatar_erro.dart';
 import '../dados/erros_do_banco.dart';
+import '../dados/importacao_de_repertorio.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
 import '../dominio/aberturas.dart';
@@ -13,21 +15,28 @@ import '../l10n/app_localizations.dart';
 import 'cartao_de_repertorio.dart';
 import 'dialogo_de_repertorio.dart';
 import 'estudo.dart';
+import 'importar_fluxo.dart';
+import 'menu_de_criar.dart';
+import 'meus_treinos_estados.dart';
 
 /// Meus treinos (R01): repertórios em cartões (capa e contagem desde a
-/// R02b), pesquisa, filtro por cor, criar, editar e mover para a lixeira com
-/// DESFAZER. Tocar no cartão, ou criar, abre o estudo. Pesquisa e filtro não
-/// são guardados.
+/// R02b), pesquisa, filtro por cor, criar, importar (P01b), editar e mover
+/// para a lixeira com DESFAZER. Tocar no cartão, criar ou importar abre o
+/// estudo. Pesquisa e filtro não são guardados.
 class TelaMeusTreinos extends StatefulWidget {
   const TelaMeusTreinos({
     super.key,
     required this.repertorios,
     required this.arvores,
+    required this.importacao,
+    required this.escolherArquivo,
     required this.carregarAberturas,
   });
 
   final RepositorioDeRepertorios repertorios;
   final RepositorioDaArvore arvores;
+  final ImportacaoDeRepertorio importacao;
+  final EscolherArquivo escolherArquivo;
   final Future<BaseDeAberturas> Function() carregarAberturas;
 
   @override
@@ -57,12 +66,12 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
   bool _bancoMaisNovo = false;
 
   /// Chamado na entrega do erro do Stream (fora do build).
-  _FalhaAoAbrir _falhaAoAbrir(Object erro) {
+  FalhaAoAbrirOBanco _falhaAoAbrir(Object erro) {
     final maisNovo = ehBancoDeVersaoMaior(erro);
     if (maisNovo && !_bancoMaisNovo && mounted) {
       setState(() => _bancoMaisNovo = true);
     }
-    return _FalhaAoAbrir(bancoMaisNovo: maisNovo);
+    return FalhaAoAbrirOBanco(bancoMaisNovo: maisNovo);
   }
 
   @override
@@ -82,6 +91,38 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
     if (!mounted) return;
     final textos = AppLocalizations.of(context);
     _avisar(SnackBar(content: Text(textos.naoFoiPossivelSalvar)));
+  }
+
+  /// O menu do botão "Criar": repertório novo ou importar um PGN (P01b).
+  Future<void> _abrirMenuDeCriar(BuildContext botao) async {
+    final opcao = await mostrarMenuDeCriar(botao);
+    if (!mounted) return;
+    switch (opcao) {
+      case OpcaoDeCriar.novoRepertorio:
+        await _criar();
+      case OpcaoDeCriar.importarPgn:
+        await _importar();
+      case null:
+    }
+  }
+
+  /// Uma importação por vez: o seletor demora a cobrir a tela.
+  bool _importando = false;
+
+  Future<void> _importar() async {
+    if (_importando) return;
+    _importando = true;
+    final int? id;
+    try {
+      id = await importarArquivoPgn(
+        context,
+        escolher: widget.escolherArquivo,
+        importacao: widget.importacao,
+      );
+    } finally {
+      _importando = false;
+    }
+    if (id != null && mounted) await _abrirEstudo(id);
   }
 
   /// Criar grava e abre o estudo do repertório novo (o diálogo não muda).
@@ -172,11 +213,13 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
           if (!_bancoMaisNovo)
             Padding(
               padding: const EdgeInsets.only(right: 12),
-              child: FilledButton.tonalIcon(
-                key: const Key('criar-repertorio'),
-                onPressed: () => unawaited(_criar()),
-                icon: const Icon(Icons.add),
-                label: Text(textos.criar),
+              child: Builder(
+                builder: (botao) => FilledButton.tonalIcon(
+                  key: const Key('criar-repertorio'),
+                  onPressed: () => unawaited(_abrirMenuDeCriar(botao)),
+                  icon: const Icon(Icons.add),
+                  label: Text(textos.criar),
+                ),
               ),
             ),
         ],
@@ -188,17 +231,17 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
         builder: (context, resumos) => StreamBuilder<List<Repertorio>>(
           stream: _ativos,
           builder: (context, retrato) {
-            if (retrato.error case _FalhaAoAbrir(:final bancoMaisNovo)) {
+            if (retrato.error case FalhaAoAbrirOBanco(:final bancoMaisNovo)) {
               return bancoMaisNovo
-                  ? const _BancoMaisNovo()
-                  : _TextoNoCentro(textos.naoFoiPossivelAbrir);
+                  ? const AvisoDeBancoMaisNovo()
+                  : TextoNoCentro(textos.naoFoiPossivelAbrir);
             }
             if (retrato.hasError) {
-              return _TextoNoCentro(textos.naoFoiPossivelAbrir);
+              return TextoNoCentro(textos.naoFoiPossivelAbrir);
             }
             final todos = retrato.data;
             if (todos == null) return const SizedBox.shrink();
-            if (todos.isEmpty) return const _Vazio();
+            if (todos.isEmpty) return const SemRepertorios();
             return _lista(context, todos, resumos.data ?? const {});
           },
         ),
@@ -245,7 +288,7 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
         ),
         Expanded(
           child: achados.isEmpty
-              ? _TextoNoCentro(textos.nenhumRepertorioEncontrado)
+              ? TextoNoCentro(textos.nenhumRepertorioEncontrado)
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 16),
                   itemCount: achados.length,
@@ -274,111 +317,4 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
     selected: _filtro == filtro,
     onSelected: (_) => setState(() => _filtro = filtro),
   );
-}
-
-/// O banco não abriu (repertórios ou resumos): o erro já foi ao
-/// Diagnóstico. [bancoMaisNovo]: o arquivo é de uma versão mais nova do app.
-class _FalhaAoAbrir implements Exception {
-  const _FalhaAoAbrir({required this.bancoMaisNovo});
-
-  final bool bancoMaisNovo;
-}
-
-/// Banco gravado por uma versão mais nova do app: "Atualize o iCheckmate".
-class _BancoMaisNovo extends StatelessWidget {
-  const _BancoMaisNovo();
-
-  @override
-  Widget build(BuildContext context) {
-    final textos = AppLocalizations.of(context);
-    final tema = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.system_update,
-              size: 44,
-              color: tema.colorScheme.primary,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              textos.atualizeOICheckmate,
-              key: const Key('banco-mais-novo'),
-              style: const TextStyle(fontSize: 20),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              textos.bancoMaisNovo,
-              style: TextStyle(
-                fontSize: 15,
-                color: tema.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TextoNoCentro extends StatelessWidget {
-  const _TextoNoCentro(this.texto);
-
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Text(
-        texto,
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.bodyLarge,
-      ),
-    ),
-  );
-}
-
-/// Sem repertórios fora da lixeira.
-class _Vazio extends StatelessWidget {
-  const _Vazio();
-
-  @override
-  Widget build(BuildContext context) {
-    final textos = AppLocalizations.of(context);
-    final tema = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Opacity(
-              opacity: 0.55,
-              child: MiniTabuleiro(lado: 120, cor: CorDoRepertorio.brancas),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              textos.nenhumRepertorioAinda,
-              style: tema.textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              textos.toqueEmCriar,
-              style: tema.textTheme.bodyMedium?.copyWith(
-                color: tema.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

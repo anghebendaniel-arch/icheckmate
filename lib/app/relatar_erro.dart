@@ -1,5 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:sqlite3/common.dart' show SqliteException;
+
+import '../dados/erros_do_banco.dart';
+import '../dados/mensagem_tecnica.dart';
 import '../dominio/diagnostico.dart';
 import 'registro_de_erros.dart';
 
@@ -21,7 +25,8 @@ class DetalhesDoErroDoApp extends FlutterErrorDetails {
 }
 
 /// Manda o erro ao capturador do app (FlutterError.reportError), que o
-/// guarda no Diagnóstico, na área de [acao], e o manda ao log do sistema.
+/// guarda no Diagnóstico, na área de [acao], e manda a mensagem técnica dele
+/// ao log do sistema.
 void relatarErro(Object erro, StackTrace pilha, AcaoDoApp acao) {
   FlutterError.reportError(
     DetalhesDoErroDoApp(erro: erro, pilha: pilha, acao: acao),
@@ -31,6 +36,9 @@ void relatarErro(Object erro, StackTrace pilha, AcaoDoApp acao) {
 /// Liga [registro] aos dois tratadores globais (FlutterError.onError e
 /// PlatformDispatcher.onError), mantendo o que havia antes: o erro vai ao
 /// Diagnóstico e depois ao tratador anterior (o log do sistema continua).
+/// O log nunca recebe dados do repertório (P03c): erro relatado com ação, ou
+/// do banco, chega ao tratador anterior só com a mensagem técnica e a pilha.
+/// Erro de outro tipo sem ação (de layout, por exemplo) segue inteiro.
 /// Erro sem ação (não previsto) vai a "Durante o uso do app". Devolve a
 /// função que põe os tratadores anteriores de volta (testes e cenários).
 VoidCallback instalarCapturadorDeErros(RegistroDeErros registro) {
@@ -41,17 +49,46 @@ VoidCallback instalarCapturadorDeErros(RegistroDeErros registro) {
         ? detalhes.acao
         : AcaoDoApp.usoDoApp;
     _registrarSemFalhar(registro, acao, detalhes.exception);
-    anterior?.call(detalhes);
+    anterior?.call(_paraOLog(detalhes));
   };
   PlatformDispatcher.instance.onError = (erro, pilha) {
     _registrarSemFalhar(registro, AcaoDoApp.usoDoApp, erro);
-    // Sem tratador anterior, false: o motor mostra o erro no log, como antes.
-    return anteriorDaPlataforma?.call(erro, pilha) ?? false;
+    if (anteriorDaPlataforma != null) return anteriorDaPlataforma(erro, pilha);
+    // Com false, o motor mostra o erro inteiro no log: serve para os outros
+    // erros, mas o do banco traz o comando SQL com os dados.
+    if (!_ehDoBanco(erro)) return false;
+    debugPrint('iCheckmate: ${_mensagemParaOLog(erro)}\n$pilha');
+    return true;
   };
   return () {
     FlutterError.onError = anterior;
     PlatformDispatcher.instance.onError = anteriorDaPlataforma;
   };
+}
+
+bool _ehDoBanco(Object erro) => erroOriginal(erro) is SqliteException;
+
+FlutterErrorDetails _paraOLog(FlutterErrorDetails detalhes) {
+  final erro = detalhes.exception;
+  if (detalhes is DetalhesDoErroDoApp) {
+    return DetalhesDoErroDoApp(
+      erro: _mensagemParaOLog(erro),
+      pilha: detalhes.stack ?? StackTrace.empty,
+      acao: detalhes.acao,
+    );
+  }
+  return _ehDoBanco(erro)
+      ? detalhes.copyWith(exception: _mensagemParaOLog(erro))
+      : detalhes;
+}
+
+/// A mensagem do Diagnóstico; se ela falhar, só o tipo do erro.
+String _mensagemParaOLog(Object erro) {
+  try {
+    return mensagemTecnica(erro);
+  } catch (_) {
+    return '${erro.runtimeType}';
+  }
 }
 
 /// O tratador anterior roda sempre: uma falha ao registrar só vai ao log.

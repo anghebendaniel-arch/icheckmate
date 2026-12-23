@@ -44,7 +44,7 @@
   "@nenhumRepertorioAinda": {
     "description": "Título da tela vazia de Meus treinos."
   },
-  "toqueEmCriar": "Toque em “Criar” para montar um repertório de brancas ou de pretas.",
+  "toqueEmCriar": "Toque em “Criar” para montar um repertório de brancas ou de pretas, ou para importar um arquivo PGN.",
   "@toqueEmCriar": {
     "description": "Texto da tela vazia de Meus treinos."
   },
@@ -509,5 +509,202 @@
   "bancoMaisNovo": "Seus repertórios foram salvos por uma versão mais nova do app. Eles continuam guardados: instale a versão mais nova para abrir.",
   "@bancoMaisNovo": {
     "description": "Meus treinos quando o banco é de uma versão mais nova do app (TEC-03)."
+  },
+  "menuImportarPgn": "Importar arquivo PGN",
+  "@menuImportarPgn": {
+    "description": "Item do menu do botão Criar."
+  },
+  "menuImportarPgnAjuda": "Do Chess Prep ou de outro app",
+  "@menuImportarPgnAjuda": {
+    "description": "2ª linha do item \"Importar arquivo PGN\"."
+  },
+  "importarRepertorio": "Importar repertório",
+  "@importarRepertorio": {
+    "description": "Título da tela de importar."
+  },
+  "importar": "Importar",
+  "@importar": {
+    "description": "Botão da tela de importar."
+  },
+  "importando": "Importando…",
+  "@importando": {
+    "description": "Botão da tela de importar enquanto grava."
+  },
+  "lendoOArquivo": "Lendo o arquivo…",
+  "@lendoOArquivo": {
+    "description": "Aviso quando a leitura do arquivo passa de 1 s."
+  },
+  "corDoRepertorio": "Cor do repertório",
+  "@corDoRepertorio": {
+    "description": "Rótulo dos botões Brancas e Pretas na tela de importar."
+  },
+  "contagemDeComentarios": "{quantidade, plural, =0{Nenhum comentário} =1{1 comentário} other{{quantidade} comentários}}",
+  "@contagemDeComentarios": {
+    "description": "Resumo do arquivo na tela de importar.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "transposicoesJuntadas": "{quantidade, plural, =1{1 transposição juntada} other{{quantidade} transposições juntadas}}",
+  "@transposicoesJuntadas": {
+    "description": "Resumo do arquivo na tela de importar (some quando é 0).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "contagemDeAvisos": "{quantidade, plural, =1{1 aviso} other{{quantidade} avisos}}",
+  "@contagemDeAvisos": {
+    "description": "Cabeçalho dos avisos na tela de importar.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "avisoPosicaoInicial": "Jogo {jogo}: começa em outra posição e ficou de fora.",
+  "@avisoPosicaoInicial": {
+    "description": "Aviso da importação.",
+    "placeholders": {
+      "jogo": {
+        "type": "int"
+      }
+    }
+  },
+  "avisoRepete": "Jogo {jogo}, {lance}: voltaria a uma posição anterior e não entrou.",
+  "@avisoRepete": {
+    "description": "Aviso da importação.",
+    "placeholders": {
+      "jogo": {
+        "type": "int"
+      },
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "avisoComentarioDiferente": "Jogo {jogo}, {lance}: o mesmo lance tem outro comentário; ficou o 1º.",
+  "@avisoComentarioDiferente": {
+    "description": "Aviso da importação.",
+    "placeholders": {
+      "jogo": {
+        "type": "int"
+      },
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "avisoComentarioIgnorado": "Jogo {jogo}, {lance}: comentário fora de um lance; ficou de fora.",
+  "@avisoComentarioIgnorado": {
+    "description": "Aviso da importação.",
+    "placeholders": {
+      "jogo": {
+        "type": "int"
+      },
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "avisoComentarioIgnoradoNoJogo": "Jogo {jogo}: comentário fora de um lance; ficou de fora.",
+  "@avisoComentarioIgnoradoNoJogo": {
+    "description": "Aviso da importação, sem lance.",
+    "placeholders": {
+      "jogo": {
+        "type": "int"
+      }
+    }
+  },
+  "sugestaoDeCor": "Sugestão: {cor, select, brancas{brancas} other{pretas}}. No arquivo, as brancas têm mais de um lance em {dasBrancas, plural, =0{0 posições} =1{1 posição} other{{dasBrancas} posições}}, e as pretas em {dasPretas}. O lado do repertório costuma ramificar menos.",
+  "@sugestaoDeCor": {
+    "description": "Embaixo dos botões de cor, na tela de importar (P02).",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      },
+      "dasBrancas": {
+        "type": "int"
+      },
+      "dasPretas": {
+        "type": "int"
+      }
+    }
+  },
+  "semSugestaoDeCor": "Escolha a cor: no arquivo, brancas e pretas têm mais de um lance no mesmo número de posições ({quantidade}).",
+  "@semSugestaoDeCor": {
+    "description": "Embaixo dos botões de cor, quando não há sugestão (P02).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "naoFoiPossivelImportar": "Não foi possível importar",
+  "@naoFoiPossivelImportar": {
+    "description": "Título do erro da importação."
+  },
+  "nadaFoiImportado": "Nada foi importado.",
+  "@nadaFoiImportado": {
+    "description": "2ª linha do erro da importação."
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "Botão que fecha o erro da importação."
+  },
+  "erroLanceIlegal": "Jogo {jogo}, lance {lance}: lance ilegal ou que não se entende.",
+  "@erroLanceIlegal": {
+    "description": "Erro da importação.",
+    "placeholders": {
+      "jogo": {
+        "type": "int"
+      },
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "erroSemLances": "O arquivo não tem nenhum lance que comece na posição inicial.",
+  "@erroSemLances": {
+    "description": "Erro da importação."
+  },
+  "erroArquivoGrande": "O arquivo passa de 2 MB. O iCheckmate importa repertórios, não bases de partidas.",
+  "@erroArquivoGrande": {
+    "description": "Erro da importação."
+  },
+  "erroMuitosLances": "O arquivo passa de 10.000 lances. O iCheckmate importa repertórios, não bases de partidas.",
+  "@erroMuitosLances": {
+    "description": "Erro da importação."
+  },
+  "erroAoAbrirArquivo": "Não foi possível abrir o arquivo.",
+  "@erroAoAbrirArquivo": {
+    "description": "Erro da importação: o sistema não entregou o arquivo."
+  },
+  "descartarOComentario": "Descartar o comentário?",
+  "@descartarOComentario": {
+    "description": "Pergunta do voltar do Android na janela do comentário (P03c)."
+  },
+  "naoSeraSalvo": "O que você escreveu não será salvo.",
+  "@naoSeraSalvo": {
+    "description": "Texto da pergunta \"Descartar o comentário?\"."
+  },
+  "continuarEditando": "Continuar editando",
+  "@continuarEditando": {
+    "description": "Botão da pergunta \"Descartar o comentário?\"."
+  },
+  "descartar": "Descartar",
+  "@descartar": {
+    "description": "Botão da pergunta \"Descartar o comentário?\"."
+  },
+  "acaoAbrirArquivo": "Abrir arquivo",
+  "@acaoAbrirArquivo": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoImportarRepertorio": "Importar repertório",
+  "@acaoImportarRepertorio": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
   }
 }

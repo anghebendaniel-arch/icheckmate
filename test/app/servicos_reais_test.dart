@@ -9,6 +9,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/escolher_arquivo.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/app/versao.dart';
@@ -24,6 +25,15 @@ void main() {
     // Garante que o nome acima é o leitor real.
     const LeitorDeVersao leitor = lerVersaoDoAparelho;
     expect(leitor, isNotNull);
+  });
+
+  test('o main.dart usa o seletor de arquivos do Android (P01b)', () {
+    expect(main, contains('escolherArquivo: escolherArquivoDoAparelho,'));
+    const EscolherArquivo escolher = escolherArquivoDoAparelho;
+    expect(escolher, isNotNull);
+    // Sem o dublê dos testes, ele abre o seletor do pacote file_selector.
+    final seletor = File('lib/app/escolher_arquivo.dart').readAsStringSync();
+    expect(seletor, contains('abrir = openFile'));
   });
 
   test('o main.dart registra as licenças antes de abrir o app', () {

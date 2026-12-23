@@ -4,7 +4,8 @@
 //     --target=integration_test/cenarios_test.dart
 // Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
-// neste arquivo, com o nome da captura começando pelo número seguinte (29-…).
+// neste arquivo (ou em cenarios_de_importar.dart, chamado pelo main() daqui),
+// com o nome da captura começando pelo número seguinte (36-…).
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -32,6 +33,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'apoio_dos_cenarios.dart';
+import 'cenarios_de_importar.dart';
 
 void main() {
   binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -108,6 +110,8 @@ void main() {
     expect(find.text('Nenhum repertório ainda'), findsOneWidget);
 
     await tester.tap(chave('criar-repertorio'));
+    await tester.pumpAndSettle();
+    await tester.tap(chave('menu-novo-repertorio'));
     await tester.pumpAndSettle();
     await tester.enterText(chave('campo-nome'), 'Caro-Kann');
     await tester.enterText(chave('campo-descricao'), descricaoDaCaro);
@@ -226,6 +230,7 @@ void main() {
       'chessground',
       'dartchess',
       'drift',
+      'file_selector',
       'multistockfish',
     ]) {
       if (!notices.contains(pacote)) {
@@ -249,6 +254,7 @@ void main() {
       'chessground',
       'dartchess',
       'drift',
+      'file_selector',
       'multistockfish',
     ]) {
       await tester.scrollUntilVisible(
@@ -658,6 +664,9 @@ void main() {
       db.close();
     }
   });
+
+  // P01b, P02 e P03c: capturas 29 a 35.
+  cenariosDeImportar();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

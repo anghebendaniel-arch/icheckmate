@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/erros_do_banco.dart';
+import 'package:icheckmate/dados/importacao_de_repertorio.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
@@ -55,6 +56,8 @@ Widget _tela(RepositorioDeRepertorios repo, BancoDoApp banco) => MaterialApp(
   home: TelaMeusTreinos(
     repertorios: repo,
     arvores: RepositorioDaArvore(banco),
+    importacao: ImportacaoDeRepertorio(banco),
+    escolherArquivo: () async => null,
     carregarAberturas: () async => baseDeTeste,
   ),
 );
@@ -76,6 +79,8 @@ void main() {
       'só', (tester) async {
     final banco = await abrirAppDeTeste(tester);
     await tester.tap(_chave('criar-repertorio'));
+    await tester.pumpAndSettle();
+    await tester.tap(_chave('menu-novo-repertorio'));
     await tester.pumpAndSettle();
     await tester.enterText(_chave('campo-nome'), 'Caro');
     await tester.pump();
@@ -131,6 +136,8 @@ void main() {
     await tester.pumpWidget(_tela(_RepositorioQueFalha(banco), banco));
     await _esperarBanco(tester);
     await tester.tap(_chave('criar-repertorio'));
+    await tester.pumpAndSettle();
+    await tester.tap(_chave('menu-novo-repertorio'));
     await tester.pumpAndSettle();
     await tester.enterText(_chave('campo-nome'), 'Caro');
     await tester.pump();

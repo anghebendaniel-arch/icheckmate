@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/relatar_erro.dart';
 import '../dominio/diagnostico.dart';
 import '../l10n/app_localizations.dart';
+import 'campos_do_repertorio.dart';
 
 /// Um lance do estudo com o que é preciso para comentá-lo (P03), fixado
 /// quando a tela o monta: a janela aberta por ele não relê a linha atual.
@@ -140,8 +142,9 @@ class ComentarioNaLista extends StatelessWidget {
 
 /// Abre a janela "Comentário de 3… Bc5". Só fecha por Cancelar, pelo voltar
 /// do Android (os dois sem gravar) ou depois de gravar: tocar fora não fecha,
-/// para não perder o texto. Se [gravar] falhar, o erro vai ao Diagnóstico e a
-/// janela fica aberta, com o texto e o aviso no campo.
+/// para não perder o texto, e o voltar pergunta antes se o texto mudou
+/// (P03c). Se [gravar] falhar, o erro vai ao Diagnóstico e a janela fica
+/// aberta, com o texto e o aviso no campo.
 Future<void> mostrarJanelaDoComentario(
   BuildContext context, {
   required LanceAComentar lance,
@@ -175,7 +178,24 @@ class _EstadoDaJanela extends State<_JanelaDoComentario> {
     super.dispose();
   }
 
+  bool get _mudou => _texto.text != (widget.lance.comentario ?? '');
+
+  void _cancelar() {
+    if (!_gravando) fecharRota<void>(context);
+  }
+
+  /// O voltar do Android com o texto mudado.
+  Future<void> _perguntar() async {
+    final descartar = await showDialog<bool>(
+      context: context,
+      builder: (_) => const _PerguntaDeDescartar(),
+    );
+    if (descartar == true && mounted) fecharRota<void>(context);
+  }
+
   Future<void> _salvar() async {
+    // Dois toques antes do próximo quadro: o botão ainda parece ligado.
+    if (_gravando) return;
     setState(() {
       _gravando = true;
       _falhou = false;
@@ -183,7 +203,7 @@ class _EstadoDaJanela extends State<_JanelaDoComentario> {
     try {
       await widget.gravar(_texto.text);
       // A janela não fecha durante a gravação (PopScope): ainda está aberta.
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) fecharRota<void>(context);
     } catch (erro, pilha) {
       relatarErro(erro, pilha, AcaoDoApp.gravarComentario);
       if (!mounted) return;
@@ -198,7 +218,10 @@ class _EstadoDaJanela extends State<_JanelaDoComentario> {
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
     return PopScope(
-      canPop: !_gravando,
+      canPop: !_gravando && !_mudou,
+      onPopInvokedWithResult: (saiu, _) {
+        if (!saiu && !_gravando) unawaited(_perguntar());
+      },
       child: AlertDialog(
         title: Text(textos.comentarioDoLance(widget.lance.numerado)),
         content: SingleChildScrollView(
@@ -221,14 +244,13 @@ class _EstadoDaJanela extends State<_JanelaDoComentario> {
               errorText: _falhou ? textos.naoFoiPossivelSalvar : null,
               errorMaxLines: 2,
             ),
-            onChanged: (_) {
-              if (_falhou) setState(() => _falhou = false);
-            },
+            // Também refaz o canPop.
+            onChanged: (_) => setState(() => _falhou = false),
           ),
         ),
         actions: [
           TextButton(
-            onPressed: _gravando ? null : () => Navigator.of(context).pop(),
+            onPressed: _gravando ? null : _cancelar,
             child: Text(textos.cancelar),
           ),
           FilledButton(
@@ -238,6 +260,31 @@ class _EstadoDaJanela extends State<_JanelaDoComentario> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Descartar o comentário?" (P03c): verdadeiro só em "Descartar".
+class _PerguntaDeDescartar extends StatelessWidget {
+  const _PerguntaDeDescartar();
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(textos.descartarOComentario),
+      content: Text(textos.naoSeraSalvo),
+      actions: [
+        TextButton(
+          onPressed: () => fecharRota(context, false),
+          child: Text(textos.continuarEditando),
+        ),
+        TextButton(
+          key: const Key('descartar-comentario'),
+          onPressed: () => fecharRota(context, true),
+          child: Text(textos.descartar),
+        ),
+      ],
     );
   }
 }

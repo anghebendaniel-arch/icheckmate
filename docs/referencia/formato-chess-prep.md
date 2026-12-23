@@ -18,6 +18,12 @@ Conferido em 18/12/2026 com 4 exports reais do Daniel (repertório de brancas co
 | Brancas (Inglesa) | 646 | 68 | 37 meios-lances | 47 | 2 | 0 |
 | Pretas (Índia do Rei) | 985 | 117 | 49 meios-lances | 85 | 4 | 67 |
 
+A tabela conta a árvore do arquivo. Juntada pelo app (contada pelo chat em 22/12):
+| Repertório | Posições | Posições com mais de um lance (brancas / pretas) | Posições com mais de um caminho | Avisos |
+| --- | --- | --- | --- | --- |
+| Inglesa | 646 | 2 / 47 | 0 | nenhum |
+| Índia do Rei | 918 | 78 / 4 | 4 | nenhum |
+
 ## O que o importador precisa fazer
 1. Ler PGN e texto puro, com variantes aninhadas sem limite de nível; aceitar CRLF e UTF-8 (com ou sem BOM).
 2. Usar `Event` como nome do repertório; sem cabeçalho (texto), pedir o nome.
@@ -35,6 +41,7 @@ Conferido em 18/12/2026 com 4 exports reais do Daniel (repertório de brancas co
 | `amostra-italiana-brancas-comentarios.pgn` | 88 | 7 | 25 | Brancas | 3 / 1 | 0 | 3 | mesma árvore; comentário com acento e espaço sobrando; número repetido depois do comentário (`3... Bc5`) |
 | `amostra-albin-pretas.pgn` | 57 | 7 | 20 | Pretas | 3 / 1 | 8 | 0 | subpromoção com xeque (`fxg1=N+`), roque grande das pretas, transposição (`4. g3 Nc6 5. Nf3` = `4. Nf3 Nc6 5. g3`), idas e voltas do rei (`Kh1`, `Kg1`) |
 | `amostra-albin-pretas-texto.txt` | 57 | 7 | 20 | Pretas | 3 / 1 | 8 | 0 | mesma árvore, sem cabeçalho, com CRLF |
+| `amostra-empate-com-avisos.pgn` (P01b) | 9 na árvore juntada | — | — | nenhuma (empate) | brancas 1, pretas 1 | 0 | 3 | sem sugestão de cor; lance que repete (`3... Nb8`) e 2º jogo fora da posição inicial, com aviso |
 
 A tabela acima conta a árvore do arquivo (python-chess, sem juntar). A árvore do app, juntada por posição (P01a, `test/dominio/leitor_de_pgn_test.dart`), dá: Italiana, com e sem comentários, 88 lances, 88 posições sem a inicial e 0 posições com mais de um caminho; Albin, `.pgn` e `.txt`, 50 lances, 49 posições sem a inicial e 1 posição com mais de um caminho.
 
