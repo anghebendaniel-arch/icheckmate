@@ -10,11 +10,13 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
+import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/conexao.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
+import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 
 void main() {
   final main = File('lib/main.dart').readAsStringSync();
@@ -78,12 +80,15 @@ void main() {
       abrir,
       instalar,
       'registrarLicencas();',
+      // Depois do capturador: a falha ao ler vai ao Diagnóstico (T03).
+      'final preferencias = await abrirPreferenciasDoAparelho();',
       copiar,
       'runApp(',
     ].map(main.indexOf).toList();
     expect(ordem.every((i) => i > 0), isTrue, reason: '$ordem');
     expect(ordem, [...ordem]..sort());
     expect(main, contains('registro: registro,'));
+    expect(main, contains('preferencias: preferencias,'));
   });
 
   group('registro real e capturador', () {
@@ -112,6 +117,31 @@ void main() {
       await registro.gravado;
       final arquivo = File('${pasta.path}/$nomeDoArquivoDoRegistro');
       expect(arquivo.readAsStringSync(), contains('copia_ultimo_erro'));
+    });
+
+    test('abrirPreferenciasDoAparelho grava preferencias.json na pasta de '
+        'suporte; sem a pasta, o app abre em 1x e o erro vai ao '
+        'Diagnóstico', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final preferencias = await abrirPreferenciasDoAparelho(
+        pasta: () async => pasta,
+      );
+      preferencias.velocidade = VelocidadeDoTreino.tresVezes;
+      await preferencias.gravado;
+      final arquivo = File('${pasta.path}/$nomeDoArquivoDasPreferencias');
+      expect(arquivo.readAsStringSync(), '{"velocidade_do_treino":"3x"}');
+
+      final registro = RegistroDeErros.emMemoria();
+      FlutterError.onError = (_) {};
+      instalarCapturadorDeErros(registro);
+      final semPasta = await abrirPreferenciasDoAparelho(
+        pasta: () async => throw const FileSystemException('sem pasta'),
+      );
+      expect(semPasta.velocidade, VelocidadeDoTreino.umaVez);
+      expect(
+        registro.erros[AreaDoDiagnostico.outros]!.acao,
+        AcaoDoApp.lerPreferencias,
+      );
     });
 
     test(

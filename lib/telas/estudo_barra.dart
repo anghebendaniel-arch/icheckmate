@@ -6,7 +6,8 @@ import 'cartao_de_repertorio.dart';
 import 'estudo_comentario.dart';
 
 /// Barra de cima do estudo: ←, a bolinha da cor, o nome do repertório (uma
-/// linha, reticências), "Treinar" apagado (Bloco 3) e "⋮" com o item de
+/// linha, reticências), "Treinar" (T01b; [aoTreinar] nula, apagado; sem
+/// [comTreinar], fora da barra) e "⋮" com o item de
 /// comentar (P03), "Usar esta posição como capa", "Editar nome e descrição" e
 /// "Exportar PGN" (P04); a capa e o exportar, apagados sem lances. Sem
 /// [repertorio] (carregando): só ←. [aComentar]: o último lance da linha; nulo, "Comentar
@@ -17,6 +18,8 @@ AppBar barraDoEstudo(
   BuildContext context, {
   required Repertorio? repertorio,
   required bool temLances,
+  required bool comTreinar,
+  required VoidCallback? aoTreinar,
   required LanceAComentar? aComentar,
   required ValueChanged<LanceAComentar> aoComentar,
   required VoidCallback aoUsarComoCapa,
@@ -46,15 +49,17 @@ AppBar barraDoEstudo(
           ),
     actions: [
       if (r != null) ...[
-        FilledButton.tonalIcon(
-          onPressed: null, // Treinar chega no Bloco 3.
-          style: FilledButton.styleFrom(
-            visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+        if (comTreinar)
+          FilledButton.tonalIcon(
+            key: const Key('treinar'),
+            onPressed: aoTreinar,
+            style: FilledButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+            icon: const Icon(Icons.keyboard_double_arrow_right),
+            label: Text(textos.treinar),
           ),
-          icon: const Icon(Icons.keyboard_double_arrow_right),
-          label: Text(textos.treinar),
-        ),
         PopupMenuButton<VoidCallback>(
           key: const Key('estudo-menu'),
           tooltip: textos.maisOpcoes,

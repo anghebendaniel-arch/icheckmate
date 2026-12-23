@@ -12,6 +12,7 @@ import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/licencas.dart';
+import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/banco.dart';
@@ -156,15 +157,16 @@ typedef AppDoCenario = ({
 /// licenças), mas num banco em memória novo (ou [banco], do cenário) e com o
 /// registro de erros em memória (ou [registro]) e um seletor de arquivos que
 /// volta sem escolher (ou [escolherArquivo]) e uma tela "Salvar" que volta sem
-/// salvar (ou [salvarArquivo]); devolve o banco e os repositórios para
-/// preparar dados. O app sai da tela e o banco fecha no
-/// fim do cenário.
+/// salvar (ou [salvarArquivo]) e as preferências em memória, com o treino em
+/// 1x (ou [preferencias]); devolve o banco e os repositórios para preparar
+/// dados. O app sai da tela e o banco fecha no fim do cenário.
 Future<AppDoCenario> abrirApp(
   WidgetTester tester, {
   BancoDoApp? banco,
   RegistroDeErros? registro,
   EscolherArquivo? escolherArquivo,
   SalvarArquivo? salvarArquivo,
+  Preferencias? preferencias,
 }) async {
   registrarLicencas();
   _registrarLicencasDosPacotes();
@@ -181,6 +183,7 @@ Future<AppDoCenario> abrirApp(
       escolherArquivo: escolherArquivo ?? () async => null,
       salvarArquivo: salvarArquivo ?? (_, _) async => false,
       registro: registro ?? RegistroDeErros.emMemoria(),
+      preferencias: preferencias ?? Preferencias.emMemoria(),
     ),
   );
   await tester.pumpAndSettle();
@@ -356,11 +359,16 @@ Future<int> idDoFimDaLinha(
   return lance.id;
 }
 
-/// Os textos dentro do widget de [chaveDoWidget], juntos por espaço.
+/// Os textos do widget de [chaveDoWidget] (ele mesmo ou dentro dele), juntos
+/// por espaço.
 String textoDe(WidgetTester tester, String chaveDoWidget) => [
   for (final e
       in find
-          .descendant(of: chave(chaveDoWidget), matching: find.byType(Text))
+          .descendant(
+            of: chave(chaveDoWidget),
+            matching: find.byType(Text),
+            matchRoot: true,
+          )
           .evaluate())
     (e.widget as Text).data ?? '',
 ].join(' ');

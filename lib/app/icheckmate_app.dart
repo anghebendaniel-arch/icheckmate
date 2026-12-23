@@ -8,6 +8,7 @@ import '../dominio/aberturas.dart';
 import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
 import 'arquivos_do_aparelho.dart';
+import 'preferencias.dart';
 import 'registro_de_erros.dart';
 import 'versao.dart';
 
@@ -22,6 +23,7 @@ class ICheckmateApp extends StatefulWidget {
     required this.escolherArquivo,
     required this.salvarArquivo,
     required this.registro,
+    required this.preferencias,
   });
 
   /// Carrega a base de aberturas; no app, a dos assets
@@ -43,6 +45,10 @@ class ICheckmateApp extends StatefulWidget {
   /// Último erro de cada área (Diagnóstico); no app, o do aparelho
   /// ([abrirRegistroDoAparelho]); nos testes, um em memória.
   final RegistroDeErros registro;
+
+  /// O que a pessoa escolheu (a velocidade do treino, T03); no app, as do
+  /// aparelho ([abrirPreferenciasDoAparelho]); nos testes, em memória.
+  final Preferencias preferencias;
 
   @override
   State<ICheckmateApp> createState() => _ICheckmateAppState();
@@ -81,6 +87,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
         carregarAberturas: _carregarAberturas,
         lerVersao: widget.lerVersao,
         registro: widget.registro,
+        preferencias: widget.preferencias,
       ),
     );
   }

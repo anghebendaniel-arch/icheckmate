@@ -38,6 +38,8 @@ enum AcaoDoApp {
   exportarPgn(AreaDoDiagnostico.outros),
   lerAreaDeTransferencia(AreaDoDiagnostico.outros),
   lerVersao(AreaDoDiagnostico.outros),
+  lerPreferencias(AreaDoDiagnostico.outros),
+  gravarPreferencias(AreaDoDiagnostico.outros),
 
   /// Erro não previsto, que chegou ao capturador sem ação.
   usoDoApp(AreaDoDiagnostico.outros);

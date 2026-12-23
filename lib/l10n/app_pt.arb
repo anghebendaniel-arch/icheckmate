@@ -184,7 +184,7 @@
   },
   "treinar": "Treinar",
   "@treinar": {
-    "description": "Botão da barra do estudo (desligado até o Bloco 3)."
+    "description": "Botão da barra do estudo e título da folha que ele abre (T01b)."
   },
   "comentarLance": "Comentar {lance}",
   "@comentarLance": {
@@ -798,6 +798,326 @@
   },
   "acaoLerAreaDeTransferencia": "Ao ler a área de transferência",
   "@acaoLerAreaDeTransferencia": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "repertorioInteiro": "Repertório inteiro",
+  "@repertorioInteiro": {
+    "description": "Folha \"Treinar\": 1ª opção."
+  },
+  "daquiParaAFrente": "Daqui para a frente",
+  "@daquiParaAFrente": {
+    "description": "Folha \"Treinar\": 2ª opção, a partir da posição do estudo."
+  },
+  "contagemDeLinhas": "{quantidade, plural, =0{{quantidade} linhas} =1{1 linha} other{{quantidade} linhas}}",
+  "@contagemDeLinhas": {
+    "description": "Linhas de um treino.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "contagemDeLances": "{quantidade, plural, =0{{quantidade} lances} =1{1 lance} other{{quantidade} lances}}",
+  "@contagemDeLances": {
+    "description": "Lances da pessoa num treino, na opção \"Daqui para a frente\".",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "contagemDeLancesSeus": "{quantidade, plural, =0{{quantidade} lances seus} =1{1 lance seu} other{{quantidade} lances seus}}",
+  "@contagemDeLancesSeus": {
+    "description": "Lances da pessoa num treino.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "linhasELances": "{linhas} · {lances}",
+  "@linhasELances": {
+    "description": "\"12 linhas · 64 lances seus\": na folha \"Treinar\" e no fim do treino.",
+    "placeholders": {
+      "linhas": {
+        "type": "String"
+      },
+      "lances": {
+        "type": "String"
+      }
+    }
+  },
+  "deOnde": "De {lance} · {resto}",
+  "@deOnde": {
+    "description": "\"De 4… Nf6 · 5 linhas · 21 lances\", na folha \"Treinar\".",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      },
+      "resto": {
+        "type": "String"
+      }
+    }
+  },
+  "andeAteUmaPosicao": "Ande até uma posição no estudo para treinar a partir dela.",
+  "@andeAteUmaPosicao": {
+    "description": "\"Daqui para a frente\" apagada na posição inicial."
+  },
+  "nenhumLanceSeuParaTreinar": "Nenhum lance seu para treinar.",
+  "@nenhumLanceSeuParaTreinar": {
+    "description": "Opção da folha \"Treinar\" sem nada a pedir."
+  },
+  "fecharOTreino": "Sair do treino",
+  "@fecharOTreino": {
+    "description": "Dica do ✕ da barra do treino e do fim do treino."
+  },
+  "reverALinha": "Rever a linha",
+  "@reverALinha": {
+    "description": "Dica do botão da barra do treino que repete os lances da linha."
+  },
+  "linhaNDeM": "Linha {atual} de {total}",
+  "@linhaNDeM": {
+    "description": "Progresso do treino (T12).",
+    "placeholders": {
+      "atual": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "faltamLances": "{quantidade, plural, =0{faltam 0 lances} =1{falta 1 lance} other{faltam {quantidade} lances}}",
+  "@faltamLances": {
+    "description": "Progresso do treino, à direita (T12).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "faltamLancesParaContinuar": "{quantidade, plural, =0{Faltam 0 lances} =1{Falta 1 lance} other{Faltam {quantidade} lances}}",
+  "@faltamLancesParaContinuar": {
+    "description": "Embaixo de \"Continuar\", no fim do treino interrompido.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "dica": "Dica",
+  "@dica": {
+    "description": "Botão do treino: marca a peça (T04)."
+  },
+  "verResposta": "Ver resposta",
+  "@verResposta": {
+    "description": "O botão \"Dica\" depois do 1º toque: mostra a seta (T04)."
+  },
+  "velocidadeDoTreino": "Velocidade",
+  "@velocidadeDoTreino": {
+    "description": "Dica do botão 1x, 2x, 3x do treino (T03)."
+  },
+  "jogaramOLance": "As {cor, select, brancas{brancas} other{pretas}} jogaram {lance}.",
+  "@jogaramOLance": {
+    "description": "Mensagem do treino na vez da pessoa.",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      },
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "qualEOSeuLance": "Qual é o seu lance?",
+  "@qualEOSeuLance": {
+    "description": "Mensagem do treino na vez da pessoa, em negrito."
+  },
+  "naoEstaNesteRepertorio": "{lance} não está neste repertório.",
+  "@naoEstaNesteRepertorio": {
+    "description": "Mensagem do treino: lance errado.",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "tenteDeNovo": "Tente de novo.",
+  "@tenteDeNovo": {
+    "description": "Mensagem do treino, depois do lance errado."
+  },
+  "tambemEstaNoRepertorio": "{lance} também está no repertório. Agora jogue o outro lance.",
+  "@tambemEstaNoRepertorio": {
+    "description": "Mensagem do treino: lance guardado que não é o pedido.",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "dicaRotulo": "Dica:",
+  "@dicaRotulo": {
+    "description": "Mensagem do treino, em negrito."
+  },
+  "dicaTexto": "mexa a peça marcada.",
+  "@dicaTexto": {
+    "description": "Depois de \"Dica:\"."
+  },
+  "respostaRotulo": "Resposta:",
+  "@respostaRotulo": {
+    "description": "Mensagem do treino, em negrito."
+  },
+  "respostaTexto": "{lance}. Jogue esse lance.",
+  "@respostaTexto": {
+    "description": "Depois de \"Resposta:\".",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "linhaCompleta": "Linha completa.",
+  "@linhaCompleta": {
+    "description": "Mensagem do treino no fim da linha, em negrito."
+  },
+  "aProximaSaiDe": "A próxima sai de {lance}.",
+  "@aProximaSaiDe": {
+    "description": "De onde sai a próxima linha do treino.",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "aProximaSaiDaInicial": "A próxima sai da posição inicial.",
+  "@aProximaSaiDaInicial": {
+    "description": "De onde sai a próxima linha do treino."
+  },
+  "seguir": "Seguir",
+  "@seguir": {
+    "description": "Botão do treino depois do comentário (T14)."
+  },
+  "proximaLinha": "Próxima linha",
+  "@proximaLinha": {
+    "description": "Botão do treino no fim da linha."
+  },
+  "fimPerfeito": "Perfeito!",
+  "@fimPerfeito": {
+    "description": "Título do fim do treino: 100%."
+  },
+  "fimMuitoBom": "Muito bom!",
+  "@fimMuitoBom": {
+    "description": "Título do fim do treino: 80% ou mais."
+  },
+  "fimBomTreino": "Bom treino!",
+  "@fimBomTreino": {
+    "description": "Título do fim do treino: 50% ou mais."
+  },
+  "fimContinueTreinando": "Continue treinando",
+  "@fimContinueTreinando": {
+    "description": "Título do fim do treino: menos de 50%."
+  },
+  "fimEmPausa": "Treino em pausa",
+  "@fimEmPausa": {
+    "description": "Título do fim do treino interrompido."
+  },
+  "porcentagem": "{valor}%",
+  "@porcentagem": {
+    "description": "No meio do anel do fim do treino.",
+    "placeholders": {
+      "valor": {
+        "type": "int"
+      }
+    }
+  },
+  "parouEm": "Parou em {respondidos} de {total} lances seus",
+  "@parouEm": {
+    "description": "Fim do treino interrompido.",
+    "placeholders": {
+      "respondidos": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "legendaCertos": "{quantidade, plural, =0{certos} =1{certo} other{certos}}",
+  "@legendaCertos": {
+    "description": "Embaixo do número, no fim do treino.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "legendaErrados": "{quantidade, plural, =0{errados} =1{errado} other{errados}}",
+  "@legendaErrados": {
+    "description": "Embaixo do número, no fim do treino.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "comDica": "com dica",
+  "@comDica": {
+    "description": "Resultado de um lance: no fim do treino e na lista."
+  },
+  "viuAResposta": "viu a resposta",
+  "legendaViuAResposta": "viu a\nresposta",
+  "@viuAResposta": {
+    "description": "Resultado de um lance: no fim do treino e na lista."
+  },
+  "continuar": "Continuar",
+  "@continuar": {
+    "description": "Volta ao treino interrompido."
+  },
+  "verLancesParaRever": "{quantidade, plural, =0{Ver os {quantidade} lances para rever} =1{Ver o lance para rever} other{Ver os {quantidade} lances para rever}}",
+  "@verLancesParaRever": {
+    "description": "Opção do fim do treino que abre a lista (T15).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "umToqueAbreNoEstudo": "Um toque abre o lance no estudo",
+  "@umToqueAbreNoEstudo": {
+    "description": "Embaixo de \"Ver os N lances para rever\"."
+  },
+  "concluir": "Concluir",
+  "@concluir": {
+    "description": "Fecha o fim do treino."
+  },
+  "repetirOsLances": "{quantidade, plural, =0{Repetir os {quantidade}} =1{Repetir o lance} other{Repetir os {quantidade}}}",
+  "@repetirOsLances": {
+    "description": "Botão do fim do treino e da lista (T15).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "lancesParaRever": "Lances para rever",
+  "@lancesParaRever": {
+    "description": "Título da lista do fim do treino (T15)."
+  },
+  "voceJogou": "você jogou {lance}",
+  "@voceJogou": {
+    "description": "Lista de lances para rever: o lance errado.",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "acaoLerPreferencias": "Ao ler as preferências",
+  "@acaoLerPreferencias": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoGravarPreferencias": "Ao guardar uma preferência",
+  "@acaoGravarPreferencias": {
     "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
   }
 }

@@ -91,7 +91,8 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 
 ## Estudo do repertório (R02b, R03, A01, R07, P03)
 - Abre em tela cheia, sem a barra de baixo, na posição inicial; o lado do tabuleiro volta ao da cor a cada abertura (⇅ não fica guardado) (R02b).
-- Barra: ←, bolinha da cor, nome do repertório (uma linha, reticências; muda ao salvar o "Editar"), "Treinar" apagado (Bloco 3) e "⋮" com "Comentar <lance>" ou "Editar comentário de <lance>" ("Comentar o lance", apagado, na inicial ou se a árvore não abriu), "Usar esta posição como capa" (apagado sem lances; aviso "Esta posição virou a capa do cartão."), "Editar nome e descrição" e "Exportar PGN" (apagado sem lances ou se a árvore não abriu) (R02b, P03, P04).
+- Barra: ←, bolinha da cor, nome do repertório (uma linha, reticências; muda ao salvar o "Editar"), "Treinar" (T01b) e "⋮" com "Comentar <lance>" ou "Editar comentário de <lance>" ("Comentar o lance", apagado, na inicial ou se a árvore não abriu), "Usar esta posição como capa" (apagado sem lances; aviso "Esta posição virou a capa do cartão."), "Editar nome e descrição" e "Exportar PGN" (apagado sem lances ou se a árvore não abriu) (R02b, P03, P04).
+- "Treinar" abre uma folha com "Repertório inteiro" e "Daqui para a frente" (da posição na tela), cada uma com as linhas e os lances da pessoa que o treino vai ter. "Daqui para a frente" fica apagada na posição inicial; opção sem lance a pedir, também ("Nenhum lance seu para treinar."). O botão fica apagado sem lances, enquanto o repertório carrega e quando ele não abriu; abrir a folha tira o aviso, com o DESFAZER dele. O estudo aberto pela lista do treino não tem o botão (T01b, T02).
 - Linha atual: o caminho da inicial até a posição na tela; as fichas mostram os lances ("1. e4" "e5" "2. Nf3"…, a atual destacada) e tocar numa volta para ela (R02b).
 - Nome da abertura acima do tabuleiro em 2 linhas, pela linha atual: "<ECO> <abertura>" (antes do 1º ":") e a ramificação (depois dele, sem espaços nas pontas); sem ":", a 2ª fica vazia; na inicial ou com a base carregando, "Posição inicial"; linha sem nome, as 2 vazias; nome comprido diminui até caber (A01).
 - Tabuleiro: os dois lados jogam (o de pretas grava os lances das brancas também); pretas embaixo no repertório de pretas; coordenadas, último lance, xeque e uma seta verde para cada lance guardado da posição; fim de partida não aceita lance (R02b).
@@ -115,7 +116,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - A cada mudança na árvore (lance novo, DESFAZER, ramo apagado), a linha atual é cortada antes do 1º lance que saiu (R02b).
 - Dois avisos seguidos: o 2º troca o 1º e o DESFAZER do 1º some; sair do estudo tira o aviso (R02b).
 
-## Treino (T01a; tela na T01b)
+## Treino (T01a, T01b, T02, T03, T04, T12, T14, T15)
 - O app joga o adversário e a pessoa joga os lances guardados da cor do repertório; cada um é pedido e respondido uma vez só na sessão, mesmo quando se chega a ele por dois caminhos (T01a).
 - O treino parte da posição inicial ou de outra posição da linha; os lances até o começo aparecem na linha e não são pedidos. Pode pedir só alguns lances (alvos): os outros da pessoa, no caminho, o app joga sozinho, sem contar (T01a).
 - A ordem dos lances do adversário em cada posição é sorteada uma vez, no começo; a dos lances da pessoa é a de gravação. Lance do adversário que não leva a nada que falte não é jogado (T01a).
@@ -127,6 +128,19 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - A dica e a resposta são do 1º lance que falta na posição, na ordem de gravação (T01a).
 - Placar: "a rever" soma o que não é certo e já inclui a pergunta aberta com erro ou ajuda; "faltam" só diminui quando o lance é respondido. Quem para no meio não leva a pergunta aberta para as respostas (T01a).
 - Sem nenhum lance a pedir (repertório vazio, só com lances do adversário ou sem alvos), o treino nasce terminado, com tudo em 0 (T01a).
+- Tela cheia, por cima do estudo; o tabuleiro tem a cor do repertório embaixo e só aceita lance na vez da pessoa, só das peças dela. Desenho em docs/mockups/T01b.md (T01b).
+- Acertou: ✓ na casa, uma pausa, e o app joga. Lance com comentário: ele aparece e o treino espera o "Seguir"; depois dele, o app joga sem pausa. Só o comentário do lance da pessoa aparece (T01b, T14).
+- Errou: a peça volta, ✗ na casa e a mensagem com o lance; ficam até o próximo lance, "Dica" ou "Ver resposta". Errar não tira a marca da dica nem a seta da resposta (T01b, T04).
+- "Dica" marca a peça e vira "Ver resposta", que mostra a seta e fica apagado até a próxima pergunta; a pessoa ainda joga o lance. Os dois só valem na vez dela (T04).
+- Velocidade: 1x (pausa de 600 ms, animação de 400), 2x (300 e 200) e 3x (200 e 133); tocar passa para a próxima, e a 3x volta a 1x. Vale do próximo lance em diante e fica guardada no aparelho (T03).
+- Vários lances seguidos do app: uma pausa só, e entram um a cada 120 ms, sem animação, em qualquer velocidade; o último antes da pergunta entra animado (T01b).
+- "Rever a linha" repete os lances da posição inicial até a atual e termina como estava; tocar de novo para na hora. Vale na vez da pessoa, com o comentário na tela e no fim da linha (T01b).
+- Fim da linha: espera o "Próxima linha" e diz de que lance ela sai. Depois do último lance, o fim do treino abre sozinho; se o último tem comentário, depois do "Seguir" (T01b).
+- Fim do treino: porcentagem de certos nos lances respondidos, cortada (nunca 100% com um erro), e os 4 contadores. Título: 100% "Perfeito!"; 80% ou mais "Muito bom!"; 50% ou mais "Bom treino!"; menos "Continue treinando"; interrompido, "Treino em pausa" (T15).
+- ✕ e o voltar do Android fazem o mesmo: sem nenhuma resposta, volta ao estudo; com alguma, abre o fim com o que foi feito, e "Continuar" volta à mesma pergunta, com o placar e o erro dela. No fim, ✕, voltar e "Concluir" voltam ao estudo, na posição em que ele estava (T01b).
+- "Repetir os N" pede só os lances que não foram certos, do mesmo começo; se não se chega mais a nenhum por ele, da posição inicial. O fim da repetição só tem os números dela. Sair dela sem nenhuma resposta volta ao fim de onde ela saiu (T15).
+- "Lances para rever": errados, com dica e resposta, nesta ordem, com o nome da abertura. Tocar abre o estudo na posição da pergunta. Lance apagado lá sai da lista e do N, e os contadores não mudam; sem nenhum, a lista fecha (T15).
+- Nada do treino é gravado ainda: fechar o app perde o placar e a lista (T06, depois).
 
 ## Configurações
 - Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).
@@ -141,6 +155,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - A mensagem técnica nunca leva nome ou descrição de repertório, comentário nem posição: do erro do SQLite, só o código e a mensagem; dos tipos que o app conhece, os campos sem dados da pessoa, até 300 caracteres; do canal de arquivos, só o código (`nao_abriu`, `nao_gravou`, `ocupado`, `interrompido`); de qualquer outro tipo, só o tipo (P01c). Também sem o endereço nem o caminho de arquivo, que trazem o nome dele (P01b). A pilha não é gravada.
 - O log do Android recebe a mesma mensagem técnica, com a pilha, de todo erro relatado com ação e de todo erro do banco; outro erro sem ação (de layout, por exemplo) vai inteiro (P03c).
 - Ações dos arquivos: "Abrir arquivo" (P01b) e "Exportar PGN" (P04), em Outros, e "Importar repertório", em Repertórios (P01b).
+- Ações das preferências: "Ao ler as preferências" e "Ao guardar uma preferência", em Outros. A velocidade do treino fica no `preferencias.json`, na pasta de suporte (no backup automático do Android); ausente, corrompido ou com valor desconhecido, vale 1x; se não der para guardar, a escolha vale até fechar o app (T03).
 - Seção "Este app": "Versão" (como em Configurações) e "Banco de dados" / "Versão 3".
 - "Copiar tudo" copia a versão do app ("não lida" se a leitura falhou), a do banco e as 4 áreas, com erro ou sem, e mostra "Copiado.". "Limpar" apaga os registros na hora, sem confirmação, e nunca mexe nos repertórios; sem erros, fica apagado.
 - Com a tela aberta, um erro novo aparece sozinho. Os registros continuam depois de fechar e abrir o app (arquivo `diagnostico.json` na pasta de suporte do app, fora do banco, no backup automático do Android). Arquivo ausente: sem erros; corrompido, ou com área ou ação de uma versão mais nova: ignora só o que não entende. Falha ao ler ou gravar o arquivo nunca impede o app de abrir: o registro fica em memória até fechar o app.

@@ -1,0 +1,36 @@
+// Velocidade do treino (T03): tempos, ordem dos toques e texto guardado.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/dominio/velocidade_do_treino.dart';
+
+void main() {
+  test('os tempos de cada velocidade', () {
+    expect(
+      [
+        for (final v in VelocidadeDoTreino.values)
+          (
+            v.texto,
+            v.pausa.inMilliseconds,
+            v.animacao.inMilliseconds,
+            v.passoDoRever.inMilliseconds,
+          ),
+      ],
+      [('1x', 600, 400, 500), ('2x', 300, 200, 300), ('3x', 200, 133, 233)],
+    );
+    expect(entreLancesSeguidosDoApp.inMilliseconds, 120);
+  });
+
+  test('cada toque passa para a próxima, e a 3x volta a 1x', () {
+    var v = VelocidadeDoTreino.umaVez;
+    final vistas = [for (var i = 0; i < 4; i++) (v = v.proxima).texto];
+    expect(vistas, ['2x', '3x', '1x', '2x']);
+  });
+
+  test('o texto guardado volta à velocidade; desconhecido é 1x', () {
+    for (final v in VelocidadeDoTreino.values) {
+      expect(VelocidadeDoTreino.doTexto(v.texto), v);
+    }
+    for (final outro in [null, '', '4x', 2]) {
+      expect(VelocidadeDoTreino.doTexto(outro), VelocidadeDoTreino.umaVez);
+    }
+  });
+}

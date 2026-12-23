@@ -28,6 +28,9 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - (P01b) Trocar o `FlutterError.onError` num `testWidgets`: guarde o valor dentro do teste (`final doTeste = FlutterError.onError`) e devolva-o antes do `expect`. O do `setUp` é o de fora do teste: com ele, uma falha trava o executor em vez de aparecer.
 - (P03c) Teste de dois toques no mesmo quadro: segure a gravação com um `Completer`. Se ela termina entre um toque e outro, o teste passa mesmo sem a correção.
 - (P01b) Cenário novo do emulador pode ser ensaiado com `flutter test` numa cópia do projeto, com a captura desligada e os canais trocados.
+- (T01b) Tela com esperas próprias (Timer): o `pumpAndSettle` volta antes delas. No teste, monte só a tela e ande com `pump(tempo)`; no cenário, espere o texto que só o próximo estado tem.
+- (T01b) Medida de tela pequena: carregue a Roboto do SDK (bin/cache/artifacts/material_fonts) por `FontLoader`, com outro nome de família, para não mudar os outros testes do processo.
+- (T01b) Ensaio de cenário: `LiveTestWidgetsFlutterBinding()` no lugar do binding do integration_test e a foto por `matchesGoldenFile`; os canais do path_provider e do package_info trocados.
 
 ## Build, SDK e Actions
 - A versão do SDK só muda em sprint própria, longe de release, com o build do Actions como prova: a sessão do Code não tem tudo o que o build tem (no iCan, a sessão não tinha Android SDK e a versão nova pedia Gradle mais novo, o que só apareceu no Actions).

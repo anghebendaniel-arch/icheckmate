@@ -1,11 +1,15 @@
-// tempo-medido: 18 s
+// tempo-medido: 54 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
 import 'package:flutter_test/flutter_test.dart';
 
+import '../app/preferencias_test.dart' as app_preferencias;
 import '../dominio/arvore_test.dart' as dominio_arvore;
 import '../dominio/diagnostico_test.dart' as dominio_diagnostico;
+import '../dominio/rodada_do_treino_test.dart' as dominio_rodada_do_treino;
+import '../dominio/velocidade_do_treino_test.dart'
+    as dominio_velocidade_do_treino;
 import '../drift/banco/migration_test.dart' as drift_banco_migration;
 import '../guarda_de_tamanho_test.dart' as guarda_de_tamanho;
 import '../guarda_de_textos_test.dart' as guarda_de_textos;
@@ -15,13 +19,21 @@ import '../telas/dialogo_de_repertorio_test.dart'
 import '../telas/estudo_comentario_casos_test.dart'
     as telas_estudo_comentario_casos;
 import '../telas/estudo_test.dart' as telas_estudo;
+import '../telas/estudo_treinar_test.dart' as telas_estudo_treinar;
 import '../telas/meus_treinos_test.dart' as telas_meus_treinos;
 import '../telas/tabuleiro_livre_test.dart' as telas_tabuleiro_livre;
 import '../telas/tela_principal_test.dart' as telas_tela_principal;
+import '../telas/treino_test.dart' as telas_treino;
 
 void main() {
+  group('app/preferencias_test.dart', app_preferencias.main);
   group('dominio/arvore_test.dart', dominio_arvore.main);
   group('dominio/diagnostico_test.dart', dominio_diagnostico.main);
+  group('dominio/rodada_do_treino_test.dart', dominio_rodada_do_treino.main);
+  group(
+    'dominio/velocidade_do_treino_test.dart',
+    dominio_velocidade_do_treino.main,
+  );
   group('drift/banco/migration_test.dart', drift_banco_migration.main);
   group('guarda_de_tamanho_test.dart', guarda_de_tamanho.main);
   group('guarda_de_textos_test.dart', guarda_de_textos.main);
@@ -35,7 +47,9 @@ void main() {
     telas_estudo_comentario_casos.main,
   );
   group('telas/estudo_test.dart', telas_estudo.main);
+  group('telas/estudo_treinar_test.dart', telas_estudo_treinar.main);
   group('telas/meus_treinos_test.dart', telas_meus_treinos.main);
   group('telas/tabuleiro_livre_test.dart', telas_tabuleiro_livre.main);
   group('telas/tela_principal_test.dart', telas_tela_principal.main);
+  group('telas/treino_test.dart', telas_treino.main);
 }

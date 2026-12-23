@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 /// As fichas de uma linha ("1. e4", "e5", "2. Nf3"), com a ficha [atual]
 /// destacada (A03: no estudo, a última; no Tabuleiro livre, a da posição
-/// mostrada; -1 = nenhuma). Chaves `ficha-<i>`. Sem fichas, nada.
+/// mostrada; -1 = nenhuma). Chaves `ficha-<i>`. Sem fichas, nada. Com
+/// [seguirAtual] (o "Rever a linha" do treino), a rolagem em volta anda até a
+/// ficha destacada.
 class FichasDaLinha extends StatelessWidget {
   const FichasDaLinha({
     super.key,
     required this.fichas,
     required this.atual,
     required this.aoTocar,
+    this.seguirAtual = false,
   });
 
   final List<String> fichas;
@@ -16,6 +21,7 @@ class FichasDaLinha extends StatelessWidget {
 
   /// Nula: nada acontece ao tocar.
   final ValueChanged<int>? aoTocar;
+  final bool seguirAtual;
 
   @override
   Widget build(BuildContext context) {
@@ -27,16 +33,44 @@ class FichasDaLinha extends StatelessWidget {
         runSpacing: 3,
         children: [
           for (var i = 0; i < fichas.length; i++)
-            _Ficha(
-              key: Key('ficha-$i'),
-              texto: fichas[i],
-              atual: i == atual,
-              aoTocar: aoTocar == null ? null : () => aoTocar!(i),
-            ),
+            if (seguirAtual && i == atual)
+              _TrazerParaATela(key: ValueKey(i), child: _ficha(i))
+            else
+              _ficha(i),
         ],
       ),
     );
   }
+
+  Widget _ficha(int i) => _Ficha(
+    key: Key('ficha-$i'),
+    texto: fichas[i],
+    atual: i == atual,
+    aoTocar: aoTocar == null ? null : () => aoTocar!(i),
+  );
+}
+
+/// Ao aparecer, rola a lista em volta até [child] ficar na tela.
+class _TrazerParaATela extends StatefulWidget {
+  const _TrazerParaATela({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_TrazerParaATela> createState() => _TrazerParaATelaState();
+}
+
+class _TrazerParaATelaState extends State<_TrazerParaATela> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(Scrollable.ensureVisible(context, alignment: 0.5));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _Ficha extends StatelessWidget {

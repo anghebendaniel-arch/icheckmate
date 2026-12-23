@@ -4,6 +4,7 @@ import 'app/arquivos_do_aparelho.dart';
 import 'app/carregar_aberturas.dart';
 import 'app/icheckmate_app.dart';
 import 'app/licencas.dart';
+import 'app/preferencias.dart';
 import 'app/registro_de_erros.dart';
 import 'app/relatar_erro.dart';
 import 'app/versao.dart';
@@ -16,6 +17,7 @@ Future<void> main() async {
   final registro = await abrirRegistroDoAparelho();
   instalarCapturadorDeErros(registro);
   registrarLicencas();
+  final preferencias = await abrirPreferenciasDoAparelho();
   // Antes de o drift migrar, uma cópia do banco antigo (R02a). Falhou: o erro
   // vai ao Diagnóstico e o app abre assim mesmo.
   await copiarBancoAntesDeAbrir(relatar: relatarErro);
@@ -27,6 +29,7 @@ Future<void> main() async {
       escolherArquivo: escolherArquivoDoAparelho,
       salvarArquivo: salvarArquivoNoAparelho,
       registro: registro,
+      preferencias: preferencias,
     ),
   );
 }

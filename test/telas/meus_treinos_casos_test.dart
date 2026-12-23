@@ -3,6 +3,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/erros_do_banco.dart';
@@ -59,6 +60,7 @@ Widget _tela(RepositorioDeRepertorios repo, BancoDoApp banco) => MaterialApp(
     importacao: ImportacaoDeRepertorio(banco),
     escolherArquivo: () async => null,
     salvarArquivo: (_, _) async => false,
+    preferencias: Preferencias.emMemoria(),
     carregarAberturas: () async => baseDeTeste,
   ),
 );

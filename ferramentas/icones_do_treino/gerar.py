@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Gera os ícones do treino (T01b), desenhados para o iCheckmate, do mockup
+aprovado em 23/12: assets/icones/<nome>.png, 192 x 192 (48 dp a 4x).
+Uso, na raiz do repositório: python3 ferramentas/icones_do_treino/gerar.py"""
+
+import pathlib
+import re
+import shutil
+import subprocess
+
+RAIZ = pathlib.Path(__file__).resolve().parents[2]
+DESTINO = RAIZ / 'assets' / 'icones'
+LADO = 192
+
+CORES = {
+    'roxo': ('#9A7FE0', '#5B3FA8'),
+    'verde': ('#5CC48A', '#1F7A47'),
+    'ambar': ('#FFC04D', '#D97A00'),
+    'azul': ('#5DB3F5', '#1565B8'),
+    'vermelho': ('#F47C74', '#B3261E'),
+    'turquesa': ('#4FC9C4', '#13807F'),
+}
+# Traço branco, com pontas e cantos redondos.
+B = 'fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"'
+
+ICONES = {
+    'repertorio': ('roxo', f'''
+<path d="M23.4 15C19.5 12.6 14.6 12.4 10.8 13.4V31C14.6 30 19.5 30.3 23.4 32.8Z" fill="#fff"/>
+<path d="M24.6 15C28.5 12.6 33.4 12.4 37.2 13.4V31C33.4 30 28.5 30.3 24.6 32.8Z" fill="#EDE4FF"/>
+<path d="M13.6 17.6C16 17.2 18.6 17.5 20.8 18.6M13.6 21.4C16 21 18.6 21.3 20.8 22.4M13.6 25.2C16 24.8 18.6 25.1 20.8 26.2" fill="none" stroke="#A992DC" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M29.6 12.8H33.6V22.6L31.6 20.8L29.6 22.6Z" fill="#F2A93B"/>'''),
+    'ramo': ('verde', f'''
+<path d="M23 37V31C23 24.5 13 24.5 13 16" {B} stroke-width="3.6" stroke-opacity=".55"/>
+<circle cx="13" cy="14" r="3" fill="#2F9159" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+<path d="M23 37.4V31C23 24.5 33 25.5 33 17" {B} stroke-width="6"/>
+<path d="M33 6.8L40 17H26Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M33 9.6L36.8 15.2H29.2Z" fill="#FFD54A"/>
+<circle cx="23" cy="31" r="2" fill="#1F7A47"/>'''),
+    'certo': ('verde', f'''
+<path d="M14.4 23.8L21.2 30.4L34 16.2" {B} stroke-width="4.8"/>'''),
+    'errado': ('vermelho', f'''
+<path d="M16.6 15.6L31.4 30.4M31.4 15.6L16.6 30.4" {B} stroke-width="4.8"/>'''),
+    'dica': ('ambar', f'''
+<path d="M24 9.6A9.4 9.4 0 0 1 29.6 26.5C28.3 27.5 27.8 28.5 27.8 29.8H20.2C20.2 28.5 19.7 27.5 18.4 26.5A9.4 9.4 0 0 1 24 9.6Z" fill="#fff"/>
+<path d="M20.8 20L22.6 22.4L24 20L25.4 22.4L27.2 20M22.6 22.4V29M25.4 22.4V29" fill="none" stroke="#E08A00" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20.6 32H27.4M21.6 34.8H26.4" {B} stroke-width="2"/>'''),
+    'resposta': ('azul', f'''
+<path d="M8.6 23C13.6 14.2 34.4 14.2 39.4 23C34.4 31.8 13.6 31.8 8.6 23Z" fill="#fff"/>
+<circle cx="24" cy="23" r="6" fill="#1B6FC2"/>
+<circle cx="24" cy="23" r="2.9" fill="#0B2F55"/>
+<circle cx="26.2" cy="20.8" r="1.6" fill="#fff"/>'''),
+    'continuar': ('roxo', f'''
+<path d="M15 14.6L23.4 23L15 31.4" {B} stroke-width="4.4" stroke-opacity=".6"/>
+<path d="M25 14.6L33.4 23L25 31.4" {B} stroke-width="4.8"/>'''),
+    'lista': ('turquesa', f'''
+<rect x="13" y="11" width="22" height="25" rx="3" fill="#fff"/>
+<rect x="19" y="8.6" width="10" height="5" rx="2" fill="#FFD27A"/>
+<circle cx="17.8" cy="19" r="1.7" fill="#E2574E"/>
+<circle cx="17.8" cy="24.6" r="1.7" fill="#F0A020"/>
+<circle cx="17.8" cy="30.2" r="1.7" fill="#2E86D8"/>
+<path d="M22 19H31M22 24.6H31M22 30.2H28.6" fill="none" stroke="#8AA6A6" stroke-width="1.9" stroke-linecap="round"/>'''),
+}
+
+
+def svg(cor, desenho):
+    alto, baixo = CORES[cor]
+    # Sombra suave sem filtro (o cairosvg não tem): o desenho em preto,
+    # 4 vezes, cada vez mais abaixo.
+    preto = re.sub(r'(fill|stroke)="#[0-9A-Fa-f]+"', r'\1="#000"', desenho)
+    sombra = ''.join(
+        f'<g transform="translate(0 {dy})" opacity=".09">{preto}</g>'
+        for dy in ('.6', '1.2', '1.8', '2.4'))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{alto}"/><stop offset="1" stop-color="{baixo}"/></linearGradient></defs>
+<ellipse cx="24" cy="44.6" rx="14" ry="2.2" fill="#000" opacity=".16"/>
+<circle cx="24" cy="23" r="20" fill="url(#f)"/>
+<circle cx="24" cy="23" r="19.3" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/>
+<path d="M7.5 19A17 17 0 0 1 40.5 19C34 13.5 14 13.5 7.5 19Z" fill="#fff" opacity=".2"/>
+{sombra}{desenho}
+</svg>'''
+
+
+def main():
+    DESTINO.mkdir(parents=True, exist_ok=True)
+    for nome, (cor, desenho) in ICONES.items():
+        dados = svg(cor, desenho).encode()
+        png = DESTINO / f'{nome}.png'
+        if shutil.which('rsvg-convert'):
+            subprocess.run(['rsvg-convert', '-w', str(LADO), '-h', str(LADO),
+                            '-o', str(png)], input=dados, check=True)
+        else:
+            import cairosvg  # pip install cairosvg
+            cairosvg.svg2png(bytestring=dados, write_to=str(png),
+                             output_width=LADO, output_height=LADO)
+        print(png.relative_to(RAIZ))
+
+
+main()

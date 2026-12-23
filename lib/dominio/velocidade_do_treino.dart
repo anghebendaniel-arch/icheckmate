@@ -1,0 +1,35 @@
+/// A velocidade do treino (T03): quanto o app espera depois da resposta e
+/// quanto dura o movimento da peça.
+library;
+
+enum VelocidadeDoTreino {
+  umaVez('1x', Duration(milliseconds: 600), Duration(milliseconds: 400)),
+  duasVezes('2x', Duration(milliseconds: 300), Duration(milliseconds: 200)),
+  tresVezes('3x', Duration(milliseconds: 200), Duration(milliseconds: 133));
+
+  const VelocidadeDoTreino(this.texto, this.pausa, this.animacao);
+
+  /// O que o botão mostra e o que fica guardado: nunca mudar.
+  final String texto;
+
+  /// Depois da resposta da pessoa ou no começo da linha, antes do lance do
+  /// app.
+  final Duration pausa;
+
+  /// O movimento da peça no tabuleiro.
+  final Duration animacao;
+
+  /// Entre um lance e outro no "Rever a linha".
+  Duration get passoDoRever => animacao + const Duration(milliseconds: 100);
+
+  /// A do próximo toque no botão: a mais rápida volta a 1x.
+  VelocidadeDoTreino get proxima => values[(index + 1) % values.length];
+
+  /// A de [texto]; 1x se ele não é de nenhuma.
+  static VelocidadeDoTreino doTexto(Object? texto) =>
+      values.where((v) => v.texto == texto).firstOrNull ?? umaVez;
+}
+
+/// Entre os lances seguidos do app, em qualquer velocidade: no "Repetir os N"
+/// eles podem passar de 100.
+const entreLancesSeguidosDoApp = Duration(milliseconds: 120);

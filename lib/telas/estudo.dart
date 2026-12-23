@@ -5,6 +5,7 @@ import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
+import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
@@ -19,13 +20,15 @@ import 'estudo_barra.dart';
 import 'estudo_corpo.dart';
 import 'estudo_menu.dart';
 import 'estudo_ramos.dart';
+import 'estudo_treinar.dart';
 import 'estudo_vista.dart';
 
 /// O estudo do repertório (R02b, R03, A01), em tela cheia por cima da
 /// TelaPrincipal: nome da abertura em 2 linhas, tabuleiro com setas para os
 /// lances guardados, 5 botões e o painel. Lance novo grava na hora, com
 /// DESFAZER. A linha atual segue a árvore que chega do banco: a cada árvore,
-/// é cortada antes do 1º lance que saiu.
+/// é cortada antes do 1º lance que saiu. Com [linhaInicial] (aberto pela lista
+/// de lances para rever), começa nela e não mostra "Treinar".
 class TelaDoEstudo extends StatefulWidget {
   const TelaDoEstudo({
     super.key,
@@ -33,30 +36,38 @@ class TelaDoEstudo extends StatefulWidget {
     required this.repertorios,
     required this.arvores,
     required this.salvarArquivo,
+    required this.preferencias,
     required this.carregarAberturas,
+    this.linhaInicial,
   });
 
   final int repertorioId;
   final RepositorioDeRepertorios repertorios;
   final RepositorioDaArvore arvores;
   final SalvarArquivo salvarArquivo;
+  final Preferencias preferencias;
   final Future<BaseDeAberturas> Function() carregarAberturas;
+  final LinhaDoEstudo? linhaInicial;
 
   @override
   State<TelaDoEstudo> createState() => _EstadoDoEstudo();
 }
 
 class _EstadoDoEstudo extends State<TelaDoEstudo>
-    with RamosDoEstudo, MenuDoEstudo {
+    with RamosDoEstudo, MenuDoEstudo, TreinarDoEstudo {
   StreamSubscription<List<Repertorio>>? _ativos;
   StreamSubscription<ArvoreDoRepertorio>? _observacao;
   Repertorio? _repertorio;
+  @override
+  Repertorio? get repertorio => _repertorio;
   ArvoreDoRepertorio? _arvore;
   @override
   ArvoreDoRepertorio? get arvore => _arvore;
   bool _falhou = false;
   BaseDeAberturas? _base;
   LinhaDoEstudo _linha = LinhaDoEstudo.inicial;
+  @override
+  LinhaDoEstudo get linha => _linha;
   LancePendente? _pendente;
 
   /// Um lance grava, ou um apagar ou desfazer está em curso: nenhum toque
@@ -123,14 +134,17 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
   @override
   void aoChegarArvore(ArvoreDoRepertorio arvore) {
     if (!mounted) return;
+    // A linha inicial só vale com a árvore: antes, o tabuleiro mostraria a
+    // posição inicial com o último lance dela marcado.
+    final inicial = _arvore == null ? widget.linhaInicial : null;
     setState(() {
       _arvore = arvore;
       _falhou = false;
-      _linha = _linha.cortada(arvore);
+      _linha = (inicial ?? _linha).cortada(arvore);
       _recalcular();
     });
     _concluirPendente();
-    _atualizarTabuleiro();
+    _atualizarTabuleiro(animar: inicial == null);
   }
 
   void _recalcular() {
@@ -144,8 +158,9 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
     aceita: _pendente == null && !ocupado && _arvore != null,
   );
 
-  void _atualizarTabuleiro() {
-    if (mounted) _tabuleiro.updatePosition(_dadosDoTabuleiro());
+  void _atualizarTabuleiro({bool animar = true}) {
+    if (!mounted) return;
+    _tabuleiro.updatePosition(_dadosDoTabuleiro(), animate: animar);
   }
 
   @override
@@ -305,6 +320,10 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
           context,
           repertorio: r,
           temLances: _arvore?.lances.isNotEmpty ?? false,
+          comTreinar: widget.linhaInicial == null,
+          aoTreinar: _falhou || (_arvore?.lances.isEmpty ?? true)
+              ? null
+              : () => unawaited(treinar()),
           aComentar: _falhou ? null : _vista.ultimoLance,
           aoComentar: comentar,
           aoUsarComoCapa: () {

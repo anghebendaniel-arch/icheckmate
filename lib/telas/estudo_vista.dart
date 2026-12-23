@@ -127,18 +127,21 @@ class LancePendente {
 
 /// O tabuleiro do estudo na posição de [chave], com [ultimoLance] marcado e o
 /// rei em xeque. Só aceita lance com [aceita] e fora do fim de partida (mate,
-/// afogamento); os dois lados jogam.
+/// afogamento). [lado]: quem joga; no estudo, os dois; no treino, só a cor da
+/// pessoa. Sem [aceita], nenhum: com uma cor só, o chessground aceitaria o
+/// lance antecipado (premove) na vez do outro.
 GameData dadosDoTabuleiro(
   String chave,
   Move? ultimoLance, {
   required bool aceita,
+  PlayerSide lado = PlayerSide.both,
 }) {
   final posicao = posicaoDaChave(chave);
   final joga = aceita && !posicao.isGameOver;
   return GameData(
     fen: posicao.fen,
     lastMove: ultimoLance,
-    playerSide: joga ? PlayerSide.both : PlayerSide.none,
+    playerSide: joga ? lado : PlayerSide.none,
     sideToMove: posicao.turn,
     validMoves: makeLegalMoves(posicao),
     kingSquareInCheck: posicao.isCheck

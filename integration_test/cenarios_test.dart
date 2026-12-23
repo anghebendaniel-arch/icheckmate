@@ -4,9 +4,10 @@
 //     --target=integration_test/cenarios_test.dart
 // Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
-// neste arquivo (ou em cenarios_de_importar.dart, cenarios_de_exportar.dart
-// e cenarios_de_colar.dart, chamados pelo main() daqui), com o nome da captura começando pelo número
-// seguinte (45-…). Texto só pela função digitar.
+// neste arquivo (ou em cenarios_de_importar.dart, cenarios_de_exportar.dart,
+// cenarios_de_colar.dart e cenarios_do_treino.dart, chamados pelo main()
+// daqui), com o nome da captura começando pelo número seguinte (55-…). Texto
+// só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -37,6 +38,7 @@ import 'apoio_dos_cenarios.dart';
 import 'cenarios_de_colar.dart';
 import 'cenarios_de_exportar.dart';
 import 'cenarios_de_importar.dart';
+import 'cenarios_do_treino.dart';
 
 void main() {
   binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -676,6 +678,9 @@ void main() {
 
   // P05: capturas 40 a 44.
   cenariosDeColar();
+
+  // T01b: capturas 45 a 54 e velocidade_guardada.
+  cenariosDoTreino();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

@@ -325,7 +325,7 @@ abstract class AppLocalizations {
   /// **'{quantidade, plural, =0{nenhum lance ainda} =1{1 posição} other{{quantidade} posições}}'**
   String contagemDePosicoes(int quantidade);
 
-  /// Botão da barra do estudo (desligado até o Bloco 3).
+  /// Botão da barra do estudo e título da folha que ele abre (T01b).
   ///
   /// In pt, this message translates to:
   /// **'Treinar'**
@@ -1008,6 +1008,318 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ao ler a área de transferência'**
   String get acaoLerAreaDeTransferencia;
+
+  /// Folha "Treinar": 1ª opção.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repertório inteiro'**
+  String get repertorioInteiro;
+
+  /// Folha "Treinar": 2ª opção, a partir da posição do estudo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Daqui para a frente'**
+  String get daquiParaAFrente;
+
+  /// Linhas de um treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} linhas} =1{1 linha} other{{quantidade} linhas}}'**
+  String contagemDeLinhas(int quantidade);
+
+  /// Lances da pessoa num treino, na opção "Daqui para a frente".
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} lances} =1{1 lance} other{{quantidade} lances}}'**
+  String contagemDeLances(int quantidade);
+
+  /// Lances da pessoa num treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} lances seus} =1{1 lance seu} other{{quantidade} lances seus}}'**
+  String contagemDeLancesSeus(int quantidade);
+
+  /// "12 linhas · 64 lances seus": na folha "Treinar" e no fim do treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'{linhas} · {lances}'**
+  String linhasELances(String linhas, String lances);
+
+  /// "De 4… Nf6 · 5 linhas · 21 lances", na folha "Treinar".
+  ///
+  /// In pt, this message translates to:
+  /// **'De {lance} · {resto}'**
+  String deOnde(String lance, String resto);
+
+  /// "Daqui para a frente" apagada na posição inicial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ande até uma posição no estudo para treinar a partir dela.'**
+  String get andeAteUmaPosicao;
+
+  /// Opção da folha "Treinar" sem nada a pedir.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lance seu para treinar.'**
+  String get nenhumLanceSeuParaTreinar;
+
+  /// Dica do ✕ da barra do treino e do fim do treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair do treino'**
+  String get fecharOTreino;
+
+  /// Dica do botão da barra do treino que repete os lances da linha.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rever a linha'**
+  String get reverALinha;
+
+  /// Progresso do treino (T12).
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha {atual} de {total}'**
+  String linhaNDeM(int atual, int total);
+
+  /// Progresso do treino, à direita (T12).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{faltam 0 lances} =1{falta 1 lance} other{faltam {quantidade} lances}}'**
+  String faltamLances(int quantidade);
+
+  /// Embaixo de "Continuar", no fim do treino interrompido.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Faltam 0 lances} =1{Falta 1 lance} other{Faltam {quantidade} lances}}'**
+  String faltamLancesParaContinuar(int quantidade);
+
+  /// Botão do treino: marca a peça (T04).
+  ///
+  /// In pt, this message translates to:
+  /// **'Dica'**
+  String get dica;
+
+  /// O botão "Dica" depois do 1º toque: mostra a seta (T04).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver resposta'**
+  String get verResposta;
+
+  /// Dica do botão 1x, 2x, 3x do treino (T03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Velocidade'**
+  String get velocidadeDoTreino;
+
+  /// Mensagem do treino na vez da pessoa.
+  ///
+  /// In pt, this message translates to:
+  /// **'As {cor, select, brancas{brancas} other{pretas}} jogaram {lance}.'**
+  String jogaramOLance(String cor, String lance);
+
+  /// Mensagem do treino na vez da pessoa, em negrito.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual é o seu lance?'**
+  String get qualEOSeuLance;
+
+  /// Mensagem do treino: lance errado.
+  ///
+  /// In pt, this message translates to:
+  /// **'{lance} não está neste repertório.'**
+  String naoEstaNesteRepertorio(String lance);
+
+  /// Mensagem do treino, depois do lance errado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tente de novo.'**
+  String get tenteDeNovo;
+
+  /// Mensagem do treino: lance guardado que não é o pedido.
+  ///
+  /// In pt, this message translates to:
+  /// **'{lance} também está no repertório. Agora jogue o outro lance.'**
+  String tambemEstaNoRepertorio(String lance);
+
+  /// Mensagem do treino, em negrito.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dica:'**
+  String get dicaRotulo;
+
+  /// Depois de "Dica:".
+  ///
+  /// In pt, this message translates to:
+  /// **'mexa a peça marcada.'**
+  String get dicaTexto;
+
+  /// Mensagem do treino, em negrito.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta:'**
+  String get respostaRotulo;
+
+  /// Depois de "Resposta:".
+  ///
+  /// In pt, this message translates to:
+  /// **'{lance}. Jogue esse lance.'**
+  String respostaTexto(String lance);
+
+  /// Mensagem do treino no fim da linha, em negrito.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha completa.'**
+  String get linhaCompleta;
+
+  /// De onde sai a próxima linha do treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'A próxima sai de {lance}.'**
+  String aProximaSaiDe(String lance);
+
+  /// De onde sai a próxima linha do treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'A próxima sai da posição inicial.'**
+  String get aProximaSaiDaInicial;
+
+  /// Botão do treino depois do comentário (T14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguir'**
+  String get seguir;
+
+  /// Botão do treino no fim da linha.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima linha'**
+  String get proximaLinha;
+
+  /// Título do fim do treino: 100%.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfeito!'**
+  String get fimPerfeito;
+
+  /// Título do fim do treino: 80% ou mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Muito bom!'**
+  String get fimMuitoBom;
+
+  /// Título do fim do treino: 50% ou mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bom treino!'**
+  String get fimBomTreino;
+
+  /// Título do fim do treino: menos de 50%.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continue treinando'**
+  String get fimContinueTreinando;
+
+  /// Título do fim do treino interrompido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino em pausa'**
+  String get fimEmPausa;
+
+  /// No meio do anel do fim do treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'{valor}%'**
+  String porcentagem(int valor);
+
+  /// Fim do treino interrompido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parou em {respondidos} de {total} lances seus'**
+  String parouEm(int respondidos, int total);
+
+  /// Embaixo do número, no fim do treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{certos} =1{certo} other{certos}}'**
+  String legendaCertos(int quantidade);
+
+  /// Embaixo do número, no fim do treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{errados} =1{errado} other{errados}}'**
+  String legendaErrados(int quantidade);
+
+  /// Resultado de um lance: no fim do treino e na lista.
+  ///
+  /// In pt, this message translates to:
+  /// **'com dica'**
+  String get comDica;
+
+  /// Resultado de um lance: no fim do treino e na lista.
+  ///
+  /// In pt, this message translates to:
+  /// **'viu a resposta'**
+  String get viuAResposta;
+
+  /// No description provided for @legendaViuAResposta.
+  ///
+  /// In pt, this message translates to:
+  /// **'viu a\nresposta'**
+  String get legendaViuAResposta;
+
+  /// Volta ao treino interrompido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar'**
+  String get continuar;
+
+  /// Opção do fim do treino que abre a lista (T15).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Ver os {quantidade} lances para rever} =1{Ver o lance para rever} other{Ver os {quantidade} lances para rever}}'**
+  String verLancesParaRever(int quantidade);
+
+  /// Embaixo de "Ver os N lances para rever".
+  ///
+  /// In pt, this message translates to:
+  /// **'Um toque abre o lance no estudo'**
+  String get umToqueAbreNoEstudo;
+
+  /// Fecha o fim do treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluir'**
+  String get concluir;
+
+  /// Botão do fim do treino e da lista (T15).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Repetir os {quantidade}} =1{Repetir o lance} other{Repetir os {quantidade}}}'**
+  String repetirOsLances(int quantidade);
+
+  /// Título da lista do fim do treino (T15).
+  ///
+  /// In pt, this message translates to:
+  /// **'Lances para rever'**
+  String get lancesParaRever;
+
+  /// Lista de lances para rever: o lance errado.
+  ///
+  /// In pt, this message translates to:
+  /// **'você jogou {lance}'**
+  String voceJogou(String lance);
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao ler as preferências'**
+  String get acaoLerPreferencias;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao guardar uma preferência'**
+  String get acaoGravarPreferencias;
 }
 
 class _AppLocalizationsDelegate

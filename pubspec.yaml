@@ -58,3 +58,5 @@ flutter:
     - assets/aberturas/c.tsv
     - assets/aberturas/d.tsv
     - assets/aberturas/e.tsv
+    # Ícones do treino, desenhados para o app (ferramentas/icones_do_treino).
+    - assets/icones/

@@ -605,4 +605,268 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get acaoLerAreaDeTransferencia => 'Ao ler a área de transferência';
+
+  @override
+  String get repertorioInteiro => 'Repertório inteiro';
+
+  @override
+  String get daquiParaAFrente => 'Daqui para a frente';
+
+  @override
+  String contagemDeLinhas(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade linhas',
+      one: '1 linha',
+      zero: '$quantidade linhas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String contagemDeLances(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances',
+      one: '1 lance',
+      zero: '$quantidade lances',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String contagemDeLancesSeus(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances seus',
+      one: '1 lance seu',
+      zero: '$quantidade lances seus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String linhasELances(String linhas, String lances) {
+    return '$linhas · $lances';
+  }
+
+  @override
+  String deOnde(String lance, String resto) {
+    return 'De $lance · $resto';
+  }
+
+  @override
+  String get andeAteUmaPosicao =>
+      'Ande até uma posição no estudo para treinar a partir dela.';
+
+  @override
+  String get nenhumLanceSeuParaTreinar => 'Nenhum lance seu para treinar.';
+
+  @override
+  String get fecharOTreino => 'Sair do treino';
+
+  @override
+  String get reverALinha => 'Rever a linha';
+
+  @override
+  String linhaNDeM(int atual, int total) {
+    return 'Linha $atual de $total';
+  }
+
+  @override
+  String faltamLances(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'faltam $quantidade lances',
+      one: 'falta 1 lance',
+      zero: 'faltam 0 lances',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String faltamLancesParaContinuar(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Faltam $quantidade lances',
+      one: 'Falta 1 lance',
+      zero: 'Faltam 0 lances',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dica => 'Dica';
+
+  @override
+  String get verResposta => 'Ver resposta';
+
+  @override
+  String get velocidadeDoTreino => 'Velocidade';
+
+  @override
+  String jogaramOLance(String cor, String lance) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    return 'As $_temp0 jogaram $lance.';
+  }
+
+  @override
+  String get qualEOSeuLance => 'Qual é o seu lance?';
+
+  @override
+  String naoEstaNesteRepertorio(String lance) {
+    return '$lance não está neste repertório.';
+  }
+
+  @override
+  String get tenteDeNovo => 'Tente de novo.';
+
+  @override
+  String tambemEstaNoRepertorio(String lance) {
+    return '$lance também está no repertório. Agora jogue o outro lance.';
+  }
+
+  @override
+  String get dicaRotulo => 'Dica:';
+
+  @override
+  String get dicaTexto => 'mexa a peça marcada.';
+
+  @override
+  String get respostaRotulo => 'Resposta:';
+
+  @override
+  String respostaTexto(String lance) {
+    return '$lance. Jogue esse lance.';
+  }
+
+  @override
+  String get linhaCompleta => 'Linha completa.';
+
+  @override
+  String aProximaSaiDe(String lance) {
+    return 'A próxima sai de $lance.';
+  }
+
+  @override
+  String get aProximaSaiDaInicial => 'A próxima sai da posição inicial.';
+
+  @override
+  String get seguir => 'Seguir';
+
+  @override
+  String get proximaLinha => 'Próxima linha';
+
+  @override
+  String get fimPerfeito => 'Perfeito!';
+
+  @override
+  String get fimMuitoBom => 'Muito bom!';
+
+  @override
+  String get fimBomTreino => 'Bom treino!';
+
+  @override
+  String get fimContinueTreinando => 'Continue treinando';
+
+  @override
+  String get fimEmPausa => 'Treino em pausa';
+
+  @override
+  String porcentagem(int valor) {
+    return '$valor%';
+  }
+
+  @override
+  String parouEm(int respondidos, int total) {
+    return 'Parou em $respondidos de $total lances seus';
+  }
+
+  @override
+  String legendaCertos(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'certos',
+      one: 'certo',
+      zero: 'certos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String legendaErrados(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'errados',
+      one: 'errado',
+      zero: 'errados',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get comDica => 'com dica';
+
+  @override
+  String get viuAResposta => 'viu a resposta';
+
+  @override
+  String get legendaViuAResposta => 'viu a\nresposta';
+
+  @override
+  String get continuar => 'Continuar';
+
+  @override
+  String verLancesParaRever(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Ver os $quantidade lances para rever',
+      one: 'Ver o lance para rever',
+      zero: 'Ver os $quantidade lances para rever',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get umToqueAbreNoEstudo => 'Um toque abre o lance no estudo';
+
+  @override
+  String get concluir => 'Concluir';
+
+  @override
+  String repetirOsLances(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Repetir os $quantidade',
+      one: 'Repetir o lance',
+      zero: 'Repetir os $quantidade',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lancesParaRever => 'Lances para rever';
+
+  @override
+  String voceJogou(String lance) {
+    return 'você jogou $lance';
+  }
+
+  @override
+  String get acaoLerPreferencias => 'Ao ler as preferências';
+
+  @override
+  String get acaoGravarPreferencias => 'Ao guardar uma preferência';
 }

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
+import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/banco.dart';
@@ -21,12 +22,14 @@ final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
 /// [base]: outra base de aberturas (o estudo usa a real, lida do disco).
 /// [escolherArquivo]: o seletor da importação (o padrão volta sem escolher).
 /// [salvarArquivo]: a tela "Salvar" (o padrão volta sem salvar).
+/// [preferencias]: a velocidade do treino (o padrão é 1x, em memória).
 /// [registro]: o registro do Diagnóstico (o padrão é um novo, em memória).
 Future<BancoDoApp> abrirAppDeTeste(
   WidgetTester tester, {
   LeitorDeVersao? lerVersao,
   BaseDeAberturas? base,
   RegistroDeErros? registro,
+  Preferencias? preferencias,
   EscolherArquivo? escolherArquivo,
   SalvarArquivo? salvarArquivo,
 }) async {
@@ -41,6 +44,7 @@ Future<BancoDoApp> abrirAppDeTeste(
       escolherArquivo: escolherArquivo ?? () async => null,
       salvarArquivo: salvarArquivo ?? (_, _) async => false,
       registro: registro ?? RegistroDeErros.emMemoria(),
+      preferencias: preferencias ?? Preferencias.emMemoria(),
     ),
   );
   await tester.pumpAndSettle();

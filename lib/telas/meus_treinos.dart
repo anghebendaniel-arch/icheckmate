@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
+import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dados/erros_do_banco.dart';
 import '../dados/importacao_de_repertorio.dart';
@@ -32,6 +33,7 @@ class TelaMeusTreinos extends StatefulWidget {
     required this.importacao,
     required this.escolherArquivo,
     required this.salvarArquivo,
+    required this.preferencias,
     required this.carregarAberturas,
   });
 
@@ -40,6 +42,7 @@ class TelaMeusTreinos extends StatefulWidget {
   final ImportacaoDeRepertorio importacao;
   final EscolherArquivo escolherArquivo;
   final SalvarArquivo salvarArquivo;
+  final Preferencias preferencias;
   final Future<BaseDeAberturas> Function() carregarAberturas;
 
   @override
@@ -150,6 +153,7 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
             repertorios: widget.repertorios,
             arvores: widget.arvores,
             salvarArquivo: widget.salvarArquivo,
+            preferencias: widget.preferencias,
             carregarAberturas: widget.carregarAberturas,
           ),
         ),
