@@ -59,6 +59,21 @@ ICONES = {
 <circle cx="17.8" cy="24.6" r="1.7" fill="#F0A020"/>
 <circle cx="17.8" cy="30.2" r="1.7" fill="#2E86D8"/>
 <path d="M22 19H31M22 24.6H31M22 30.2H28.6" fill="none" stroke="#8AA6A6" stroke-width="1.9" stroke-linecap="round"/>'''),
+    'rever': ('ambar', f'''
+<path d="M35.6 17.2A13 13 0 1 0 37 23.6" {B} stroke-width="2.6"/>
+<path d="M37.6 11.8L36.4 18.6L29.8 17" {B} stroke-width="2.6"/>
+<g transform="translate(24 23.4) scale(.82)"><path d="M-5.4 -5.2C-5.4 -9 -2.8 -11 .2 -11C3.6 -11 6 -8.8 6 -5.8C6 -1.6 .2 -1.6 .2 2.8" {B} stroke-width="3.1"/><circle cx=".2" cy="8.8" r="2.5" fill="#fff"/></g>'''),
+    'novos': ('azul', f'''
+<path d="M21.6 9.6C23 17.6 25 19.8 33 21.4C25 23 23 25.2 21.6 33.4C20.2 25.2 18.2 23 10.2 21.4C18.2 19.8 20.2 17.6 21.6 9.6Z" fill="#fff"/>
+<path d="M33.4 9.4C34 12.6 34.8 13.4 37.8 14C34.8 14.6 34 15.4 33.4 18.6C32.8 15.4 32 14.6 29 14C32 13.4 32.8 12.6 33.4 9.4Z" fill="#FFE27A"/>
+<path d="M32 26.6C32.5 29.2 33.1 29.8 35.6 30.3C33.1 30.8 32.5 31.4 32 34C31.5 31.4 30.9 30.8 28.4 30.3C30.9 29.8 31.5 29.2 32 26.6Z" fill="#FFE27A"/>'''),
+    'alvo': ('vermelho', f'''
+<circle cx="22.6" cy="24.4" r="12" fill="#fff"/>
+<circle cx="22.6" cy="24.4" r="8.4" fill="#E2574E"/>
+<circle cx="22.6" cy="24.4" r="4.8" fill="#fff"/>
+<circle cx="22.6" cy="24.4" r="1.9" fill="#B3261E"/>
+<path d="M22.6 24.4L34 13" fill="none" stroke="#4A2A00" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M32 15L32.8 10.4L36.4 7L36.9 10.2L40 10.7L36.6 14.2Z" fill="#FFC04D" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/>'''),
 }
 
 

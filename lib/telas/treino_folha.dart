@@ -1,19 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/preferencias.dart';
 import '../dominio/linha_do_estudo.dart';
+import '../dominio/tamanho_do_treino.dart';
+import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'icone_do_treino.dart';
 
-/// A folha "Treinar" (T01b, T02): devolve a sessão escolhida, nula se a pessoa
-/// a fechou. Os números são os das próprias sessões. [daqui]: a que parte da
-/// posição do estudo; nula na posição inicial.
-Future<SessaoDeTreino?> mostrarFolhaDeTreinar(
+/// O que a folha "Treinar" oferece: uma sessão sem tamanho de cada opção, para
+/// os números. [daqui]: a que parte da posição do estudo; nula na posição
+/// inicial. [aRever] e [novos] (T08): nulas se a leitura dos treinos falhou.
+typedef OpcoesDeTreinar = ({
+  SessaoDeTreino tudo,
+  SessaoDeTreino? daqui,
+  SessaoDeTreino? aRever,
+  SessaoDeTreino? novos,
+});
+
+/// A folha "Treinar" (T01b, T02, T08, T16): devolve a opção escolhida, nula se
+/// a pessoa a fechou. O tamanho escolhido fica nas [preferencias].
+Future<TipoDeTreino?> mostrarFolhaDeTreinar(
   BuildContext context, {
-  required SessaoDeTreino tudo,
-  required SessaoDeTreino? daqui,
-}) => showModalBottomSheet<SessaoDeTreino>(
+  required OpcoesDeTreinar opcoes,
+  required Preferencias preferencias,
+}) => showModalBottomSheet<TipoDeTreino>(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
@@ -21,19 +33,19 @@ Future<SessaoDeTreino?> mostrarFolhaDeTreinar(
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
   ),
-  builder: (context) => _Folha(tudo: tudo, daqui: daqui),
+  builder: (context) => _Folha(opcoes: opcoes, preferencias: preferencias),
 );
 
 class _Folha extends StatelessWidget {
-  const _Folha({required this.tudo, required this.daqui});
+  const _Folha({required this.opcoes, required this.preferencias});
 
-  final SessaoDeTreino tudo;
-  final SessaoDeTreino? daqui;
+  final OpcoesDeTreinar opcoes;
+  final Preferencias preferencias;
 
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
-    final daqui = this.daqui;
+    final (:tudo, :daqui, :aRever, :novos) = opcoes;
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -63,7 +75,8 @@ class _Folha extends StatelessWidget {
                       textos.contagemDeLinhas(tudo.totalDeLinhas),
                       textos.contagemDeLancesSeus(tudo.total),
                     ),
-              sessao: tudo.total == 0 ? null : tudo,
+              tipo: TipoDeTreino.repertorioInteiro,
+              sessao: tudo,
             ),
             _Opcao(
               key: const Key('treinar-daqui'),
@@ -80,16 +93,156 @@ class _Folha extends StatelessWidget {
                   ),
                 ),
               },
-              sessao: (daqui?.total ?? 0) == 0 ? null : daqui,
+              tipo: TipoDeTreino.daquiParaAFrente,
+              sessao: daqui,
             ),
+            _Opcao(
+              key: const Key('treinar-rever'),
+              icone: IconeDoTreino.rever,
+              nome: textos.treinarARever,
+              embaixo: _embaixo(
+                textos,
+                aRever,
+                textos.lancesErradosOuComAjuda,
+                semNenhum: textos.nadaParaRever,
+              ),
+              tipo: TipoDeTreino.aRever,
+              sessao: aRever,
+            ),
+            _Opcao(
+              key: const Key('treinar-novos'),
+              icone: IconeDoTreino.novos,
+              nome: textos.treinarNovos,
+              embaixo: _embaixo(
+                textos,
+                novos,
+                textos.lancesAindaNaoTreinados,
+                semNenhum: textos.voceJaTreinouTodos,
+              ),
+              tipo: TipoDeTreino.novos,
+              sessao: novos,
+            ),
+            _Tamanhos(preferencias: preferencias),
           ],
         ),
       ),
     );
   }
 
+  /// "A rever" e "Novos": quantos lances, ou por que a opção está apagada.
+  String _embaixo(
+    AppLocalizations textos,
+    SessaoDeTreino? sessao,
+    String Function(int) lances, {
+    required String semNenhum,
+  }) => switch (sessao?.total) {
+    _ when opcoes.tudo.total == 0 => textos.nenhumLanceSeuParaTreinar,
+    null => textos.naoFoiPossivelAbrirOsTreinos,
+    0 => semNenhum,
+    final total => lances(total),
+  };
+
   String _ultimoLance(LinhaDoEstudo linha) =>
       lanceNumerado(linha.lances.length - 1, linha.lances.last.san);
+}
+
+/// "Tamanho" e as fichas 20, 50 e Tudo (T16).
+class _Tamanhos extends StatefulWidget {
+  const _Tamanhos({required this.preferencias});
+
+  final Preferencias preferencias;
+
+  @override
+  State<_Tamanhos> createState() => _TamanhosState();
+}
+
+class _TamanhosState extends State<_Tamanhos> {
+  @override
+  Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            textos.tamanhoDoTreino,
+            style: TextStyle(
+              fontSize: 13,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          for (final tamanho in TamanhoDoTreino.values)
+            _Ficha(
+              key: Key('tamanho-${tamanho.texto}'),
+              texto: tamanho.lances == null
+                  ? textos.tamanhoTudo
+                  : tamanho.texto,
+              marcada: widget.preferencias.tamanho == tamanho,
+              aoTocar: () =>
+                  setState(() => widget.preferencias.tamanho = tamanho),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Ficha extends StatelessWidget {
+  const _Ficha({
+    super.key,
+    required this.texto,
+    required this.marcada,
+    required this.aoTocar,
+  });
+
+  final String texto;
+  final bool marcada;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    final cor = marcada ? cores.onSecondaryContainer : cores.onSurface;
+    return Semantics(
+      button: true,
+      selected: marcada,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
+        color: marcada ? cores.secondaryContainer : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: cores.outline),
+          borderRadius: const BorderRadius.all(Radius.circular(8)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: aoTocar,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (marcada) ...[
+                  Icon(Icons.check, size: 16, color: cor),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  texto,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: cor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Opcao extends StatelessWidget {
@@ -98,6 +251,7 @@ class _Opcao extends StatelessWidget {
     required this.icone,
     required this.nome,
     required this.embaixo,
+    required this.tipo,
     required this.sessao,
   });
 
@@ -105,20 +259,22 @@ class _Opcao extends StatelessWidget {
   final String nome;
   final String embaixo;
 
-  /// Nula: apagada.
+  final TipoDeTreino tipo;
+
+  /// Nula ou sem nada a pedir: apagada.
   final SessaoDeTreino? sessao;
 
   @override
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
-    final sessao = this.sessao;
+    final ligada = (sessao?.total ?? 0) > 0;
     return Semantics(
       button: true,
-      enabled: sessao != null,
+      enabled: ligada,
       child: InkWell(
-        onTap: sessao == null ? null : () => fecharRota(context, sessao),
+        onTap: ligada ? () => fecharRota(context, tipo) : null,
         child: Opacity(
-          opacity: sessao == null ? 0.38 : 1,
+          opacity: ligada ? 1 : 0.38,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
             child: Row(

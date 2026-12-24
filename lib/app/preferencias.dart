@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import '../dominio/diagnostico.dart';
+import '../dominio/tamanho_do_treino.dart';
 import '../dominio/velocidade_do_treino.dart';
 import 'relatar_erro.dart';
 
@@ -12,30 +13,31 @@ import 'relatar_erro.dart';
 /// no backup automático do Android, como o banco).
 const nomeDoArquivoDasPreferencias = 'preferencias.json';
 
-/// Nunca renomear: é a chave do JSON gravado.
+/// Nunca renomear: são as chaves do JSON gravado.
 const _chaveDaVelocidade = 'velocidade_do_treino';
+const _chaveDoTamanho = 'tamanho_do_treino';
 
-/// O que a pessoa escolheu e o app guarda (T03: a velocidade do treino), num
-/// JSON pequeno. Ausente, corrompido ou com valor desconhecido: o padrão.
-/// Falha ao ler ou gravar vai ao Diagnóstico e nunca impede o app de abrir
-/// nem o treino: a escolha vale até fechar o app.
+/// O que a pessoa escolheu e o app guarda (T03: a velocidade do treino; T16: o
+/// tamanho dele), num JSON pequeno. Ausente, corrompido ou com valor
+/// desconhecido: o padrão. Falha ao ler ou gravar vai ao Diagnóstico e nunca
+/// impede o app de abrir nem o treino: a escolha vale até fechar o app.
 class Preferencias {
-  Preferencias._(this._arquivo, this._velocidade);
+  Preferencias._(this._arquivo, Map<Object?, Object?> dados)
+    : _velocidade = VelocidadeDoTreino.doTexto(dados[_chaveDaVelocidade]),
+      _tamanho = TamanhoDoTreino.doTexto(dados[_chaveDoTamanho]);
 
   /// Sem arquivo (testes e cenários).
-  Preferencias.emMemoria() : this._(null, VelocidadeDoTreino.umaVez);
+  Preferencias.emMemoria() : this._(null, const {});
 
   /// Lê [arquivo] e grava nele daqui em diante.
   static Future<Preferencias> abrir(File arquivo) async {
-    var velocidade = VelocidadeDoTreino.umaVez;
+    var dados = const <Object?, Object?>{};
     try {
-      if (arquivo.existsSync()) {
-        velocidade = _velocidadeDoJson(await arquivo.readAsString());
-      }
+      if (arquivo.existsSync()) dados = _doJson(await arquivo.readAsString());
     } catch (erro, pilha) {
       relatarErro(erro, pilha, AcaoDoApp.lerPreferencias);
     }
-    return Preferencias._(arquivo, velocidade);
+    return Preferencias._(arquivo, dados);
   }
 
   final File? _arquivo;
@@ -48,16 +50,22 @@ class Preferencias {
     unawaited(_gravar());
   }
 
-  static VelocidadeDoTreino _velocidadeDoJson(String texto) {
-    final Object? dados;
+  TamanhoDoTreino _tamanho;
+  TamanhoDoTreino get tamanho => _tamanho;
+  set tamanho(TamanhoDoTreino novo) {
+    if (novo == _tamanho) return;
+    _tamanho = novo;
+    unawaited(_gravar());
+  }
+
+  /// Vazio se o texto está corrompido: cada escolha fica com o padrão dela.
+  static Map<Object?, Object?> _doJson(String texto) {
     try {
-      dados = jsonDecode(texto);
+      final dados = jsonDecode(texto);
+      return dados is Map ? dados : const {};
     } on FormatException {
-      return VelocidadeDoTreino.umaVez; // corrompido: o padrão
+      return const {};
     }
-    return VelocidadeDoTreino.doTexto(
-      dados is Map ? dados[_chaveDaVelocidade] : null,
-    );
   }
 
   Future<void>? _emCurso;
@@ -85,7 +93,10 @@ class Preferencias {
     try {
       do {
         _deNovo = false;
-        final texto = jsonEncode({_chaveDaVelocidade: _velocidade.texto});
+        final texto = jsonEncode({
+          _chaveDaVelocidade: _velocidade.texto,
+          _chaveDoTamanho: _tamanho.texto,
+        });
         try {
           final temporario = File('${arquivo.path}.tmp');
           await temporario.writeAsString(texto, flush: true);

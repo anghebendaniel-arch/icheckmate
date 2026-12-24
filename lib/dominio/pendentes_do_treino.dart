@@ -124,6 +124,9 @@ class PendentesDoTreino {
   /// Quantos lances ainda não foram respondidos.
   int get quantos => _pendentes.length;
 
+  /// Os ids deles.
+  Set<int> get ids => {..._pendentes};
+
   bool contem(LanceDaArvore lance) => _pendentes.contains(lance.id);
 
   /// O lance volta a uma posição do próprio caminho: a linha acaba nele.
@@ -164,11 +167,17 @@ class PendentesDoTreino {
     }
   }
 
-  /// Quantas linhas ainda se jogam depois da atual, com a pessoa respondendo
-  /// sempre o 1º pendente. Só conta: joga numa cópia. [trilha]: as posições
-  /// da linha atual, do começo da sessão em diante. [acabou]: a linha atual
-  /// já terminou num lance que volta.
-  int linhasDepoisDaAtual(List<int> trilha, {required bool acabou}) {
+  /// O que ainda se joga, com a pessoa respondendo sempre o 1º pendente:
+  /// quantas linhas depois da atual e quantos lances pedidos, com os da atual.
+  /// Só conta: joga numa cópia. [trilha]: as posições da linha atual, do
+  /// começo da sessão em diante. [acabou]: a linha atual já terminou num lance
+  /// que volta. [limite]: com esse número de lances, ou mais, nenhuma linha
+  /// nova começa; a que está em curso vai até o fim (nulo: joga tudo).
+  ({int linhas, int lances}) oQueAindaSeJoga(
+    List<int> trilha, {
+    required bool acabou,
+    int? limite,
+  }) {
     final resto = PendentesDoTreino._(
       _caminhos,
       {..._pendentes},
@@ -176,11 +185,15 @@ class PendentesDoTreino {
     );
     final posicoes = [...trilha];
     var linhas = 0;
+    var lances = 0;
     var jogando = !acabou;
     while (true) {
       while (jogando && resto.abertaEm(posicoes.last)) {
         final pendente = resto.primeiroEm(posicoes.last);
-        if (pendente != null) resto.responder(pendente);
+        if (pendente != null) {
+          resto.responder(pendente);
+          lances++;
+        }
         final lance = pendente ?? resto.passagemEm(posicoes.last)!;
         if (volta(lance)) break;
         posicoes.add(lance.paraPosicaoId);
@@ -188,7 +201,9 @@ class PendentesDoTreino {
       while (posicoes.isNotEmpty && !resto.abertaEm(posicoes.last)) {
         posicoes.removeLast();
       }
-      if (posicoes.isEmpty) return linhas;
+      if (posicoes.isEmpty || (limite != null && lances >= limite)) {
+        return (linhas: linhas, lances: lances);
+      }
       linhas++;
       jogando = true;
     }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/relatar_erro.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/repertorio.dart';
+import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino_antigo.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
@@ -56,7 +57,8 @@ class _TelaDeTreinosAnterioresState extends State<TelaDeTreinosAnteriores> {
       if (mounted) setState(() => _treinos = treinos);
     } catch (erro, pilha) {
       relatarErro(erro, pilha, AcaoDoApp.abrirTreinos);
-      if (mounted) setState(() => _falhou = true);
+      // Ao reler, fica a lista que já estava na tela.
+      if (mounted && _treinos == null) setState(() => _falhou = true);
     }
   }
 
@@ -68,6 +70,8 @@ class _TelaDeTreinosAnterioresState extends State<TelaDeTreinosAnteriores> {
     } finally {
       _abrindo = false;
     }
+    // O ramo mais fraco, no fim do treino antigo, é um treino novo (T19).
+    if (mounted) await _ler();
   }
 
   @override
@@ -134,6 +138,18 @@ class _Linha extends StatelessWidget {
   final DateTime agora;
   final VoidCallback aoTocar;
 
+  String _tipo(AppLocalizations textos) => switch (treino.tipo) {
+    TipoDeTreino.aRever => textos.treinarARever,
+    TipoDeTreino.novos => textos.treinarNovos,
+    TipoDeTreino.ramoMaisFraco => textos.ramoDoTreino(treino.desde ?? ''),
+    TipoDeTreino.repertorioInteiro ||
+    TipoDeTreino.daquiParaAFrente ||
+    TipoDeTreino.repeticao => switch (treino.desdeNoRotulo) {
+      final lance? => textos.desdeOLance(lance),
+      null => textos.repertorioInteiro,
+    },
+  };
+
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
@@ -165,10 +181,7 @@ class _Linha extends StatelessWidget {
                       color: cores.onSurface,
                     ),
                   ),
-                  Text(switch (treino.desdeNoRotulo) {
-                    final lance? => textos.desdeOLance(lance),
-                    null => textos.repertorioInteiro,
-                  }, style: secundario),
+                  Text(_tipo(textos), style: secundario),
                 ],
               ),
             ),

@@ -20,6 +20,22 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
   /// Só a última leitura pedida vale.
   int _leituraDosTreinos = 0;
 
+  /// Na volta ao app em outro dia, o "último hoje" vira "ontem" (T06b): basta
+  /// redesenhar, o banco não mudou.
+  late final AppLifecycleListener _volta;
+
+  @override
+  void initState() {
+    super.initState();
+    _volta = AppLifecycleListener(onResume: () => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _volta.dispose();
+    super.dispose();
+  }
+
   /// Espera a 1ª lista: se o banco não abre, o erro que vale é o dela.
   void aoChegarLista() {
     if (_chegouALista) return;

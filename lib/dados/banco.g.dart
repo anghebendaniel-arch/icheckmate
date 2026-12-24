@@ -1776,13 +1776,15 @@ class LinhaDeTreino extends DataClass implements Insertable<LinhaDeTreino> {
   /// '' = posição inicial.
   final String comeco;
 
-  /// O último lance do começo, já numerado ("5. Nxf6+"); nulo na inicial. Não
-  /// muda se o lance sair do repertório.
+  /// O rótulo do treino: o último lance do começo, já numerado ("5. Nxf6+"),
+  /// que não muda se o lance sair do repertório; no ramo mais fraco (T19), o
+  /// nome dele. Nulo nos outros que partem da inicial.
   final String? desde;
   final DateTime primeiraRespostaEm;
   final DateTime ultimaRespostaEm;
 
-  /// Quantos lances e quantas linhas a sessão pedia.
+  /// Quantos lances e quantas linhas a sessão pede, atualizados a cada
+  /// resposta: com tamanho (T16), mudam quando a pessoa escolhe outro lance.
   final int pedidos;
   final int linhas;
   final int certos;

@@ -1,5 +1,6 @@
-// Preferências (T03): a velocidade do treino gravada num JSON na pasta de
-// suporte. O main.dart usar a real: servicos_reais_test.dart.
+// Preferências (T03, T16): a velocidade e o tamanho do treino gravados num JSON
+// na pasta de suporte. O main.dart usar a real: servicos_reais_test.dart.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
@@ -9,6 +10,7 @@ import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
+import 'package:icheckmate/dominio/tamanho_do_treino.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 
 void main() {
@@ -63,6 +65,37 @@ void main() {
       arquivo.writeAsStringSync(texto);
       expect(await lida(), VelocidadeDoTreino.umaVez, reason: texto);
     }
+    expect(registro.erros, isEmpty);
+  });
+
+  test('o tamanho e a velocidade ficam no mesmo arquivo, e gravar um não apaga '
+      'o outro; arquivo antigo, só com a velocidade: 50', () async {
+    arquivo.writeAsStringSync('{"velocidade_do_treino":"2x"}');
+    final preferencias = await Preferencias.abrir(arquivo);
+    expect(preferencias.tamanho, TamanhoDoTreino.cinquenta);
+    preferencias.tamanho = TamanhoDoTreino.tudo;
+    await preferencias.gravado;
+    var lidas = await Preferencias.abrir(arquivo);
+    expect(
+      (lidas.velocidade, lidas.tamanho),
+      (VelocidadeDoTreino.duasVezes, TamanhoDoTreino.tudo),
+    );
+    lidas.velocidade = VelocidadeDoTreino.tresVezes;
+    await lidas.gravado;
+    lidas = await Preferencias.abrir(arquivo);
+    expect(
+      (lidas.velocidade, lidas.tamanho),
+      (VelocidadeDoTreino.tresVezes, TamanhoDoTreino.tudo),
+    );
+    expect(jsonDecode(arquivo.readAsStringSync()), {
+      'velocidade_do_treino': '3x',
+      'tamanho_do_treino': 'tudo',
+    });
+    arquivo.writeAsStringSync('{"tamanho_do_treino":"100"}');
+    expect(
+      (await Preferencias.abrir(arquivo)).tamanho,
+      TamanhoDoTreino.cinquenta,
+    );
     expect(registro.erros, isEmpty);
   });
 

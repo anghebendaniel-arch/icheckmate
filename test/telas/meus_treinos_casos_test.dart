@@ -1,5 +1,5 @@
 // Casos de borda de Meus treinos: toque duplo, dois avisos de lixeira
-// seguidos e falhas do banco (abrir e gravar).
+// seguidos, falhas do banco (abrir e gravar) e a virada do dia.
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +19,8 @@ import 'package:icheckmate/telas/meus_treinos.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
+import '../apoio/treino_no_app.dart' show bancoComCaroKann;
+import '../apoio/treinos_de_teste.dart';
 
 Finder _chave(String chave) => find.byKey(Key(chave));
 
@@ -51,14 +53,18 @@ class _RepositorioQueFalha extends RepositorioDeRepertorios {
   }) async => throw StateError('disco cheio');
 }
 
-Widget _tela(RepositorioDeRepertorios repo, BancoDoApp banco) => MaterialApp(
+Widget _tela(
+  RepositorioDeRepertorios repo,
+  BancoDoApp banco, {
+  RepositorioDeTreinos? treinos,
+}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   locale: const Locale('pt'),
   home: TelaMeusTreinos(
     repertorios: repo,
     arvores: RepositorioDaArvore(banco),
-    treinos: RepositorioDeTreinos(banco),
+    treinos: treinos ?? RepositorioDeTreinos(banco),
     importacao: ImportacaoDeRepertorio(banco),
     escolherArquivo: () async => null,
     salvarArquivo: (_, _) async => false,
@@ -211,6 +217,35 @@ void main() {
     final relatado = relatados.single as DetalhesDoErroDoApp;
     expect(relatado.exception, isA<BancoDeVersaoMaior>());
     expect(relatado.acao.area, AreaDoDiagnostico.repertorios);
+    await fecharApp(tester, banco);
+  });
+
+  testWidgets('voltar ao app no outro dia: "último hoje" vira "ontem"', (
+    tester,
+  ) async {
+    final (banco, id, arvore) = await bancoComCaroKann(tester);
+    var agora = DateTime(2026, 12, 24, 23, 50);
+    final treinos = RepositorioDeTreinos(banco, agora: () => agora);
+    await tester.runAsync(() => gravarTreino(treinos, id, arvore, 'c6 d5'));
+    await tester.pumpWidget(
+      _tela(RepositorioDeRepertorios(banco), banco, treinos: treinos),
+    );
+    await _esperarBanco(tester);
+    await _esperarBanco(tester);
+    expect(find.text('1 treino · último hoje'), findsOneWidget);
+    agora = DateTime(2026, 12, 25, 8);
+    for (final estado in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(estado);
+    }
+    await tester.pump();
+    expect(find.text('1 treino · último ontem'), findsOneWidget);
     await fecharApp(tester, banco);
   });
 }

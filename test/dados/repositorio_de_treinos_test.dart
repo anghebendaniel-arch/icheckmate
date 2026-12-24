@@ -89,11 +89,11 @@ void main() {
     }
   }
 
-  GravadorDoTreino comecar({int? id, int pedidos = 8}) => treinos.comecar(
+  GravadorDoTreino comecar({int? id}) => treinos.comecar(
     id ?? rep,
     tipo: TipoDeTreino.repertorioInteiro,
     comeco: LinhaDoEstudo.inicial,
-    pedidos: pedidos,
+    rotulo: null,
   );
 
   /// Toda gravação passa a falhar nesta [operacao] até o [voltarAGravar].
@@ -119,6 +119,7 @@ void main() {
       await gravador.responder(
         resposta(arvore, san, resultado, jogado),
         linhas: i < 3 ? 2 : 3,
+        pedidos: 8,
       );
       expect(await linhasDasRespostas(), hasLength(i + 1));
       await conferirTotais();
@@ -171,6 +172,7 @@ void main() {
         gravador.responder(
           resposta(arvore, 'c6', ResultadoDoLance.errado, 'e6'),
           linhas: 2,
+          pedidos: 8,
         ),
         throwsA(anything),
       );
@@ -181,7 +183,7 @@ void main() {
 
       await voltarAGravar();
       relogio = relogio.add(const Duration(minutes: 5));
-      await gravador.responder(resposta(arvore, 'd5'), linhas: 2);
+      await gravador.responder(resposta(arvore, 'd5'), linhas: 2, pedidos: 8);
       expect(gravador.faltaGravar, isFalse);
       final t = (await linhasDosTreinos()).single;
       expect((t.certos, t.errados), (1, 1));
@@ -192,7 +194,7 @@ void main() {
       // No meio do treino: o que já estava gravado continua como estava.
       await falharEm(operacao);
       await expectLater(
-        gravador.responder(resposta(arvore, 'dxe4'), linhas: 2),
+        gravador.responder(resposta(arvore, 'dxe4'), linhas: 2, pedidos: 8),
         throwsA(anything),
       );
       expect(await linhasDasRespostas(), hasLength(2));
@@ -211,10 +213,11 @@ void main() {
     // A chave única é {treino, lance}: sem o target dela no DoNothing, a 2ª
     // daria erro.
     final gravador = comecar();
-    await gravador.responder(resposta(arvore, 'c6'), linhas: 2);
+    await gravador.responder(resposta(arvore, 'c6'), linhas: 2, pedidos: 8);
     await gravador.responder(
       resposta(arvore, 'c6', ResultadoDoLance.errado),
       linhas: 2,
+      pedidos: 8,
     );
     expect(
       (await linhasDasRespostas()).single.resultado,
@@ -229,13 +232,17 @@ void main() {
     final semRepertorio = comecar(id: 999);
     final falhas = [
       expectLater(
-        semRepertorio.responder(resposta(arvore, 'c6'), linhas: 2),
+        semRepertorio.responder(resposta(arvore, 'c6'), linhas: 2, pedidos: 8),
         throwsA(anything),
       ),
       expectLater(semRepertorio.gravarOQueFalta(), throwsA(anything)),
     ];
     final outra = comecar();
-    final gravou = outra.responder(resposta(arvore, 'd5'), linhas: 2);
+    final gravou = outra.responder(
+      resposta(arvore, 'd5'),
+      linhas: 2,
+      pedidos: 8,
+    );
     // Pedidas com as gravações em curso: esperam as tentativas, não o sucesso.
     const limite = Duration(seconds: 5);
     expect((await treinos.lerResumos().timeout(limite))[rep]!.certos, 1);
@@ -252,14 +259,224 @@ void main() {
     expect(semRepertorio.faltaGravar, isTrue);
     await expectLater(semRepertorio.gravarOQueFalta(), throwsA(anything));
     expect(await treinos.lerTreinos(rep).timeout(limite), hasLength(1));
-    await outra.responder(resposta(arvore, 'c6'), linhas: 2);
+    await outra.responder(resposta(arvore, 'c6'), linhas: 2, pedidos: 8);
     expect(await linhasDasRespostas(), hasLength(2));
+  });
+
+  /// Os SAN gravados, na ordem, com o id do treino de cada um.
+  Future<List<(String, int)>> naOrdem() async => [
+    for (final r in await linhasDasRespostas())
+      (arvore.lancePorId(r.lanceId)!.san, r.treinoId),
+  ];
+
+  group('pendentes de vários treinos (T06b)', () {
+    Future<void> falhar(Future<void> gravacao) =>
+        expectLater(gravacao, throwsA(anything));
+
+    test('o treino que não gravou entra pela mão da repetição dele, e o '
+        'gravador dele fica em dia', () async {
+      final original = comecar();
+      final dadaEm = relogio;
+      await falharEm('INSERT ON respostas');
+      await falhar(
+        original.responder(
+          resposta(arvore, 'c6', ResultadoDoLance.errado, 'e6'),
+          linhas: 2,
+          pedidos: 8,
+        ),
+      );
+      await falhar(original.gravarOQueFalta()); // o fim abriu
+      expect(original.faltaGravar, isTrue);
+      await voltarAGravar();
+      relogio = relogio.add(const Duration(minutes: 2));
+      final repeticao = treinos.comecar(
+        rep,
+        tipo: TipoDeTreino.repeticao,
+        comeco: LinhaDoEstudo.inicial,
+        rotulo: null,
+      );
+      await repeticao.responder(resposta(arvore, 'c6'), linhas: 1, pedidos: 1);
+      expect(original.faltaGravar, isFalse);
+      expect(original.primeiraRespostaEm, dadaEm);
+      final lista = await treinos.lerTreinos(rep);
+      expect(lista.single.id, original.treinoId);
+      expect(lista.single.primeiraRespostaEm, dadaEm);
+      // A última vez do c6 é a da repetição.
+      expect(await cartao(), (1, 8, 1, 0));
+      expect((await treinos.lerSituacao(rep)).aRever, isEmpty);
+    });
+
+    test('a resposta velha não vira a última vez: treino em pausa com '
+        'pendente, outro treino do mesmo lance e volta ao primeiro', () async {
+      final emPausa = comecar();
+      await falharEm('UPDATE ON treinos');
+      await falhar(
+        emPausa.responder(
+          resposta(arvore, 'c6', ResultadoDoLance.errado, 'e6'),
+          linhas: 2,
+          pedidos: 8,
+        ),
+      );
+      await voltarAGravar();
+      final outro = comecar();
+      await outro.responder(resposta(arvore, 'c6'), linhas: 2, pedidos: 8);
+      await emPausa.responder(resposta(arvore, 'd5'), linhas: 2, pedidos: 8);
+      expect(await naOrdem(), [
+        ('c6', emPausa.treinoId),
+        ('c6', outro.treinoId),
+        ('d5', emPausa.treinoId),
+      ]);
+      expect(await cartao(), (2, 8, 2, 0));
+      await conferirTotais();
+    });
+
+    test('alternadas, entram na ordem em que foram dadas, com a hora de cada '
+        'uma, ao abrir o fim de qualquer um', () async {
+      final a = comecar();
+      final b = comecar();
+      final c = comecar();
+      await falharEm('INSERT ON treinos');
+      for (final (gravador, san) in [
+        (a, 'c6'),
+        (b, 'd5'),
+        (a, 'dxe4'),
+        (b, 'Nf6'),
+      ]) {
+        relogio = relogio.add(const Duration(minutes: 1));
+        await falhar(
+          gravador.responder(resposta(arvore, san), linhas: 2, pedidos: 8),
+        );
+      }
+      await voltarAGravar();
+      await c.gravarOQueFalta();
+      expect(await naOrdem(), [
+        ('c6', a.treinoId),
+        ('d5', b.treinoId),
+        ('dxe4', a.treinoId),
+        ('Nf6', b.treinoId),
+      ]);
+      expect((a.faltaGravar, b.faltaGravar, c.treinoId), (false, false, null));
+      final [doA, doB] = await linhasDosTreinos();
+      expect(doA.primeiraRespostaEm, DateTime(2026, 12, 24, 14, 33));
+      expect(doA.ultimaRespostaEm, DateTime(2026, 12, 24, 14, 35));
+      expect(doB.ultimaRespostaEm, DateTime(2026, 12, 24, 14, 36));
+      await conferirTotais();
+    });
+
+    test('só um falha: as seguintes dele esperam, na ordem, e as dos outros '
+        'entram sem erro', () async {
+      final a = comecar();
+      final b = comecar();
+      await a.responder(resposta(arvore, 'c6'), linhas: 2, pedidos: 8);
+      await falharEm('INSERT ON respostas WHEN NEW.treino_id = ${a.treinoId}');
+      await falhar(a.responder(resposta(arvore, 'd5'), linhas: 2, pedidos: 8));
+      await falhar(
+        a.responder(resposta(arvore, 'dxe4'), linhas: 2, pedidos: 8),
+      );
+      await b.responder(resposta(arvore, 'Nf6'), linhas: 2, pedidos: 8);
+      await b.gravarOQueFalta();
+      expect(await naOrdem(), [('c6', a.treinoId), ('Nf6', b.treinoId)]);
+      expect((a.faltaGravar, b.faltaGravar), (true, false));
+      await voltarAGravar();
+      await b.gravarOQueFalta();
+      expect((await naOrdem()).skip(2), [
+        ('d5', a.treinoId),
+        ('dxe4', a.treinoId),
+      ]);
+      expect(a.faltaGravar, isFalse);
+      await conferirTotais();
+    });
+  });
+
+  test('os pedidos acompanham a última resposta, como as linhas: o treino '
+      'completo não reabre como interrompido', () async {
+    final gravador = comecar();
+    await gravador.responder(resposta(arvore, 'c6'), linhas: 3, pedidos: 1);
+    await gravador.responder(resposta(arvore, 'd5'), linhas: 4, pedidos: 2);
+    final numeros = (await treinos.lerTreinos(rep)).single.numeros;
+    expect((numeros.total, numeros.linhas), (2, 4));
+    expect(numeros.interrompido, isFalse);
+  });
+
+  test('"Continuar" depois do tamanho cria outro treino, do mesmo tipo; o '
+      'ramo guarda o nome', () async {
+    final primeira = await jogarEGravar(
+      treinos,
+      rep,
+      arvore,
+      CorDoRepertorio.pretas,
+      tamanho: 5,
+    );
+    final nova = primeira.outroTreino(arvore, saiuDe: primeira)!;
+    final gravador = treinos.comecar(
+      rep,
+      tipo: nova.tipo,
+      comeco: nova.comeco,
+      rotulo: nova.rotulo,
+    );
+    await gravador.responder(
+      resposta(arvore, 'gxf6'),
+      linhas: nova.sessao.totalDeLinhas,
+      pedidos: nova.sessao.total,
+    );
+    final doRamo = treinos.comecar(
+      rep,
+      tipo: TipoDeTreino.ramoMaisFraco,
+      comeco: LinhaDoEstudo.inicial,
+      rotulo: 'Tartakower Variation',
+    );
+    await doRamo.responder(resposta(arvore, 'Bd6'), linhas: 1, pedidos: 1);
+    expect(
+      [
+        for (final t in await treinos.lerTreinos(rep))
+          (t.tipo, t.desde, t.numeros.respondidos, t.numeros.total),
+      ],
+      [
+        (TipoDeTreino.ramoMaisFraco, 'Tartakower Variation', 1, 1),
+        (TipoDeTreino.repertorioInteiro, null, 1, 2),
+        (TipoDeTreino.repertorioInteiro, null, 6, 6),
+      ],
+    );
+  });
+
+  test('situação: a última resposta de cada lance, também a da repetição, só '
+      'deste repertório e do que ainda está na árvore', () async {
+    int id(String san) => resposta(arvore, san).lance.id;
+    expect((await treinos.lerSituacao(rep)).ultimas, isEmpty);
+    await gravarTreino(
+      treinos,
+      rep,
+      arvore,
+      'c6 d5 dxe4 exf6',
+      errados: {'d5': 'e5'},
+      comDica: {'c6'},
+      viuAResposta: {'exf6'},
+    );
+    await gravarTreino(treinos, rep, arvore, 'c6', repeticao: true);
+    final outro = await criar('Índia', CorDoRepertorio.pretas, ['d4 Nf6']);
+    await gravarTreino(treinos, outro, await lerArvore(outro), 'Nf6');
+    final situacao = await treinos.lerSituacao(rep);
+    expect(situacao.ultimas, {
+      id('c6'): ResultadoDoLance.certo,
+      id('d5'): ResultadoDoLance.errado,
+      id('dxe4'): ResultadoDoLance.certo,
+      id('exf6'): ResultadoDoLance.resposta,
+    });
+    expect(situacao.aRever, {id('d5'), id('exf6')});
+    expect((await cartao()).$4, 2, reason: 'o mesmo número do cartão');
+
+    final ramo = await arvores.apagarRamo(id('exf6'));
+    expect((await treinos.lerSituacao(rep)).aRever, {id('d5')});
+    await arvores.restaurarRamo(ramo);
+    expect((await treinos.lerSituacao(rep)).aRever, {id('d5'), id('exf6')});
   });
 
   test('respostas dadas sem esperar entram uma por vez, na ordem', () async {
     final gravador = comecar();
     for (final san in ['Nf6', 'c6', 'd5', 'dxe4']) {
-      unawaited(gravador.responder(resposta(arvore, san), linhas: 2));
+      unawaited(
+        gravador.responder(resposta(arvore, san), linhas: 2, pedidos: 8),
+      );
     }
     expect((await treinos.lerTreinos(rep)).single.numeros.certos, 4);
     expect(
@@ -316,9 +533,9 @@ void main() {
     final outro = await criar('Índia', CorDoRepertorio.pretas, ['d4 Nf6']);
     relogio = DateTime(2026, 12, 21, 23, 58);
     final gravador = comecar();
-    await gravador.responder(resposta(arvore, 'c6'), linhas: 2);
+    await gravador.responder(resposta(arvore, 'c6'), linhas: 2, pedidos: 8);
     relogio = DateTime(2026, 12, 22, 0, 3);
-    await gravador.responder(resposta(arvore, 'd5'), linhas: 2);
+    await gravador.responder(resposta(arvore, 'd5'), linhas: 2, pedidos: 8);
     relogio = DateTime(2026, 12, 23, 9);
     await gravarTreino(treinos, outro, await lerArvore(outro), 'Nf6');
     await repertorios.moverParaALixeira(outro);

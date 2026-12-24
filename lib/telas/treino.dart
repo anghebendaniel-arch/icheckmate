@@ -8,12 +8,11 @@ import '../app/relatar_erro.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
 import '../dominio/diagnostico.dart';
-import '../dominio/gravador_do_treino.dart';
 import '../dominio/linha_do_estudo.dart';
+import '../dominio/ramo_mais_fraco.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/rodada_do_treino.dart';
 import '../dominio/tipo_de_treino.dart';
-import '../dominio/treino.dart';
 import '../dominio/treino_antigo.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
@@ -23,30 +22,8 @@ import 'treino_corpo.dart';
 import 'treino_datas.dart';
 import 'treino_fim.dart';
 import 'treino_grafico.dart';
+import 'treino_guardar.dart';
 import 'treino_lista.dart';
-
-/// O que a tela do treino usa dos treinos guardados (T06, T17). Funções, para
-/// a tela não conhecer o banco.
-class TreinosDaTela {
-  const TreinosDaTela({
-    required this.agora,
-    required this.comecar,
-    required this.lerHistorico,
-    required this.abrirAntigo,
-  });
-
-  /// O relógio da gravação.
-  final DateTime Function() agora;
-
-  /// Quem guarda as respostas de uma rodada.
-  final GravadorDoTreino Function(TipoDeTreino, RodadaDoTreino) comecar;
-
-  /// Os dias seguidos e o gráfico do fim.
-  final Future<HistoricoDoFim> Function() lerHistorico;
-
-  /// Abre um treino do gráfico por cima e termina na volta.
-  final Future<void> Function(TreinoGuardado) abrirAntigo;
-}
 
 /// O treino (T01b, T03, T04, T12, T14, T15), em tela cheia por cima do estudo
 /// ou do treino antigo que se repete. O treino e o fim dele são a mesma rota;
@@ -57,8 +34,7 @@ class TelaDoTreino extends StatefulWidget {
   const TelaDoTreino({
     super.key,
     required this.repertorio,
-    required this.sessao,
-    required this.tipo,
+    required this.rodada,
     required this.treinos,
     required this.preferencias,
     required this.carregarAberturas,
@@ -68,9 +44,8 @@ class TelaDoTreino extends StatefulWidget {
 
   final Repertorio repertorio;
 
-  /// Pronta, a escolhida na folha "Treinar".
-  final SessaoDeTreino sessao;
-  final TipoDeTreino tipo;
+  /// A escolhida na folha "Treinar", ou a que sai de um treino antigo.
+  final RodadaDoTreino rodada;
   final TreinosDaTela treinos;
   final Preferencias preferencias;
   final Future<BaseDeAberturas> Function() carregarAberturas;
@@ -87,29 +62,21 @@ class TelaDoTreino extends StatefulWidget {
   State<TelaDoTreino> createState() => _TelaDoTreinoState();
 }
 
-class _TelaDoTreinoState extends State<TelaDoTreino> {
-  late final _controle = ControleDoTreino(
-    RodadaDoTreino(widget.sessao),
+class _TelaDoTreinoState extends State<TelaDoTreino> with GuardarOTreino {
+  @override
+  late final ControleDoTreino controle = ControleDoTreino(
+    widget.rodada,
     widget.preferencias,
-    aoResponder: _gravar,
-    aoAbrirOFim: () => unawaited(_lerHistorico()),
+    aoResponder: gravar,
+    aoAbrirOFim: () => unawaited(lerHistorico()),
   );
-  late final _arvore = ValueNotifier<ArvoreDoRepertorio>(widget.sessao.arvore);
+  late final _arvore = ValueNotifier<ArvoreDoRepertorio>(
+    widget.rodada.sessao.arvore,
+  );
   final _base = ValueNotifier<BaseDeAberturas?>(null);
   bool _virado = false;
 
-  /// Cada rodada é um treino no banco: "Continuar" e a volta ao fim anterior
-  /// seguem no dela.
-  final _gravadores = <RodadaDoTreino, GravadorDoTreino>{};
-
-  /// O que o fim mostra do banco; nulo até chegar, ou se a leitura falhou.
-  HistoricoDoFim? _historico;
-  bool _naoGuardado = false;
-
-  /// Muda a cada fim aberto: a leitura de um fim anterior não vale.
-  int _fimAberto = 0;
-
-  /// A lista está aberta, ou a árvore é relida para repetir.
+  /// A lista está aberta, ou a árvore é relida para começar outra rodada.
   bool _ocupado = false;
   bool _saiu = false;
 
@@ -120,7 +87,7 @@ class _TelaDoTreinoState extends State<TelaDoTreino> {
       (base) {
         if (!mounted) return;
         _base.value = base;
-        _controle.base = base;
+        controle.base = base;
       },
       onError: (Object erro, StackTrace pilha) {
         // Sem a base, o nome fica "Posição inicial", como no estudo.
@@ -131,31 +98,31 @@ class _TelaDoTreinoState extends State<TelaDoTreino> {
 
   @override
   void dispose() {
-    _controle.dispose();
+    controle.dispose();
     _arvore.dispose();
     _base.dispose();
     super.dispose();
   }
 
-  /// Do treino, sai direto só quem ainda não respondeu nada; numa repetição,
-  /// volta ao fim de onde ela saiu.
+  /// Do treino, sai direto só quem ainda não respondeu nada; do que saiu de um
+  /// fim ("Repetir", "Continuar" ou o ramo), volta a esse fim.
   bool get _saiDireto =>
-      _controle.noFim ||
-      (_controle.sessao.respostas.isEmpty && _controle.rodada.anterior == null);
+      controle.noFim ||
+      (controle.sessao.respostas.isEmpty && controle.rodada.anterior == null);
 
   /// O ✕ e o voltar do Android durante o treino.
   void _sairDoTreino() {
-    if (_controle.noFim) return;
+    if (controle.noFim) return;
     if (_saiDireto) return fecharRota<void>(context);
-    if (_controle.sessao.respostas.isEmpty) {
-      _controle.voltarAoFimAnterior();
+    if (controle.sessao.respostas.isEmpty) {
+      controle.voltarAoFimAnterior();
     } else {
-      _controle.abrirOFim();
+      controle.abrirOFim();
     }
   }
 
   void _sairDoFim() {
-    if (!_controle.fimRecente) fecharRota<void>(context);
+    if (!controle.fimRecente) fecharRota<void>(context);
   }
 
   Future<void> _relerArvore() async {
@@ -168,67 +135,27 @@ class _TelaDoTreinoState extends State<TelaDoTreino> {
     }
   }
 
-  GravadorDoTreino get _gravador =>
-      _gravadores[_controle.rodada] ??= widget.treinos.comecar(
-        _controle.rodada.anterior == null
-            ? widget.tipo
-            : TipoDeTreino.repeticao,
-        _controle.rodada,
-      );
-
-  void _gravar(LanceTreinado resposta) => unawaited(
-    _esperarGravacao(
-      _gravador.responder(resposta, linhas: _controle.sessao.totalDeLinhas),
-    ),
-  );
-
-  /// Com falha, o treino segue, e a resposta espera a próxima gravação.
-  Future<void> _esperarGravacao(Future<void> gravacao) async {
-    try {
-      await gravacao;
-    } catch (erro, pilha) {
-      relatarErro(erro, pilha, AcaoDoApp.gravarTreino);
-    }
-  }
-
-  /// O fim abriu: a última tentativa de gravar e, depois, os dias e o gráfico.
-  Future<void> _lerHistorico() async {
-    final este = ++_fimAberto;
-    _historico = null;
-    _naoGuardado = false;
-    final gravador = _gravador;
-    await _esperarGravacao(gravador.gravarOQueFalta());
-    if (!mounted || este != _fimAberto) return;
-    setState(() => _naoGuardado = gravador.faltaGravar);
-    try {
-      final historico = await widget.treinos.lerHistorico();
-      if (!mounted || este != _fimAberto) return;
-      setState(() => _historico = historico);
-    } catch (erro, pilha) {
-      relatarErro(erro, pilha, AcaoDoApp.abrirTreinos);
-    }
-  }
-
   /// Uma coluna do gráfico; a do treino que está na tela não faz nada.
   Future<void> _abrirAntigo(TreinoGuardado treino) async {
-    if (_ocupado || treino.id == _gravador.treinoId) return;
+    if (_ocupado || treino.id == gravador.treinoId) return;
     _ocupado = true;
     await widget.treinos.abrirAntigo(treino);
     // O estudo aberto por lá pode ter mudado o repertório.
     if (mounted) await _relerArvore();
     _ocupado = false;
+    if (mounted) await relerHistorico();
   }
 
   Future<void> _verLista() async {
     if (_ocupado) return;
     _ocupado = true;
-    final em = _gravador.primeiraRespostaEm;
+    final em = gravador.primeiraRespostaEm;
     final textos = AppLocalizations.of(context);
     final repetir = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => TelaDeRever(
           repertorio: widget.repertorio,
-          treino: _controle.rodada,
+          treino: controle.rodada,
           data: em == null
               ? null
               : dataDoTreino(textos, em, widget.treinos.agora(), noMeio: true),
@@ -245,26 +172,70 @@ class _TelaDoTreinoState extends State<TelaDoTreino> {
     if (mounted && (repetir ?? false)) await _repetir();
   }
 
-  Future<void> _repetir() async {
+  /// "Repetir os N".
+  Future<void> _repetir() {
+    final rodada = controle.rodada;
+    return _comecarOutra((arvore) => rodada.repetir(arvore, sorteio: Random()));
+  }
+
+  /// O treino em pausa volta à mesma pergunta; o que acabou pelo tamanho segue
+  /// em outro treino.
+  Future<void> _continuar() async {
+    if (_ocupado) return;
+    final rodada = controle.rodada;
+    switch (rodada.paraContinuar(_arvore.value)) {
+      case (:final treino, faltam: _, outroTreino: true):
+        await _comecarOutra(
+          (arvore) => treino.outroTreino(
+            arvore,
+            saiuDe: rodada,
+            tamanho: widget.preferencias.tamanho.lances,
+            sorteio: Random(),
+          ),
+        );
+      case (:final treino, faltam: _, outroTreino: false):
+        controle.comecar(treino);
+      case null:
+    }
+  }
+
+  Future<void> _treinarORamo(RamoMaisFraco ramo, BaseDeAberturas base) {
+    final rodada = controle.rodada;
+    return _comecarOutra(
+      (arvore) => ramo.treinar(
+        arvore,
+        rodada,
+        base,
+        anterior: rodada,
+        tamanho: widget.preferencias.tamanho.lances,
+        sorteio: Random(),
+      ),
+    );
+  }
+
+  /// Sai deste fim para a rodada que [criar] monta com a árvore de agora. Nula
+  /// se os lances saíram do repertório: o fim já mostra sem eles.
+  Future<void> _comecarOutra(
+    RodadaDoTreino? Function(ArvoreDoRepertorio) criar,
+  ) async {
     if (_ocupado) return;
     _ocupado = true;
     await _relerArvore();
     _ocupado = false;
     if (!mounted || _saiu) return;
-    // Nula se os lances saíram do repertório: o fim já mostra sem eles.
-    final nova = _controle.rodada.repetir(_arvore.value, sorteio: Random());
-    if (nova != null) _controle.repetir(nova);
+    final nova = criar(_arvore.value);
+    if (nova != null) controle.comecar(nova);
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_controle, _arvore]),
+    listenable: Listenable.merge([controle, _arvore]),
     builder: (context, _) => PopScope(
       canPop: _saiDireto,
       onPopInvokedWithResult: (saiu, _) {
         if (!saiu) return _sairDoTreino();
         _saiu = true;
-        _controle.parar();
+        controle.parar();
       },
       child: Scaffold(appBar: _barra(context), body: _corpo()),
     ),
@@ -272,7 +243,7 @@ class _TelaDoTreinoState extends State<TelaDoTreino> {
 
   AppBar _barra(BuildContext context) {
     final textos = AppLocalizations.of(context);
-    final noFim = _controle.noFim;
+    final noFim = controle.noFim;
     return AppBar(
       leading: IconButton(
         key: const Key('treino-fechar'),
@@ -300,28 +271,39 @@ class _TelaDoTreinoState extends State<TelaDoTreino> {
           IconButton(
             key: const Key('treino-rever-linha'),
             tooltip: textos.reverALinha,
-            onPressed: _controle.podeRever ? _controle.reverOuParar : null,
+            onPressed: controle.podeRever ? controle.reverOuParar : null,
             icon: const Icon(Icons.replay),
           ),
       ],
     );
   }
 
-  Widget _corpo() => _controle.noFim
+  Widget _corpo() => controle.noFim
       ? _fim()
       : CorpoDoTreino(
-          controle: _controle,
+          controle: controle,
           virado: _virado,
           aoVirar: () => setState(() => _virado = !_virado),
         );
 
   Widget _fim() {
-    final historico = _historico;
+    final historico = this.historico;
+    final rodada = controle.rodada;
+    final arvore = _arvore.value;
+    final base = _base.value;
+    final paraRever = rodada.paraRever(arvore);
+    final paraContinuar = rodada.paraContinuar(arvore);
+    final ramo =
+        base == null ||
+            rodada.tipo == TipoDeTreino.repeticao ||
+            rodada.tipo == TipoDeTreino.ramoMaisFraco
+        ? null
+        : RamoMaisFraco.de(paraRever, base);
     return CorpoDoFim(
-      numeros: _controle.rodada.numeros,
-      paraRever: _controle.rodada.paraRever(_arvore.value).length,
+      numeros: rodada.numeros,
+      paraRever: paraRever.length,
       embaixoDoResumo: [
-        if (_naoGuardado) const AvisoDeNaoGuardado(),
+        if (naoGuardado) const AvisoDeNaoGuardado(),
         if (historico != null && historico.diasSeguidos >= 2)
           EtiquetaDosDias(dias: historico.diasSeguidos),
       ],
@@ -331,9 +313,22 @@ class _TelaDoTreinoState extends State<TelaDoTreino> {
               treinos: historico.treinos,
               aoTocar: (treino) => unawaited(_abrirAntigo(treino)),
             ),
-      aoContinuar: () {
-        if (!_ocupado) _controle.continuar();
-      },
+      continuar: paraContinuar == null
+          ? null
+          : (
+              faltam: paraContinuar.faltam,
+              doRepertorio:
+                  paraContinuar.outroTreino &&
+                  paraContinuar.treino.tipo == TipoDeTreino.repertorioInteiro,
+              aoTocar: () => unawaited(_continuar()),
+            ),
+      ramo: ramo == null
+          ? null
+          : (
+              nome: ramo.nome,
+              quantos: ramo.quantos,
+              aoTocar: () => unawaited(_treinarORamo(ramo, base!)),
+            ),
       aoVerLista: () => unawaited(_verLista()),
       aoRepetir: () => unawaited(_repetir()),
       aoConcluir: () => fecharRota<void>(context),

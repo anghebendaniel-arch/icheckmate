@@ -26,8 +26,9 @@ class TreinoGuardado {
   /// Os ids dos lances da posição inicial até o começo; vazio = inicial.
   final List<int> comeco;
 
-  /// O último lance do começo, numerado quando o treino foi gravado
-  /// ("5. Nxf6+"): não muda se ele sair do repertório. Nulo na inicial.
+  /// O rótulo do treino: o último lance do começo, numerado quando o treino
+  /// foi gravado ("5. Nxf6+"; não muda se ele sair do repertório), ou o nome
+  /// do ramo mais fraco (T19). Nulo nos outros que partem da inicial.
   final String? desde;
   final DateTime primeiraRespostaEm;
   final NumerosDoFim numeros;

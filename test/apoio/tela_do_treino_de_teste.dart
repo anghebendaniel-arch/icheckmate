@@ -6,9 +6,11 @@ import 'dart:async';
 import 'package:chessground/chessground.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/preferencias.dart';
+import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/rodada_do_treino.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
@@ -35,6 +37,8 @@ class TreinoDeTeste {
   /// O que acontece no estudo aberto pela lista, até a volta.
   FutureOr<void> Function()? noEstudo;
 
+  /// [lances]: o tamanho do 1º treino; o dos seguintes vem das
+  /// [preferencias].
   Future<void> abrir({
     CorDoRepertorio cor = CorDoRepertorio.pretas,
     LinhaDoEstudo comeco = LinhaDoEstudo.inicial,
@@ -42,7 +46,10 @@ class TreinoDeTeste {
     double fonte = 1,
     String? familia,
     bool escuro = false,
+    int? lances,
+    BaseDeAberturas? base,
   }) async {
+    final aberturas = base ?? baseDeTeste;
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = tamanho;
     addTearDown(tester.view.reset);
@@ -74,13 +81,20 @@ class TreinoDeTeste {
                       criadoEm: DateTime(2026),
                       atualizadoEm: DateTime(2026),
                     ),
-                    sessao: SessaoDeTreino(arvore, cor, comeco: comeco),
-                    tipo: comeco.naInicial
-                        ? TipoDeTreino.repertorioInteiro
-                        : TipoDeTreino.daquiParaAFrente,
+                    rodada: RodadaDoTreino(
+                      SessaoDeTreino(
+                        arvore,
+                        cor,
+                        comeco: comeco,
+                        tamanho: lances,
+                      ),
+                      tipo: comeco.naInicial
+                          ? TipoDeTreino.repertorioInteiro
+                          : TipoDeTreino.daquiParaAFrente,
+                    ),
                     treinos: treinos.daTela,
                     preferencias: preferencias,
-                    carregarAberturas: () async => baseDeTeste,
+                    carregarAberturas: () async => aberturas,
                     lerArvore: () async => switch (erroAoReler) {
                       final erro? => throw erro,
                       null => arvore,

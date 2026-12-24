@@ -1,11 +1,15 @@
 // Grava treinos prontos pelo RepositorioDeTreinos, como a tela do treino:
 // para os testes e para os cenários do emulador (sem toques).
+import 'package:dartchess/dartchess.dart';
 import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/gravador_do_treino.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
+import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/rodada_do_treino.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
+import 'package:icheckmate/dominio/treino_antigo.dart';
 
 /// Responde os lances [sans] ("c6 d5", cada um só uma vez na [arvore]), na
 /// ordem: certos, menos os de [errados] (o que se jogou no lugar), [comDica] e
@@ -32,7 +36,7 @@ Future<GravadorDoTreino> gravarTreino(
       _ => TipoDeTreino.daquiParaAFrente,
     },
     comeco: comeco,
-    pedidos: pedidos ?? lista.length,
+    rotulo: desdeDoComeco(comeco),
   );
   for (final san in lista) {
     await gravador.responder(
@@ -43,9 +47,63 @@ Future<GravadorDoTreino> gravarTreino(
         _ => ResultadoDoLance.certo,
       }, errados[san]),
       linhas: linhas,
+      pedidos: pedidos ?? lista.length,
     );
   }
   return gravador;
+}
+
+/// Joga e grava um treino de verdade, sem sorteio, da posição inicial: para
+/// repertórios em que o SAN se repete. Responde sempre o 1º que falta; os
+/// lances vêm numerados ("3… cxd4"): certos, menos os de [errados] (o que se
+/// jogou no lugar, em UCI) e [comDica].
+Future<RodadaDoTreino> jogarEGravar(
+  RepositorioDeTreinos treinos,
+  int repertorioId,
+  ArvoreDoRepertorio arvore,
+  CorDoRepertorio cor, {
+  int? tamanho,
+  Map<String, String> errados = const {},
+  Set<String> comDica = const {},
+}) async {
+  final rodada = RodadaDoTreino(
+    SessaoDeTreino(arvore, cor, tamanho: tamanho),
+    tipo: TipoDeTreino.repertorioInteiro,
+  );
+  final sessao = rodada.sessao;
+  final gravador = treinos.comecar(
+    repertorioId,
+    tipo: rodada.tipo,
+    comeco: rodada.comeco,
+    rotulo: rodada.rotulo,
+  );
+  while (true) {
+    switch (sessao.vez) {
+      case FimDoTreino():
+        return rodada;
+      case FimDaLinha():
+        sessao.proximaLinha();
+      case VezDoApp():
+        sessao.jogarDoApp();
+      case SuaVez():
+        final lance = sessao.linha
+            .lancesDaPosicao(arvore)
+            .firstWhere(
+              (l) => rodada.sessao.respostas.every((r) => r.lance.id != l.id),
+            );
+        final numerado = lanceNumerado(sessao.linha.lances.length, lance.san);
+        if (errados[numerado] case final uci?) {
+          rodada.responder(Move.parse(uci)!);
+        }
+        if (comDica.contains(numerado)) sessao.dica();
+        final dada = rodada.responder(Move.parse(lance.uci)!);
+        await gravador.responder(
+          (dada as LanceRespondido).resposta,
+          linhas: sessao.totalDeLinhas,
+          pedidos: sessao.total,
+        );
+    }
+  }
 }
 
 LanceTreinado resposta(

@@ -275,20 +275,16 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
   /// O fim acabou de abrir: o ✕ ainda não vale.
   bool get fimRecente => noFim && (_espera?.isActive ?? false);
 
-  /// Volta ao treino em pausa, na mesma posição.
-  void continuar() => _comecar(_rodada);
-
-  /// Começa [rodada] ("Repetir os N").
-  void repetir(RodadaDoTreino rodada) => _comecar(rodada);
-
-  void _comecar(RodadaDoTreino rodada) {
+  /// Do fim, começa [rodada] ou volta a ela, na mesma posição, se está em
+  /// pausa.
+  void comecar(RodadaDoTreino rodada) {
     if (!noFim) return;
     _rodada = rodada;
     _limparPergunta();
     _decidir(pausa: true, animar: false);
   }
 
-  /// Sair de uma repetição sem nenhuma resposta: o fim de onde ela saiu.
+  /// Sair sem nenhuma resposta de uma rodada que saiu de um fim: volta a ele.
   void voltarAoFimAnterior() {
     _rodada = _rodada.anterior!;
     abrirOFim();

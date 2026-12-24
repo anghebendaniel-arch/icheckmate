@@ -162,8 +162,10 @@ void main() {
     );
     await t.passar(100);
     expect(t.treinos.abertos.map((x) => x.id), [20]);
+    final leituras = t.treinos.leituras;
     t.treinos.voltarDoAntigo();
     await t.passar(100);
+    expect(t.treinos.leituras, leituras + 1, reason: 'pode haver um novo');
     await t.tocar('barra-3');
     expect(t.treinos.abertos, hasLength(1));
     // O canto da coluna, longe da barra, também vale; dois toques abrem um.

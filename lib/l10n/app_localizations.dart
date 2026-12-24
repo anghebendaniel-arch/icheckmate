@@ -1063,6 +1063,54 @@ abstract class AppLocalizations {
   /// **'Nenhum lance seu para treinar.'**
   String get nenhumLanceSeuParaTreinar;
 
+  /// Folha "Treinar" e "Treinos anteriores": os lances cuja última resposta não foi certa (T08).
+  ///
+  /// In pt, this message translates to:
+  /// **'A rever'**
+  String get treinarARever;
+
+  /// Embaixo de "A rever", na folha "Treinar".
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} lances errados ou com ajuda} =1{1 lance errado ou com ajuda} other{{quantidade} lances errados ou com ajuda}}'**
+  String lancesErradosOuComAjuda(int quantidade);
+
+  /// "A rever" apagada, na folha "Treinar".
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada para rever.'**
+  String get nadaParaRever;
+
+  /// Folha "Treinar" e "Treinos anteriores": os lances nunca respondidos (T08).
+  ///
+  /// In pt, this message translates to:
+  /// **'Novos'**
+  String get treinarNovos;
+
+  /// Embaixo de "Novos", na folha "Treinar".
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} lances que você ainda não treinou} =1{1 lance que você ainda não treinou} other{{quantidade} lances que você ainda não treinou}}'**
+  String lancesAindaNaoTreinados(int quantidade);
+
+  /// "Novos" apagada, na folha "Treinar".
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já treinou todos os seus lances.'**
+  String get voceJaTreinouTodos;
+
+  /// Antes das fichas 20, 50 e Tudo, na folha "Treinar" (T16).
+  ///
+  /// In pt, this message translates to:
+  /// **'Tamanho'**
+  String get tamanhoDoTreino;
+
+  /// Ficha do tamanho do treino: sem limite (T16).
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo'**
+  String get tamanhoTudo;
+
   /// Dica do ✕ da barra do treino e do fim do treino.
   ///
   /// In pt, this message translates to:
@@ -1092,6 +1140,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{quantidade, plural, =0{Faltam 0 lances} =1{Falta 1 lance} other{Faltam {quantidade} lances}}'**
   String faltamLancesParaContinuar(int quantidade);
+
+  /// Embaixo de "Continuar", no fim do treino do repertório inteiro que acabou pelo tamanho (T16).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Faltam 0 lances do repertório} =1{Falta 1 lance do repertório} other{Faltam {quantidade} lances do repertório}}'**
+  String faltamLancesDoRepertorio(int quantidade);
+
+  /// Opção do fim do treino (T19).
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinar o ramo mais fraco'**
+  String get treinarORamoMaisFraco;
+
+  /// Embaixo de "Treinar o ramo mais fraco": "Advance Variation · 4 para rever". São sempre 2 ou mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'{ramo} · {quantidade} para rever'**
+  String ramoParaRever(String ramo, int quantidade);
+
+  /// O tipo do treino em "Treinos anteriores" (T19).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ramo: {ramo}'**
+  String ramoDoTreino(String ramo);
 
   /// Botão do treino: marca a peça (T04).
   ///

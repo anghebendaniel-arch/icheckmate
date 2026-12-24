@@ -8,13 +8,15 @@ import '../dominio/arvore.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
+import '../dominio/rodada_do_treino.dart';
+import '../dominio/situacao_dos_lances.dart';
 import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino.dart';
 import 'estudo.dart';
 import 'treino_folha.dart';
 import 'treinos_fluxo.dart';
 
-/// O "Treinar" do estudo (T01b, T02): a folha com as 2 opções e o treino. E
+/// O "Treinar" do estudo (T01b, T02, T08): a folha com as opções e o treino. E
 /// "Treinos anteriores", no "⋮" (T18).
 mixin TreinarDoEstudo on State<TelaDoEstudo> {
   /// A árvore na tela; nula enquanto não chega.
@@ -71,32 +73,67 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
     }
   }
 
+  /// Nula se a leitura falhou: a folha abre sem "A rever" e "Novos".
+  Future<SituacaoDosLances?> _lerSituacao() async {
+    try {
+      return await widget.treinos.lerSituacao(widget.repertorioId);
+    } catch (erro, pilha) {
+      relatarErro(erro, pilha, AcaoDoApp.abrirTreinos);
+      return null;
+    }
+  }
+
   Future<void> treinar() async {
-    final arvore = this.arvore;
-    final repertorio = this.repertorio;
     if (ocupado || _treinando || arvore == null || repertorio == null) return;
     _treinando = true;
     try {
+      final situacao = await _lerSituacao();
+      // O estudo continuou livre durante a leitura: vale o que está na tela
+      // agora, e a folha não abre por cima de um menu ou de um diálogo.
+      if (!mounted || ocupado) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      final arvore = this.arvore;
+      final repertorio = this.repertorio;
+      final linha = this.linha;
+      if (arvore == null || repertorio == null) return;
       // O DESFAZER do aviso valeria por cima do treino.
       tirarAviso();
-      SessaoDeTreino sessaoDe(LinhaDoEstudo comeco) => SessaoDeTreino(
-        arvore,
-        repertorio.cor,
-        comeco: comeco,
-        sorteio: Random(),
-      );
-      final sessao = await mostrarFolhaDeTreinar(
+      // O mesmo sorteio nas duas sessões de uma opção: as linhas do treino são
+      // as que a folha contou.
+      final sorteio = Random().nextInt(1 << 32);
+      SessaoDeTreino sessaoDe(TipoDeTreino tipo, {int? tamanho}) =>
+          SessaoDeTreino(
+            arvore,
+            repertorio.cor,
+            comeco: tipo == TipoDeTreino.daquiParaAFrente
+                ? linha
+                : LinhaDoEstudo.inicial,
+            alvos: switch (tipo) {
+              TipoDeTreino.aRever => situacao?.aRever,
+              TipoDeTreino.novos => situacao?.novos(arvore),
+              _ => null,
+            },
+            tamanho: tamanho,
+            sorteio: Random(sorteio),
+          );
+      final tipo = await mostrarFolhaDeTreinar(
         context,
-        tudo: sessaoDe(LinhaDoEstudo.inicial),
-        daqui: linha.naInicial ? null : sessaoDe(linha),
+        opcoes: (
+          tudo: sessaoDe(TipoDeTreino.repertorioInteiro),
+          daqui: linha.naInicial
+              ? null
+              : sessaoDe(TipoDeTreino.daquiParaAFrente),
+          aRever: situacao == null ? null : sessaoDe(TipoDeTreino.aRever),
+          novos: situacao == null ? null : sessaoDe(TipoDeTreino.novos),
+        ),
+        preferencias: widget.preferencias,
       );
-      if (sessao == null || !mounted) return;
+      if (tipo == null || !mounted) return;
       await _fluxo(repertorio).abrirTreino(
-        sessao,
-        // A folha só oferece "Daqui para a frente" fora da posição inicial.
-        sessao.linha.naInicial
-            ? TipoDeTreino.repertorioInteiro
-            : TipoDeTreino.daquiParaAFrente,
+        RodadaDoTreino(
+          sessaoDe(tipo, tamanho: widget.preferencias.tamanho.lances),
+          tipo: tipo,
+        ),
       );
       unawaited(lerSeHaTreinos());
     } finally {

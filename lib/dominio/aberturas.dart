@@ -92,6 +92,15 @@ class BaseDeAberturas {
     }
     return null;
   }
+
+  /// Como [daLinha], pelas chaves das posições (as da árvore já são as da
+  /// base), sem montar nenhuma.
+  Abertura? daLinhaDeChaves(List<String> chaves) {
+    for (final chave in chaves.reversed) {
+      if (_porPosicao[chave] case final abertura?) return abertura;
+    }
+    return null;
+  }
 }
 
 /// Os lances em SAN de um PGN simples, sem números de lance ("1. e4 e5" →

@@ -119,7 +119,7 @@ class _TelaDeReverState extends State<TelaDeRever> {
 
   /// A ramificação; sem ela, a família; sem nome (ou sem a base), nada.
   String? _nome(RespostaNaLinha item) {
-    final abertura = widget.base.value?.daLinha(posicoesDasChaves(item.chaves));
+    final abertura = widget.base.value?.daLinhaDeChaves(item.chaves);
     if (abertura == null) return null;
     final ramificacao = abertura.ramificacao;
     return ramificacao.isEmpty ? abertura.familia : ramificacao;

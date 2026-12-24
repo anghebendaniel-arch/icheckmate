@@ -101,13 +101,15 @@ class Treinos extends Table {
   /// '' = posição inicial.
   TextColumn get comeco => text()();
 
-  /// O último lance do começo, já numerado ("5. Nxf6+"); nulo na inicial. Não
-  /// muda se o lance sair do repertório.
+  /// O rótulo do treino: o último lance do começo, já numerado ("5. Nxf6+"),
+  /// que não muda se o lance sair do repertório; no ramo mais fraco (T19), o
+  /// nome dele. Nulo nos outros que partem da inicial.
   TextColumn get desde => text().nullable()();
   DateTimeColumn get primeiraRespostaEm => dateTime()();
   DateTimeColumn get ultimaRespostaEm => dateTime()();
 
-  /// Quantos lances e quantas linhas a sessão pedia.
+  /// Quantos lances e quantas linhas a sessão pede, atualizados a cada
+  /// resposta: com tamanho (T16), mudam quando a pessoa escolhe outro lance.
   IntColumn get pedidos => integer()();
   IntColumn get linhas => integer()();
   IntColumn get certos => integer()();

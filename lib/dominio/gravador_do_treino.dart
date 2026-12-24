@@ -4,7 +4,10 @@ library;
 
 import 'treino.dart';
 
-/// Guarda as respostas de UM treino, uma gravação por vez, na ordem.
+/// Guarda as respostas de UM treino, uma gravação por vez, na ordem. Cada
+/// gravação tenta antes as respostas que não deram certo, de qualquer treino
+/// (T06b): [treinoId], [primeiraRespostaEm] e [faltaGravar] podem mudar pela
+/// mão de outro.
 abstract interface class GravadorDoTreino {
   /// O treino no banco; nulo enquanto nenhuma resposta foi gravada.
   int? get treinoId;
@@ -15,12 +18,17 @@ abstract interface class GravadorDoTreino {
   /// Alguma resposta ainda não está no banco.
   bool get faltaGravar;
 
-  /// Grava [resposta] com a hora de agora, mais as que não deram certo antes.
-  /// [linhas]: quantas linhas a sessão tem depois dela. Termina quando a
-  /// tentativa acaba; com erro se ela falhou, e a resposta espera a próxima.
-  Future<void> responder(LanceTreinado resposta, {required int linhas});
+  /// Grava [resposta] com a hora de agora. [linhas] e [pedidos]: quantas linhas
+  /// e quantos lances a sessão tem depois dela. Termina quando a tentativa
+  /// acaba; com erro se ficou alguma resposta deste treino, que espera a
+  /// próxima tentativa.
+  Future<void> responder(
+    LanceTreinado resposta, {
+    required int linhas,
+    required int pedidos,
+  });
 
-  /// Tenta de novo o que falta (ao abrir o fim). Também espera a gravação em
-  /// curso.
+  /// Tenta de novo o que falta, de qualquer treino (ao abrir o fim). Também
+  /// espera a gravação em curso.
   Future<void> gravarOQueFalta();
 }

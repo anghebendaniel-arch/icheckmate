@@ -82,7 +82,8 @@ class FimDaLinha extends VezDoTreino {
   final int comecoDaProxima;
 }
 
-/// Não falta mais nenhum lance.
+/// Não falta mais nenhum lance ou, no fim de uma linha, a sessão chegou ao
+/// tamanho dela.
 class FimDoTreino extends VezDoTreino {
   const FimDoTreino();
 }
@@ -125,15 +126,19 @@ class SessaoDeTreino {
   /// [comeco]: de onde a sessão parte (cortado se saiu da árvore); os lances
   /// até ele fazem parte da linha e não são pedidos. [alvos]: ids dos lances
   /// a pedir (nulo = todos os da cor que se alcançam do começo; os outros
-  /// ids são ignorados). [sorteio]: embaralha uma vez os lances do
-  /// adversário; sem ele, vale a ordem de gravação.
+  /// ids são ignorados). [tamanho]: quantos lances pedir (T16); a sessão acaba
+  /// no fim da linha em que chega a ele, e o que falta fica em [paraDepois]
+  /// (nulo = tudo). [sorteio]: embaralha uma vez os lances do adversário; sem
+  /// ele, vale a ordem de gravação.
   SessaoDeTreino(
     this.arvore,
     this.cor, {
     LinhaDoEstudo comeco = LinhaDoEstudo.inicial,
     Set<int>? alvos,
+    this.tamanho,
     Random? sorteio,
-  }) : _linha = comeco.cortada(arvore) {
+  }) : assert(tamanho == null || tamanho > 0),
+       _linha = comeco.cortada(arvore) {
     _tamanhoDoComeco = _linha.lances.length;
     final posicao = _linha.posicaoAtual(arvore);
     if (posicao == null) return;
@@ -146,14 +151,14 @@ class SessaoDeTreino {
     );
     if (pendentes.quantos == 0) return;
     _pendentes = pendentes;
-    _total = pendentes.quantos;
     _trilha.add(posicao.id);
     _linhaAtual = 1;
-    _contarLinhas();
+    _contar();
   }
 
   final ArvoreDoRepertorio arvore;
   final CorDoRepertorio cor;
+  final int? tamanho;
 
   /// Nulo quando a sessão nasce sem nada a pedir.
   PendentesDoTreino? _pendentes;
@@ -187,9 +192,18 @@ class SessaoDeTreino {
   int get linhaAtual => _linhaAtual;
   int get totalDeLinhas => _totalDeLinhas;
 
-  /// Quantos lances a sessão pede, e quantos ainda não foram respondidos.
+  /// Quantos lances esta sessão pede, do começo ao fim, e quantos deles ainda
+  /// não foram respondidos. Com [tamanho], o total muda como o M.
   int get total => _total;
-  int get faltam => _pendentes?.quantos ?? 0;
+  int get faltam => _total - _respostas.length;
+
+  /// Todos os que faltam a partir do começo, também os que esta sessão não vai
+  /// pedir.
+  int get pendentes => _pendentes?.quantos ?? 0;
+
+  /// No fim, os ids dos lances que o [tamanho] deixou para outro treino.
+  Set<int> get paraDepois =>
+      vez is FimDoTreino ? _pendentes?.ids ?? const {} : const {};
 
   int get certos => _certos;
 
@@ -201,13 +215,16 @@ class SessaoDeTreino {
   List<LanceTreinado> get respostas => List.unmodifiable(_respostas);
 
   /// Quantas saídas de cada posição ainda levam a um pendente (para os
-  /// testes: tudo 0 no fim do treino).
+  /// testes: tudo 0 no fim do treino sem tamanho).
   Map<int, int> get saidasAbertas => _pendentes?.saidasAbertas ?? const {};
 
   VezDoTreino get vez {
     final pendentes = _pendentes;
     if (pendentes == null || pendentes.quantos == 0) return const FimDoTreino();
     if (_voltou || !pendentes.abertaEm(_trilha.last)) {
+      if (tamanho case final n? when _respostas.length >= n) {
+        return const FimDoTreino();
+      }
       return FimDaLinha(
         _tamanhoDoComeco + _trilha.lastIndexWhere(pendentes.abertaEm),
       );
@@ -287,7 +304,7 @@ class SessaoDeTreino {
     _pendentes!.responder(lance);
     _andar(lance);
     // A conta já supõe o 1º pendente: só outra escolha a muda.
-    if (lance.id != esperado.id) _contarLinhas();
+    if (lance.id != esperado.id) _contar();
     return resposta;
   }
 
@@ -300,6 +317,17 @@ class SessaoDeTreino {
     }
   }
 
-  void _contarLinhas() => _totalDeLinhas =
-      _linhaAtual + _pendentes!.linhasDepoisDaAtual(_trilha, acabou: _voltou);
+  void _contar() {
+    final respondidos = _respostas.length;
+    final (:linhas, :lances) = _pendentes!.oQueAindaSeJoga(
+      _trilha,
+      acabou: _voltou,
+      limite: switch (tamanho) {
+        final n? => n - respondidos,
+        null => null,
+      },
+    );
+    _totalDeLinhas = _linhaAtual + linhas;
+    _total = respondidos + lances;
+  }
 }

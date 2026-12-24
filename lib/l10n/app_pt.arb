@@ -867,6 +867,48 @@
   "@nenhumLanceSeuParaTreinar": {
     "description": "Opção da folha \"Treinar\" sem nada a pedir."
   },
+  "treinarARever": "A rever",
+  "@treinarARever": {
+    "description": "Folha \"Treinar\" e \"Treinos anteriores\": os lances cuja última resposta não foi certa (T08)."
+  },
+  "lancesErradosOuComAjuda": "{quantidade, plural, =0{{quantidade} lances errados ou com ajuda} =1{1 lance errado ou com ajuda} other{{quantidade} lances errados ou com ajuda}}",
+  "@lancesErradosOuComAjuda": {
+    "description": "Embaixo de \"A rever\", na folha \"Treinar\".",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "nadaParaRever": "Nada para rever.",
+  "@nadaParaRever": {
+    "description": "\"A rever\" apagada, na folha \"Treinar\"."
+  },
+  "treinarNovos": "Novos",
+  "@treinarNovos": {
+    "description": "Folha \"Treinar\" e \"Treinos anteriores\": os lances nunca respondidos (T08)."
+  },
+  "lancesAindaNaoTreinados": "{quantidade, plural, =0{{quantidade} lances que você ainda não treinou} =1{1 lance que você ainda não treinou} other{{quantidade} lances que você ainda não treinou}}",
+  "@lancesAindaNaoTreinados": {
+    "description": "Embaixo de \"Novos\", na folha \"Treinar\".",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "voceJaTreinouTodos": "Você já treinou todos os seus lances.",
+  "@voceJaTreinouTodos": {
+    "description": "\"Novos\" apagada, na folha \"Treinar\"."
+  },
+  "tamanhoDoTreino": "Tamanho",
+  "@tamanhoDoTreino": {
+    "description": "Antes das fichas 20, 50 e Tudo, na folha \"Treinar\" (T16)."
+  },
+  "tamanhoTudo": "Tudo",
+  "@tamanhoTudo": {
+    "description": "Ficha do tamanho do treino: sem limite (T16)."
+  },
   "fecharOTreino": "Sair do treino",
   "@fecharOTreino": {
     "description": "Dica do ✕ da barra do treino e do fim do treino."
@@ -902,6 +944,40 @@
     "placeholders": {
       "quantidade": {
         "type": "int"
+      }
+    }
+  },
+  "faltamLancesDoRepertorio": "{quantidade, plural, =0{Faltam 0 lances do repertório} =1{Falta 1 lance do repertório} other{Faltam {quantidade} lances do repertório}}",
+  "@faltamLancesDoRepertorio": {
+    "description": "Embaixo de \"Continuar\", no fim do treino do repertório inteiro que acabou pelo tamanho (T16).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "treinarORamoMaisFraco": "Treinar o ramo mais fraco",
+  "@treinarORamoMaisFraco": {
+    "description": "Opção do fim do treino (T19)."
+  },
+  "ramoParaRever": "{ramo} · {quantidade} para rever",
+  "@ramoParaRever": {
+    "description": "Embaixo de \"Treinar o ramo mais fraco\": \"Advance Variation · 4 para rever\". São sempre 2 ou mais.",
+    "placeholders": {
+      "ramo": {
+        "type": "String"
+      },
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "ramoDoTreino": "Ramo: {ramo}",
+  "@ramoDoTreino": {
+    "description": "O tipo do treino em \"Treinos anteriores\" (T19).",
+    "placeholders": {
+      "ramo": {
+        "type": "String"
       }
     }
   },

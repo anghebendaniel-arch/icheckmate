@@ -14,6 +14,7 @@ import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/treino.dart';
 
 import '../apoio/arvore_do_pgn.dart';
+import '../apoio/caro_kann_do_treino.dart';
 
 const brancas = CorDoRepertorio.brancas;
 const pretas = CorDoRepertorio.pretas;
@@ -580,6 +581,163 @@ void main() {
       expect(s.linha.lances.map((l) => l.san), ['e4', 'e5']);
       expect(s.total, 0); // Só o 2. Nf3 saía dali.
       expect(s.vez, isA<FimDoTreino>());
+    });
+  });
+
+  group('tamanho (T16)', () {
+    /// Joga até o fim; [primeiro]: a resposta da 1ª pergunta (as outras, sempre
+    /// o 1º que falta). Confere, a cada passo, que faltam e linhas batem.
+    void jogar(SessaoDeTreino s, {String? primeiro}) {
+      while (s.vez is! FimDoTreino) {
+        expect(s.faltam, s.total - s.respostas.length);
+        expect(s.faltam, greaterThan(0));
+        expect(s.paraDepois, isEmpty);
+        switch (s.vez) {
+          case VezDoApp():
+            s.jogarDoApp();
+          case FimDaLinha():
+            s.proximaLinha();
+          case SuaVez():
+            final uci = s.respostas.isEmpty && primeiro != null
+                ? primeiro
+                : s.dica().uci;
+            expect(s.responder(Move.parse(uci)!), isA<LanceRespondido>());
+          case FimDoTreino():
+        }
+      }
+      expect(s.faltam, 0);
+      expect(s.linhaAtual, s.totalDeLinhas);
+      expect(s.paraDepois, hasLength(s.pendentes));
+    }
+
+    test('acaba no fim da linha em que chega ao tamanho, e o que falta fica '
+        'para depois', () {
+      for (final (arvore, cor, tamanho, linhas, lances, restam) in [
+        (italiana, brancas, 20, 2, 22, 23),
+        (italiana, brancas, 45, 7, 45, 0),
+        (italiana, brancas, 50, 7, 45, 0),
+        (italiana, brancas, null, 7, 45, 0),
+        (albin, pretas, 20, 4, 20, 5),
+        (albin, pretas, 10, 1, 10, 15),
+        (defesasDoTreino(), pretas, 20, 3, 21, 5),
+      ]) {
+        final s = SessaoDeTreino(arvore, cor, tamanho: tamanho);
+        final reason = '${arvore.lances.length} lances, $tamanho';
+        expect((s.totalDeLinhas, s.total), (linhas, lances), reason: reason);
+        jogar(s);
+        expect(
+          (s.linhaAtual, s.respostas.length, s.pendentes),
+          (linhas, lances, restam),
+          reason: reason,
+        );
+      }
+    });
+
+    test('a pessoa escolhe outro lance: o total é recontado com as '
+        'linhas', () {
+      final s = SessaoDeTreino(defesasDoTreino(), pretas, tamanho: 20)
+        ..jogarDoApp();
+      expect((s.totalDeLinhas, s.total, s.faltam), (3, 21, 21));
+      s.responder(Move.parse('e7e6')!);
+      expect((s.totalDeLinhas, s.total, s.faltam), (4, 26, 25));
+      jogar(s);
+      expect((s.respostas.length, s.pendentes), (26, 0));
+    });
+
+    test('o tamanho atingido no meio não corta a linha, nem com alvos', () {
+      final s = SessaoDeTreino(
+        italiana,
+        brancas,
+        tamanho: 1,
+        alvos: {
+          idDe(italiana, 'e4'),
+          idDe(italiana, 'e4 e5 Nf3'),
+          idDe(italiana, 'e4 c5 Nf3'),
+        },
+      );
+      expect((s.totalDeLinhas, s.total), (1, 2));
+      jogar(s);
+      expect(s.paraDepois, {idDe(italiana, 'e4 c5 Nf3')});
+    });
+
+    test('blocos seguidos pedem cada lance uma vez só e acabam, com escolhas '
+        'e sorteios ao acaso, também com círculo', () {
+      for (var semente = 0; semente < 60; semente++) {
+        final acaso = Random(semente);
+        final (arvore, cor) = [
+          (italiana, brancas),
+          (albin, pretas),
+          (circulo, brancas),
+          (circulo, pretas),
+          (defesasDoTreino(), pretas),
+        ][semente % 5];
+        final faltam = lancesDaCor(arvore, cor);
+        final tamanho = 1 + acaso.nextInt(12);
+        Set<int>? alvos;
+        for (var bloco = 0; faltam.isNotEmpty; bloco++) {
+          expect(bloco, lessThan(60), reason: 'os blocos não acabam');
+          final s = SessaoDeTreino(
+            arvore,
+            cor,
+            alvos: alvos,
+            tamanho: tamanho,
+            sorteio: acaso,
+          );
+          final dosBlocos = {...faltam};
+          var antesDaLinha = 0;
+          while (s.vez is! FimDoTreino) {
+            switch (s.vez) {
+              case VezDoApp():
+                s.jogarDoApp();
+              case FimDaLinha():
+                expect(s.respostas.length, lessThan(tamanho));
+                antesDaLinha = s.respostas.length;
+                s.proximaLinha();
+              case SuaVez():
+                final pedidos = [
+                  for (final l in s.linha.lancesDaPosicao(arvore))
+                    if (faltam.contains(l.id)) l,
+                ];
+                final lance = pedidos[acaso.nextInt(pedidos.length)];
+                expect(
+                  s.responder(Move.parse(lance.uci)!),
+                  isA<LanceRespondido>(),
+                );
+                expect(faltam.remove(lance.id), isTrue);
+                expect(s.faltam, s.total - s.respostas.length);
+              case FimDoTreino():
+            }
+          }
+          expect(s.faltam, 0);
+          expect(s.linhaAtual, s.totalDeLinhas);
+          expect(antesDaLinha, lessThan(tamanho));
+          expect(s.paraDepois, faltam);
+          expect(dosBlocos.length, greaterThan(faltam.length));
+          alvos = s.paraDepois;
+        }
+      }
+    });
+
+    test('custo: 3.000 lances em blocos de 50, tudo em menos de 5 s', () {
+      final arvore = arvoreDoPgn(lerPgn(pgnDe3000Lances.texto));
+      final seus = lancesDaCor(arvore, brancas).length;
+      final relogio = Stopwatch()..start();
+      Set<int>? alvos;
+      var respondidos = 0;
+      var maior = Duration.zero;
+      do {
+        final antes = relogio.elapsed;
+        final s = SessaoDeTreino(arvore, brancas, alvos: alvos, tamanho: 50);
+        jogar(s);
+        respondidos += s.respostas.length;
+        alvos = s.paraDepois;
+        final este = relogio.elapsed - antes;
+        if (este > maior) maior = este;
+      } while (alvos.isNotEmpty);
+      printOnFailure('${relogio.elapsed}; o maior bloco, $maior');
+      expect(respondidos, seus);
+      expect(maior, lessThan(const Duration(seconds: 2)));
+      expect(relogio.elapsed, lessThan(const Duration(seconds: 5)));
     });
   });
 

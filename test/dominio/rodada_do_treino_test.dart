@@ -7,6 +7,7 @@ import 'package:icheckmate/dominio/leitor_de_pgn.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/rodada_do_treino.dart';
+import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
 import 'package:icheckmate/dominio/treino_feito.dart';
 
@@ -58,6 +59,9 @@ RodadaDoTreino _rodada(
   LinhaDoEstudo comeco = LinhaDoEstudo.inicial,
 ]) => RodadaDoTreino(
   SessaoDeTreino(arvore, CorDoRepertorio.pretas, comeco: comeco),
+  tipo: comeco.naInicial
+      ? TipoDeTreino.repertorioInteiro
+      : TipoDeTreino.daquiParaAFrente,
 );
 
 void main() {
@@ -203,5 +207,189 @@ void main() {
       textoDoCaminho(nova.sessao.linha.lances),
       '1. e4 c6 2. d4 d5 3. Nc3',
     );
+  });
+
+  group('"Continuar" (T16)', () {
+    final defesas = defesasDoTreino();
+
+    /// Responde sempre o 1º que falta, até o fim ou até [lances] respostas;
+    /// erra os de [erros] (o SAN).
+    void responderTudo(
+      RodadaDoTreino r, {
+      int? lances,
+      Set<String> erros = const {},
+    }) {
+      while (true) {
+        _ateAPergunta(r);
+        if (r.sessao.vez is FimDoTreino) return;
+        if (r.sessao.respostas.length == lances) return;
+        final lance = r.sessao.linha
+            .lancesDaPosicao(r.sessao.arvore)
+            .firstWhere(
+              (l) => r.sessao.respostas.every((x) => x.lance.id != l.id),
+            );
+        if (erros.contains(lance.san)) {
+          expect(r.responder(Move.parse('h7h6')!), isA<ForaDoRepertorio>());
+        }
+        expect(r.responder(Move.parse(lance.uci)!), isA<LanceRespondido>());
+      }
+    }
+
+    RodadaDoTreino comTamanho(int? tamanho) => RodadaDoTreino(
+      SessaoDeTreino(defesas, CorDoRepertorio.pretas, tamanho: tamanho),
+      tipo: TipoDeTreino.repertorioInteiro,
+    );
+
+    test('depois do tamanho: outro treino do mesmo tipo, só com os que '
+        'faltaram, que lembra de que fim saiu', () {
+      final r = comTamanho(20);
+      responderTudo(r);
+      expect(r.numeros.titulo, TituloDoFim.perfeito, reason: 'não é pausa');
+      final (:treino, :faltam, :outroTreino) = r.paraContinuar(defesas)!;
+      expect((treino, faltam, outroTreino), (r, 5, true));
+      final nova = r.outroTreino(defesas, saiuDe: r, tamanho: 20)!;
+      expect(nova.tipo, TipoDeTreino.repertorioInteiro);
+      expect(nova.anterior, r);
+      expect(nova.sessao.total, 5);
+      // Sem nada para depois, sem "Continuar".
+      final inteiro = comTamanho(50);
+      responderTudo(inteiro);
+      expect(inteiro.paraContinuar(defesas), isNull);
+      expect(inteiro.outroTreino(defesas, saiuDe: inteiro), isNull);
+    });
+
+    test('só contam os que ainda se alcançam na árvore de agora', () {
+      final r = comTamanho(20);
+      responderTudo(r);
+      expect(r.paraContinuar(semOLance(defesas, 'Nfd7'))!.faltam, 4);
+      // Sem o 1… e6, o resto da Francesa fica solto.
+      final semFrancesa = ArvoreDoRepertorio(
+        [...defesas.posicoes],
+        [
+          for (final l in defesas.lances)
+            if (l.uci != 'e7e6' ||
+                l.dePosicaoId != defesas.lances.first.paraPosicaoId)
+              l,
+        ],
+      );
+      expect(semFrancesa.lances, hasLength(defesas.lances.length - 1));
+      expect(r.paraContinuar(semFrancesa), isNull);
+      expect(r.outroTreino(semFrancesa, saiuDe: r), isNull);
+    });
+
+    test('no fim completo de uma repetição, também de outra repetição: o do '
+        '1º treino que não é repetição', () {
+      final r = comTamanho(20);
+      responderTudo(r, erros: {'Nc6', 'Bc5'});
+      final repeticao = r.repetir(defesas)!;
+      _responder(repeticao, 'b8c6', erro: 'h7h6');
+      expect(repeticao.paraContinuar(defesas)!.treino, repeticao);
+      expect(repeticao.paraContinuar(defesas)!.outroTreino, isFalse);
+      _responder(repeticao, 'f8c5');
+      final segunda = repeticao.repetir(defesas)!;
+      _responder(segunda, 'b8c6');
+      for (final fim in [repeticao, segunda]) {
+        final (:treino, :faltam, :outroTreino) = fim.paraContinuar(defesas)!;
+        expect((treino, faltam, outroTreino), (r, 5, true));
+      }
+      final nova = r.outroTreino(defesas, saiuDe: segunda)!;
+      expect(nova.anterior, segunda);
+    });
+
+    test('repetição de um treino em pausa: volta ao mesmo treino; aberta por '
+        'um treino antigo, sem "Continuar"', () {
+      final r = comTamanho(null);
+      responderTudo(r, lances: 3, erros: {'Nc6'});
+      final repeticao = r.repetir(defesas)!;
+      _responder(repeticao, 'b8c6');
+      final (:treino, :faltam, :outroTreino) = repeticao.paraContinuar(
+        defesas,
+      )!;
+      expect((treino, faltam, outroTreino), (r, 23, false));
+      final doAntigo = RodadaDoTreino(
+        SessaoDeTreino(
+          defesas,
+          CorDoRepertorio.pretas,
+          alvos: {
+            defesas.lances.first.id,
+            repeticao.sessao.respostas.first.lance.id,
+          },
+        ),
+        tipo: TipoDeTreino.repeticao,
+      );
+      _responder(doAntigo, 'b8c6');
+      expect(doAntigo.numeros.interrompido, isFalse);
+      expect(doAntigo.paraContinuar(defesas), isNull);
+    });
+
+    test('do começo cortado não se alcançam todos: parte da inicial, com o '
+        'tipo e o rótulo do treino original', () {
+      // 5… exf6 6. c3 e 5… gxf6 6. Nf3, desde o 5. Nxf6+; com tamanho 1, o
+      // 5… gxf6 e o 6… Bf5 ficam para depois.
+      final arvoreCompleta = caroKannDoTreino();
+      LinhaDoEstudo linha(ArvoreDoRepertorio arvore, String sans) {
+        var l = LinhaDoEstudo.inicial;
+        for (final san in sans.split(' ')) {
+          l = l.com(l.lancesDaPosicao(arvore).singleWhere((x) => x.san == san));
+        }
+        return l;
+      }
+
+      final r = RodadaDoTreino(
+        SessaoDeTreino(
+          arvoreCompleta,
+          CorDoRepertorio.pretas,
+          comeco: linha(arvoreCompleta, 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+'),
+          tamanho: 1,
+        ),
+        tipo: TipoDeTreino.daquiParaAFrente,
+      );
+      expect(r.rotulo, '5. Nxf6+');
+      _responder(r, 'e7f6');
+      _responder(r, 'f8d6');
+      expect(r.sessao.vez, isA<FimDoTreino>());
+      final mesma = r.outroTreino(arvoreCompleta, saiuDe: r)!;
+      expect(mesma.comeco.lances, hasLength(9));
+      expect((mesma.sessao.total, mesma.rotulo), (2, '5. Nxf6+'));
+
+      // A pessoa trocou a ordem: agora só 1. d4 c6 2. e4 leva até lá.
+      final e4 = arvoreCompleta.lances.firstWhere((l) => l.san == 'e4');
+      final c6 = arvoreCompleta.lances.firstWhere((l) => l.san == 'c6');
+      final d4 = arvoreCompleta.lances.firstWhere((l) => l.san == 'd4');
+      final outraOrdem = arvoreDasLinhas(['d4 c6 e4 d5']);
+      PosicaoDaArvore da(int i) => PosicaoDaArvore(
+        id: 1000 + i,
+        chave: outraOrdem
+            .posicaoPorId(outraOrdem.lances.elementAt(i).paraPosicaoId)!
+            .chave,
+      );
+      final trocada = ArvoreDoRepertorio(
+        [...arvoreCompleta.posicoes, da(0), da(1)],
+        [
+          for (final l in arvoreCompleta.lances)
+            if (l.id != e4.id && l.id != c6.id && l.id != d4.id) l,
+          for (final (i, (de, para)) in [
+            (e4.dePosicaoId, 1000),
+            (1000, 1001),
+            (1001, d4.paraPosicaoId),
+          ].indexed)
+            LanceDaArvore(
+              id: 1000 + i,
+              dePosicaoId: de,
+              paraPosicaoId: para,
+              uci: outraOrdem.lances.elementAt(i).uci,
+              san: outraOrdem.lances.elementAt(i).san,
+              ordem: 1,
+              comentario: null,
+            ),
+        ],
+      );
+      expect(r.paraContinuar(trocada)!.faltam, 2);
+      final nova = r.outroTreino(trocada, saiuDe: r)!;
+      expect(nova.comeco.naInicial, isTrue);
+      expect(nova.sessao.total, 2);
+      expect(nova.tipo, TipoDeTreino.daquiParaAFrente);
+      expect(nova.rotulo, '5. Nxf6+');
+    });
   });
 }

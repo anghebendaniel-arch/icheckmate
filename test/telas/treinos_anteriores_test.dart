@@ -7,6 +7,7 @@ import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dados/repositorio_de_treinos.dart';
+import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/telas/treino_antigo.dart';
@@ -14,6 +15,7 @@ import 'package:icheckmate/telas/treinos_anteriores.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
+import '../apoio/caro_kann_do_treino.dart';
 import '../apoio/roboto.dart';
 import '../apoio/treino_no_app.dart';
 import '../apoio/treinos_de_teste.dart';
@@ -26,7 +28,10 @@ DateTime _ha(int dias, int hora, int minuto) {
 
 /// Os 2 treinos dos cenários do emulador: anteontem, os 8 lances, 3 a rever;
 /// ontem, desde 5. Nxf6+, 4 lances, 1 a rever.
-Future<(BancoDoApp, int)> _abrirComDoisTreinos(WidgetTester tester) async {
+Future<(BancoDoApp, int)> _abrirComDoisTreinos(
+  WidgetTester tester, {
+  BaseDeAberturas? base,
+}) async {
   telaDeCelular(tester);
   final (banco, id, arvore) = await bancoComCaroKann(tester);
   await tester.runAsync(() async {
@@ -49,7 +54,7 @@ Future<(BancoDoApp, int)> _abrirComDoisTreinos(WidgetTester tester) async {
     await RepositorioDeRepertorios(banco)
         .criar(nome: 'Vazio', descricao: '', cor: CorDoRepertorio.brancas);
   });
-  await abrirAppDeTeste(tester, banco: banco);
+  await abrirAppDeTeste(tester, banco: banco, base: base);
   await esperar(tester);
   return (banco, id);
 }
@@ -255,6 +260,47 @@ void main() {
     await fecharApp(tester, banco);
   });
 
+  testWidgets('treino antigo → ramo mais fraco: sair sem resposta volta a ele; '
+      'com respostas, é um treino do ramo na lista, e o fim antigo dele não o '
+      'oferece', (tester) async {
+    final (banco, id) = await _abrirComDoisTreinos(
+      tester,
+      base: aberturasDoCaroKann,
+    );
+    await tocar(tester, 'menu-$id');
+    await tocar(tester, 'treinos-$id');
+    await tocar(tester, 'treino-antigo-1');
+    expect(find.text('Tartakower Variation · 2 para rever'), findsOneWidget);
+    expect(chave('fim-continuar'), findsNothing);
+    await tester.tap(chave('fim-ramo'));
+    await tester.tap(chave('fim-ramo'), warnIfMissed: false);
+    await esperar(tester);
+    expect(texto(tester, 'treino-faltam'), 'faltam 2 lances');
+    await tocar(tester, 'treino-fechar');
+    expect(find.byType(TelaDoTreinoAntigo), findsOneWidget);
+    expect(texto(tester, 'fim-porcentagem'), '62%');
+
+    await tocar(tester, 'fim-ramo');
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+    for (final uci in ['e7f6', 'f8d6']) {
+      await tocar(tester, 'treino-dica');
+      await jogar(tester, uci);
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+    await esperar(tester);
+    expect(texto(tester, 'fim-dica'), '2');
+    expect(chave('fim-ramo'), findsNothing);
+    await tocar(tester, 'fim-concluir');
+    await tocar(tester, 'treino-antigo-voltar');
+    expect(find.text('Ramo: Tartakower Variation'), findsOneWidget);
+    await tocar(tester, 'treino-antigo-3');
+    expect(find.text('Repetir os 2'), findsOneWidget);
+    expect(chave('fim-ramo'), findsNothing);
+    await fecharApp(tester, banco);
+  });
+
   testWidgets('com falha no banco: o cartão perde só as linhas do treino, as '
       'telas dizem que não abriram, e a gravação avisa no fim', (tester) async {
     final (banco, id) = await _abrirComDoisTreinos(tester);
@@ -334,7 +380,11 @@ void main() {
         reason: c,
       );
     }
-    await tester.ensureVisible(chave('fim-lista'));
+    await tester.scrollUntilVisible(
+      chave('fim-lista'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
     await tocar(tester, 'fim-lista');
     expect(tester.getRect(chave('depois-do-nome')).right, lessThan(360));

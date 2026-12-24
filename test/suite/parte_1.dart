@@ -28,6 +28,7 @@ import '../dominio/leitor_de_pgn_test.dart' as dominio_leitor_de_pgn;
 import '../dominio/linha_do_estudo_test.dart' as dominio_linha_do_estudo;
 import '../dominio/linha_jogada_test.dart' as dominio_linha_jogada;
 import '../dominio/nome_da_importacao_test.dart' as dominio_nome_da_importacao;
+import '../dominio/ramo_mais_fraco_test.dart' as dominio_ramo_mais_fraco;
 import '../dominio/repertorio_test.dart' as dominio_repertorio;
 import '../dominio/texto_colado_test.dart' as dominio_texto_colado;
 import '../dominio/treino_antigo_test.dart' as dominio_treino_antigo;
@@ -84,6 +85,7 @@ void main() {
     'dominio/nome_da_importacao_test.dart',
     dominio_nome_da_importacao.main,
   );
+  group('dominio/ramo_mais_fraco_test.dart', dominio_ramo_mais_fraco.main);
   group('dominio/repertorio_test.dart', dominio_repertorio.main);
   group('dominio/texto_colado_test.dart', dominio_texto_colado.main);
   group('dominio/treino_antigo_test.dart', dominio_treino_antigo.main);

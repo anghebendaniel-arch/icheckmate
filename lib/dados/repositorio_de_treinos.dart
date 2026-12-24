@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../dominio/datas_do_treino.dart';
 import '../dominio/gravador_do_treino.dart';
 import '../dominio/linha_do_estudo.dart';
+import '../dominio/situacao_dos_lances.dart';
 import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino.dart';
 import '../dominio/treino_antigo.dart';
@@ -43,25 +44,53 @@ class RepositorioDeTreinos {
   /// O relógio dos treinos: a hora gravada, o "hoje" e os dias seguidos.
   final DateTime Function() agora;
 
-  /// A última gravação pedida, de qualquer treino. Nunca termina com erro.
+  /// As respostas que ainda não estão no banco, de todos os treinos, na ordem
+  /// em que foram dadas (T06b): uma velha gravada depois de uma nova viraria a
+  /// "última vez" do lance. Só se perdem quando o app fecha.
+  final _pendentes = <_Pendente>[];
+
+  /// A última passada pedida pelos [_pendentes]. Nunca termina com erro.
   Future<void> _fila = Future.value();
 
-  /// Uma gravação por vez, na ordem. Quem chama recebe o erro; a fila segue.
-  Future<void> _naFila(Future<void> Function() gravar) {
-    final vez = _fila.then((_) => gravar());
+  /// Uma passada por vez, na ordem em que foram pedidas. [de], o treino de
+  /// quem pediu, recebe o erro; a fila segue.
+  Future<void> _gravar(_Gravador de) {
+    final vez = _fila.then((_) => _passar(de));
     // erro-ignorado: a tela que pediu a gravação recebe o erro e o relata.
     _fila = vez.then((_) {}, onError: (Object _, StackTrace _) {});
     return vez;
   }
 
+  /// Tenta tudo o que está pendente, uma transação por resposta: com falha,
+  /// nada dela entra. Falhou uma, as seguintes do mesmo treino esperam, e as
+  /// dos outros seguem.
+  Future<void> _passar(_Gravador de) async {
+    final falhas = <_Gravador, (Object, StackTrace)>{};
+    for (final p in [..._pendentes]) {
+      if (falhas.containsKey(p.gravador)) continue;
+      try {
+        await p.gravador._gravar(p);
+        _pendentes.remove(p);
+      } catch (erro, pilha) {
+        // erro-ignorado: o de outro treino a tela dele já relatou, quando a
+        // resposta foi dada ou o fim abriu; o de quem pediu sai no fim daqui.
+        falhas[p.gravador] = (erro, pilha);
+      }
+    }
+    if (falhas[de] case (final erro, final pilha)) {
+      Error.throwWithStackTrace(erro, pilha);
+    }
+  }
+
   /// Um treino novo, que só vai ao banco com a 1ª resposta. [comeco]: de onde
-  /// a sessão partiu; [pedidos]: quantos lances ela pede.
+  /// a sessão partiu; [rotulo]: o que a lista mostra dele
+  /// ([TreinoGuardado.desde]).
   GravadorDoTreino comecar(
     int repertorioId, {
     required TipoDeTreino tipo,
     required LinhaDoEstudo comeco,
-    required int pedidos,
-  }) => _Gravador(this, repertorioId, tipo, comeco, pedidos);
+    required String? rotulo,
+  }) => _Gravador(this, repertorioId, tipo, comeco, rotulo);
 
   static const _repeticao = TipoDeTreino.repeticao;
 
@@ -113,6 +142,28 @@ class RepositorioDeTreinos {
             aRever: lances[id]?.readNullable<int>('a_rever') ?? 0,
           ),
       };
+    });
+  }
+
+  /// A última resposta de cada lance do repertório já respondido (T08), também
+  /// a das repetições: a mesma regra do cartão. O lance apagado fica de fora, e
+  /// volta com o DESFAZER.
+  Future<SituacaoDosLances> lerSituacao(int repertorioId) async {
+    await _fila;
+    final linhas = await _banco
+        .customSelect(
+          'SELECT l.id, u.resultado FROM lances l '
+          'JOIN respostas u ON u.id = '
+          '(SELECT MAX(id) FROM respostas WHERE lance_id = l.id) '
+          'WHERE l.repertorio_id = ?',
+          variables: [Variable.withInt(repertorioId)],
+        )
+        .get();
+    return SituacaoDosLances({
+      for (final l in linhas)
+        l.read<int>('id'): ResultadoDoLance.values.byName(
+          l.read<String>('resultado'),
+        ),
     });
   }
 
@@ -192,7 +243,21 @@ class RepositorioDeTreinos {
 }
 
 /// Uma resposta que ainda não está no banco.
-typedef _Pendente = ({LanceTreinado resposta, DateTime quando, int linhas});
+class _Pendente {
+  _Pendente(
+    this.gravador,
+    this.resposta, {
+    required this.quando,
+    required this.linhas,
+    required this.pedidos,
+  });
+
+  final _Gravador gravador;
+  final LanceTreinado resposta;
+  final DateTime quando;
+  final int linhas;
+  final int pedidos;
+}
 
 class _Gravador implements GravadorDoTreino {
   _Gravador(
@@ -200,15 +265,14 @@ class _Gravador implements GravadorDoTreino {
     this._repertorioId,
     this._tipo,
     this._comeco,
-    this._pedidos,
+    this._rotulo,
   );
 
   final RepositorioDeTreinos _treinos;
   final int _repertorioId;
   final TipoDeTreino _tipo;
   final LinhaDoEstudo _comeco;
-  final int _pedidos;
-  final _pendentes = <_Pendente>[];
+  final String? _rotulo;
 
   @override
   int? treinoId;
@@ -217,35 +281,39 @@ class _Gravador implements GravadorDoTreino {
   DateTime? primeiraRespostaEm;
 
   @override
-  bool get faltaGravar => _pendentes.isNotEmpty;
+  bool get faltaGravar => _treinos._pendentes.any((p) => p.gravador == this);
 
   @override
-  Future<void> responder(LanceTreinado resposta, {required int linhas}) {
-    _pendentes.add((
-      resposta: resposta,
-      quando: _treinos.agora(),
-      linhas: linhas,
-    ));
+  Future<void> responder(
+    LanceTreinado resposta, {
+    required int linhas,
+    required int pedidos,
+  }) {
+    _treinos._pendentes.add(
+      _Pendente(
+        this,
+        resposta,
+        quando: _treinos.agora(),
+        linhas: linhas,
+        pedidos: pedidos,
+      ),
+    );
     return gravarOQueFalta();
   }
 
   @override
-  Future<void> gravarOQueFalta() => _treinos._naFila(_gravar);
+  Future<void> gravarOQueFalta() => _treinos._gravar(this);
 
-  /// Tudo o que está pendente, numa transação: com falha, nada entra e nada
-  /// sai da memória. O id só vale depois do commit.
-  Future<void> _gravar() async {
-    final levadas = [..._pendentes];
-    if (levadas.isEmpty) return;
-    final id = await _treinos._banco.transaction(() => _inserir(levadas));
+  /// Uma resposta deste treino, a 1ª das que faltam. O id só vale depois do
+  /// commit.
+  Future<void> _gravar(_Pendente p) async {
+    final id = await _treinos._banco.transaction(() => _inserir(p));
     treinoId = id;
-    primeiraRespostaEm ??= levadas.first.quando;
-    _pendentes.removeRange(0, levadas.length);
+    primeiraRespostaEm ??= p.quando;
   }
 
-  Future<int> _inserir(List<_Pendente> levadas) async {
+  Future<int> _inserir(_Pendente p) async {
     final banco = _treinos._banco;
-    final ultima = levadas.last;
     final id =
         treinoId ??
         await banco
@@ -255,35 +323,33 @@ class _Gravador implements GravadorDoTreino {
                 repertorioId: _repertorioId,
                 tipo: _tipo,
                 comeco: textoDoComeco(_comeco),
-                desde: Value(desdeDoComeco(_comeco)),
-                primeiraRespostaEm: levadas.first.quando,
-                ultimaRespostaEm: ultima.quando,
-                pedidos: _pedidos,
-                linhas: ultima.linhas,
+                desde: Value(_rotulo),
+                primeiraRespostaEm: p.quando,
+                ultimaRespostaEm: p.quando,
+                pedidos: p.pedidos,
+                linhas: p.linhas,
                 certos: 0,
                 errados: 0,
                 comDica: 0,
                 viuAResposta: 0,
               ),
             );
-    for (final (:resposta, quando: _, linhas: _) in levadas) {
-      await banco
-          .into(banco.respostas)
-          .insert(
-            RespostasCompanion.insert(
-              treinoId: id,
-              lanceId: resposta.lance.id,
-              resultado: resposta.resultado,
-              jogadoNoLugar: Value(resposta.jogadoNoLugar),
-            ),
-            // Sem o target, o DoNothing vale só para a chave primária, e a
-            // resposta repetida daria erro.
-            onConflict: DoNothing(
-              target: [banco.respostas.treinoId, banco.respostas.lanceId],
-            ),
-          );
-    }
-    await _atualizarTotais(id, ultima);
+    await banco
+        .into(banco.respostas)
+        .insert(
+          RespostasCompanion.insert(
+            treinoId: id,
+            lanceId: p.resposta.lance.id,
+            resultado: p.resposta.resultado,
+            jogadoNoLugar: Value(p.resposta.jogadoNoLugar),
+          ),
+          // Sem o target, o DoNothing vale só para a chave primária, e a
+          // resposta repetida daria erro.
+          onConflict: DoNothing(
+            target: [banco.respostas.treinoId, banco.respostas.lanceId],
+          ),
+        );
+    await _atualizarTotais(id, p);
     return id;
   }
 
@@ -307,6 +373,7 @@ class _Gravador implements GravadorDoTreino {
       TreinosCompanion(
         ultimaRespostaEm: Value(ultima.quando),
         linhas: Value(ultima.linhas),
+        pedidos: Value(ultima.pedidos),
         certos: Value(de(ResultadoDoLance.certo)),
         errados: Value(de(ResultadoDoLance.errado)),
         comDica: Value(de(ResultadoDoLance.comDica)),

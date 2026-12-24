@@ -233,6 +233,10 @@ class ArvoreDoRepertorio {
     return chegouPor;
   }();
 
+  /// Chega-se a [posicao] a partir da raiz.
+  bool alcanca(PosicaoDaArvore posicao) =>
+      posicao.id == raiz?.id || _chegouPor.containsKey(posicao.id);
+
   /// Os lances da raiz até [posicao], pelo menor número de lances (empate:
   /// ordem de gravação, depois id). Vazio na raiz; nulo se [posicao] não se
   /// alcança a partir da raiz.

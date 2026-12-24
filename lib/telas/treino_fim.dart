@@ -7,14 +7,14 @@ import 'treino_anel.dart';
 import 'treino_quadros.dart';
 
 /// O fim do treino, completo ou em pausa: a porcentagem, os 4 contadores e o
-/// que dá para fazer. [paraRever]: quantos lances há para repetir. Sem
-/// [aoContinuar], é o de um treino antigo (T18).
+/// que dá para fazer. [paraRever]: quantos lances há para repetir.
 class CorpoDoFim extends StatelessWidget {
   const CorpoDoFim({
     super.key,
     required this.numeros,
     required this.paraRever,
-    required this.aoContinuar,
+    required this.continuar,
+    required this.ramo,
     required this.aoVerLista,
     required this.aoRepetir,
     required this.aoConcluir,
@@ -24,7 +24,14 @@ class CorpoDoFim extends StatelessWidget {
 
   final NumerosDoFim numeros;
   final int paraRever;
-  final VoidCallback? aoContinuar;
+
+  /// Quantos lances faltam no treino que "Continuar" segue, e se ele é o do
+  /// repertório inteiro que acabou pelo tamanho (T16). Nulo: sem "Continuar",
+  /// como no treino antigo (T18).
+  final ({int faltam, bool doRepertorio, VoidCallback aoTocar})? continuar;
+
+  /// O ramo mais fraco (T19); nulo: sem a opção.
+  final ({String nome, int quantos, VoidCallback aoTocar})? ramo;
   final VoidCallback aoVerLista;
   final VoidCallback aoRepetir;
   final VoidCallback aoConcluir;
@@ -40,15 +47,25 @@ class CorpoDoFim extends StatelessWidget {
     final textos = AppLocalizations.of(context);
     final cores = Theme.of(context).colorScheme;
     final repete = paraRever > 0;
-    final aoContinuar = numeros.interrompido ? this.aoContinuar : null;
+    final continuar = this.continuar;
     final opcoes = [
-      if (aoContinuar != null && repete)
+      if (continuar != null && repete)
         _Opcao(
           key: const Key('fim-continuar'),
           icone: IconeDoTreino.continuar,
           nome: textos.continuar,
-          embaixo: textos.faltamLancesParaContinuar(numeros.faltam),
-          aoTocar: aoContinuar,
+          embaixo: continuar.doRepertorio
+              ? textos.faltamLancesDoRepertorio(continuar.faltam)
+              : textos.faltamLancesParaContinuar(continuar.faltam),
+          aoTocar: continuar.aoTocar,
+        ),
+      if (ramo case final ramo?)
+        _Opcao(
+          key: const Key('fim-ramo'),
+          icone: IconeDoTreino.alvo,
+          nome: textos.treinarORamoMaisFraco,
+          embaixo: textos.ramoParaRever(ramo.nome, ramo.quantos),
+          aoTocar: ramo.aoTocar,
         ),
       if (repete)
         _Opcao(
@@ -84,7 +101,7 @@ class CorpoDoFim extends StatelessWidget {
           ),
           BotoesDeBaixo(
             children: [
-              if (repete || aoContinuar != null)
+              if (repete || continuar != null)
                 TextButton(
                   key: const Key('fim-concluir'),
                   onPressed: aoConcluir,
@@ -96,10 +113,10 @@ class CorpoDoFim extends StatelessWidget {
                   onPressed: aoRepetir,
                   child: Text(textos.repetirOsLances(paraRever)),
                 )
-              else if (aoContinuar != null)
+              else if (continuar != null)
                 FilledButton(
                   key: const Key('fim-continuar'),
-                  onPressed: aoContinuar,
+                  onPressed: continuar.aoTocar,
                   child: Text(textos.continuar),
                 )
               else
@@ -136,7 +153,7 @@ class CorpoDoFim extends StatelessWidget {
                 TituloDoFim.bomTreino => textos.fimBomTreino,
                 TituloDoFim.continueTreinando => textos.fimContinueTreinando,
                 TituloDoFim.emPausa =>
-                  aoContinuar == null
+                  continuar == null
                       ? textos.treinoInterrompido
                       : textos.fimEmPausa,
               },

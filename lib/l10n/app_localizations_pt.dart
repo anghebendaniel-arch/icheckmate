@@ -666,6 +666,48 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nenhumLanceSeuParaTreinar => 'Nenhum lance seu para treinar.';
 
   @override
+  String get treinarARever => 'A rever';
+
+  @override
+  String lancesErradosOuComAjuda(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances errados ou com ajuda',
+      one: '1 lance errado ou com ajuda',
+      zero: '$quantidade lances errados ou com ajuda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nadaParaRever => 'Nada para rever.';
+
+  @override
+  String get treinarNovos => 'Novos';
+
+  @override
+  String lancesAindaNaoTreinados(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances que você ainda não treinou',
+      one: '1 lance que você ainda não treinou',
+      zero: '$quantidade lances que você ainda não treinou',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voceJaTreinouTodos => 'Você já treinou todos os seus lances.';
+
+  @override
+  String get tamanhoDoTreino => 'Tamanho';
+
+  @override
+  String get tamanhoTudo => 'Tudo';
+
+  @override
   String get fecharOTreino => 'Sair do treino';
 
   @override
@@ -698,6 +740,31 @@ class AppLocalizationsPt extends AppLocalizations {
       zero: 'Faltam 0 lances',
     );
     return '$_temp0';
+  }
+
+  @override
+  String faltamLancesDoRepertorio(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Faltam $quantidade lances do repertório',
+      one: 'Falta 1 lance do repertório',
+      zero: 'Faltam 0 lances do repertório',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get treinarORamoMaisFraco => 'Treinar o ramo mais fraco';
+
+  @override
+  String ramoParaRever(String ramo, int quantidade) {
+    return '$ramo · $quantidade para rever';
+  }
+
+  @override
+  String ramoDoTreino(String ramo) {
+    return 'Ramo: $ramo';
   }
 
   @override

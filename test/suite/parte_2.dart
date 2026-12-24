@@ -23,6 +23,7 @@ import '../telas/estudo_treinar_test.dart' as telas_estudo_treinar;
 import '../telas/meus_treinos_test.dart' as telas_meus_treinos;
 import '../telas/tabuleiro_livre_test.dart' as telas_tabuleiro_livre;
 import '../telas/tela_principal_test.dart' as telas_tela_principal;
+import '../telas/treino_escolher_test.dart' as telas_treino_escolher;
 import '../telas/treino_test.dart' as telas_treino;
 
 void main() {
@@ -51,5 +52,6 @@ void main() {
   group('telas/meus_treinos_test.dart', telas_meus_treinos.main);
   group('telas/tabuleiro_livre_test.dart', telas_tabuleiro_livre.main);
   group('telas/tela_principal_test.dart', telas_tela_principal.main);
+  group('telas/treino_escolher_test.dart', telas_treino_escolher.main);
   group('telas/treino_test.dart', telas_treino.main);
 }

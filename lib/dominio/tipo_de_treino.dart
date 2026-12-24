@@ -11,4 +11,13 @@ enum TipoDeTreino {
   /// cartão, no gráfico nem em "Treinos anteriores"; as respostas valem para
   /// os certos e a rever do cartão e para os dias seguidos.
   repeticao,
+
+  /// Os lances cuja última resposta não foi certa (T08).
+  aRever,
+
+  /// Os lances nunca respondidos (T08).
+  novos,
+
+  /// Todos os lances da variante com mais lances para rever num treino (T19).
+  ramoMaisFraco,
 }

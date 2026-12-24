@@ -100,6 +100,8 @@ void cenariosDosTreinos() {
     expect(textoDe(tester, 'fim-errado'), '2');
     expect(textoDe(tester, 'fim-dica'), '1');
     expect(textoDe(tester, 'fim-data'), endsWith(', 22:40'));
+    // O ramo mais fraco (T19) vem da base de aberturas.
+    await esperar(tester, find.text('Tartakower Variation · 2 para rever'));
     await capturarComIcones(tester, '58-treino-antigo');
 
     await tocar(tester, 'treino-antigo-voltar');

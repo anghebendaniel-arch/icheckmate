@@ -7,17 +7,20 @@ import 'package:icheckmate/dominio/rodada_do_treino.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
 import 'package:icheckmate/dominio/treino_antigo.dart';
-import 'package:icheckmate/telas/treino.dart';
+import 'package:icheckmate/telas/treino_guardar.dart';
 
 class GravadorFalso implements GravadorDoTreino {
-  GravadorFalso(this._treinos, this.tipo, this.rodada, this._id);
+  GravadorFalso(this._treinos, this.rodada, this._id);
 
   final TreinosFalsos _treinos;
-  final TipoDeTreino tipo;
+  TipoDeTreino get tipo => rodada.tipo;
   final RodadaDoTreino rodada;
   final int _id;
   final gravadas = <LanceTreinado>[];
   final _pendentes = <LanceTreinado>[];
+
+  /// O da última resposta.
+  int? pedidos;
 
   @override
   int? get treinoId => gravadas.isEmpty ? null : _id;
@@ -27,7 +30,12 @@ class GravadorFalso implements GravadorDoTreino {
   bool get faltaGravar => _pendentes.isNotEmpty;
 
   @override
-  Future<void> responder(LanceTreinado resposta, {required int linhas}) {
+  Future<void> responder(
+    LanceTreinado resposta, {
+    required int linhas,
+    required int pedidos,
+  }) {
+    this.pedidos = pedidos;
     _pendentes.add(resposta);
     return gravarOQueFalta();
   }
@@ -57,8 +65,8 @@ class TreinosFalsos {
 
   TreinosDaTela get daTela => TreinosDaTela(
     agora: () => agora,
-    comecar: (tipo, rodada) {
-      final novo = GravadorFalso(this, tipo, rodada, gravadores.length + 1);
+    comecar: (rodada) {
+      final novo = GravadorFalso(this, rodada, gravadores.length + 1);
       gravadores.add(novo);
       return novo;
     },

@@ -129,7 +129,10 @@ void main() {
       preferencias.velocidade = VelocidadeDoTreino.tresVezes;
       await preferencias.gravado;
       final arquivo = File('${pasta.path}/$nomeDoArquivoDasPreferencias');
-      expect(arquivo.readAsStringSync(), '{"velocidade_do_treino":"3x"}');
+      expect(
+        arquivo.readAsStringSync(),
+        '{"velocidade_do_treino":"3x","tamanho_do_treino":"50"}',
+      );
 
       final registro = RegistroDeErros.emMemoria();
       FlutterError.onError = (_) {};
