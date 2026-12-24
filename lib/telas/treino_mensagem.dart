@@ -17,6 +17,15 @@ class Pergunta extends MensagemDoTreino {
   final CorDoRepertorio quemJogou;
 }
 
+/// "Plano, passo 2 de 4. As brancas esperam. Qual é o seu lance?" (R08a).
+class PerguntaDoPlano extends MensagemDoTreino {
+  const PerguntaDoPlano(this.passo, this.total, this.quemEspera);
+
+  final int passo;
+  final int total;
+  final CorDoRepertorio quemEspera;
+}
+
 class NaoEstaNoRepertorio extends MensagemDoTreino {
   const NaoEstaNoRepertorio(this.lance);
 

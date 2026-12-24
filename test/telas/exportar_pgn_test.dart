@@ -17,6 +17,7 @@ import 'package:icheckmate/telas/estudo.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
+import '../apoio/arvore_com_planos.dart';
 import '../apoio/arvore_de_teste.dart';
 
 Finder _chave(String chave) => find.byKey(Key(chave));
@@ -59,6 +60,7 @@ Future<_App> _abrir(
   bool lances = true,
   String? comentario,
   String nome = 'Índia do Rei',
+  List<String> planos = const [],
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.625;
@@ -73,6 +75,9 @@ Future<_App> _abrir(
         .criar(nome: nome, descricao: '', cor: CorDoRepertorio.pretas);
     final arvores = RepositorioDaArvore(banco);
     if (lances) await gravarLinha(arvores, id, 'e4 e5 Nf3');
+    for (final linha in planos) {
+      await gravarLinhaComPlano(arvores, id, linha);
+    }
     if (comentario != null) {
       final arvore = await arvores.observarArvore(id).first;
       final e5 = arvore.lances.singleWhere((l) => l.san == 'e5');
@@ -83,7 +88,13 @@ Future<_App> _abrir(
   await _ateQue(tester, () => feito);
   await _ate(
     tester,
-    find.text(lances ? 'Pretas · 3 posições' : 'Pretas · nenhum lance ainda'),
+    find.textContaining(
+      !lances
+          ? 'Pretas · nenhum lance ainda'
+          : planos.isEmpty
+          ? 'Pretas · 3 posições'
+          : RegExp(r'^Pretas · \d+ posições$'),
+    ),
   );
   await tester.pumpAndSettle();
   return (banco: banco, salvar: salvar, id: id);
@@ -122,6 +133,32 @@ void main() {
   late FlutterExceptionHandler? tratadorOriginal;
   setUp(() => tratadorOriginal = FlutterError.onError);
   tearDown(() => FlutterError.onError = tratadorOriginal);
+
+  testWidgets('com planos: ficam fora do arquivo, e o aviso diz quantos; sem '
+      'escolher onde salvar, nenhum aviso', (tester) async {
+    for (final (planos, aviso) in [
+      (['e4 e5 — a6 — h6'], 'PGN salvo. 1 plano ficou de fora.'),
+      (
+        ['e4 e5 — a6', 'e4 c5 — a6', 'e4 c5 Nf3 d6 — g6'],
+        'PGN salvo. 3 planos ficaram de fora.',
+      ),
+    ]) {
+      final (:banco, :salvar, :id) = await _abrir(tester, planos: planos);
+      await _exportarPeloCartao(tester, id);
+      await _ate(tester, find.text(aviso));
+      final texto = salvar.pedidos.single.$2;
+      expect(texto, contains('1. e4 e5'));
+      expect(texto, isNot(contains('—')));
+      expect(texto, isNot(contains('a6')));
+      salvar.resposta = () async => false;
+      await _ateQue(tester, () => find.text(aviso).evaluate().isEmpty);
+      await _exportarPeloCartao(tester, id);
+      await _ateQue(tester, () => salvar.pedidos.length == 2);
+      await _esperar(tester);
+      expect(find.textContaining('PGN salvo.'), findsNothing);
+      await fecharApp(tester, banco);
+    }
+  });
 
   testWidgets('cartão: o item no meio do menu; sem comentários, direto ao '
       '"Salvar", e o aviso some em 4 s', (tester) async {

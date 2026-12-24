@@ -240,6 +240,87 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get anotarPlano => 'Anotar plano';
+
+  @override
+  String get plano => 'Plano';
+
+  @override
+  String contagemDePassos(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade passos',
+      one: '1 passo',
+      zero: 'nenhum passo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String esperam(String cor) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    return 'As $_temp0 esperam';
+  }
+
+  @override
+  String get planoJogueSoOsSeus => 'Plano: jogue só os seus lances';
+
+  @override
+  String esperamEPassos(String cor, int quantidade) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    String _temp1 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade passos.',
+      one: '1 passo.',
+      zero: 'Nenhum passo ainda.',
+    );
+    return 'As $_temp0 esperam. $_temp1';
+  }
+
+  @override
+  String planoTerminaAqui(String cor) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    return 'O plano termina aqui: as $_temp0 não podem esperar.';
+  }
+
+  @override
+  String get desfazerPasso => 'Desfazer';
+
+  @override
+  String get concluirPlano => 'Concluir';
+
+  @override
+  String get apagarOPlano => 'Apagar este plano e tudo o que vem depois dele?';
+
+  @override
+  String get planoSaiuDoRepertorio => 'O plano saiu do repertório';
+
+  @override
+  String planoPasso(int passo, int total) {
+    return 'Plano, passo $passo de $total.';
+  }
+
+  @override
+  String esperamNoTreino(String cor) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    return 'As $_temp0 esperam.';
+  }
+
+  @override
   String get naoDeuParaDesfazer =>
       'Não deu para desfazer: o repertório mudou depois.';
 
@@ -552,6 +633,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pgnSalvo => 'PGN salvo.';
+
+  @override
+  String pgnSalvoSemPlanos(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'PGN salvo. $quantidade planos ficaram de fora.',
+      one: 'PGN salvo. 1 plano ficou de fora.',
+      zero: 'PGN salvo.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get naoFoiPossivelExportar =>

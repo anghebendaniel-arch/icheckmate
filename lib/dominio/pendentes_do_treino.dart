@@ -6,6 +6,7 @@ library;
 import 'dart:math';
 
 import 'arvore.dart';
+import 'plano.dart' show vezDaCor;
 import 'repertorio.dart';
 
 /// A parte da árvore que se alcança do começo da sessão. Não muda durante o
@@ -84,14 +85,13 @@ class PendentesDoTreino {
     PosicaoDaArvore comeco,
   ) {
     final caminhos = _Caminhos();
-    final vezDaCor = cor == CorDoRepertorio.brancas ? 'w' : 'b';
     final noCaminho = <int>{};
     final pilha = <(int, Iterator<LanceDaArvore>)>[];
 
     void entrar(PosicaoDaArvore posicao) {
       final lances = [...arvore.lancesDe(posicao)];
       caminhos.saem[posicao.id] = lances;
-      if (posicao.chave.split(' ')[1] == vezDaCor) {
+      if (vezDaCor(posicao.chave, cor)) {
         caminhos.daPessoa.add(posicao.id);
       }
       noCaminho.add(posicao.id);
@@ -138,6 +138,21 @@ class PendentesDoTreino {
   /// Quantas saídas de cada posição ainda levam a um pendente.
   Map<int, int> get saidasAbertas => Map.unmodifiable(_abertas);
 
+  /// Os mesmos caminhos, na mesma ordem, sem pedir os lances de [ids].
+  PendentesDoTreino sem(Iterable<int> ids) {
+    final resto = _copia();
+    final tirar = ids.toSet();
+    for (final l in [
+      for (final id in _caminhos.daPessoa) ..._caminhos.saem[id]!,
+    ]) {
+      if (tirar.contains(l.id) && resto.contem(l)) resto.responder(l);
+    }
+    return resto;
+  }
+
+  PendentesDoTreino _copia() =>
+      PendentesDoTreino._(_caminhos, {..._pendentes}, {..._abertas});
+
   /// O 1º pendente que sai da posição, na ordem de gravação; nulo se não há.
   LanceDaArvore? primeiroEm(int posicaoId) =>
       _caminhos.saem[posicaoId]!.where(contem).firstOrNull;
@@ -178,11 +193,7 @@ class PendentesDoTreino {
     required bool acabou,
     int? limite,
   }) {
-    final resto = PendentesDoTreino._(
-      _caminhos,
-      {..._pendentes},
-      {..._abertas},
-    );
+    final resto = _copia();
     final posicoes = [...trilha];
     var linhas = 0;
     var lances = 0;

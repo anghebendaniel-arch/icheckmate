@@ -128,7 +128,10 @@ class _TelaDoTreinoState extends State<TelaDoTreino> with GuardarOTreino {
   Future<void> _relerArvore() async {
     try {
       final arvore = await widget.lerArvore();
-      if (mounted) _arvore.value = arvore;
+      if (!mounted) return;
+      // Antes de a tela saber da árvore: o fim já mostra a conta nova.
+      controle.rodada.seguirEm(arvore, sorteio: Random());
+      _arvore.value = arvore;
     } catch (erro, pilha) {
       // Segue com a árvore que tinha.
       relatarErro(erro, pilha, AcaoDoApp.abrirRepertorio);
@@ -180,23 +183,15 @@ class _TelaDoTreinoState extends State<TelaDoTreino> with GuardarOTreino {
 
   /// O treino em pausa volta à mesma pergunta; o que acabou pelo tamanho segue
   /// em outro treino.
-  Future<void> _continuar() async {
-    if (_ocupado) return;
+  Future<void> _continuar() {
     final rodada = controle.rodada;
-    switch (rodada.paraContinuar(_arvore.value)) {
-      case (:final treino, faltam: _, outroTreino: true):
-        await _comecarOutra(
-          (arvore) => treino.outroTreino(
-            arvore,
-            saiuDe: rodada,
-            tamanho: widget.preferencias.tamanho.lances,
-            sorteio: Random(),
-          ),
-        );
-      case (:final treino, faltam: _, outroTreino: false):
-        controle.comecar(treino);
-      case null:
-    }
+    return _comecarOutra(
+      (arvore) => rodada.continuar(
+        arvore,
+        tamanho: widget.preferencias.tamanho.lances,
+        sorteio: Random(),
+      ),
+    );
   }
 
   Future<void> _treinarORamo(RamoMaisFraco ramo, BaseDeAberturas base) {

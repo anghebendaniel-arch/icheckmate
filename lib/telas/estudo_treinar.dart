@@ -26,6 +26,9 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
 
   /// Um lance grava, ou um apagar ou desfazer está em curso.
   bool get ocupado;
+
+  /// O modo plano está aberto (R08a).
+  bool get anotando;
   void tirarAviso();
 
   /// Uma folha, um treino ou uma lista de treinos por vez (dois toques
@@ -90,7 +93,7 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
       final situacao = await _lerSituacao();
       // O estudo continuou livre durante a leitura: vale o que está na tela
       // agora, e a folha não abre por cima de um menu ou de um diálogo.
-      if (!mounted || ocupado) return;
+      if (!mounted || ocupado || anotando) return;
       if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
       final arvore = this.arvore;
       final repertorio = this.repertorio;

@@ -439,6 +439,84 @@ abstract class AppLocalizations {
   /// **'{lance} saiu do repertório'**
   String saiuDoRepertorio(String lance);
 
+  /// Última linha de LANCES GUARDADOS, na vez do adversário (R08a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Anotar plano'**
+  String get anotarPlano;
+
+  /// O plano em LANCES GUARDADOS, no lugar do lance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano'**
+  String get plano;
+
+  /// Quantos passos o plano tem, na lista.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{nenhum passo} =1{1 passo} other{{quantidade} passos}}'**
+  String contagemDePassos(int quantidade);
+
+  /// Rótulo de acessibilidade da bandeira da espera nas fichas.
+  ///
+  /// In pt, this message translates to:
+  /// **'As {cor, select, brancas{brancas} other{pretas}} esperam'**
+  String esperam(String cor);
+
+  /// Título da faixa do modo plano.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano: jogue só os seus lances'**
+  String get planoJogueSoOsSeus;
+
+  /// 2ª linha da faixa do modo plano.
+  ///
+  /// In pt, this message translates to:
+  /// **'As {cor, select, brancas{brancas} other{pretas}} esperam. {quantidade, plural, =0{Nenhum passo ainda.} =1{1 passo.} other{{quantidade} passos.}}'**
+  String esperamEPassos(String cor, int quantidade);
+
+  /// 2ª linha da faixa do modo plano depois de um passo que dá xeque ou acaba a partida.
+  ///
+  /// In pt, this message translates to:
+  /// **'O plano termina aqui: as {cor, select, brancas{brancas} other{pretas}} não podem esperar.'**
+  String planoTerminaAqui(String cor);
+
+  /// Botão do modo plano: tira o último passo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfazer'**
+  String get desfazerPasso;
+
+  /// Botão do modo plano: sai dele.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluir'**
+  String get concluirPlano;
+
+  /// Confirmação do 🗑 do plano.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar este plano e tudo o que vem depois dele?'**
+  String get apagarOPlano;
+
+  /// Aviso depois de apagar o plano (com DESFAZER).
+  ///
+  /// In pt, this message translates to:
+  /// **'O plano saiu do repertório'**
+  String get planoSaiuDoRepertorio;
+
+  /// Mensagem do treino depois de uma espera, em negrito.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano, passo {passo} de {total}.'**
+  String planoPasso(int passo, int total);
+
+  /// Mensagem do treino depois de uma espera.
+  ///
+  /// In pt, this message translates to:
+  /// **'As {cor, select, brancas{brancas} other{pretas}} esperam.'**
+  String esperamNoTreino(String cor);
+
   /// Aviso quando o DESFAZER não vale mais.
   ///
   /// In pt, this message translates to:
@@ -912,6 +990,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'PGN salvo.'**
   String get pgnSalvo;
+
+  /// Aviso depois de exportar um repertório com planos (R08a; até a R08b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{PGN salvo.} =1{PGN salvo. 1 plano ficou de fora.} other{PGN salvo. {quantidade} planos ficaram de fora.}}'**
+  String pgnSalvoSemPlanos(int quantidade);
 
   /// Aviso quando gerar ou gravar o PGN falha.
   ///

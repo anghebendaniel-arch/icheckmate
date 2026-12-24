@@ -68,6 +68,7 @@ class _PainelDoTreinoState extends State<PainelDoTreino> {
                     children: [
                       FichasDaLinha(
                         fichas: controle.fichas,
+                        esperas: controle.esperas,
                         atual: controle.fichaAtual,
                         aoTocar: null,
                         seguirAtual: controle.revendo,
@@ -107,7 +108,7 @@ class _Mensagem extends StatelessWidget {
       FaseDoTreino.fimDaLinha => (textos.proximaLinha, controle.proximaLinha),
       _ => null,
     };
-    final partes = _partes(textos, cores.error);
+    final partes = _partes(textos, cores);
     if (partes.isEmpty && botao == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
@@ -140,7 +141,7 @@ class _Mensagem extends StatelessWidget {
     );
   }
 
-  List<TextSpan> _partes(AppLocalizations textos, Color erro) {
+  List<InlineSpan> _partes(AppLocalizations textos, ColorScheme cores) {
     TextSpan forte(String texto, [Color? cor]) => TextSpan(
       text: texto,
       style: TextStyle(fontWeight: FontWeight.w700, color: cor),
@@ -152,8 +153,28 @@ class _Mensagem extends StatelessWidget {
           TextSpan(text: textos.jogaramOLance(quemJogou.name, anterior)),
         forte(textos.qualEOSeuLance),
       ],
+      PerguntaDoPlano(:final passo, :final total, :final quemEspera) => [
+        TextSpan(
+          children: [
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Icon(
+                  Icons.flag_outlined,
+                  size: 16,
+                  color: cores.primary,
+                ),
+              ),
+            ),
+            forte(textos.planoPasso(passo, total), cores.primary),
+          ],
+        ),
+        TextSpan(text: textos.esperamNoTreino(quemEspera.name)),
+        forte(textos.qualEOSeuLance),
+      ],
       NaoEstaNoRepertorio(:final lance) => [
-        forte(textos.naoEstaNesteRepertorio(lance), erro),
+        forte(textos.naoEstaNesteRepertorio(lance), cores.error),
         TextSpan(text: textos.tenteDeNovo),
       ],
       TambemEsta(:final lance) => [

@@ -306,6 +306,94 @@
       }
     }
   },
+  "anotarPlano": "Anotar plano",
+  "@anotarPlano": {
+    "description": "Última linha de LANCES GUARDADOS, na vez do adversário (R08a)."
+  },
+  "plano": "Plano",
+  "@plano": {
+    "description": "O plano em LANCES GUARDADOS, no lugar do lance."
+  },
+  "contagemDePassos": "{quantidade, plural, =0{nenhum passo} =1{1 passo} other{{quantidade} passos}}",
+  "@contagemDePassos": {
+    "description": "Quantos passos o plano tem, na lista.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "esperam": "As {cor, select, brancas{brancas} other{pretas}} esperam",
+  "@esperam": {
+    "description": "Rótulo de acessibilidade da bandeira da espera nas fichas.",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      }
+    }
+  },
+  "planoJogueSoOsSeus": "Plano: jogue só os seus lances",
+  "@planoJogueSoOsSeus": {
+    "description": "Título da faixa do modo plano."
+  },
+  "esperamEPassos": "As {cor, select, brancas{brancas} other{pretas}} esperam. {quantidade, plural, =0{Nenhum passo ainda.} =1{1 passo.} other{{quantidade} passos.}}",
+  "@esperamEPassos": {
+    "description": "2ª linha da faixa do modo plano.",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      },
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "planoTerminaAqui": "O plano termina aqui: as {cor, select, brancas{brancas} other{pretas}} não podem esperar.",
+  "@planoTerminaAqui": {
+    "description": "2ª linha da faixa do modo plano depois de um passo que dá xeque ou acaba a partida.",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      }
+    }
+  },
+  "desfazerPasso": "Desfazer",
+  "@desfazerPasso": {
+    "description": "Botão do modo plano: tira o último passo."
+  },
+  "concluirPlano": "Concluir",
+  "@concluirPlano": {
+    "description": "Botão do modo plano: sai dele."
+  },
+  "apagarOPlano": "Apagar este plano e tudo o que vem depois dele?",
+  "@apagarOPlano": {
+    "description": "Confirmação do 🗑 do plano."
+  },
+  "planoSaiuDoRepertorio": "O plano saiu do repertório",
+  "@planoSaiuDoRepertorio": {
+    "description": "Aviso depois de apagar o plano (com DESFAZER)."
+  },
+  "planoPasso": "Plano, passo {passo} de {total}.",
+  "@planoPasso": {
+    "description": "Mensagem do treino depois de uma espera, em negrito.",
+    "placeholders": {
+      "passo": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "esperamNoTreino": "As {cor, select, brancas{brancas} other{pretas}} esperam.",
+  "@esperamNoTreino": {
+    "description": "Mensagem do treino depois de uma espera.",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      }
+    }
+  },
   "naoDeuParaDesfazer": "Não deu para desfazer: o repertório mudou depois.",
   "@naoDeuParaDesfazer": {
     "description": "Aviso quando o DESFAZER não vale mais."
@@ -730,6 +818,15 @@
   "pgnSalvo": "PGN salvo.",
   "@pgnSalvo": {
     "description": "Aviso depois de exportar."
+  },
+  "pgnSalvoSemPlanos": "{quantidade, plural, =0{PGN salvo.} =1{PGN salvo. 1 plano ficou de fora.} other{PGN salvo. {quantidade} planos ficaram de fora.}}",
+  "@pgnSalvoSemPlanos": {
+    "description": "Aviso depois de exportar um repertório com planos (R08a; até a R08b).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
   },
   "naoFoiPossivelExportar": "Não foi possível exportar. Tente de novo.",
   "@naoFoiPossivelExportar": {

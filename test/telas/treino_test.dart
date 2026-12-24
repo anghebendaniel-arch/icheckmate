@@ -493,7 +493,9 @@ void main() {
   });
 
   testWidgets('lance que saiu no estudo aberto pela lista: sai dela e do N; '
-      'sem nenhum, ela fecha e o botão cheio muda', (tester) async {
+      'sem nenhum, ela fecha e o treino deixa de estar em pausa', (
+    tester,
+  ) async {
     final t = TreinoDeTeste(tester, arvore);
     await t.abrir();
     await t.passar(200);
@@ -533,14 +535,14 @@ void main() {
     await t.passar(100);
     await t.passar(500);
     await t.passar(500);
-    expect(t.fim, numeros);
-    expect(chave('fim-lista'), findsNothing);
-    expect(chave('fim-repetir'), findsNothing);
-    expect(tester.widget(chave('fim-continuar')), isA<FilledButton>());
-    // O "Continuar" segue com a árvore da sessão.
-    await t.tocar('fim-continuar');
-    await t.passar(600);
-    expect(t.mensagem, startsWith('As brancas jogaram 3. Nc3.'));
+    // Não sobrou nenhum: o treino está completo (T16b).
+    expect(
+      t.fim,
+      'Continue treinando | 1 linha · 2 lances seus | 0% | 0 | 1 | 1 | 0',
+    );
+    for (final c in ['fim-lista', 'fim-repetir', 'fim-continuar']) {
+      expect(chave(c), findsNothing, reason: c);
+    }
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

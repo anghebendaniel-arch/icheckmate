@@ -4,6 +4,8 @@ import '../dominio/arvore.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../l10n/app_localizations.dart';
 import 'estudo_comentario.dart';
+import 'estudo_plano_painel.dart';
+import 'estudo_vista.dart';
 import 'fichas_da_linha.dart';
 
 /// Um lance guardado da posição, já com o que o painel mostra (calculado uma
@@ -33,37 +35,52 @@ class ItemDoLance {
 /// O painel embaixo do tabuleiro do estudo: as fichas da linha atual, o
 /// comentário do último lance (ou o ícone para comentar), o "↔" do outro
 /// caminho e os lances guardados da posição. Rola se não couber.
-/// Ações nulas: nada acontece ao tocar (um lance está gravando).
+/// Ações nulas: nada acontece ao tocar. Com [faixa] (o modo plano, R08a), ela
+/// fica no lugar da lista.
 class PainelDoEstudo extends StatelessWidget {
   const PainelDoEstudo({
     super.key,
     required this.falhou,
     required this.fichas,
+    required this.esperas,
     required this.ultimoLance,
     required this.outroCaminho,
+    required this.plano,
     required this.itens,
+    required this.faixa,
     required this.aoTocarFicha,
     required this.aoComentar,
     required this.aoTocarOutroCaminho,
     required this.aoTocarItem,
     required this.aoApagar,
+    required this.aoTocarPlano,
+    required this.aoApagarPlano,
+    required this.aoAnotarPlano,
   });
 
   /// A árvore não abriu: só o aviso.
   final bool falhou;
   final List<String> fichas;
+  final Set<int> esperas;
 
   /// O último lance da linha, para o comentário; nulo na inicial.
   final LanceAComentar? ultimoLance;
 
   /// O texto do outro caminho ("1. e4 c6 2. Nc3 …"); nulo sem "↔".
   final String? outroCaminho;
+  final PlanoNaLista? plano;
   final List<ItemDoLance> itens;
+  final Widget? faixa;
   final ValueChanged<int>? aoTocarFicha;
   final VoidCallback? aoComentar;
   final VoidCallback? aoTocarOutroCaminho;
   final ValueChanged<LanceDaArvore>? aoTocarItem;
   final ValueChanged<ItemDoLance>? aoApagar;
+  final VoidCallback? aoTocarPlano;
+  final VoidCallback? aoApagarPlano;
+
+  /// Nula: sem "Anotar plano".
+  final VoidCallback? aoAnotarPlano;
 
   /// Espaço acima das fichas (e do aviso).
   static const _respiro = 12.0;
@@ -74,6 +91,9 @@ class PainelDoEstudo extends StatelessWidget {
     final tema = Theme.of(context);
     final cores = tema.colorScheme;
     final secundario = TextStyle(fontSize: 12, color: cores.onSurfaceVariant);
+    final corDoOutro = aoTocarOutroCaminho == null
+        ? tema.disabledColor
+        : cores.onSurfaceVariant;
     final List<Widget> conteudo;
     if (falhou) {
       conteudo = [
@@ -99,47 +119,21 @@ class PainelDoEstudo extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.swap_horiz,
-                    size: 14,
-                    color: cores.onSurfaceVariant,
-                  ),
+                  Icon(Icons.swap_horiz, size: 14, color: corDoOutro),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       textos.tambemSeChegaAquiPor(outroCaminho!),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: secundario,
+                      style: secundario.copyWith(color: corDoOutro),
                     ),
                   ),
                 ],
               ),
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
-          child: Text(
-            textos.lancesGuardados,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.3,
-              color: cores.primary,
-            ),
-          ),
-        ),
-        if (itens.isEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
-            child: Text(
-              textos.nenhumLanceGuardadoDaqui,
-              style: tema.textTheme.bodyMedium?.copyWith(
-                color: cores.onSurfaceVariant,
-              ),
-            ),
-          ),
-        for (final item in itens) _item(context, item, secundario),
+        if (faixa case final faixa?) faixa else ..._lista(context, secundario),
       ];
     }
     return DecoratedBox(
@@ -157,6 +151,46 @@ class PainelDoEstudo extends StatelessWidget {
     );
   }
 
+  /// "LANCES GUARDADOS": o plano, os outros lances e "Anotar plano".
+  List<Widget> _lista(BuildContext context, TextStyle secundario) {
+    final textos = AppLocalizations.of(context);
+    final tema = Theme.of(context);
+    final cores = tema.colorScheme;
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+        child: Text(
+          textos.lancesGuardados,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.3,
+            color: cores.primary,
+          ),
+        ),
+      ),
+      if (plano case final plano?)
+        ItemDoPlano(
+          plano: plano,
+          secundario: secundario,
+          aoTocar: aoTocarPlano,
+          aoApagar: aoApagarPlano,
+        )
+      else if (itens.isEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+          child: Text(
+            textos.nenhumLanceGuardadoDaqui,
+            style: tema.textTheme.bodyMedium?.copyWith(
+              color: cores.onSurfaceVariant,
+            ),
+          ),
+        ),
+      for (final item in itens) _item(context, item, secundario),
+      if (aoAnotarPlano case final aoTocar?) AnotarPlano(aoTocar: aoTocar),
+    ];
+  }
+
   /// As fichas com o respiro do alto e, se o último lance não tem
   /// comentário, o ícone à direita delas. O respiro fica aqui, e não no
   /// padding da rolagem, porque o ícone sobe por ele: fora do bloco, essa
@@ -167,6 +201,7 @@ class PainelDoEstudo extends StatelessWidget {
       padding: const EdgeInsets.only(top: _respiro),
       child: FichasDaLinha(
         fichas: fichas,
+        esperas: esperas,
         atual: fichas.length - 1,
         aoTocar: aoTocarFicha,
       ),
@@ -243,18 +278,17 @@ class PainelDoEstudo extends StatelessWidget {
   }
 }
 
-/// Pergunta antes de apagar o lance [numerado]; true = "Apagar". [r]: as
-/// posições que saem (`planoDeApagar(lance).quantidadeDePosicoes`).
-Future<bool> confirmarApagar(
-  BuildContext context,
-  String numerado,
-  int r,
-) async {
+/// A pergunta antes de apagar o lance [numerado]. [r]: as posições que saem
+/// (`planoDeApagar(lance).quantidadeDePosicoes`).
+String perguntaDoApagar(AppLocalizations textos, String numerado, int r) =>
+    switch (posicoesDepoisDoLanceApagado(r)) {
+      null => textos.apagarSoOLance(numerado),
+      final depois => textos.apagarLanceEDepois(numerado, depois),
+    };
+
+/// Faz a [pergunta]; true = "Apagar".
+Future<bool> confirmarApagar(BuildContext context, String pergunta) async {
   final textos = AppLocalizations.of(context);
-  final depois = posicoesDepoisDoLanceApagado(r);
-  final pergunta = depois == null
-      ? textos.apagarSoOLance(numerado)
-      : textos.apagarLanceEDepois(numerado, depois);
   final resposta = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(

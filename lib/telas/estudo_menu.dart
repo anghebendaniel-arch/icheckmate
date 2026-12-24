@@ -67,11 +67,16 @@ mixin MenuDoEstudo on State<TelaDoEstudo> {
     );
   }
 
-  /// Só termina com o texto novo na tela, para reabrir a janela com ele. Lê a
-  /// árvore em vez de esperar a próxima: texto igual não grava, e nenhuma
-  /// chegaria. Se só a releitura falhar, o texto já está salvo.
+  /// Só termina com o texto novo na tela, para reabrir a janela com ele. Se só
+  /// a releitura falhar, o texto já está salvo.
   Future<void> _gravarComentario(int lanceId, String texto) async {
     await widget.arvores.gravarComentario(lanceId, texto);
+    await relerArvore();
+  }
+
+  /// Põe na tela a árvore de agora. Lê, em vez de esperar a próxima: se nada
+  /// mudou no banco, nenhuma chegaria.
+  Future<void> relerArvore() async {
     try {
       aoChegarArvore(
         await widget.arvores.observarArvore(widget.repertorioId).first,

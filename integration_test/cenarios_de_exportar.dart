@@ -1,5 +1,6 @@
-// Cenários da P04 + P01c: exportar um PGN (capturas 36 a 39) e o canal de
-// arquivos de verdade (arquivos_reais, sem captura). Chamados pelo main() de
+// Cenários da P04 + P01c: exportar um PGN (capturas 36 a 39; com um plano,
+// R08a, sem captura) e o canal de arquivos de verdade (arquivos_reais, sem
+// captura). Chamados pelo main() de
 // cenarios_test.dart. A tela "Salvar" do Android fica fora: cada cenário a
 // troca por uma que guarda o que recebeu.
 import 'dart:convert';
@@ -16,6 +17,7 @@ import 'package:icheckmate/dominio/leitor_de_pgn.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../test/apoio/arvore_com_planos.dart';
 import 'apoio_dos_cenarios.dart';
 
 const _nome = 'Índia do Rei';
@@ -139,6 +141,27 @@ void cenariosDeExportar() {
     await tester.pumpAndSettle();
     expect(find.text('Exportar PGN'), findsOneWidget);
     expect(find.text('nao_gravou'), findsOneWidget);
+  });
+
+  testWidgets('exportar_com_plano', (tester) async {
+    // CT-097, sem captura.
+    final salvos = <String>[];
+    final app = await abrirApp(
+      tester,
+      salvarArquivo: (_, bytes) async {
+        salvos.add(utf8.decode(bytes));
+        return true;
+      },
+    );
+    final id = await _criar(app);
+    await gravarLinhaComPlano(app.arvores, id, 'd4 Nf6 c4 g6 — Bg7 — d6');
+    await esperar(tester, chave('menu-$id'));
+    await tester.tap(chave('menu-$id'));
+    await esperar(tester, chave('exportar-$id'));
+    await tester.tap(chave('exportar-$id'));
+    await esperar(tester, find.text('PGN salvo. 1 plano ficou de fora.'));
+    expect(salvos.single, contains('1. d4 Nf6 2. c4 g6 3. Nc3'));
+    expect(salvos.single, isNot(contains('—')));
   });
 
   testWidgets('arquivos_reais', (tester) async {

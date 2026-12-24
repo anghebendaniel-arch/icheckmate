@@ -19,7 +19,9 @@ import '../l10n/app_localizations.dart';
 import 'estudo_aviso.dart';
 import 'estudo_barra.dart';
 import 'estudo_corpo.dart';
+import 'estudo_gravar.dart';
 import 'estudo_menu.dart';
+import 'estudo_plano.dart';
 import 'estudo_ramos.dart';
 import 'estudo_treinar.dart';
 import 'estudo_vista.dart';
@@ -58,7 +60,12 @@ class TelaDoEstudo extends StatefulWidget {
 }
 
 class _EstadoDoEstudo extends State<TelaDoEstudo>
-    with RamosDoEstudo, MenuDoEstudo, TreinarDoEstudo {
+    with
+        RamosDoEstudo,
+        MenuDoEstudo,
+        TreinarDoEstudo,
+        GravarNoEstudo,
+        PlanoDoEstudo {
   StreamSubscription<List<Repertorio>>? _ativos;
   StreamSubscription<ArvoreDoRepertorio>? _observacao;
   Repertorio? _repertorio;
@@ -72,7 +79,6 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
   LinhaDoEstudo _linha = LinhaDoEstudo.inicial;
   @override
   LinhaDoEstudo get linha => _linha;
-  LancePendente? _pendente;
 
   /// Um lance grava, ou um apagar ou desfazer está em curso: nenhum toque
   /// vale (dois toques rápidos não gravam dois lances).
@@ -90,10 +96,12 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
     super.initState();
     _ativos = widget.repertorios.observarAtivos().listen((todos) {
       if (!mounted) return;
+      final antes = _repertorio?.cor;
       setState(() {
         _repertorio = todos
             .where((r) => r.id == widget.repertorioId)
             .firstOrNull;
+        if (_repertorio?.cor != antes) _recalcular();
       });
     }, onError: falhaAoAbrir);
     _observacao = widget.arvores
@@ -148,22 +156,41 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
       _linha = (inicial ?? _linha).cortada(arvore);
       _recalcular();
     });
-    _concluirPendente();
-    _atualizarTabuleiro(animar: inicial == null);
+    concluirPendente();
+    atualizarTabuleiro(animar: inicial == null);
   }
 
   void _recalcular() {
-    _vista = VistaDoEstudo.calcular(_arvore, _linha, _base);
+    _vista = VistaDoEstudo.calcular(
+      _arvore,
+      _linha,
+      _base,
+      cor: _repertorio?.cor,
+      anotando: anotando,
+    );
   }
 
-  GameData _dadosDoTabuleiro() => dadosDoTabuleiro(
-    _pendente?.chave ?? _vista.chave,
-    _pendente?.lance ??
-        (_linha.naInicial ? null : Move.parse(_linha.lances.last.uci)),
-    aceita: _pendente == null && !ocupado && _arvore != null,
-  );
+  GameData _dadosDoTabuleiro() {
+    final ultimo = ultimoLanceJogado(_linha.lances);
+    return dadosDoTabuleiro(
+      pendente?.chave ?? _vista.chave,
+      pendente?.lance ?? (ultimo == null ? null : Move.parse(ultimo.uci)),
+      aceita:
+          pendente == null &&
+          !ocupado &&
+          _arvore != null &&
+          !(_vista.anotado?.termina ?? false),
+      // No modo plano, só a pessoa joga.
+      lado: switch (anotando ? _repertorio?.cor : null) {
+        null => PlayerSide.both,
+        CorDoRepertorio.brancas => PlayerSide.white,
+        CorDoRepertorio.pretas => PlayerSide.black,
+      },
+    );
+  }
 
-  void _atualizarTabuleiro({bool animar = true}) {
+  @override
+  void atualizarTabuleiro({bool animar = true}) {
     if (!mounted) return;
     _tabuleiro.updatePosition(_dadosDoTabuleiro(), animate: animar);
   }
@@ -188,7 +215,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
   void ocupar(bool ocupado) {
     if (!mounted) return;
     setState(() => this.ocupado = ocupado);
-    _atualizarTabuleiro();
+    atualizarTabuleiro();
   }
 
   /// [acao] só vale sem nada em curso.
@@ -197,126 +224,26 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
     if (!ocupado) acao();
   };
 
-  void _irPara(LinhaDoEstudo linha) {
+  @override
+  void irPara(LinhaDoEstudo linha) {
     setState(() {
       _linha = linha;
       _recalcular();
     });
-    _atualizarTabuleiro();
+    atualizarTabuleiro();
   }
 
-  void _aoMover(Move lance, {bool? viaDragAndDrop}) {
-    final arvore = _arvore;
-    if (arvore == null || ocupado || _pendente != null) return;
-    final deChave = _linha.chaveAtual(arvore);
-    final jogada = arvore.oQueAconteceAoJogar(deChave, lance);
-    switch (jogada.tipo) {
-      case TipoDeJogada.jaExiste:
-        _irPara(_linha.com(jogada.lanceExistente!));
-      case TipoDeJogada.novo:
-        unawaited(_gravar(deChave, jogada));
-      case TipoDeJogada.repete:
-        avisar(AppLocalizations.of(context).lanceRepetePosicao);
-        _atualizarTabuleiro();
-      case TipoDeJogada.ilegal:
-        _atualizarTabuleiro();
-    }
-  }
-
-  Future<void> _gravar(String deChave, Jogada jogada) async {
-    final pendente = LancePendente(
-      jogada.chaveDeDestino!,
-      Move.parse(jogada.uci!)!,
-      _linha.lances.length,
-    );
-    setState(() {
-      _pendente = pendente;
-      ocupado = true;
-    });
-    _atualizarTabuleiro();
-    final ResultadoDaGravacao resultado;
-    try {
-      resultado = await widget.arvores.gravarLance(
-        widget.repertorioId,
-        deChave,
-        jogada.uci!,
-      );
-    } catch (erro, pilha) {
-      _desistirDoPendente();
-      falhaAoSalvar(erro, pilha, AcaoDoApp.gravarLance);
-      return;
-    }
-    if (!mounted) return;
-    if (resultado.lanceId == null) {
-      // O banco viu outra árvore (o lance já existe ou repete): nada gravou.
-      _desistirDoPendente();
-      if (resultado.tipo == TipoDeJogada.repete) {
-        avisar(AppLocalizations.of(context).lanceRepetePosicao);
-      }
-      return;
-    }
-    pendente.lanceId = resultado.lanceId;
-    _concluirPendente();
-  }
-
-  void _desistirDoPendente() {
-    if (!mounted) return;
-    setState(() {
-      _pendente = null;
-      ocupado = false;
-    });
-    _atualizarTabuleiro();
-  }
-
-  /// Anda para o lance novo quando a árvore com ele já chegou (o gravarLance
-  /// e a árvore chegam em qualquer ordem); até lá, o tabuleiro fica no
-  /// destino, sem piscar de volta.
-  void _concluirPendente() {
-    final pendente = _pendente;
-    final arvore = _arvore;
-    final id = pendente?.lanceId;
-    if (pendente == null || arvore == null || id == null) return;
-    final lance = arvore.lancePorId(id);
-    if (lance == null) return;
-    var linha = _linha.cortada(arvore);
-    if (linha.posicaoAtual(arvore)?.id == lance.dePosicaoId) {
-      linha = linha.com(lance);
-    }
-    setState(() {
-      _linha = linha;
-      _pendente = null;
-      ocupado = false;
-      _recalcular();
-    });
-    _atualizarTabuleiro();
-    avisar(
-      AppLocalizations.of(context)
-          .entrouNoRepertorio(lanceNumerado(pendente.indice, lance.san)),
-      desfazer: seLivre(() => unawaited(_desfazerLanceNovo(id))),
-    );
-  }
-
-  Future<void> _desfazerLanceNovo(int lanceId) async {
-    ocupar(true);
-    try {
-      await widget.arvores.apagarRamo(lanceId);
-      if (mounted) _irPara(_linha.semOLanceDesfeito(lanceId));
-    } on StateError {
-      // O lance já não existe: o repertório mudou depois.
-      if (mounted) avisar(AppLocalizations.of(context).naoDeuParaDesfazer);
-    } catch (erro, pilha) {
-      falhaAoSalvar(erro, pilha, AcaoDoApp.desfazerLance);
-    } finally {
-      ocupar(false);
-    }
-  }
+  void _aoMover(Move lance, {bool? viaDragAndDrop}) =>
+      anotando ? jogarPasso(lance) : jogar(lance);
 
   @override
   Widget build(BuildContext context) {
     final r = _repertorio;
     return PopScope(
+      canPop: !anotando && !painelParado,
       onPopInvokedWithResult: (saiu, _) {
-        if (saiu) _mensageiro.tirarAvisoDoEstudo();
+        if (saiu) return _mensageiro.tirarAvisoDoEstudo();
+        sairDoPlano();
       },
       child: Scaffold(
         // O teclado só abre numa janela: o tabuleiro não encolhe atrás dela.
@@ -326,7 +253,8 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
           repertorio: r,
           temLances: _arvore?.lances.isNotEmpty ?? false,
           comTreinar: widget.linhaInicial == null,
-          aoTreinar: _falhou || (_arvore?.lances.isEmpty ?? true)
+          comMenu: !anotando,
+          aoTreinar: _falhou || anotando || (_arvore?.lances.isEmpty ?? true)
               ? null
               : () => unawaited(treinar()),
           aComentar: _falhou ? null : _vista.ultimoLance,
@@ -356,12 +284,16 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
     semBase: _base == null,
     tabuleiro: _tabuleiro,
     pretasEmbaixo: (r.cor == CorDoRepertorio.pretas) != _virado,
-    mostrarSetas: _pendente == null,
+    mostrarSetas: pendente == null,
+    painelParado: painelParado,
+    faixa: faixaDoPlano(_vista.anotado),
     ocupado: ocupado,
     aoMover: _aoMover,
     aoVirar: () => setState(() => _virado = !_virado),
-    aoIrPara: _irPara,
+    aoIrPara: irPara,
     aoApagar: (item) => unawaited(apagar(item)),
+    aoApagarPlano: (espera) => unawaited(apagarPlano(espera)),
+    aoAnotarPlano: anotarPlano,
     aoComentar: comentar,
   );
 }

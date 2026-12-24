@@ -50,8 +50,11 @@ mixin ReverALinha {
   }
 
   void _reverMaisUm() {
-    final n = _revistos!;
-    if (n == sessao.linha.lances.length) return _pararDeRever();
+    final lances = sessao.linha.lances;
+    var n = _revistos!;
+    // A espera não mexe no tabuleiro: não gasta um passo do relógio (R08a).
+    if (n < lances.length && lances[n].ehEspera) n++;
+    if (n == lances.length) return _pararDeRever();
     _revistos = n + 1;
     esperar(velocidade.passoDoRever, _reverMaisUm);
     mostrar();

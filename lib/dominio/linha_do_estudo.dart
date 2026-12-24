@@ -122,10 +122,11 @@ class LinhaDoEstudo {
     return LinhaDoEstudo(List.unmodifiable(ficam));
   }
 
-  /// Ao desfazer o lance novo [lanceId]: se a linha passa por ele, volta à
-  /// posição de onde ele saiu; se não, fica onde está.
-  LinhaDoEstudo semOLanceDesfeito(int lanceId) {
-    final i = lances.indexWhere((l) => l.id == lanceId);
+  /// Ao desfazer um lance novo, que tirou os lances [ids] (ele e, se era o
+  /// único depois de uma espera, ela): se a linha passa por algum, volta à
+  /// posição de antes do 1º; se não, fica onde está.
+  LinhaDoEstudo semOsDesfeitos(Set<int> ids) {
+    final i = lances.indexWhere((l) => ids.contains(l.id));
     return i < 0 ? this : LinhaDoEstudo(lances.sublist(0, i));
   }
 }

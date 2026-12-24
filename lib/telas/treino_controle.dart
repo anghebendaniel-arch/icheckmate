@@ -8,6 +8,7 @@ import '../app/preferencias.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
 import '../dominio/linha_do_estudo.dart';
+import '../dominio/plano.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/rodada_do_treino.dart';
 import '../dominio/treino.dart';
@@ -40,7 +41,7 @@ enum AjudaDoTreino { nenhuma, dica, resposta }
 /// Conduz o treino na tela (T01b): decide o próximo passo pela vez da sessão,
 /// guarda o que a tela mostra e faz as esperas. Uma espera por vez
 /// ([_espera]): marcar outra, sair, abrir o fim ou o [dispose] cancelam a que
-/// está em curso.
+/// está em curso. Só a folga da "Dica" ([_folgaDaAjuda]) corre ao lado dela.
 class ControleDoTreino extends ChangeNotifier with ReverALinha {
   /// [aoResponder]: a cada resposta, já na sessão; [aoAbrirOFim]: sempre que
   /// o fim abre, também na volta a um fim anterior.
@@ -83,6 +84,10 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
 
   Timer? _espera;
 
+  /// Correndo, a tela acabou de sair de um fim: a "Dica" fica onde estava o
+  /// "Continuar", e o 2º de dois toques rápidos não pode pedi-la (T16b).
+  Timer? _folgaDaAjuda;
+
   BaseDeAberturas? _base;
   set base(BaseDeAberturas base) {
     _base = base;
@@ -97,6 +102,7 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
   bool get posicaoInicial => linhaMostrada.naInicial || _base == null;
   List<String> _fichas = const [];
   List<String> get fichas => _fichas;
+  Set<int> get esperas => sessao.linha.esperas;
   int get fichaAtual => linhaMostrada.lances.length - 1;
 
   @override
@@ -142,10 +148,13 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
       case SuaVez():
         _fase = FaseDoTreino.suaVez;
         final ultimo = sessao.linha.lances.length - 1;
-        _mensagem = Pergunta(
-          _lanceDaLinha(ultimo),
-          ultimo.isEven ? CorDoRepertorio.brancas : CorDoRepertorio.pretas,
-        );
+        final outro = ultimo.isEven
+            ? CorDoRepertorio.brancas
+            : CorDoRepertorio.pretas;
+        _mensagem = switch (sessao.passoDoPlano) {
+          (:final passo, :final de) => PerguntaDoPlano(passo, de, outro),
+          null => Pergunta(_lanceDaLinha(ultimo), outro),
+        };
       case VezDoApp():
         _fase = FaseDoTreino.vezDoApp;
         _mensagem = const SemMensagem();
@@ -232,7 +241,7 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
 
   /// O 1º toque dá a dica; o 2º, a resposta. A pessoa ainda joga o lance.
   void pedirAjuda() {
-    if (!podePedirAjuda) return;
+    if (!podePedirAjuda || (_folgaDaAjuda?.isActive ?? false)) return;
     final LanceDaArvore lance;
     if (_ajuda == AjudaDoTreino.nenhuma) {
       lance = sessao.dica();
@@ -280,6 +289,7 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
   void comecar(RodadaDoTreino rodada) {
     if (!noFim) return;
     _rodada = rodada;
+    _folgaDaAjuda = Timer(const Duration(milliseconds: 300), () {});
     _limparPergunta();
     _decidir(pausa: true, animar: false);
   }
@@ -293,6 +303,7 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
   /// Nenhuma espera continua (ao sair da tela).
   void parar() {
     pararEspera();
+    _folgaDaAjuda?.cancel();
     esquecerORever();
     // O tabuleiro sai da tela com a escolha da promoção aberta, e o
     // controlador a guardaria.
@@ -318,20 +329,17 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
   }
 
   void _recalcular() {
-    final linha = sessao.linha;
     final chaves = linhaMostrada.chaves(sessao.arvore);
     _chave = chaves.last;
     _abertura = _base?.daLinha(posicoesDasChaves(chaves));
-    _fichas = [
-      for (final (i, l) in linha.lances.indexed) textoDaFicha(i, l.san),
-    ];
+    _fichas = sessao.linha.fichas;
   }
 
   GameData _dados() {
-    final linha = linhaMostrada;
+    final ultimo = ultimoLanceJogado(linhaMostrada.lances);
     return dadosDoTabuleiro(
       _chave,
-      linha.naInicial ? null : Move.parse(linha.lances.last.uci),
+      ultimo == null ? null : Move.parse(ultimo.uci),
       aceita: _fase == FaseDoTreino.suaVez && !revendo,
       lado: sessao.cor == CorDoRepertorio.brancas
           ? PlayerSide.white
@@ -342,6 +350,7 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
   @override
   void dispose() {
     pararEspera();
+    _folgaDaAjuda?.cancel();
     tabuleiro.dispose();
     super.dispose();
   }

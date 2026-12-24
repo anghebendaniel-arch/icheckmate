@@ -9,6 +9,7 @@ import 'dart:collection';
 import 'package:dartchess/dartchess.dart';
 
 import 'aberturas.dart';
+import 'espera.dart';
 
 /// Chave da posição inicial, a raiz de toda árvore com lances.
 final String chaveInicial = chaveDaPosicao(Chess.initial);
@@ -51,6 +52,19 @@ class LanceDaArvore {
 
   /// O comentário do lance (P03); nulo = sem comentário.
   final String? comentario;
+
+  /// A vez do adversário sem lance (R08a).
+  bool get ehEspera => uci == uciDaEspera;
+
+  /// Tudo igual, também a ordem e o comentário.
+  bool igualA(LanceDaArvore outro) =>
+      id == outro.id &&
+      dePosicaoId == outro.dePosicaoId &&
+      paraPosicaoId == outro.paraPosicaoId &&
+      uci == outro.uci &&
+      san == outro.san &&
+      ordem == outro.ordem &&
+      comentario == outro.comentario;
 
   @override
   String toString() => 'LanceDaArvore($id, $san)';
@@ -97,13 +111,19 @@ class Jogada {
   final LanceDaArvore? lanceExistente;
 }
 
+/// O último lance de verdade de um caminho, para marcar no tabuleiro: a espera
+/// não mexe nenhuma peça. Nulo se não há.
+LanceDaArvore? ultimoLanceJogado(List<LanceDaArvore> caminho) =>
+    caminho.where((l) => !l.ehEspera).lastOrNull;
+
 /// A capa do cartão: a posição e o último lance do caminho mais curto até
 /// ela (para marcar no mini tabuleiro; nulo na posição inicial).
 typedef CapaDaArvore = ({String chave, LanceDaArvore? ultimoLance});
 
 /// O que sai ao apagar um lance. [quantidadeDePosicoes] não conta a posição
 /// inicial (como [ArvoreDoRepertorio.totalDePosicoes]) e conta o destino do
-/// lance quando ele sai.
+/// lance quando ele sai. Também não conta a posição da espera que sai só por
+/// ficar sem lance (R08a): para a pessoa, ela é a mesma de antes.
 typedef PlanoDeApagar = ({
   Set<int> lanceIds,
   Set<int> posicaoIds,
@@ -179,6 +199,16 @@ class ArvoreDoRepertorio {
   PosicaoDaArvore? posicaoPorId(int id) => _porId[id];
   LanceDaArvore? lancePorId(int id) => _lancesPorId[id];
 
+  /// As mesmas posições e os mesmos lances, com a ordem e os comentários.
+  bool igualA(ArvoreDoRepertorio outra) =>
+      identical(this, outra) ||
+      _porId.length == outra._porId.length &&
+          _lancesPorId.length == outra._lancesPorId.length &&
+          _porId.values.every((p) => outra._porId[p.id]?.chave == p.chave) &&
+          _lancesPorId.values.every(
+            (l) => outra._lancesPorId[l.id]?.igualA(l) ?? false,
+          );
+
   /// Lances que saem de [posicao], na ordem de gravação (ordem, depois id).
   List<LanceDaArvore> lancesDe(PosicaoDaArvore posicao) =>
       List.unmodifiable(_saem[posicao.id] ?? const <LanceDaArvore>[]);
@@ -188,18 +218,22 @@ class ArvoreDoRepertorio {
       List.unmodifiable(_chegam[posicao.id] ?? const <LanceDaArvore>[]);
 
   /// Ids das posições alcançáveis a partir de [inicio] (ele incluído), sem
-  /// passar pelo lance [semLance].
-  Set<int> _alcancaveis(int inicio, {int? semLance}) {
+  /// passar pelos lances [semLances].
+  Set<int> _alcancaveis(int inicio, {Set<int> semLances = const {}}) {
     final visitados = <int>{inicio};
     final fila = Queue<int>.of([inicio]);
     while (fila.isNotEmpty) {
       for (final l in _saem[fila.removeFirst()] ?? const <LanceDaArvore>[]) {
-        if (l.id == semLance) continue;
+        if (semLances.contains(l.id)) continue;
         if (visitados.add(l.paraPosicaoId)) fila.add(l.paraPosicaoId);
       }
     }
     return visitados;
   }
+
+  /// De [de] se chega a [ate] (ela mesma também vale).
+  bool levaA(PosicaoDaArvore de, PosicaoDaArvore ate) =>
+      _alcancaveis(de.id).contains(ate.id);
 
   /// Quantas posições diferentes se alcançam a partir de [posicao], sem
   /// contar ela mesma (transposição conta uma vez). 0 = sem continuação.
@@ -287,13 +321,17 @@ class ArvoreDoRepertorio {
 
   /// A capa do cartão. [capaEscolhida] (chave) que está na árvore: ela. Se
   /// não (nula ou sumiu), a automática: da raiz, seguir enquanto a posição
-  /// tem exatamente 1 lance; a capa é onde isso para. Sem lances: a inicial.
+  /// tem exatamente 1 lance, que não é uma espera; a capa é onde isso para.
+  /// Sem lances: a inicial.
   CapaDaArvore capa(String? capaEscolhida) {
     if (capaEscolhida != null) {
       final escolhida = _porChave[capaEscolhida];
       final caminho = escolhida == null ? null : caminhoMaisCurto(escolhida);
       if (escolhida != null && caminho != null) {
-        return (chave: escolhida.chave, ultimoLance: caminho.lastOrNull);
+        return (
+          chave: escolhida.chave,
+          ultimoLance: ultimoLanceJogado(caminho),
+        );
       }
     }
     final r = raiz;
@@ -302,7 +340,7 @@ class ArvoreDoRepertorio {
     final visitados = <int>{r.id};
     while (true) {
       final saem = _saem[atual.id] ?? const <LanceDaArvore>[];
-      if (saem.length != 1) break;
+      if (saem.length != 1 || saem.single.ehEspera) break;
       if (!visitados.add(saem.single.paraPosicaoId)) break;
       atual = _porId[saem.single.paraPosicaoId]!;
     }
@@ -356,27 +394,37 @@ class ArvoreDoRepertorio {
   /// O que sai ao apagar [lance]: ele e tudo o que deixar de se alcançar a
   /// partir da raiz sem ele (posições e os lances que saem delas). Posição
   /// que ainda se alcança por outro caminho fica, com o que vem depois. Se a
-  /// raiz ficar sem lances, ela também sai.
+  /// raiz ficar sem lances, ela também sai. Uma espera nunca fica sem lance
+  /// depois: apagar o único que sai dela leva junto as esperas que chegam ali
+  /// (podem ser duas: com e sem en passant, o destino é o mesmo).
   PlanoDeApagar planoDeApagar(LanceDaArvore lance) {
     final r = raiz;
     if (r == null || !_lancesPorId.containsKey(lance.id)) {
       return (lanceIds: <int>{}, posicaoIds: <int>{}, quantidadeDePosicoes: 0);
     }
     final antes = _alcancaveis(r.id);
-    final depois = _alcancaveis(r.id, semLance: lance.id);
-    final saem = antes.difference(depois);
+    Set<int> saemSem(Set<int> lances) =>
+        antes.difference(_alcancaveis(r.id, semLances: lances));
+    final esperas = <int>{
+      if (!lance.ehEspera && _saem[lance.dePosicaoId]!.length == 1)
+        for (final l in _chegam[lance.dePosicaoId] ?? const <LanceDaArvore>[])
+          if (l.ehEspera) l.id,
+    };
+    final quantidade = saemSem({lance.id}).where((id) => id != r.id).length;
+    final saem = saemSem({lance.id, ...esperas});
     final raizSemLances = (_saem[r.id] ?? const <LanceDaArvore>[]).every(
       (l) => l.id == lance.id,
     );
     if (raizSemLances) saem.add(r.id);
     final lanceIds = <int>{
       lance.id,
+      ...esperas,
       for (final id in saem) ...?_saem[id]?.map((l) => l.id),
     };
     return (
       lanceIds: lanceIds,
       posicaoIds: saem,
-      quantidadeDePosicoes: saem.length - (saem.contains(r.id) ? 1 : 0),
+      quantidadeDePosicoes: quantidade,
     );
   }
 }

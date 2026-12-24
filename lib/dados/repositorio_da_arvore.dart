@@ -5,6 +5,8 @@ import 'package:drift/drift.dart';
 
 import '../dominio/arvore.dart';
 import '../dominio/comentario.dart';
+import '../dominio/espera.dart';
+import '../dominio/plano.dart';
 import 'banco.dart';
 
 /// Para o cartão de Meus treinos (R02b): o "N posições" e a capa.
@@ -33,6 +35,20 @@ class ResultadoDaGravacao {
   final int? lanceId;
 
   TipoDeJogada get tipo => jogada.tipo;
+}
+
+/// Resultado de [RepositorioDaArvore.gravarPasso]: a espera e o lance, novos ou
+/// já guardados; nulos se o passo não vale ([TipoDeJogada.repete] ou ilegal).
+class ResultadoDoPasso {
+  const ResultadoDoPasso(this.tipo, {this.esperaId, this.lanceId, this.criou});
+
+  final TipoDeJogada tipo;
+  final int? esperaId;
+  final int? lanceId;
+
+  /// O lance a apagar para desfazer só o que este passo gravou: a espera, se
+  /// foi ele que a criou; senão, o lance. Nulo se nada gravou.
+  final int? criou;
 }
 
 /// O que [RepositorioDaArvore.apagarRamo] tirou, linha por linha, para
@@ -222,8 +238,7 @@ class RepositorioDaArvore {
     String uci,
   ) => _banco.transaction(() async {
     await _repertorioAtivo(repertorioId);
-    final linhas = await _lerLinhas(repertorioId);
-    final arvore = _arvoreDe(linhas);
+    final arvore = _arvoreDe(await _lerLinhas(repertorioId));
     if (arvore.lances.isEmpty) {
       if (deChave != chaveInicial) {
         throw StateError('árvore vazia: o 1º lance sai da posição inicial');
@@ -240,10 +255,91 @@ class RepositorioDaArvore {
     }
 
     final agora = _agora();
-    Future<int> idDaPosicao(String chave) async {
-      final guardada = arvore.posicaoDaChaveGuardada(chave);
-      if (guardada != null) return guardada.id;
-      return _banco
+    final deId = await _idDaPosicao(repertorioId, arvore, deChave, agora);
+    final lanceId = await _inserirLance(
+      repertorioId,
+      arvore,
+      deId,
+      agora,
+      chaveDeDestino: jogada.chaveDeDestino!,
+      uci: jogada.uci!,
+      san: jogada.san!,
+    );
+    await _mudarAtualizadoEm(repertorioId, agora);
+    return ResultadoDaGravacao(jogada, lanceId);
+  });
+
+  /// Grava um passo do plano (R08a): o adversário espera na posição [deChave] e
+  /// a pessoa joga [uci]. A espera e o lance que faltarem entram juntos ou não
+  /// entram. Só a cor que não é a do repertório espera, e nunca na posição
+  /// inicial: senão, StateError. Já existe, repete ou ilegal: nada grava.
+  Future<ResultadoDoPasso> gravarPasso(
+    int repertorioId,
+    String deChave,
+    String uci,
+  ) => _banco.transaction(() async {
+    final repertorio = await _repertorioAtivo(repertorioId);
+    if (vezDaCor(deChave, repertorio.cor) || deChave == chaveInicial) {
+      throw StateError('ninguém espera na posição $deChave');
+    }
+    final arvore = _arvoreDe(await _lerLinhas(repertorioId));
+    final de = arvore.posicaoDaChaveGuardada(deChave);
+    if (de == null) throw StateError('a posição $deChave não está na árvore');
+    final lance = uci.length < 4 ? null : Move.parse(uci);
+    if (lance == null) return const ResultadoDoPasso(TipoDeJogada.ilegal);
+    final passo = arvore.oQueAconteceNoPasso(deChave, lance);
+    final jogada = passo.jogada;
+    final existente = jogada.lanceExistente?.id;
+    if (passo.tipo == TipoDeJogada.jaExiste) {
+      return ResultadoDoPasso(
+        passo.tipo,
+        esperaId: passo.espera!.id,
+        lanceId: existente,
+      );
+    }
+    if (passo.tipo != TipoDeJogada.novo) return ResultadoDoPasso(passo.tipo);
+
+    final agora = _agora();
+    final esperaId =
+        passo.espera?.id ??
+        await _inserirLance(
+          repertorioId,
+          arvore,
+          de.id,
+          agora,
+          chaveDeDestino: passo.chaveDaEspera!,
+          uci: uciDaEspera,
+          san: sanDaEspera,
+        );
+    final lanceId =
+        existente ??
+        await _inserirLance(
+          repertorioId,
+          arvore,
+          (await _linhaDoLance(esperaId)).paraPosicaoId,
+          agora,
+          chaveDeDestino: jogada.chaveDeDestino!,
+          uci: jogada.uci!,
+          san: jogada.san!,
+        );
+    await _mudarAtualizadoEm(repertorioId, agora);
+    return ResultadoDoPasso(
+      passo.tipo,
+      esperaId: esperaId,
+      lanceId: lanceId,
+      criou: passo.espera == null ? esperaId : lanceId,
+    );
+  });
+
+  /// O id da posição de [chave]; cria a que falta na [arvore].
+  Future<int> _idDaPosicao(
+    int repertorioId,
+    ArvoreDoRepertorio arvore,
+    String chave,
+    DateTime agora,
+  ) async =>
+      arvore.posicaoDaChaveGuardada(chave)?.id ??
+      await _banco
           .into(_banco.posicoes)
           .insert(
             PosicoesCompanion.insert(
@@ -252,30 +348,41 @@ class RepositorioDaArvore {
               criadoEm: agora,
             ),
           );
-    }
 
-    final deId = await idDaPosicao(deChave);
-    final paraId = await idDaPosicao(jogada.chaveDeDestino!);
-    final ordens = linhas.$2
+  /// Grava um lance que sai de [deId], depois dos que já saem dela na [arvore],
+  /// e a posição de destino, se falta. Devolve o id do lance.
+  Future<int> _inserirLance(
+    int repertorioId,
+    ArvoreDoRepertorio arvore,
+    int deId,
+    DateTime agora, {
+    required String chaveDeDestino,
+    required String uci,
+    required String san,
+  }) async {
+    final para = await _idDaPosicao(
+      repertorioId,
+      arvore,
+      chaveDeDestino,
+      agora,
+    );
+    final ordens = arvore.lances
         .where((l) => l.dePosicaoId == deId)
         .map((l) => l.ordem);
-    final ordem = ordens.fold(0, (a, b) => a > b ? a : b) + 1;
-    final lanceId = await _banco
+    return _banco
         .into(_banco.lances)
         .insert(
           LancesCompanion.insert(
             repertorioId: repertorioId,
             dePosicaoId: deId,
-            paraPosicaoId: paraId,
-            uci: jogada.uci!,
-            san: jogada.san!,
-            ordem: ordem,
+            paraPosicaoId: para,
+            uci: uci,
+            san: san,
+            ordem: ordens.fold(0, (a, b) => a > b ? a : b) + 1,
             criadoEm: agora,
           ),
         );
-    await _mudarAtualizadoEm(repertorioId, agora);
-    return ResultadoDaGravacao(jogada, lanceId);
-  });
+  }
 
   /// Grava o comentário do lance, já limpo (limparComentario): vazio ou nulo
   /// apaga. Igual ao gravado: nada muda, nem o atualizado_em. Lance

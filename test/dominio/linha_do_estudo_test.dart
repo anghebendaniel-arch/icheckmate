@@ -215,9 +215,9 @@ void main() {
       () {
         final linha = linhaPor(m.arvore, 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6');
         final c3 = linha.lances[6].id;
-        expect(sansDe(linha.semOLanceDesfeito(c3)).last, 'Bc5');
+        expect(sansDe(linha.semOsDesfeitos({c3})).last, 'Bc5');
         final outra = linhaPor(m.arvore, 'e4 e5 Nf3');
-        expect(sansDe(outra.semOLanceDesfeito(c3)), ['e4', 'e5', 'Nf3']);
+        expect(sansDe(outra.semOsDesfeitos({c3})), ['e4', 'e5', 'Nf3']);
       },
     );
   });

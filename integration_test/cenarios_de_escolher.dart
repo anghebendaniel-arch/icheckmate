@@ -120,7 +120,7 @@ void cenariosDeEscolher() {
   });
 
   testWidgets('63-fim-pelo-tamanho-escuro', (tester) async {
-    // CT-088 e CT-089.
+    // CT-088, CT-089 e CT-098.
     temaEscuro(tester);
     await _abrirEstudo(
       tester,
@@ -201,7 +201,21 @@ void cenariosDeEscolher() {
     await tocar(tester, 'fim-ramo');
     await aparecer(tester, 'As brancas jogaram 3. e5.');
     expect(textoDe(tester, 'treino-faltam'), 'faltam 5 lances');
-    await tocar(tester, 'treino-fechar');
-    await esperar(tester, find.text('Advance Variation · 2 para rever'));
+    // CT-098: no fim do ramo, "Continuar" volta ao treino do começo.
+    for (final (uci, depois) in const [
+      ('c8f5', 'As brancas jogaram 4. Nf3.'),
+      ('e7e6', 'As brancas jogaram 5. Be2.'),
+      ('b8d7', 'As brancas jogaram 6. O-O.'),
+      ('g8e7', 'As brancas jogaram 7. Nbd2.'),
+      ('h7h6', 'Perfeito!'),
+    ]) {
+      await jogarNoTreino(tester, uci, depois);
+    }
+    expect(textoDe(tester, 'fim-resumo'), '1 linha · 5 lances seus');
+    expect(tester.widget(chave('fim-continuar')), isA<FilledButton>());
+    expect(find.text('Faltam 5 lances do repertório'), findsNothing);
+    await tocar(tester, 'fim-continuar');
+    await aparecer(tester, 'As brancas jogaram 1. e4.');
+    expect(textoDe(tester, 'treino-faltam'), 'faltam 5 lances');
   });
 }

@@ -25,14 +25,18 @@ class RodadaDoTreino extends TreinoFeito {
   /// se houver). [anterior]: a rodada de cujo fim esta saiu; nula se ela não
   /// saiu de um fim desta tela.
   RodadaDoTreino(
-    this.sessao, {
+    SessaoDeTreino sessao, {
     required this.tipo,
     String? rotulo,
     this.anterior,
-  }) : comeco = sessao.linha,
+  }) : _sessao = sessao,
+       comeco = sessao.linha,
        rotulo = rotulo ?? desdeDoComeco(sessao.linha);
 
-  final SessaoDeTreino sessao;
+  /// Em pausa, pode ser trocada por outra que segue o mesmo treino
+  /// ([seguirEm], [continuar]).
+  SessaoDeTreino get sessao => _sessao;
+  SessaoDeTreino _sessao;
   final TipoDeTreino tipo;
   final String? rotulo;
   final RodadaDoTreino? anterior;
@@ -41,6 +45,10 @@ class RodadaDoTreino extends TreinoFeito {
   final LinhaDoEstudo comeco;
 
   final _respostas = <RespostaNaLinha>[];
+
+  /// Os lances que saíram da conta deste treino porque um treino de depois os
+  /// respondeu (T16b): um treino de antes também não os pede mais.
+  final _descontados = <int>{};
 
   @override
   CorDoRepertorio get cor => sessao.cor;
@@ -79,33 +87,84 @@ class RodadaDoTreino extends TreinoFeito {
         null => null,
       };
 
-  /// O "Continuar" no fim desta rodada; nulo se não há o que continuar. No fim
-  /// completo de uma repetição, é o do treino de onde ela saiu: repetir os
-  /// errados e depois seguir não pode perder o caminho.
-  ParaContinuar? paraContinuar(ArvoreDoRepertorio arvore) {
-    if (numeros.interrompido) return _emPausa;
-    RodadaDoTreino? treino = this;
-    while (treino != null && treino.tipo == TipoDeTreino.repeticao) {
-      treino = treino.anterior;
+  /// O repertório mudou (T16b): esta rodada e as de cujos fins ela saiu seguem
+  /// na [arvore] de agora. Só as que estão em pausa trocam de sessão: a que
+  /// acabou, também pelo tamanho, fica com a dela, e o que o tamanho deixou para
+  /// depois já é filtrado pela árvore ([_ficaram]).
+  void seguirEm(ArvoreDoRepertorio arvore, {Random? sorteio}) {
+    for (RodadaDoTreino? r = this; r != null; r = r.anterior) {
+      if (!r.numeros.interrompido) continue;
+      r._sessao = r._sessao.seguindoEm(arvore, sorteio: sorteio);
     }
-    if (treino == null) return null;
-    if (treino.numeros.interrompido) return treino._emPausa;
-    final faltam = treino._ficaram(arvore).length;
-    return faltam == 0
-        ? null
-        : (treino: treino, faltam: faltam, outroTreino: true);
   }
 
-  ParaContinuar get _emPausa =>
-      (treino: this, faltam: numeros.faltam, outroTreino: false);
+  /// O "Continuar" no fim desta rodada; nulo se não há o que continuar. Em
+  /// pausa, é ela mesma. Completa: dela para trás, o 1º treino em que ainda
+  /// falta algo que nenhum treino depois dele respondeu, como o de onde saiu a
+  /// repetição ou o ramo mais fraco. A [arvore] é a do último [seguirEm].
+  ParaContinuar? paraContinuar(ArvoreDoRepertorio arvore) =>
+      _oQueContinuar(arvore)?.oque;
 
-  /// Os que o tamanho deixou para depois e que ainda se alcançam na [arvore].
-  Set<int> _ficaram(ArvoreDoRepertorio arvore) => {
-    for (final id in sessao.paraDepois)
-      if (arvore.lancePorId(id) case final lance?)
-        if (arvore.posicaoPorId(lance.dePosicaoId) case final de?)
-          if (arvore.alcanca(de)) id,
-  };
+  /// [sessao]: a do treino sem os [respondidos] pelos de depois; a mesma, se
+  /// ele não está em pausa.
+  ({ParaContinuar oque, SessaoDeTreino sessao, Set<int> respondidos})?
+  _oQueContinuar(ArvoreDoRepertorio arvore) {
+    final respondidos = <int>{};
+    for (RodadaDoTreino? r = this; r != null; r = r.anterior) {
+      final sessao = r.numeros.interrompido
+          ? r._sessao.seguindoEm(r._sessao.arvore, semOs: respondidos)
+          : r._sessao;
+      // O desconto pode acabar a pausa: a linha era a última do tamanho.
+      final emPausa = sessao.faltam > 0;
+      final faltam = emPausa
+          ? sessao.faltam
+          : _ficaram(sessao, arvore).difference(respondidos).length;
+      if (faltam > 0) {
+        return (
+          oque: (treino: r, faltam: faltam, outroTreino: !emPausa),
+          sessao: sessao,
+          respondidos: respondidos,
+        );
+      }
+      respondidos
+        ..addAll(r._descontados)
+        ..addAll(sessao.respostas.map((x) => x.lance.id));
+    }
+    return null;
+  }
+
+  /// A rodada que o "Continuar" deste fim abre: a que está em pausa, sem os
+  /// lances que os treinos de depois já responderam, ou o [outroTreino]. Nula
+  /// se não há o que continuar.
+  RodadaDoTreino? continuar(
+    ArvoreDoRepertorio arvore, {
+    int? tamanho,
+    Random? sorteio,
+  }) {
+    final continuar = _oQueContinuar(arvore);
+    if (continuar == null) return null;
+    final (:oque, :sessao, :respondidos) = continuar;
+    final treino = oque.treino
+      .._sessao = sessao
+      .._descontados.addAll(respondidos);
+    if (!oque.outroTreino) return treino;
+    return treino.outroTreino(
+      arvore,
+      saiuDe: this,
+      tamanho: tamanho,
+      sorteio: sorteio,
+    );
+  }
+
+  /// Os que o tamanho deixou para depois em [sessao] e que ainda se alcançam na
+  /// [arvore].
+  static Set<int> _ficaram(SessaoDeTreino sessao, ArvoreDoRepertorio arvore) =>
+      {
+        for (final id in sessao.paraDepois)
+          if (arvore.lancePorId(id) case final lance?)
+            if (arvore.posicaoPorId(lance.dePosicaoId) case final de?)
+              if (arvore.alcanca(de)) id,
+      };
 
   /// Outro treino, do mesmo tipo e com o mesmo rótulo, só com os lances que
   /// ficaram para depois; nulo se não sobrou nenhum. Parte do mesmo começo ou,
@@ -117,7 +176,7 @@ class RodadaDoTreino extends TreinoFeito {
     int? tamanho,
     Random? sorteio,
   }) {
-    final alvos = _ficaram(arvore);
+    final alvos = _ficaram(sessao, arvore).difference(_descontados);
     if (alvos.isEmpty) return null;
     SessaoDeTreino de(LinhaDoEstudo comeco) => SessaoDeTreino(
       arvore,

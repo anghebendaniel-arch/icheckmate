@@ -84,7 +84,8 @@ mixin GuardarOTreino on State<TelaDoTreino> {
     await relerHistorico();
   }
 
-  /// Também na volta de um treino do gráfico, que pode ter levado a um novo.
+  /// Também na volta de um treino do gráfico, que pode ter levado a um novo; a
+  /// gravação dele pode ter levado junto o que faltava deste (T16b).
   Future<void> relerHistorico() async {
     final este = _fimAberto;
     try {
@@ -94,5 +95,7 @@ mixin GuardarOTreino on State<TelaDoTreino> {
     } catch (erro, pilha) {
       relatarErro(erro, pilha, AcaoDoApp.abrirTreinos);
     }
+    if (!mounted || este != _fimAberto) return;
+    setState(() => naoGuardado = gravador.faltaGravar);
   }
 }

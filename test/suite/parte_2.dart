@@ -1,13 +1,17 @@
-// tempo-medido: 54 s
+// tempo-medido: 63 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
 import 'package:flutter_test/flutter_test.dart';
 
 import '../app/preferencias_test.dart' as app_preferencias;
+import '../dados/gravar_passo_test.dart' as dados_gravar_passo;
 import '../dominio/arvore_test.dart' as dominio_arvore;
+import '../dominio/continuar_test.dart' as dominio_continuar;
 import '../dominio/diagnostico_test.dart' as dominio_diagnostico;
+import '../dominio/plano_test.dart' as dominio_plano;
 import '../dominio/rodada_do_treino_test.dart' as dominio_rodada_do_treino;
+import '../dominio/treino_com_plano_test.dart' as dominio_treino_com_plano;
 import '../dominio/velocidade_do_treino_test.dart'
     as dominio_velocidade_do_treino;
 import '../drift/banco/migration_test.dart' as drift_banco_migration;
@@ -25,12 +29,17 @@ import '../telas/tabuleiro_livre_test.dart' as telas_tabuleiro_livre;
 import '../telas/tela_principal_test.dart' as telas_tela_principal;
 import '../telas/treino_escolher_test.dart' as telas_treino_escolher;
 import '../telas/treino_test.dart' as telas_treino;
+import '../telas/treino_plano_test.dart' as telas_treino_plano;
 
 void main() {
   group('app/preferencias_test.dart', app_preferencias.main);
+  group('dados/gravar_passo_test.dart', dados_gravar_passo.main);
   group('dominio/arvore_test.dart', dominio_arvore.main);
+  group('dominio/continuar_test.dart', dominio_continuar.main);
   group('dominio/diagnostico_test.dart', dominio_diagnostico.main);
+  group('dominio/plano_test.dart', dominio_plano.main);
   group('dominio/rodada_do_treino_test.dart', dominio_rodada_do_treino.main);
+  group('dominio/treino_com_plano_test.dart', dominio_treino_com_plano.main);
   group(
     'dominio/velocidade_do_treino_test.dart',
     dominio_velocidade_do_treino.main,
@@ -54,4 +63,5 @@ void main() {
   group('telas/tela_principal_test.dart', telas_tela_principal.main);
   group('telas/treino_escolher_test.dart', telas_treino_escolher.main);
   group('telas/treino_test.dart', telas_treino.main);
+  group('telas/treino_plano_test.dart', telas_treino_plano.main);
 }

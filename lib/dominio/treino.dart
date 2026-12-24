@@ -11,6 +11,7 @@ import 'package:dartchess/dartchess.dart';
 import 'arvore.dart';
 import 'linha_do_estudo.dart';
 import 'pendentes_do_treino.dart';
+import 'plano.dart';
 import 'repertorio.dart';
 
 /// Como a pessoa respondeu um lance: vale o 1º acontecimento da pergunta.
@@ -121,7 +122,7 @@ class LanceIlegal extends RetornoDaResposta {
 }
 
 /// Uma sessão de treino, do começo ao fim. Mutável; a árvore não muda durante
-/// o treino. Chamada fora da vez lança [StateError].
+/// o treino (na pausa, quem segue é a sessão de [SessaoDeTreino.seguindoEm]). Chamada fora da vez lança [StateError].
 class SessaoDeTreino {
   /// [comeco]: de onde a sessão parte (cortado se saiu da árvore); os lances
   /// até ele fazem parte da linha e não são pedidos. [alvos]: ids dos lances
@@ -156,6 +157,42 @@ class SessaoDeTreino {
     _contar();
   }
 
+  /// A [antes] sem os lances que ela não pede mais (ver [seguindoEm]).
+  SessaoDeTreino._seguindo(
+    SessaoDeTreino antes,
+    this.arvore, {
+    required LinhaDoEstudo linha,
+    required int tamanhoDoComeco,
+    required PendentesDoTreino pendentes,
+  }) : cor = antes.cor,
+       tamanho = antes.tamanho,
+       _linha = linha,
+       _pendentes = pendentes {
+    _tamanhoDoComeco = tamanhoDoComeco;
+    _respostas.addAll(antes._respostas);
+    _certos = antes._certos;
+    _linhaAtual = antes._linhaAtual;
+    _respondeuNaLinha = antes._respondeuNaLinha;
+    _trilha.add(linha.ateAFicha(tamanhoDoComeco - 1).posicaoAtual(arvore)!.id);
+    for (final l in linha.lances.skip(tamanhoDoComeco)) {
+      _voltou = pendentes.volta(l);
+      if (!_voltou) _trilha.add(l.paraPosicaoId);
+    }
+  }
+
+  /// A [antes] num repertório que ficou sem lances: só as respostas.
+  SessaoDeTreino._semNada(SessaoDeTreino antes, this.arvore)
+    : cor = antes.cor,
+      tamanho = antes.tamanho,
+      _linha = LinhaDoEstudo.inicial {
+    _tamanhoDoComeco = 0;
+    _respostas.addAll(antes._respostas);
+    _certos = antes._certos;
+    _linhaAtual = antes._linhaAtual - (antes._respondeuNaLinha ? 0 : 1);
+    _total = _respostas.length;
+    _totalDeLinhas = _linhaAtual;
+  }
+
   final ArvoreDoRepertorio arvore;
   final CorDoRepertorio cor;
   final int? tamanho;
@@ -173,6 +210,9 @@ class SessaoDeTreino {
   /// A linha acabou num lance que volta. Só vale para lance jogado: o último
   /// do começo da sessão também pode ser um desses.
   var _voltou = false;
+
+  /// Alguma resposta foi dada na linha atual.
+  var _respondeuNaLinha = false;
 
   var _total = 0;
   var _linhaAtual = 0;
@@ -217,6 +257,16 @@ class SessaoDeTreino {
   /// Quantas saídas de cada posição ainda levam a um pendente (para os
   /// testes: tudo 0 no fim do treino sem tamanho).
   Map<int, int> get saidasAbertas => _pendentes?.saidasAbertas ?? const {};
+
+  /// O passo do plano que a pergunta aberta pede (R08a), contado para trás na
+  /// linha, e quantos passos o plano tem, com os que ainda vêm depois dele pelo
+  /// 1º lance guardado. Nulo se a pergunta não vem depois de uma espera.
+  ({int passo, int de})? get passoDoPlano {
+    if (!_linha.naEspera || vez is! SuaVez) return null;
+    final passo = _linha.passosAteAqui.length + 1;
+    final depois = arvore.posicaoPorId(_esperado().paraPosicaoId)!;
+    return (passo: passo, de: passo + arvore.passosDepois(depois).length);
+  }
 
   VezDoTreino get vez {
     final pendentes = _pendentes;
@@ -281,7 +331,101 @@ class SessaoDeTreino {
     _linha = _linha.ateAFicha(vez.comecoDaProxima - 1);
     _trilha.length = vez.comecoDaProxima - _tamanhoDoComeco + 1;
     _voltou = false;
+    _respondeuNaLinha = false;
     _linhaAtual++;
+  }
+
+  /// O mesmo treino em pausa, na árvore [nova] (T16b): mesmo começo, respostas,
+  /// tamanho e linha, pedindo dos que faltavam só os que ainda se alcançam e
+  /// não estão em [semOs]. A pergunta aberta continua, com o erro ou a ajuda que
+  /// já tinha, se a posição e algum pendente dela ainda existem; senão, o treino
+  /// já está na próxima linha. Se nada mudou, devolve esta mesma sessão. A ordem
+  /// do adversário só muda, com o [sorteio], se a árvore mudou.
+  SessaoDeTreino seguindoEm(
+    ArvoreDoRepertorio nova, {
+    Set<int> semOs = const {},
+    Random? sorteio,
+  }) {
+    final antes = _pendentes;
+    if (antes == null) return this;
+    if (arvore.igualA(nova)) {
+      if (!antes.ids.any(semOs.contains)) return this;
+      final resto = antes.sem(semOs);
+      return SessaoDeTreino._seguindo(
+        this,
+        arvore,
+        linha: _linha,
+        tamanhoDoComeco: _tamanhoDoComeco,
+        pendentes: resto,
+      ).._retomar(this, linhaInteira: true);
+    }
+
+    final perguntava = vez is SuaVez;
+    var linha = _linha.cortada(nova);
+    var inteira = linha.lances.length == _linha.lances.length;
+    if (!inteira && perguntava) {
+      // A posição da pergunta pode ter ficado, por outro caminho.
+      final posicao = nova.posicaoPorId(_trilha.last);
+      final caminho = posicao == null ? null : nova.caminhoMaisCurto(posicao);
+      if (caminho != null) {
+        linha = LinhaDoEstudo(caminho);
+        inteira = true;
+      }
+    }
+    final faltavam = {
+      for (final id in antes.ids)
+        if (!semOs.contains(id))
+          if (nova.lancePorId(id) case final lance?)
+            if (nova.posicaoPorId(lance.dePosicaoId) case final de?)
+              if (nova.alcanca(de)) id,
+    };
+    final comeco = _linha.ateAFicha(_tamanhoDoComeco - 1).cortada(nova).lances;
+    final naLinha =
+        comeco.length <= linha.lances.length &&
+        comeco.indexed.every((c) => linha.lances[c.$1].id == c.$2.id);
+    // Do mesmo começo; se dali não se alcançam todos, da posição inicial.
+    for (final tamanhoDoComeco in {if (naLinha) comeco.length, 0}) {
+      final posicao = linha.ateAFicha(tamanhoDoComeco - 1).posicaoAtual(nova);
+      if (posicao == null) break;
+      final pendentes = PendentesDoTreino(
+        nova,
+        cor,
+        posicao,
+        alvos: faltavam,
+        sorteio: sorteio,
+      );
+      if (pendentes.quantos < faltavam.length && tamanhoDoComeco > 0) continue;
+      return SessaoDeTreino._seguindo(
+        this,
+        nova,
+        linha: linha,
+        tamanhoDoComeco: tamanhoDoComeco,
+        pendentes: pendentes,
+      ).._retomar(this, linhaInteira: inteira);
+    }
+    // O repertório ficou sem lances.
+    return SessaoDeTreino._semNada(this, nova);
+  }
+
+  /// Decide onde o treino volta depois de [seguindoEm]. O erro e a ajuda são da
+  /// pergunta: sem ela, não passam para a seguinte.
+  void _retomar(SessaoDeTreino antes, {required bool linhaInteira}) {
+    final vezDeAntes = antes.vez;
+    if (vezDeAntes is SuaVez && linhaInteira && vez is SuaVez) {
+      _resultado = antes._resultado;
+      _jogadoNoLugar = antes._jogadoNoLugar;
+    } else if (!linhaInteira || vezDeAntes is! FimDaLinha) {
+      final linhaAtual = _linhaAtual + (_respondeuNaLinha ? 1 : 0);
+      final acabou = vez is FimDaLinha;
+      if (acabou) proximaLinha();
+      if (acabou || (!linhaInteira && vez is! FimDoTreino)) {
+        _linhaAtual = linhaAtual;
+        _respondeuNaLinha = false;
+      }
+    }
+    // A linha começou e não sobrou nenhum lance nela nem depois.
+    if (vez is FimDoTreino && !_respondeuNaLinha) _linhaAtual--;
+    _contar();
   }
 
   LanceDaArvore _esperado() {
@@ -298,6 +442,7 @@ class SessaoDeTreino {
       jogadoNoLugar: _jogadoNoLugar,
     );
     _respostas.add(resposta);
+    _respondeuNaLinha = true;
     if (resposta.resultado == ResultadoDoLance.certo) _certos++;
     _resultado = null;
     _jogadoNoLugar = null;

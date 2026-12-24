@@ -14,12 +14,13 @@ import 'estudo_comentario.dart';
 /// [repertorio] (carregando): só ←. [aComentar]: o último lance da linha; nulo, "Comentar
 /// o lance" apagado. Cada item do "⋮" leva a sua ação do momento em que o
 /// menu abriu: um lance que acaba de gravar com ele aberto não troca o lance
-/// comentado.
+/// comentado. Sem [comMenu] (no modo plano, R08a), o "⋮" fica apagado.
 AppBar barraDoEstudo(
   BuildContext context, {
   required Repertorio? repertorio,
   required bool temLances,
   required bool comTreinar,
+  required bool comMenu,
   required VoidCallback? aoTreinar,
   required LanceAComentar? aComentar,
   required ValueChanged<LanceAComentar> aoComentar,
@@ -65,6 +66,7 @@ AppBar barraDoEstudo(
           ),
         PopupMenuButton<VoidCallback>(
           key: const Key('estudo-menu'),
+          enabled: comMenu,
           tooltip: textos.maisOpcoes,
           icon: const Icon(Icons.more_vert),
           onSelected: (acao) => acao(),

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dominio/arvore.dart';
 import '../dominio/linha_do_estudo.dart';
+import '../dominio/plano.dart';
 import 'estudo_comentario.dart';
 import 'estudo_navegacao.dart';
 import 'estudo_painel.dart';
@@ -15,7 +16,7 @@ import 'nome_da_abertura.dart';
 /// O corpo do estudo, de cima para baixo: nome da abertura, tabuleiro, os 7
 /// botões e o painel. Toda navegação vira uma linha nova em [aoIrPara];
 /// com [ocupado], nenhum toque vale (um lance grava ou um apagar está em
-/// curso).
+/// curso). No modo plano ([faixa], R08a), só valem o tabuleiro, o ⇅ e a faixa.
 class CorpoDoEstudo extends StatelessWidget {
   const CorpoDoEstudo({
     super.key,
@@ -28,11 +29,15 @@ class CorpoDoEstudo extends StatelessWidget {
     required this.pretasEmbaixo,
     required this.mostrarSetas,
     required this.ocupado,
+    required this.painelParado,
+    required this.faixa,
     required this.aoMover,
     required this.aoVirar,
     required this.aoIrPara,
     required this.aoApagar,
     required this.aoComentar,
+    required this.aoApagarPlano,
+    required this.aoAnotarPlano,
   });
 
   /// Nula enquanto não chega (ou se não abriu: [falhou]).
@@ -47,14 +52,22 @@ class CorpoDoEstudo extends StatelessWidget {
   final bool pretasEmbaixo;
   final bool mostrarSetas;
   final bool ocupado;
+
+  /// O painel acabou de mudar embaixo do dedo: não recebe toque.
+  final bool painelParado;
+  final Widget? faixa;
   final void Function(Move, {bool? viaDragAndDrop}) aoMover;
   final VoidCallback aoVirar;
   final ValueChanged<LinhaDoEstudo> aoIrPara;
   final ValueChanged<ItemDoLance> aoApagar;
   final ValueChanged<LanceAComentar> aoComentar;
+  final ValueChanged<LanceDaArvore> aoApagarPlano;
+  final VoidCallback aoAnotarPlano;
 
-  /// [acao] só vale sem nada em curso; nula, botão apagado.
-  VoidCallback? _seLivre(VoidCallback? acao) => acao == null
+  bool get _anotando => faixa != null;
+
+  /// [acao] só vale sem nada em curso; nula ou no modo plano, botão apagado.
+  VoidCallback? _seLivre(VoidCallback? acao) => acao == null || _anotando
       ? null
       : () {
           if (!ocupado) acao();
@@ -67,9 +80,10 @@ class CorpoDoEstudo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = arvore;
-    final semLances = vista.itens.isEmpty || a == null;
+    final semLances = a == null || linha.lancesDaPosicao(a).isEmpty;
     final caminho = vista.outroCaminho;
     final ultimo = vista.ultimoLance;
+    final plano = vista.plano;
     final anterior = a == null ? null : linha.bifurcacaoAnterior(a);
     final proxima = a == null ? null : linha.proximaBifurcacao(a);
     return LayoutBuilder(
@@ -88,18 +102,23 @@ class CorpoDoEstudo extends StatelessWidget {
               controller: tabuleiro,
               orientation: pretasEmbaixo ? Side.black : Side.white,
               shapes: mostrarSetas ? vista.setas : const {},
+              annotations: mostrarSetas ? vista.selos : const {},
               onMove: aoMover,
             ),
             NavegacaoDoEstudo(
-              aoVirar: _seLivre(aoVirar),
+              aoVirar: () {
+                if (!ocupado) aoVirar();
+              },
               aoIrAoInicio: _seLivre(
                 linha.naInicial ? null : () => aoIrPara(LinhaDoEstudo.inicial),
               ),
               aoVoltar: _seLivre(
-                linha.naInicial ? null : () => aoIrPara(linha.voltar()),
+                linha.naInicial || a == null
+                    ? null
+                    : () => aoIrPara(linha.voltarSemParar(a)),
               ),
               aoAvancar: _seLivre(
-                semLances ? null : () => aoIrPara(linha.avancar(a)),
+                semLances ? null : () => aoIrPara(linha.avancarSemParar(a)),
               ),
               aoIrAoFim: _seLivre(
                 semLances ? null : () => aoIrPara(linha.ateOFim(a)),
@@ -111,29 +130,50 @@ class CorpoDoEstudo extends StatelessWidget {
             Expanded(
               child: a == null && !falhou
                   ? const SizedBox.shrink()
-                  : PainelDoEstudo(
-                      falhou: falhou,
-                      fichas: vista.fichas,
-                      ultimoLance: ultimo,
-                      aoComentar: _seLivre(
-                        ultimo == null ? null : () => aoComentar(ultimo),
-                      ),
-                      outroCaminho: vista.textoDoOutroCaminho,
-                      itens: vista.itens,
-                      aoTocarFicha: (i) {
-                        if (!ocupado) aoIrPara(linha.ateAFicha(i));
-                      },
-                      aoTocarOutroCaminho: _seLivre(
-                        caminho == null
+                  : AbsorbPointer(
+                      absorbing: painelParado,
+                      child: PainelDoEstudo(
+                        falhou: falhou,
+                        fichas: vista.fichas,
+                        esperas: vista.esperas,
+                        ultimoLance: ultimo,
+                        aoComentar: _seLivre(
+                          ultimo == null ? null : () => aoComentar(ultimo),
+                        ),
+                        outroCaminho: vista.textoDoOutroCaminho,
+                        plano: vista.plano,
+                        itens: vista.itens,
+                        faixa: faixa,
+                        aoTocarFicha: _anotando
                             ? null
-                            : () => aoIrPara(LinhaDoEstudo(caminho)),
+                            : (i) {
+                                if (!ocupado) aoIrPara(linha.ateAFicha(i));
+                              },
+                        aoTocarOutroCaminho: _seLivre(
+                          caminho == null
+                              ? null
+                              : () => aoIrPara(LinhaDoEstudo(caminho)),
+                        ),
+                        aoTocarItem: (lance) {
+                          if (!ocupado) aoIrPara(linha.com(lance));
+                        },
+                        aoApagar: (item) {
+                          if (!ocupado) aoApagar(item);
+                        },
+                        aoTocarPlano: _seLivre(
+                          plano == null || a == null
+                              ? null
+                              : () => aoIrPara(linha.entrando(plano.espera, a)),
+                        ),
+                        aoApagarPlano: _seLivre(
+                          plano == null
+                              ? null
+                              : () => aoApagarPlano(plano.espera),
+                        ),
+                        aoAnotarPlano: _seLivre(
+                          vista.podeAnotarPlano ? aoAnotarPlano : null,
+                        ),
                       ),
-                      aoTocarItem: (lance) {
-                        if (!ocupado) aoIrPara(linha.com(lance));
-                      },
-                      aoApagar: (item) {
-                        if (!ocupado) aoApagar(item);
-                      },
                     ),
             ),
           ],

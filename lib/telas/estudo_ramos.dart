@@ -29,15 +29,35 @@ mixin RamosDoEstudo on State<TelaDoEstudo> {
     if (arvore == null) return;
     final textos = AppLocalizations.of(context);
     final r = arvore.planoDeApagar(item.lance).quantidadeDePosicoes;
-    if (!await confirmarApagar(context, item.numerado, r) ||
-        !mounted ||
-        ocupado) {
+    await _apagar(
+      item.lance,
+      pergunta: perguntaDoApagar(textos, item.numerado, r),
+      aviso: textos.saiuDoRepertorio(item.numerado),
+    );
+  }
+
+  /// O plano que começa em [espera], com tudo o que vem depois (R08a).
+  Future<void> apagarPlano(LanceDaArvore espera) {
+    final textos = AppLocalizations.of(context);
+    return _apagar(
+      espera,
+      pergunta: textos.apagarOPlano,
+      aviso: textos.planoSaiuDoRepertorio,
+    );
+  }
+
+  Future<void> _apagar(
+    LanceDaArvore lance, {
+    required String pergunta,
+    required String aviso,
+  }) async {
+    if (!await confirmarApagar(context, pergunta) || !mounted || ocupado) {
       return;
     }
     ocupar(true);
     final RamoApagado ramo;
     try {
-      ramo = await widget.arvores.apagarRamo(item.lance.id);
+      ramo = await widget.arvores.apagarRamo(lance.id);
     } catch (erro, pilha) {
       falhaAoSalvar(erro, pilha, AcaoDoApp.apagarLance);
       return;
@@ -45,10 +65,7 @@ mixin RamosDoEstudo on State<TelaDoEstudo> {
       ocupar(false);
     }
     if (!mounted) return;
-    avisar(
-      textos.saiuDoRepertorio(item.numerado),
-      desfazer: seLivre(() => unawaited(_restaurar(ramo))),
-    );
+    avisar(aviso, desfazer: seLivre(() => unawaited(_restaurar(ramo))));
   }
 
   Future<void> _restaurar(RamoApagado ramo) async {

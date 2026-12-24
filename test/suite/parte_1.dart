@@ -1,4 +1,4 @@
-// tempo-medido: 51 s
+// tempo-medido: 65 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
@@ -40,6 +40,7 @@ import '../guarda_dos_cenarios_test.dart' as guarda_dos_cenarios;
 import '../suite/entradas_test.dart' as suite_entradas;
 import '../telas/colar_test.dart' as telas_colar;
 import '../telas/diagnostico_test.dart' as telas_diagnostico;
+import '../telas/estudo_plano_test.dart' as telas_estudo_plano;
 import '../telas/exportar_pgn_test.dart' as telas_exportar_pgn;
 import '../telas/importar_repertorio_test.dart' as telas_importar_repertorio;
 import '../telas/janela_do_comentario_test.dart' as telas_janela_do_comentario;
@@ -97,6 +98,7 @@ void main() {
   group('suite/entradas_test.dart', suite_entradas.main);
   group('telas/colar_test.dart', telas_colar.main);
   group('telas/diagnostico_test.dart', telas_diagnostico.main);
+  group('telas/estudo_plano_test.dart', telas_estudo_plano.main);
   group('telas/exportar_pgn_test.dart', telas_exportar_pgn.main);
   group('telas/importar_repertorio_test.dart', telas_importar_repertorio.main);
   group(

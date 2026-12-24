@@ -8,6 +8,7 @@ import '../app/relatar_erro.dart';
 import '../dominio/arvore.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/escritor_de_pgn.dart';
+import '../dominio/plano.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'tela_bloqueada.dart';
@@ -37,13 +38,15 @@ Future<String?> _exportar(
   SalvarArquivo salvar,
 ) async {
   final textos = AppLocalizations.of(context);
-  final ArvoreDoRepertorio arvore;
+  final ArvoreDoRepertorio lida;
   try {
-    arvore = await lerArvore();
+    lida = await lerArvore();
   } catch (erro, pilha) {
     relatarErro(erro, pilha, AcaoDoApp.abrirRepertorio);
     return textos.naoFoiPossivelAbrirORepertorio;
   }
+  // Até a R08b, os planos ficam fora do arquivo; o aviso diz quantos.
+  final (:arvore, :planos) = lida.semPlanos();
   if (arvore.raiz == null) return textos.repertorioSemLances;
   final comentarios = arvore.lances.where((l) => l.comentario != null).length;
   var incluir = false;
@@ -68,7 +71,8 @@ Future<String?> _exportar(
       incluirComentarios: incluir,
     ));
     final salvou = await salvar(nomeDoArquivoPgn(nome), bytes);
-    return salvou ? textos.pgnSalvo : null;
+    if (!salvou) return null;
+    return planos == 0 ? textos.pgnSalvo : textos.pgnSalvoSemPlanos(planos);
   } catch (erro, pilha) {
     relatarErro(erro, pilha, AcaoDoApp.exportarPgn);
     return textos.naoFoiPossivelExportar;
