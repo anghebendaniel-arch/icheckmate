@@ -5,9 +5,9 @@
 // Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
 // neste arquivo (ou em cenarios_de_importar.dart, cenarios_de_exportar.dart,
-// cenarios_de_colar.dart e cenarios_do_treino.dart, chamados pelo main()
-// daqui), com o nome da captura começando pelo número seguinte (55-…). Texto
-// só pela função digitar.
+// cenarios_de_colar.dart, cenarios_do_treino.dart e cenarios_dos_treinos.dart,
+// chamados pelo main() daqui), com o nome da captura começando pelo número
+// seguinte (60-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -25,6 +25,7 @@ import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/conexao.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
@@ -34,11 +35,13 @@ import 'package:multistockfish/multistockfish.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../test/apoio/treinos_de_teste.dart';
 import 'apoio_dos_cenarios.dart';
 import 'cenarios_de_colar.dart';
 import 'cenarios_de_exportar.dart';
 import 'cenarios_de_importar.dart';
 import 'cenarios_do_treino.dart';
+import 'cenarios_dos_treinos.dart';
 
 void main() {
   binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -577,7 +580,7 @@ void main() {
       ),
     );
     expect(find.text('Nenhum erro registrado'), findsNWidgets(4));
-    expect(find.text('Versão 3'), findsOneWidget);
+    expect(find.text('Versão 4'), findsOneWidget);
     await capturar(tester, '22-diagnostico-sem-erros');
   });
 
@@ -681,17 +684,19 @@ void main() {
 
   // T01b: capturas 45 a 54 e velocidade_guardada.
   cenariosDoTreino();
+  cenariosDosTreinos();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a
-    // linha 1.e4 e5 da árvore, com um comentário em 1… e5 (CT-044), fecha,
-    // abre de novo e lê igual (CT-013). O
-    // arquivo está onde a cópia antes de migrar o procura (CT-014). No fim,
-    // apaga o repertório, e a árvore sai junto pela cascata.
+    // linha 1.e4 e5 da árvore, com um comentário em 1… e5 (CT-044), e um
+    // treino com 1 resposta (CT-082), fecha, abre de novo e lê igual (CT-013).
+    // O arquivo está onde a cópia antes de migrar o procura (CT-014). No fim,
+    // apaga o repertório, e a árvore e o treino saem junto pela cascata.
     const comentario = 'Simétrica: 2. Nf3\nou 2. f4 🔥';
     final nome = 'banco_real_abre ${DateTime.now().millisecondsSinceEpoch}';
     final primeiro = abrirBancoDoAparelho();
     final int id;
+    final int treinoId;
     try {
       id = await RepositorioDeRepertorios(primeiro)
           .criar(nome: nome, descricao: '', cor: CorDoRepertorio.brancas);
@@ -705,6 +710,14 @@ void main() {
       );
       expect(e5.tipo, TipoDeJogada.novo);
       await arvores.gravarComentario(e5.lanceId!, comentario);
+      final gravador = await gravarTreino(
+        RepositorioDeTreinos(primeiro),
+        id,
+        await arvores.observarArvore(id).first,
+        'e4',
+        errados: {'e4': 'd4'},
+      );
+      treinoId = gravador.treinoId!;
     } finally {
       await primeiro.close();
     }
@@ -726,6 +739,12 @@ void main() {
       expect(arvore.lances.map((l) => l.san), ['e4', 'e5']);
       expect(arvore.lances.map((l) => l.comentario), [null, comentario]);
       expect(arvore.totalDePosicoes, 2);
+      final treinos = RepositorioDeTreinos(segundo);
+      final treino = (await treinos.lerTreinos(id)).single;
+      expect((treino.id, treino.numeros.errados), (treinoId, 1));
+      final resposta = (await treinos.lerRespostas(treinoId)).single;
+      expect(resposta.lanceId, arvore.lances.first.id);
+      expect(resposta.jogadoNoLugar, 'd4');
     } finally {
       await (segundo.delete(
         segundo.repertorios,
@@ -733,8 +752,16 @@ void main() {
       final sobra = await (segundo.select(
         segundo.posicoes,
       )..where((t) => t.repertorioId.equals(id))).get();
+      final treinos = await (segundo.select(
+        segundo.treinos,
+      )..where((t) => t.id.equals(treinoId))).get();
+      final respostas = await (segundo.select(
+        segundo.respostas,
+      )..where((t) => t.treinoId.equals(treinoId))).get();
       await segundo.close();
       expect(sobra, isEmpty, reason: 'cascata com as chaves estrangeiras');
+      expect(treinos, isEmpty);
+      expect(respostas, isEmpty);
     }
   });
 

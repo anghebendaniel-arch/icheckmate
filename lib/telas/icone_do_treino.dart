@@ -10,7 +10,10 @@ enum IconeDoTreino {
   dica,
   resposta,
   continuar,
-  lista;
+  lista,
+
+  /// Os dias seguidos (T17): sem o círculo dos outros.
+  fogo;
 
   AssetImage get imagem => AssetImage('assets/icones/$name.png');
 
@@ -44,6 +47,13 @@ Color corDeViuAResposta(BuildContext context) => _doTema(
   context,
   claro: const Color(0xFF00639B),
   escuro: const Color(0xFF93CCFF),
+);
+
+/// Âmbar dos lances a rever, no cartão e no gráfico.
+Color corDeARever(BuildContext context) => _doTema(
+  context,
+  claro: const Color(0xFFB26A00),
+  escuro: const Color(0xFFFFB86E),
 );
 
 Color _doTema(

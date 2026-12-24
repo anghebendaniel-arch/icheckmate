@@ -17,7 +17,7 @@ final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
   "B00\tKing's Pawn Game\t1. e4",
 ]);
 
-/// Abre o app num banco em memória novo e devolve o banco. No fim do teste,
+/// Abre o app num banco em memória novo (ou em [banco]) e devolve o banco. No fim do teste,
 /// [fecharApp].
 /// [base]: outra base de aberturas (o estudo usa a real, lida do disco).
 /// [escolherArquivo]: o seletor da importação (o padrão volta sem escolher).
@@ -32,8 +32,9 @@ Future<BancoDoApp> abrirAppDeTeste(
   Preferencias? preferencias,
   EscolherArquivo? escolherArquivo,
   SalvarArquivo? salvarArquivo,
+  BancoDoApp? banco,
 }) async {
-  final banco = BancoDoApp(NativeDatabase.memory());
+  banco ??= BancoDoApp(NativeDatabase.memory());
   await tester.pumpWidget(
     ICheckmateApp(
       carregarAberturas: () async => base ?? baseDeTeste,

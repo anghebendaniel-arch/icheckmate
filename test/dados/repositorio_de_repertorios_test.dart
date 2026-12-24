@@ -241,7 +241,7 @@ void main() {
     },
   );
 
-  test('o esquema está na versão 3', () {
-    expect(banco.schemaVersion, 3);
+  test('o esquema está na versão 4', () {
+    expect(banco.schemaVersion, 4);
   });
 }

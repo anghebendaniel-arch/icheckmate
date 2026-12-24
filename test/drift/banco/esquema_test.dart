@@ -13,7 +13,7 @@ void main() {
   test('o banco do código é igual ao último esquema exportado', () async {
     final ultima = GeneratedHelper.versions.last;
     expect(ultima, BancoDoApp.versaoDoEsquema);
-    expect(ultima, 3);
+    expect(ultima, 4);
     final verificador = SchemaVerifier(GeneratedHelper());
     final conexao = await verificador.startAt(ultima);
     final banco = BancoDoApp(conexao);

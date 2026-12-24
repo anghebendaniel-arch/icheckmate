@@ -3,8 +3,10 @@ import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/repositorio_da_arvore.dart';
+import '../dados/repositorio_de_treinos.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
+import 'cartao_treinos.dart';
 
 /// Tabuleiro sem lances (esquema brown, peças cburnett, sem coordenadas,
 /// cantos 4 dp), na posição [fen] (padrão: a inicial), com [ultimoLance]
@@ -67,14 +69,18 @@ class BolinhaDaCor extends StatelessWidget {
 }
 
 /// Cartão de Meus treinos: mini tabuleiro na capa, nome, descrição, linha da
-/// cor com a contagem e o menu "⋮". Sem [resumo] (carregando ou com falha):
-/// posição inicial e só a cor.
+/// cor com a contagem, os treinos (T13) e o menu "⋮". Sem [resumo] (carregando
+/// ou com falha): posição inicial e só a cor. Sem [treinos] (carregando ou com
+/// falha): sem as linhas do treino, e "Treinos anteriores" apagado.
 class CartaoDeRepertorio extends StatelessWidget {
   const CartaoDeRepertorio({
     super.key,
     required this.repertorio,
     required this.resumo,
+    required this.treinos,
+    required this.agora,
     required this.aoTocar,
+    required this.aoVerTreinos,
     required this.aoEditar,
     required this.aoExportar,
     required this.aoMoverParaALixeira,
@@ -82,7 +88,10 @@ class CartaoDeRepertorio extends StatelessWidget {
 
   final Repertorio repertorio;
   final ResumoDaArvore? resumo;
+  final ResumoDosTreinos? treinos;
+  final DateTime agora;
   final VoidCallback aoTocar;
+  final VoidCallback aoVerTreinos;
   final VoidCallback aoEditar;
   final VoidCallback aoExportar;
   final VoidCallback aoMoverParaALixeira;
@@ -159,6 +168,13 @@ class CartaoDeRepertorio extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (treinos case final treinos?
+                        when (resumo?.totalDePosicoes ?? 0) > 0)
+                      TreinosDoCartao(
+                        repertorioId: r.id,
+                        treinos: treinos,
+                        agora: agora,
+                      ),
                   ],
                 ),
               ),
@@ -167,11 +183,18 @@ class CartaoDeRepertorio extends StatelessWidget {
                 tooltip: textos.maisOpcoes,
                 icon: const Icon(Icons.more_vert),
                 onSelected: (opcao) => switch (opcao) {
+                  _Opcao.treinos => aoVerTreinos(),
                   _Opcao.editar => aoEditar(),
                   _Opcao.exportar => aoExportar(),
                   _Opcao.lixeira => aoMoverParaALixeira(),
                 },
                 itemBuilder: (context) => [
+                  PopupMenuItem(
+                    key: Key('treinos-${r.id}'),
+                    value: _Opcao.treinos,
+                    enabled: (treinos?.treinos ?? 0) > 0,
+                    child: Text(textos.treinosAnteriores),
+                  ),
                   PopupMenuItem(
                     value: _Opcao.editar,
                     child: Text(textos.editarNomeEDescricao),
@@ -195,4 +218,4 @@ class CartaoDeRepertorio extends StatelessWidget {
   }
 }
 
-enum _Opcao { editar, exportar, lixeira }
+enum _Opcao { treinos, editar, exportar, lixeira }

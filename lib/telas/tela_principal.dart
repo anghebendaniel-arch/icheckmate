@@ -7,6 +7,7 @@ import '../app/versao.dart';
 import '../dados/importacao_de_repertorio.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
+import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
 import '../l10n/app_localizations.dart';
 import 'configuracoes.dart';
@@ -21,6 +22,7 @@ class TelaPrincipal extends StatefulWidget {
     super.key,
     required this.repertorios,
     required this.arvores,
+    required this.treinos,
     required this.importacao,
     required this.escolherArquivo,
     required this.salvarArquivo,
@@ -32,6 +34,7 @@ class TelaPrincipal extends StatefulWidget {
 
   final RepositorioDeRepertorios repertorios;
   final RepositorioDaArvore arvores;
+  final RepositorioDeTreinos treinos;
   final ImportacaoDeRepertorio importacao;
   final EscolherArquivo escolherArquivo;
   final SalvarArquivo salvarArquivo;
@@ -65,6 +68,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
             TelaMeusTreinos(
               repertorios: widget.repertorios,
               arvores: widget.arvores,
+              treinos: widget.treinos,
               importacao: widget.importacao,
               escolherArquivo: widget.escolherArquivo,
               salvarArquivo: widget.salvarArquivo,

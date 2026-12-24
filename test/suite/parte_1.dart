@@ -1,4 +1,4 @@
-// tempo-medido: 26 s
+// tempo-medido: 51 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
@@ -18,8 +18,11 @@ import '../dados/repositorio_da_arvore_test.dart'
     as dados_repositorio_da_arvore;
 import '../dados/repositorio_de_repertorios_test.dart'
     as dados_repositorio_de_repertorios;
+import '../dados/repositorio_de_treinos_test.dart'
+    as dados_repositorio_de_treinos;
 import '../dominio/aberturas_test.dart' as dominio_aberturas;
 import '../dominio/comentario_test.dart' as dominio_comentario;
+import '../dominio/datas_do_treino_test.dart' as dominio_datas_do_treino;
 import '../dominio/escritor_de_pgn_test.dart' as dominio_escritor_de_pgn;
 import '../dominio/leitor_de_pgn_test.dart' as dominio_leitor_de_pgn;
 import '../dominio/linha_do_estudo_test.dart' as dominio_linha_do_estudo;
@@ -27,6 +30,7 @@ import '../dominio/linha_jogada_test.dart' as dominio_linha_jogada;
 import '../dominio/nome_da_importacao_test.dart' as dominio_nome_da_importacao;
 import '../dominio/repertorio_test.dart' as dominio_repertorio;
 import '../dominio/texto_colado_test.dart' as dominio_texto_colado;
+import '../dominio/treino_antigo_test.dart' as dominio_treino_antigo;
 import '../dominio/treino_test.dart' as dominio_treino;
 import '../drift/banco/esquema_test.dart' as drift_banco_esquema;
 import '../guarda_de_dependencias_test.dart' as guarda_de_dependencias;
@@ -39,6 +43,8 @@ import '../telas/exportar_pgn_test.dart' as telas_exportar_pgn;
 import '../telas/importar_repertorio_test.dart' as telas_importar_repertorio;
 import '../telas/janela_do_comentario_test.dart' as telas_janela_do_comentario;
 import '../telas/meus_treinos_casos_test.dart' as telas_meus_treinos_casos;
+import '../telas/treino_guardar_test.dart' as telas_treino_guardar;
+import '../telas/treinos_anteriores_test.dart' as telas_treinos_anteriores;
 
 void main() {
   group('app/arquivos_do_aparelho_test.dart', app_arquivos_do_aparelho.main);
@@ -63,8 +69,13 @@ void main() {
     'dados/repositorio_de_repertorios_test.dart',
     dados_repositorio_de_repertorios.main,
   );
+  group(
+    'dados/repositorio_de_treinos_test.dart',
+    dados_repositorio_de_treinos.main,
+  );
   group('dominio/aberturas_test.dart', dominio_aberturas.main);
   group('dominio/comentario_test.dart', dominio_comentario.main);
+  group('dominio/datas_do_treino_test.dart', dominio_datas_do_treino.main);
   group('dominio/escritor_de_pgn_test.dart', dominio_escritor_de_pgn.main);
   group('dominio/leitor_de_pgn_test.dart', dominio_leitor_de_pgn.main);
   group('dominio/linha_do_estudo_test.dart', dominio_linha_do_estudo.main);
@@ -75,6 +86,7 @@ void main() {
   );
   group('dominio/repertorio_test.dart', dominio_repertorio.main);
   group('dominio/texto_colado_test.dart', dominio_texto_colado.main);
+  group('dominio/treino_antigo_test.dart', dominio_treino_antigo.main);
   group('dominio/treino_test.dart', dominio_treino.main);
   group('drift/banco/esquema_test.dart', drift_banco_esquema.main);
   group('guarda_de_dependencias_test.dart', guarda_de_dependencias.main);
@@ -90,4 +102,6 @@ void main() {
     telas_janela_do_comentario.main,
   );
   group('telas/meus_treinos_casos_test.dart', telas_meus_treinos_casos.main);
+  group('telas/treino_guardar_test.dart', telas_treino_guardar.main);
+  group('telas/treinos_anteriores_test.dart', telas_treinos_anteriores.main);
 }

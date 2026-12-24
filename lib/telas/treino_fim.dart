@@ -1,13 +1,14 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
-import '../dominio/rodada_do_treino.dart';
+import '../dominio/treino_feito.dart';
 import '../l10n/app_localizations.dart';
 import 'icone_do_treino.dart';
+import 'treino_anel.dart';
+import 'treino_quadros.dart';
 
 /// O fim do treino, completo ou em pausa: a porcentagem, os 4 contadores e o
-/// que dá para fazer. [paraRever]: quantos lances há para repetir.
+/// que dá para fazer. [paraRever]: quantos lances há para repetir. Sem
+/// [aoContinuar], é o de um treino antigo (T18).
 class CorpoDoFim extends StatelessWidget {
   const CorpoDoFim({
     super.key,
@@ -17,22 +18,31 @@ class CorpoDoFim extends StatelessWidget {
     required this.aoVerLista,
     required this.aoRepetir,
     required this.aoConcluir,
+    this.embaixoDoResumo = const [],
+    this.grafico,
   });
 
   final NumerosDoFim numeros;
   final int paraRever;
-  final VoidCallback aoContinuar;
+  final VoidCallback? aoContinuar;
   final VoidCallback aoVerLista;
   final VoidCallback aoRepetir;
   final VoidCallback aoConcluir;
+
+  /// Os dias seguidos, a data do treino antigo ou o aviso de que não gravou.
+  final List<Widget> embaixoDoResumo;
+
+  /// O gráfico dos últimos treinos, depois das opções (T17).
+  final Widget? grafico;
 
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
     final cores = Theme.of(context).colorScheme;
     final repete = paraRever > 0;
+    final aoContinuar = numeros.interrompido ? this.aoContinuar : null;
     final opcoes = [
-      if (numeros.interrompido && repete)
+      if (aoContinuar != null && repete)
         _Opcao(
           key: const Key('fim-continuar'),
           icone: IconeDoTreino.continuar,
@@ -59,18 +69,22 @@ class CorpoDoFim extends StatelessWidget {
               children: [
                 _cabecalho(textos, cores),
                 const SizedBox(height: 18),
-                _Quadros(numeros: numeros),
+                QuadrosDoFim(numeros: numeros),
                 const SizedBox(height: 10),
                 for (final (i, opcao) in opcoes.indexed) ...[
                   if (i > 0) Divider(height: 1, color: cores.outlineVariant),
                   opcao,
+                ],
+                if (grafico case final grafico?) ...[
+                  const SizedBox(height: 10),
+                  grafico,
                 ],
               ],
             ),
           ),
           BotoesDeBaixo(
             children: [
-              if (repete || numeros.interrompido)
+              if (repete || aoContinuar != null)
                 TextButton(
                   key: const Key('fim-concluir'),
                   onPressed: aoConcluir,
@@ -82,7 +96,7 @@ class CorpoDoFim extends StatelessWidget {
                   onPressed: aoRepetir,
                   child: Text(textos.repetirOsLances(paraRever)),
                 )
-              else if (numeros.interrompido)
+              else if (aoContinuar != null)
                 FilledButton(
                   key: const Key('fim-continuar'),
                   onPressed: aoContinuar,
@@ -103,7 +117,13 @@ class CorpoDoFim extends StatelessWidget {
 
   Widget _cabecalho(AppLocalizations textos, ColorScheme cores) => Row(
     children: [
-      _Anel(porcentagem: numeros.porcentagem),
+      AnelDoTreino(
+        porcentagem: numeros.porcentagem,
+        lado: 92,
+        traco: 8,
+        fonte: 22,
+        chaveDoTexto: const Key('fim-porcentagem'),
+      ),
       const SizedBox(width: 18),
       Expanded(
         child: Column(
@@ -115,7 +135,10 @@ class CorpoDoFim extends StatelessWidget {
                 TituloDoFim.muitoBom => textos.fimMuitoBom,
                 TituloDoFim.bomTreino => textos.fimBomTreino,
                 TituloDoFim.continueTreinando => textos.fimContinueTreinando,
-                TituloDoFim.emPausa => textos.fimEmPausa,
+                TituloDoFim.emPausa =>
+                  aoContinuar == null
+                      ? textos.treinoInterrompido
+                      : textos.fimEmPausa,
               },
               key: const Key('fim-titulo'),
               style: TextStyle(fontSize: 24, color: cores.onSurface),
@@ -131,10 +154,29 @@ class CorpoDoFim extends StatelessWidget {
               key: const Key('fim-resumo'),
               style: TextStyle(fontSize: 14, color: cores.onSurfaceVariant),
             ),
+            for (final widget in embaixoDoResumo) ...[
+              const SizedBox(height: 8),
+              widget,
+            ],
           ],
         ),
       ),
     ],
+  );
+}
+
+/// Embaixo do resumo do fim: alguma resposta não foi gravada (T06).
+class AvisoDeNaoGuardado extends StatelessWidget {
+  const AvisoDeNaoGuardado({super.key});
+
+  @override
+  Widget build(BuildContext context) => Text(
+    AppLocalizations.of(context).naoFoiPossivelGuardarOTreino,
+    key: const Key('fim-nao-guardado'),
+    style: TextStyle(
+      fontSize: 12.5,
+      color: Theme.of(context).colorScheme.error,
+    ),
   );
 }
 
@@ -158,161 +200,6 @@ class BotoesDeBaixo extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// 92 dp, com a porcentagem no meio.
-class _Anel extends StatelessWidget {
-  const _Anel({required this.porcentagem});
-
-  final int porcentagem;
-
-  @override
-  Widget build(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
-    return CustomPaint(
-      painter: _TracoDoAnel(
-        porcentagem / 100,
-        fundo: cores.secondaryContainer,
-        cor: cores.primary,
-      ),
-      child: SizedBox.square(
-        dimension: 92,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              AppLocalizations.of(context).porcentagem(porcentagem),
-              key: const Key('fim-porcentagem'),
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w500,
-                color: cores.onSurface,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TracoDoAnel extends CustomPainter {
-  const _TracoDoAnel(this.parte, {required this.fundo, required this.cor});
-
-  final double parte;
-  final Color fundo;
-  final Color cor;
-
-  static const _largura = 8.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final pincel = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = _largura
-      ..strokeCap = StrokeCap.round;
-    final area = (Offset.zero & size).deflate(_largura / 2);
-    canvas.drawArc(area, 0, 2 * math.pi, false, pincel..color = fundo);
-    if (parte > 0) {
-      canvas.drawArc(
-        area,
-        -math.pi / 2,
-        2 * math.pi * parte,
-        false,
-        pincel..color = cor,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_TracoDoAnel anterior) =>
-      anterior.parte != parte || anterior.fundo != fundo || anterior.cor != cor;
-}
-
-/// Certos, errados, com dica e viu a resposta, lado a lado.
-class _Quadros extends StatelessWidget {
-  const _Quadros({required this.numeros});
-
-  final NumerosDoFim numeros;
-
-  @override
-  Widget build(BuildContext context) {
-    final textos = AppLocalizations.of(context);
-    final quadros = [
-      (
-        IconeDoTreino.certo,
-        numeros.certos,
-        textos.legendaCertos(numeros.certos),
-        corDeCertos(context),
-      ),
-      (
-        IconeDoTreino.errado,
-        numeros.errados,
-        textos.legendaErrados(numeros.errados),
-        corDeErrados(context),
-      ),
-      (
-        IconeDoTreino.dica,
-        numeros.comDica,
-        textos.comDica,
-        corDeComDica(context),
-      ),
-      (
-        IconeDoTreino.resposta,
-        numeros.viuAResposta,
-        textos.legendaViuAResposta,
-        corDeViuAResposta(context),
-      ),
-    ];
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, (icone, n, legenda, cor)) in quadros.indexed) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(child: _quadro(context, icone, n, legenda, cor)),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _quadro(
-    BuildContext context,
-    IconeDoTreino icone,
-    int n,
-    String legenda,
-    Color cor,
-  ) {
-    final cores = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-      decoration: BoxDecoration(
-        color: cores.surfaceContainer,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-      ),
-      child: Column(
-        children: [
-          icone.comLado(34),
-          Text(
-            n.toString(),
-            key: Key('fim-${icone.name}'),
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w500,
-              color: cor,
-            ),
-          ),
-          Text(
-            legenda,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 11.5, color: cores.onSurfaceVariant),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _Opcao extends StatelessWidget {

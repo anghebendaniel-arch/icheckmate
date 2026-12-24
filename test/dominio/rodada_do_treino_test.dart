@@ -8,6 +8,7 @@ import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/rodada_do_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
+import 'package:icheckmate/dominio/treino_feito.dart';
 
 import '../apoio/arvore_do_pgn.dart';
 import '../apoio/caro_kann_do_treino.dart';

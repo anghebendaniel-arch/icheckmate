@@ -11,6 +11,7 @@ import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
@@ -122,6 +123,7 @@ void main() {
                   repertorioId: id,
                   repertorios: repertorios,
                   arvores: arvores,
+                  treinos: RepositorioDeTreinos(banco),
                   salvarArquivo: (_, _) async => false,
                   preferencias: Preferencias.emMemoria(),
                   carregarAberturas: () async => baseDeTeste,

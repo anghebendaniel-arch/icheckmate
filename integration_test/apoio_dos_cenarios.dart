@@ -20,6 +20,7 @@ import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/telas/icone_do_treino.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +41,10 @@ void reiniciarCaptura() => _superficieConvertida = false;
 /// integration_test desfaz a conversão no fim de cada teste (TEC-02c).
 Future<void> capturar(WidgetTester tester, String nome) async {
   await prepararCaptura(tester);
+  // O quadro pode ainda não ter chegado à imagem: 300 ms de verdade e mais um
+  // quadro antes da foto (T06).
+  await Future<void>.delayed(const Duration(milliseconds: 300));
+  await tester.pump();
   await binding.takeScreenshot(nome);
 }
 
@@ -187,12 +192,15 @@ Future<AppDoCenario> abrirApp(
     ),
   );
   await tester.pumpAndSettle();
-  return (
-    banco: bancoDoCenario,
-    repertorios: RepositorioDeRepertorios(bancoDoCenario),
-    arvores: RepositorioDaArvore(bancoDoCenario),
-  );
+  return repositoriosDe(bancoDoCenario);
 }
+
+/// Os repositórios de um [banco], também antes de abrir o app nele.
+AppDoCenario repositoriosDe(BancoDoApp banco) => (
+  banco: banco,
+  repertorios: RepositorioDeRepertorios(banco),
+  arvores: RepositorioDaArvore(banco),
+);
 
 /// Espera [alvo] aparecer (Stream do banco, base em isolate, versão).
 Future<void> esperar(WidgetTester tester, Finder alvo) async {
@@ -405,4 +413,76 @@ Future<void> esperarSumir(WidgetTester tester, Finder alvo) async {
   }
   await tester.pumpAndSettle();
   expect(alvo, findsNothing);
+}
+
+// O treino (cenarios_do_treino.dart e cenarios_dos_treinos.dart).
+
+const comentarioDoExf6 =
+    'Aceito os peões dobrados em troca de peças ativas e roque rápido.';
+
+/// O "Caro-Kann" dos cenários do treino: 8 lances das pretas em 2 linhas, com
+/// um comentário no 5… exf6.
+Future<int> criarCaroKann(AppDoCenario app) async {
+  final id = await criarComArvore(
+    app,
+    'Caro-Kann',
+    '',
+    CorDoRepertorio.pretas,
+    [
+      'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ exf6 c3 Bd6',
+      'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ gxf6 Nf3 Bf5',
+    ],
+  );
+  await app.arvores.gravarComentario(
+    await idDoLance(app, id, 'exf6'),
+    comentarioDoExf6,
+  );
+  return id;
+}
+
+Future<void> tocar(WidgetTester tester, String c) async {
+  await tester.tap(chave(c));
+  await tester.pumpAndSettle();
+}
+
+/// O » até o 5. Nxf6+, a única bifurcação.
+Future<void> irAoNxf6(WidgetTester tester) async {
+  await tocar(tester, 'estudo-bifurcacao-proxima');
+  expect(fichas(tester).last, '5. Nxf6+');
+}
+
+/// Abre a folha e escolhe [opcao].
+Future<void> treinar(WidgetTester tester, String opcao) async {
+  await tocar(tester, 'treinar');
+  await esperar(tester, chave('folha-titulo'));
+  await tocar(tester, opcao);
+  await esperar(tester, chave('treino-tabuleiro'));
+}
+
+/// Joga pelas pretas e espera [depois], um texto que só o próximo estado tem.
+Future<void> jogarNoTreino(
+  WidgetTester tester,
+  String uci,
+  String depois,
+) async {
+  await jogar(
+    tester,
+    uci.substring(0, 2),
+    uci.substring(2, 4),
+    tabuleiro: 'treino-tabuleiro',
+    pretasEmbaixo: true,
+  );
+  await aparecer(tester, depois);
+}
+
+Future<void> aparecer(WidgetTester tester, String texto) =>
+    esperar(tester, find.textContaining(texto));
+
+Future<void> capturarComIcones(WidgetTester tester, String nome) async {
+  final contexto = tester.element(find.byType(Scaffold).last);
+  for (final icone in IconeDoTreino.values) {
+    await precacheImage(icone.imagem, contexto);
+  }
+  await tester.pump();
+  await capturar(tester, nome);
 }

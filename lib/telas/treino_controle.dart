@@ -14,6 +14,7 @@ import '../dominio/treino.dart';
 import '../dominio/velocidade_do_treino.dart';
 import 'estudo_vista.dart';
 import 'treino_mensagem.dart';
+import 'treino_rever.dart';
 
 /// Em que ponto a tela do treino está.
 enum FaseDoTreino {
@@ -40,17 +41,28 @@ enum AjudaDoTreino { nenhuma, dica, resposta }
 /// guarda o que a tela mostra e faz as esperas. Uma espera por vez
 /// ([_espera]): marcar outra, sair, abrir o fim ou o [dispose] cancelam a que
 /// está em curso.
-class ControleDoTreino extends ChangeNotifier {
-  ControleDoTreino(this._rodada, this._preferencias) {
+class ControleDoTreino extends ChangeNotifier with ReverALinha {
+  /// [aoResponder]: a cada resposta, já na sessão; [aoAbrirOFim]: sempre que
+  /// o fim abre, também na volta a um fim anterior.
+  ControleDoTreino(
+    this._rodada,
+    this._preferencias, {
+    required this.aoResponder,
+    required this.aoAbrirOFim,
+  }) {
     _decidir(pausa: true);
   }
 
   final Preferencias _preferencias;
+  final ValueChanged<LanceTreinado> aoResponder;
+  final VoidCallback aoAbrirOFim;
   RodadaDoTreino _rodada;
   RodadaDoTreino get rodada => _rodada;
+  @override
   SessaoDeTreino get sessao => _rodada.sessao;
 
   FaseDoTreino _fase = FaseDoTreino.vezDoApp;
+  @override
   FaseDoTreino get fase => _fase;
   bool get noFim => _fase == FaseDoTreino.fim;
 
@@ -69,10 +81,6 @@ class ControleDoTreino extends ChangeNotifier {
   ({Square casa, bool certo})? _marca;
   ({Square casa, bool certo})? get marca => revendo ? null : _marca;
 
-  /// "Rever a linha": quantos lances dela estão no tabuleiro; nulo fora dele.
-  int? _revistos;
-  bool get revendo => _revistos != null;
-
   Timer? _espera;
 
   BaseDeAberturas? _base;
@@ -86,16 +94,12 @@ class ControleDoTreino extends ChangeNotifier {
   String _chave = chaveInicial;
   Abertura? _abertura;
   Abertura? get abertura => _abertura;
-  bool get posicaoInicial => _mostrada.naInicial || _base == null;
+  bool get posicaoInicial => linhaMostrada.naInicial || _base == null;
   List<String> _fichas = const [];
   List<String> get fichas => _fichas;
-  int get fichaAtual => _mostrada.lances.length - 1;
+  int get fichaAtual => linhaMostrada.lances.length - 1;
 
-  LinhaDoEstudo get _mostrada => switch (_revistos) {
-    final n? => sessao.linha.ateAFicha(n - 1),
-    null => sessao.linha,
-  };
-
+  @override
   late final ChessboardController tabuleiro = ChessboardController(
     game: _dados(),
   );
@@ -113,6 +117,7 @@ class ControleDoTreino extends ChangeNotifier {
     };
   }
 
+  @override
   VelocidadeDoTreino get velocidade => _preferencias.velocidade;
 
   /// Vale do próximo lance em diante.
@@ -126,11 +131,11 @@ class ControleDoTreino extends ChangeNotifier {
   /// O próximo passo, pela vez da sessão. [pausa]: espera antes do lance do
   /// app ou do fim (depois da resposta ou no começo da linha).
   void _decidir({required bool pausa, bool animar = true}) {
-    _espera?.cancel();
+    pararEspera();
     switch (sessao.vez) {
       case FimDoTreino():
         _fase = FaseDoTreino.vezDoApp;
-        pausa ? _esperar(velocidade.pausa, abrirOFim) : abrirOFim();
+        pausa ? esperar(velocidade.pausa, abrirOFim) : abrirOFim();
       case FimDaLinha(:final comecoDaProxima):
         _fase = FaseDoTreino.fimDaLinha;
         _mensagem = LinhaCompleta(_lanceDaLinha(comecoDaProxima - 1));
@@ -145,9 +150,9 @@ class ControleDoTreino extends ChangeNotifier {
         _fase = FaseDoTreino.vezDoApp;
         _mensagem = const SemMensagem();
         if (!pausa) return _jogarDoApp();
-        _esperar(velocidade.pausa, _jogarDoApp);
+        esperar(velocidade.pausa, _jogarDoApp);
     }
-    if (!noFim) _mostrar(animar: animar);
+    if (!noFim) mostrar(animar: animar);
   }
 
   /// "5… exf6"; nulo antes do 1º lance.
@@ -162,8 +167,8 @@ class ControleDoTreino extends ChangeNotifier {
     _marca = null;
     _comentario = null;
     if (sessao.vez is! VezDoApp) return _decidir(pausa: true);
-    _esperar(entreLancesSeguidosDoApp, _jogarDoApp);
-    _mostrar(animar: false);
+    esperar(entreLancesSeguidosDoApp, _jogarDoApp);
+    mostrar(animar: false);
   }
 
   void aoMover(Move lance, {bool? viaDragAndDrop}) {
@@ -189,6 +194,7 @@ class ControleDoTreino extends ChangeNotifier {
         _mensagem = TambemEsta(numerado(lance.san));
         _devolverAPeca();
       case LanceRespondido(:final resposta):
+        aoResponder(resposta);
         _limparPergunta();
         final jogado = resposta.lance;
         _marca = (casa: Move.parse(jogado.uci)!.to, certo: true);
@@ -197,13 +203,13 @@ class ControleDoTreino extends ChangeNotifier {
           return _decidir(pausa: true);
         }
         _fase = FaseDoTreino.comentario;
-        _mostrar();
+        mostrar();
     }
   }
 
   /// Sem animação: com ela e a posição igual, o chessground guardaria o
   /// arraste e poderia tirar a animação do lance seguinte.
-  void _devolverAPeca() => _mostrar(animar: false);
+  void _devolverAPeca() => mostrar(animar: false);
 
   /// "Seguir", depois do comentário: o app joga na hora, sem outra pausa.
   void seguir() {
@@ -252,43 +258,6 @@ class ControleDoTreino extends ChangeNotifier {
     _mensagem = const SemMensagem();
   }
 
-  // ---- "Rever a linha" ----
-
-  bool get podeRever =>
-      revendo ||
-      (!sessao.linha.naInicial &&
-          switch (_fase) {
-            FaseDoTreino.suaVez ||
-            FaseDoTreino.comentario ||
-            FaseDoTreino.fimDaLinha => true,
-            FaseDoTreino.vezDoApp || FaseDoTreino.fim => false,
-          });
-
-  /// Repete os lances da posição inicial até a atual; revendo, para na hora.
-  /// No fim, tudo volta como estava: a dica, o erro e a mensagem não mudam.
-  void reverOuParar() {
-    if (!podeRever) return;
-    if (revendo) return _pararDeRever();
-    _revistos = 0;
-    tabuleiro.pendingPromotion = null;
-    _esperar(velocidade.passoDoRever, _reverMaisUm);
-    _mostrar(animar: false);
-  }
-
-  void _reverMaisUm() {
-    final n = _revistos!;
-    if (n == sessao.linha.lances.length) return _pararDeRever();
-    _revistos = n + 1;
-    _esperar(velocidade.passoDoRever, _reverMaisUm);
-    _mostrar();
-  }
-
-  void _pararDeRever() {
-    _espera?.cancel();
-    _revistos = null;
-    _mostrar(animar: false);
-  }
-
   // ---- O fim e as rodadas ----
 
   /// O fim do treino: completo, ou em pausa se ainda falta algum lance.
@@ -298,7 +267,8 @@ class ControleDoTreino extends ChangeNotifier {
     _fase = FaseDoTreino.fim;
     // O ✕ do fim fica no lugar do ✕ do treino: o 2º de dois toques rápidos
     // não pode fechar o fim que o 1º abriu.
-    _esperar(const Duration(milliseconds: 300), () {});
+    esperar(const Duration(milliseconds: 300), () {});
+    aoAbrirOFim();
     notifyListeners();
   }
 
@@ -326,8 +296,8 @@ class ControleDoTreino extends ChangeNotifier {
 
   /// Nenhuma espera continua (ao sair da tela).
   void parar() {
-    _espera?.cancel();
-    _revistos = null;
+    pararEspera();
+    esquecerORever();
     // O tabuleiro sai da tela com a escolha da promoção aberta, e o
     // controlador a guardaria.
     tabuleiro.pendingPromotion = null;
@@ -335,12 +305,17 @@ class ControleDoTreino extends ChangeNotifier {
 
   // ---- A tela ----
 
-  void _esperar(Duration tempo, VoidCallback acao) {
-    _espera?.cancel();
+  @override
+  void esperar(Duration tempo, VoidCallback acao) {
+    pararEspera();
     _espera = Timer(tempo, acao);
   }
 
-  void _mostrar({bool animar = true}) {
+  @override
+  void pararEspera() => _espera?.cancel();
+
+  @override
+  void mostrar({bool animar = true}) {
     _recalcular();
     tabuleiro.updatePosition(_dados(), animate: animar);
     notifyListeners();
@@ -348,7 +323,7 @@ class ControleDoTreino extends ChangeNotifier {
 
   void _recalcular() {
     final linha = sessao.linha;
-    final chaves = _mostrada.chaves(sessao.arvore);
+    final chaves = linhaMostrada.chaves(sessao.arvore);
     _chave = chaves.last;
     _abertura = _base?.daLinha(posicoesDasChaves(chaves));
     _fichas = [
@@ -357,7 +332,7 @@ class ControleDoTreino extends ChangeNotifier {
   }
 
   GameData _dados() {
-    final linha = _mostrada;
+    final linha = linhaMostrada;
     return dadosDoTabuleiro(
       _chave,
       linha.naInicial ? null : Move.parse(linha.lances.last.uci),
@@ -370,7 +345,7 @@ class ControleDoTreino extends ChangeNotifier {
 
   @override
   void dispose() {
-    _espera?.cancel();
+    pararEspera();
     tabuleiro.dispose();
     super.dispose();
   }

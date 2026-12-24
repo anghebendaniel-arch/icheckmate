@@ -5,8 +5,8 @@ import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
-import '../dominio/rodada_do_treino.dart';
 import '../dominio/treino.dart';
+import '../dominio/treino_feito.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'cartao_de_repertorio.dart';
@@ -21,14 +21,18 @@ class TelaDeRever extends StatefulWidget {
   const TelaDeRever({
     super.key,
     required this.repertorio,
-    required this.rodada,
+    required this.treino,
+    required this.data,
     required this.arvore,
     required this.base,
     required this.abrirNoEstudo,
   });
 
   final Repertorio repertorio;
-  final RodadaDoTreino rodada;
+  final TreinoFeito treino;
+
+  /// "hoje, 14:32"; nula se o treino não foi gravado.
+  final String? data;
   final ValueListenable<ArvoreDoRepertorio> arvore;
   final ValueListenable<BaseDeAberturas?> base;
 
@@ -44,7 +48,7 @@ class _TelaDeReverState extends State<TelaDeRever> {
   bool _abrindo = false;
 
   List<RespostaNaLinha> get _itens =>
-      widget.rodada.paraRever(widget.arvore.value);
+      widget.treino.paraRever(widget.arvore.value);
 
   Future<void> _abrir(RespostaNaLinha item) async {
     if (_abrindo) return;
@@ -75,25 +79,12 @@ class _TelaDeReverState extends State<TelaDeRever> {
             final itens = _itens;
             return Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Row(
-                    children: [
-                      BolinhaDaCor(cor: widget.repertorio.cor),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          widget.repertorio.nome,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            color: cores.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                LinhaDoRepertorio(
+                  repertorio: widget.repertorio,
+                  depois: switch (widget.data) {
+                    final data? => textos.nomeEData(data),
+                    null => '',
+                  },
                 ),
                 Expanded(
                   child: ListView.separated(
@@ -128,12 +119,50 @@ class _TelaDeReverState extends State<TelaDeRever> {
 
   /// A ramificação; sem ela, a família; sem nome (ou sem a base), nada.
   String? _nome(RespostaNaLinha item) {
-    final abertura = widget.base.value?.daLinha(
-      posicoesDasChaves(item.linha.chaves(widget.rodada.sessao.arvore)),
-    );
+    final abertura = widget.base.value?.daLinha(posicoesDasChaves(item.chaves));
     if (abertura == null) return null;
     final ramificacao = abertura.ramificacao;
     return ramificacao.isEmpty ? abertura.familia : ramificacao;
+  }
+}
+
+/// A bolinha e o nome do repertório, embaixo da barra de cima: "Caro-Kann ·
+/// 10 treinos". O nome corta com reticências; [depois], não.
+class LinhaDoRepertorio extends StatelessWidget {
+  const LinhaDoRepertorio({
+    super.key,
+    required this.repertorio,
+    required this.depois,
+  });
+
+  final Repertorio repertorio;
+  final String depois;
+
+  @override
+  Widget build(BuildContext context) {
+    final estilo = TextStyle(
+      fontSize: 13.5,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Row(
+        children: [
+          BolinhaDaCor(cor: repertorio.cor),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              repertorio.nome,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: estilo,
+            ),
+          ),
+          if (depois.isNotEmpty)
+            Text(depois, key: const Key('depois-do-nome'), style: estilo),
+        ],
+      ),
+    );
   }
 }
 

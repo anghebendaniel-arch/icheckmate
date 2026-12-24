@@ -9,12 +9,14 @@ import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
 import 'package:icheckmate/telas/treino.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_de_teste.dart';
+import 'treinos_falsos.dart';
 
 Finder chave(String chave) => find.byKey(Key(chave));
 
@@ -26,6 +28,7 @@ class TreinoDeTeste {
   /// A que a tela relê; pode mudar no meio do teste.
   ArvoreDoRepertorio arvore;
   final preferencias = Preferencias.emMemoria();
+  final treinos = TreinosFalsos();
   final estudosAbertos = <LinhaDoEstudo>[];
   Object? erroAoReler;
 
@@ -72,6 +75,10 @@ class TreinoDeTeste {
                       atualizadoEm: DateTime(2026),
                     ),
                     sessao: SessaoDeTreino(arvore, cor, comeco: comeco),
+                    tipo: comeco.naInicial
+                        ? TipoDeTreino.repertorioInteiro
+                        : TipoDeTreino.daquiParaAFrente,
+                    treinos: treinos.daTela,
                     preferencias: preferencias,
                     carregarAberturas: () async => baseDeTeste,
                     lerArvore: () async => switch (erroAoReler) {

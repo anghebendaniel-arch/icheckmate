@@ -4,6 +4,7 @@ import '../dados/banco.dart';
 import '../dados/importacao_de_repertorio.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
+import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
 import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
@@ -59,6 +60,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
     widget.banco,
   );
   late final RepositorioDaArvore _arvores = RepositorioDaArvore(widget.banco);
+  late final RepositorioDeTreinos _treinos = RepositorioDeTreinos(widget.banco);
   late final ImportacaoDeRepertorio _importacao = ImportacaoDeRepertorio(
     widget.banco,
   );
@@ -81,6 +83,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
       home: TelaPrincipal(
         repertorios: _repertorios,
         arvores: _arvores,
+        treinos: _treinos,
         importacao: _importacao,
         escolherArquivo: widget.escolherArquivo,
         salvarArquivo: widget.salvarArquivo,

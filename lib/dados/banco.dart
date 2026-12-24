@@ -4,6 +4,8 @@
 import 'package:drift/drift.dart';
 
 import '../dominio/repertorio.dart';
+import '../dominio/tipo_de_treino.dart';
+import '../dominio/treino.dart';
 import 'banco.steps.dart';
 import 'erros_do_banco.dart';
 
@@ -83,7 +85,65 @@ class Lances extends Table {
   ];
 }
 
-@DriftDatabase(tables: [Repertorios, Posicoes, Lances])
+/// Treinos (T06): um por treino com pelo menos uma resposta, gravado a cada
+/// resposta por RepositorioDeTreinos. Os totais batem com a contagem das
+/// [Respostas].
+@DataClassName('LinhaDeTreino')
+class Treinos extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get repertorioId =>
+      integer().references(Repertorios, #id, onDelete: KeyAction.cascade)();
+
+  /// Gravado pelo nome do enum: valor novo só no fim.
+  TextColumn get tipo => textEnum<TipoDeTreino>()();
+
+  /// Os ids dos lances da posição inicial até o começo, separados por espaço;
+  /// '' = posição inicial.
+  TextColumn get comeco => text()();
+
+  /// O último lance do começo, já numerado ("5. Nxf6+"); nulo na inicial. Não
+  /// muda se o lance sair do repertório.
+  TextColumn get desde => text().nullable()();
+  DateTimeColumn get primeiraRespostaEm => dateTime()();
+  DateTimeColumn get ultimaRespostaEm => dateTime()();
+
+  /// Quantos lances e quantas linhas a sessão pedia.
+  IntColumn get pedidos => integer()();
+  IntColumn get linhas => integer()();
+  IntColumn get certos => integer()();
+  IntColumn get errados => integer()();
+  IntColumn get comDica => integer()();
+  IntColumn get viuAResposta => integer()();
+}
+
+/// As respostas de cada treino (T06). A ordem do treino é a do id.
+@DataClassName('LinhaDeResposta')
+@TableIndex(name: 'respostas_do_lance', columns: {#lanceId})
+class Respostas extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get treinoId =>
+      integer().references(Treinos, #id, onDelete: KeyAction.cascade)();
+
+  /// O id do lance, de propósito SEM referência a [Lances]: com ela, apagar
+  /// um ramo apagaria as respostas, e o DESFAZER (restaurarRamo) devolve os
+  /// lances com os mesmos ids, mas não as respostas. Sem ela, as respostas
+  /// voltam a valer sozinhas. Id de lance nunca é reusado (autoIncrement).
+  IntColumn get lanceId => integer()();
+
+  /// Gravado pelo nome do enum: valor novo só no fim.
+  TextColumn get resultado => textEnum<ResultadoDoLance>()();
+
+  /// O SAN do 1º lance fora do repertório jogado na pergunta; nulo se não
+  /// houve.
+  TextColumn get jogadoNoLugar => text().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {treinoId, lanceId},
+  ];
+}
+
+@DriftDatabase(tables: [Repertorios, Posicoes, Lances, Treinos, Respostas])
 class BancoDoApp extends _$BancoDoApp {
   BancoDoApp(super.e);
 
@@ -91,7 +151,7 @@ class BancoDoApp extends _$BancoDoApp {
   /// (lib/dados/copia_antes_da_migracao.dart), que roda antes de o banco
   /// abrir. Campo da classe porque o drift_dev só lê o schemaVersion de um
   /// número ou de um campo constante da classe.
-  static const versaoDoEsquema = 3;
+  static const versaoDoEsquema = 4;
 
   @override
   int get schemaVersion => versaoDoEsquema;
@@ -111,11 +171,11 @@ class BancoDoApp extends _$BancoDoApp {
     onUpgrade: (m, de, para) {
       if (de > para) throw BancoDeVersaoMaior(de, para);
       return transaction(() async {
-        await stepByStep(from1To2: _passoDe1Para2, from2To3: _passoDe2Para3)(
-          m,
-          de,
-          para,
-        );
+        await stepByStep(
+          from1To2: _passoDe1Para2,
+          from2To3: _passoDe2Para3,
+          from3To4: _passoDe3Para4,
+        )(m, de, para);
         await customStatement('PRAGMA user_version = $para');
       });
     },
@@ -143,4 +203,12 @@ class BancoDoApp extends _$BancoDoApp {
   /// entram juntos.
   Future<void> _passoDe2Para3(Migrator m, Schema3 schema) =>
       m.addColumn(schema.lances, schema.lances.comentario);
+
+  /// Treinos guardados (T06): duas tabelas novas e um índice. As outras três
+  /// não mudam.
+  Future<void> _passoDe3Para4(Migrator m, Schema4 schema) async {
+    await m.createTable(schema.treinos);
+    await m.createTable(schema.respostas);
+    await m.createIndex(schema.respostasDoLance);
+  }
 }

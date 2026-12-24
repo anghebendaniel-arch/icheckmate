@@ -80,10 +80,20 @@ def svg(cor, desenho):
 </svg>'''
 
 
+# Sem o círculo dos outros: vai ao lado do texto, a 18 dp (T17).
+FOGO = '''<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9A3D"/><stop offset="1" stop-color="#E2451B"/></linearGradient></defs>
+<path d="M12.4 1.6C13.4 6.4 19.6 8.8 19.6 15A7.6 7.6 0 0 1 4.4 15C4.4 11.6 6.4 10 7.6 7.6C8.4 9.6 9.4 10.6 10.4 11C11.6 7.6 10.6 4.6 12.4 1.6Z" fill="url(#f)"/>
+<path d="M12.2 11.6C12.8 14 15.4 15 15.4 18A3.4 3.4 0 0 1 8.6 18C8.6 15.6 11 14.6 12.2 11.6Z" fill="#FFE27A"/>
+</svg>'''
+
+
 def main():
     DESTINO.mkdir(parents=True, exist_ok=True)
-    for nome, (cor, desenho) in ICONES.items():
-        dados = svg(cor, desenho).encode()
+    desenhos = {nome: svg(*icone) for nome, icone in ICONES.items()}
+    desenhos['fogo'] = FOGO
+    for nome, desenho in desenhos.items():
+        dados = desenho.encode()
         png = DESTINO / f'{nome}.png'
         if shutil.which('rsvg-convert'):
             subprocess.run(['rsvg-convert', '-w', str(LADO), '-h', str(LADO),

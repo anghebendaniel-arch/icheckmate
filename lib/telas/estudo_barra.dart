@@ -8,7 +8,8 @@ import 'estudo_comentario.dart';
 /// Barra de cima do estudo: ←, a bolinha da cor, o nome do repertório (uma
 /// linha, reticências), "Treinar" (T01b; [aoTreinar] nula, apagado; sem
 /// [comTreinar], fora da barra) e "⋮" com o item de
-/// comentar (P03), "Usar esta posição como capa", "Editar nome e descrição" e
+/// comentar (P03), "Treinos anteriores" (T18; apagado sem [temTreinos], fora
+/// do menu sem [comTreinar]), "Usar esta posição como capa", "Editar nome e descrição" e
 /// "Exportar PGN" (P04); a capa e o exportar, apagados sem lances. Sem
 /// [repertorio] (carregando): só ←. [aComentar]: o último lance da linha; nulo, "Comentar
 /// o lance" apagado. Cada item do "⋮" leva a sua ação do momento em que o
@@ -22,6 +23,8 @@ AppBar barraDoEstudo(
   required VoidCallback? aoTreinar,
   required LanceAComentar? aComentar,
   required ValueChanged<LanceAComentar> aoComentar,
+  required bool temTreinos,
+  required VoidCallback aoVerTreinos,
   required VoidCallback aoUsarComoCapa,
   required VoidCallback aoEditar,
   required VoidCallback aoExportar,
@@ -78,6 +81,13 @@ AppBar barraDoEstudo(
                   textos.editarComentarioDoLance(numerado),
               }),
             ),
+            if (comTreinar)
+              PopupMenuItem(
+                key: const Key('estudo-treinos'),
+                value: aoVerTreinos,
+                enabled: temTreinos,
+                child: Text(textos.treinosAnteriores),
+              ),
             PopupMenuItem(
               key: const Key('estudo-capa'),
               value: aoUsarComoCapa,

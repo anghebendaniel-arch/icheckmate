@@ -869,4 +869,142 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get acaoGravarPreferencias => 'Ao guardar uma preferência';
+
+  @override
+  String get treinosAnteriores => 'Treinos anteriores';
+
+  @override
+  String contagemDeTreinos(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade treinos',
+      one: '1 treino',
+      zero: '$quantidade treinos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String treinosEUltimo(String treinos, String ultimo) {
+    return '$treinos · $ultimo';
+  }
+
+  @override
+  String get ultimoHoje => 'último hoje';
+
+  @override
+  String get ultimoOntem => 'último ontem';
+
+  @override
+  String ultimoEm(String data) {
+    return 'último em $data';
+  }
+
+  @override
+  String get aindaNaoTreinado => 'Ainda não treinado';
+
+  @override
+  String contagemDeCertos(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade certos',
+      one: '1 certo',
+      zero: '$quantidade certos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String contagemARever(int quantidade) {
+    return '$quantidade a rever';
+  }
+
+  @override
+  String certosEARever(String certos, String aRever) {
+    return '$certos · $aRever';
+  }
+
+  @override
+  String nomeETreinos(String treinos) {
+    return ' · $treinos';
+  }
+
+  @override
+  String nomeEData(String data) {
+    return ' · $data';
+  }
+
+  @override
+  String hojeAs(String hora) {
+    return 'Hoje, $hora';
+  }
+
+  @override
+  String ontemAs(String hora) {
+    return 'Ontem, $hora';
+  }
+
+  @override
+  String dataAs(String data, String hora) {
+    return '$data, $hora';
+  }
+
+  @override
+  String hojeAsNoMeio(String hora) {
+    return 'hoje, $hora';
+  }
+
+  @override
+  String ontemAsNoMeio(String hora) {
+    return 'ontem, $hora';
+  }
+
+  @override
+  String desdeOLance(String lance) {
+    return 'Desde $lance';
+  }
+
+  @override
+  String get treinoInterrompido => 'Treino interrompido';
+
+  @override
+  String contagemDeDiasSeguidos(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade dias seguidos',
+      one: '1 dia seguido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ultimosTreinos => 'ÚLTIMOS TREINOS';
+
+  @override
+  String get legendaDosCertos => 'certos';
+
+  @override
+  String get legendaARever => 'a rever';
+
+  @override
+  String colunaDoGrafico(int numero, String certos, String aRever) {
+    return 'Treino $numero: $certos, $aRever';
+  }
+
+  @override
+  String get naoFoiPossivelGuardarOTreino =>
+      'Não foi possível guardar este treino.';
+
+  @override
+  String get naoFoiPossivelAbrirOsTreinos =>
+      'Não foi possível abrir os treinos.';
+
+  @override
+  String get acaoGravarTreino => 'Ao gravar um treino';
+
+  @override
+  String get acaoAbrirTreinos => 'Ao abrir os treinos';
 }

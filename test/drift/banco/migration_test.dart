@@ -1,20 +1,24 @@
 // Migrações do banco (gerado pelo drift_dev make-migrations na R02a e
 // completado à mão): cada passo de versão chega ao esquema salvo em
-// drift_schemas/, e os dados sobem sem mudar nada: os repertórios da v1 e a
-// árvore da v2 (P03). O passo 2 para 3 também roda como no aparelho, pelo
-// BancoDoApp, com as chaves estrangeiras ligadas.
+// drift_schemas/, e os dados sobem sem mudar nada: os repertórios da v1, a
+// árvore da v2 (P03) e os comentários da v3 (T06). Os passos 2 para 3 e 3 para
+// 4 também rodam como no aparelho, pelo BancoDoApp, com as chaves estrangeiras
+// ligadas.
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
+import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 
+import '../../apoio/treinos_de_teste.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 /// Os repertórios da v1: datas em segundos desde 1970, como o drift grava
 /// DateTime.
@@ -121,6 +125,58 @@ void _inserirNaV2(Batch batch, v2.DatabaseAtV2 banco, _DadosDaV2 dados) {
     ..insertAll(banco.posicoes, dados.posicoes)
     // De trás para a frente: a ordem de gravação não é a dos ids.
     ..insertAll(banco.lances, dados.lances.reversed);
+}
+
+/// Os mesmos dados na v3, com 2 comentários.
+({
+  List<v3.RepertoriosData> repertorios,
+  List<v3.PosicoesData> posicoes,
+  List<v3.LancesData> lances,
+})
+_dadosDaV3() {
+  final dados = _dadosDaV2();
+  return (
+    repertorios: [
+      for (final r in dados.repertorios)
+        v3.RepertoriosData.fromJson(r.toJson()),
+    ],
+    posicoes: [
+      for (final p in dados.posicoes) v3.PosicoesData.fromJson(p.toJson()),
+    ],
+    lances: [
+      for (final (i, l) in dados.lances.indexed)
+        v3.LancesData.fromJson(l.toJson()).copyWith(
+          comentario: Value(switch (i) {
+            1 => 'Caro-Kann 🔥\nou não',
+            7 => 'Prepara c3 e d4',
+            _ => null,
+          }),
+        ),
+    ],
+  );
+}
+
+/// As linhas da v3 lidas de um banco da v4: as 3 tabelas não mudaram.
+Future<void> _conferirNaV4(
+  v4.DatabaseAtV4 banco,
+  List<v3.RepertoriosData> repertorios,
+  List<v3.PosicoesData> posicoes,
+  List<v3.LancesData> lances,
+) async {
+  expect(
+    [for (final r in await banco.select(banco.repertorios).get()) r.toJson()],
+    [for (final r in repertorios) r.toJson()],
+  );
+  expect(
+    [for (final p in await banco.select(banco.posicoes).get()) p.toJson()],
+    [for (final p in posicoes) p.toJson()],
+  );
+  expect(
+    [for (final l in await banco.select(banco.lances).get()) l.toJson()],
+    [for (final l in lances) l.toJson()],
+  );
+  expect(await banco.select(banco.treinos).get(), isEmpty);
+  expect(await banco.select(banco.respostas).get(), isEmpty);
 }
 
 void main() {
@@ -279,6 +335,99 @@ void main() {
       lances.map((l) => l.id),
       dados.lances.where((l) => l.repertorioId != 1).map((l) => l.id),
     );
+    expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+  });
+
+  test('repertórios, posições, lances e comentários da v3 sobem para a v4 '
+      'iguais, sem nenhum treino', () async {
+    final dados = _dadosDaV3();
+    expect(dados.repertorios.where((r) => r.apagadoEm == null), hasLength(2));
+    expect(dados.repertorios.where((r) => r.apagadoEm != null), hasLength(1));
+    expect(dados.lances.where((l) => l.comentario != null), hasLength(2));
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: BancoDoApp.new,
+      createItems: (batch, oldDb) => batch
+        ..insertAll(oldDb.repertorios, dados.repertorios)
+        ..insertAll(oldDb.posicoes, dados.posicoes)
+        ..insertAll(oldDb.lances, dados.lances),
+      validateItems: (newDb) =>
+          _conferirNaV4(newDb, dados.repertorios, dados.posicoes, dados.lances),
+    );
+  });
+
+  test('a v1 e a v2 com dados sobem direto para a v4 iguais', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 1,
+      newVersion: 4,
+      createOld: v1.DatabaseAtV1.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: BancoDoApp.new,
+      createItems: (batch, oldDb) =>
+          batch.insertAll(oldDb.repertorios, _repertoriosDaV1),
+      validateItems: (newDb) => _conferirNaV4(
+        newDb,
+        [
+          for (final r in _repertoriosDaV1)
+            v3.RepertoriosData.fromJson(r.toJson()),
+        ],
+        const [],
+        const [],
+      ),
+    );
+    final daV2 = _dadosDaV2();
+    final naV3 = _dadosDaV3();
+    await verifier.testWithDataIntegrity(
+      oldVersion: 2,
+      newVersion: 4,
+      createOld: v2.DatabaseAtV2.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: BancoDoApp.new,
+      createItems: (batch, oldDb) => _inserirNaV2(batch, oldDb, daV2),
+      validateItems: (newDb) =>
+          _conferirNaV4(newDb, naV3.repertorios, naV3.posicoes, [
+            for (final l in naV3.lances)
+              l.copyWith(comentario: const Value(null)),
+          ]),
+    );
+  });
+
+  test('banco v3 com dados aberto pelo BancoDoApp: migra, grava treinos e '
+      'apagar um repertório leva só os treinos e as respostas dele', () async {
+    final dados = _dadosDaV3();
+    final schema = await verifier.schemaAt(3);
+    final antigo = v3.DatabaseAtV3(schema.newConnection());
+    await antigo.batch(
+      (batch) => batch
+        ..insertAll(antigo.repertorios, dados.repertorios)
+        ..insertAll(antigo.posicoes, dados.posicoes)
+        ..insertAll(antigo.lances, dados.lances),
+    );
+    await antigo.close();
+
+    final db = BancoDoApp(schema.newConnection());
+    addTearDown(db.close);
+    final arvores = RepositorioDaArvore(db);
+    final treinos = RepositorioDeTreinos(db);
+    // A Siciliana é das pretas; a Italiana, das brancas.
+    final uma = await arvores.observarArvore(1).first;
+    final outra = await arvores.observarArvore(2).first;
+    expect(schema.rawDatabase.userVersion, 4);
+    await gravarTreino(treinos, 1, uma, 'c6 dxe4', errados: {'dxe4': 'e6'});
+    final fica = await gravarTreino(treinos, 2, outra, 'e4 Nf3 Bc4');
+    final resumos = await treinos.lerResumos();
+    expect((resumos[1]!.certos, resumos[1]!.aRever), (1, 1));
+    expect((resumos[2]!.certos, resumos[2]!.aRever), (3, 0));
+
+    await (db.delete(db.repertorios)..where((t) => t.id.equals(1))).go();
+    expect((await db.select(db.treinos).get()).single.id, fica.treinoId);
+    final respostas = await db.select(db.respostas).get();
+    expect(respostas.map((r) => r.treinoId), [
+      for (var i = 0; i < 3; i++) fica.treinoId,
+    ]);
     expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
   });
 

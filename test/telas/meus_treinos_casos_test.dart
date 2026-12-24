@@ -10,6 +10,7 @@ import 'package:icheckmate/dados/erros_do_banco.dart';
 import 'package:icheckmate/dados/importacao_de_repertorio.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
@@ -57,6 +58,7 @@ Widget _tela(RepositorioDeRepertorios repo, BancoDoApp banco) => MaterialApp(
   home: TelaMeusTreinos(
     repertorios: repo,
     arvores: RepositorioDaArvore(banco),
+    treinos: RepositorioDeTreinos(banco),
     importacao: ImportacaoDeRepertorio(banco),
     escolherArquivo: () async => null,
     salvarArquivo: (_, _) async => false,

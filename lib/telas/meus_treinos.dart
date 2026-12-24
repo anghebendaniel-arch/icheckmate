@@ -9,6 +9,7 @@ import '../dados/erros_do_banco.dart';
 import '../dados/importacao_de_repertorio.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
+import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/repertorio.dart';
@@ -20,6 +21,7 @@ import 'exportar_fluxo.dart';
 import 'importar_fluxo.dart';
 import 'menu_de_criar.dart';
 import 'meus_treinos_estados.dart';
+import 'meus_treinos_treinos.dart';
 
 /// Meus treinos (R01): repertórios em cartões (capa e contagem desde a
 /// R02b), pesquisa, filtro por cor, criar, importar (P01b), editar, exportar
@@ -30,6 +32,7 @@ class TelaMeusTreinos extends StatefulWidget {
     super.key,
     required this.repertorios,
     required this.arvores,
+    required this.treinos,
     required this.importacao,
     required this.escolherArquivo,
     required this.salvarArquivo,
@@ -39,6 +42,7 @@ class TelaMeusTreinos extends StatefulWidget {
 
   final RepositorioDeRepertorios repertorios;
   final RepositorioDaArvore arvores;
+  final RepositorioDeTreinos treinos;
   final ImportacaoDeRepertorio importacao;
   final EscolherArquivo escolherArquivo;
   final SalvarArquivo salvarArquivo;
@@ -49,12 +53,17 @@ class TelaMeusTreinos extends StatefulWidget {
   State<TelaMeusTreinos> createState() => _TelaMeusTreinosState();
 }
 
-class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
+class _TelaMeusTreinosState extends State<TelaMeusTreinos>
+    with TreinosDosCartoes {
   late final Stream<List<Repertorio>> _ativos = widget.repertorios
       .observarAtivos()
       .handleError((Object erro, StackTrace pilha) {
         relatarErro(erro, pilha, AcaoDoApp.abrirRepertorios);
         throw _falhaAoAbrir(erro);
+      })
+      .map((todos) {
+        aoChegarLista();
+        return todos;
       });
 
   /// Capa e contagem de cada repertório. Com falha, o erro vai ao capturador
@@ -65,6 +74,7 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
         relatarErro(erro, pilha, AcaoDoApp.abrirResumos);
         throw _falhaAoAbrir(erro);
       });
+
   final TextEditingController _pesquisa = TextEditingController();
   FiltroDeCor _filtro = FiltroDeCor.todos;
 
@@ -138,30 +148,21 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
     if (id != null && mounted) await _abrirEstudo(id);
   }
 
-  /// Um estudo aberto por vez (dois toques rápidos no cartão abrem um só).
-  bool _estudoAberto = false;
-
-  Future<void> _abrirEstudo(int id) async {
-    if (_estudoAberto) return;
-    _estudoAberto = true;
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
-    try {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => TelaDoEstudo(
-            repertorioId: id,
-            repertorios: widget.repertorios,
-            arvores: widget.arvores,
-            salvarArquivo: widget.salvarArquivo,
-            preferencias: widget.preferencias,
-            carregarAberturas: widget.carregarAberturas,
-          ),
+  Future<void> _abrirEstudo(int id) => abrirPorCima(
+    () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TelaDoEstudo(
+          repertorioId: id,
+          repertorios: widget.repertorios,
+          arvores: widget.arvores,
+          treinos: widget.treinos,
+          salvarArquivo: widget.salvarArquivo,
+          preferencias: widget.preferencias,
+          carregarAberturas: widget.carregarAberturas,
         ),
-      );
-    } finally {
-      _estudoAberto = false;
-    }
-  }
+      ),
+    ),
+  );
 
   Future<void> _editar(Repertorio r) => mostrarDialogoDeRepertorio(
     context,
@@ -306,6 +307,12 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos> {
                       key: ValueKey(r.id),
                       repertorio: r,
                       resumo: resumos[r.id],
+                      treinos: switch (treinosDosCartoes) {
+                        final lidos? => lidos[r.id] ?? const ResumoDosTreinos(),
+                        null => null,
+                      },
+                      agora: widget.treinos.agora(),
+                      aoVerTreinos: () => unawaited(verTreinos(r)),
                       aoTocar: () => unawaited(_abrirEstudo(r.id)),
                       aoEditar: () => unawaited(_editar(r)),
                       aoExportar: () => unawaited(_exportar(r)),

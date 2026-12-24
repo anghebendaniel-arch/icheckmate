@@ -1,16 +1,21 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/relatar_erro.dart';
 import '../dominio/arvore.dart';
+import '../dominio/diagnostico.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
+import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino.dart';
 import 'estudo.dart';
-import 'treino.dart';
 import 'treino_folha.dart';
+import 'treinos_fluxo.dart';
 
-/// O "Treinar" do estudo (T01b, T02): a folha com as 2 opções e o treino.
+/// O "Treinar" do estudo (T01b, T02): a folha com as 2 opções e o treino. E
+/// "Treinos anteriores", no "⋮" (T18).
 mixin TreinarDoEstudo on State<TelaDoEstudo> {
   /// A árvore na tela; nula enquanto não chega.
   ArvoreDoRepertorio? get arvore;
@@ -21,8 +26,50 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
   bool get ocupado;
   void tirarAviso();
 
-  /// Uma folha e um treino por vez (dois toques rápidos).
+  /// Uma folha, um treino ou uma lista de treinos por vez (dois toques
+  /// rápidos).
   bool _treinando = false;
+
+  /// O repertório tem treinos: liga o "Treinos anteriores". Falso até a
+  /// leitura chegar, ou se ela falhou.
+  bool temTreinos = false;
+
+  /// Ao abrir o estudo, com a 1ª árvore (se o banco não abre, o erro que vale
+  /// é o do repertório), e na volta do treino.
+  Future<void> lerSeHaTreinos() async {
+    if (widget.linhaInicial != null) return;
+    var tem = false;
+    try {
+      tem = await widget.treinos.temTreinos(widget.repertorioId);
+    } catch (erro, pilha) {
+      relatarErro(erro, pilha, AcaoDoApp.abrirTreinos);
+    }
+    if (mounted) setState(() => temTreinos = tem);
+  }
+
+  FluxoDosTreinos _fluxo(Repertorio repertorio) => FluxoDosTreinos(
+    context,
+    repertorio: repertorio,
+    repertorios: widget.repertorios,
+    arvores: widget.arvores,
+    treinos: widget.treinos,
+    salvarArquivo: widget.salvarArquivo,
+    preferencias: widget.preferencias,
+    carregarAberturas: widget.carregarAberturas,
+  );
+
+  Future<void> verTreinosAnteriores() async {
+    final repertorio = this.repertorio;
+    if (ocupado || _treinando || repertorio == null) return;
+    _treinando = true;
+    try {
+      // O DESFAZER do aviso valeria por cima da lista.
+      tirarAviso();
+      await _fluxo(repertorio).abrirAnteriores();
+    } finally {
+      _treinando = false;
+    }
+  }
 
   Future<void> treinar() async {
     final arvore = this.arvore;
@@ -44,36 +91,16 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
         daqui: linha.naInicial ? null : sessaoDe(linha),
       );
       if (sessao == null || !mounted) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => TelaDoTreino(
-            repertorio: repertorio,
-            sessao: sessao,
-            preferencias: widget.preferencias,
-            carregarAberturas: widget.carregarAberturas,
-            lerArvore: () =>
-                widget.arvores.observarArvore(widget.repertorioId).first,
-            abrirEstudo: _abrirNaLinha,
-          ),
-        ),
+      await _fluxo(repertorio).abrirTreino(
+        sessao,
+        // A folha só oferece "Daqui para a frente" fora da posição inicial.
+        sessao.linha.naInicial
+            ? TipoDeTreino.repertorioInteiro
+            : TipoDeTreino.daquiParaAFrente,
       );
+      unawaited(lerSeHaTreinos());
     } finally {
       _treinando = false;
     }
   }
-
-  /// O estudo por cima do treino, na posição de [linha], sem "Treinar".
-  Future<void> _abrirNaLinha(LinhaDoEstudo linha) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => TelaDoEstudo(
-        repertorioId: widget.repertorioId,
-        repertorios: widget.repertorios,
-        arvores: widget.arvores,
-        salvarArquivo: widget.salvarArquivo,
-        preferencias: widget.preferencias,
-        carregarAberturas: widget.carregarAberturas,
-        linhaInicial: linha,
-      ),
-    ),
-  );
 }

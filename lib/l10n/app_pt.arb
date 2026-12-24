@@ -1119,5 +1119,212 @@
   "acaoGravarPreferencias": "Ao guardar uma preferência",
   "@acaoGravarPreferencias": {
     "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "treinosAnteriores": "Treinos anteriores",
+  "@treinosAnteriores": {
+    "description": "Título da tela e item do \"⋮\" do cartão e do estudo (T18)."
+  },
+  "contagemDeTreinos": "{quantidade, plural, =0{{quantidade} treinos} =1{1 treino} other{{quantidade} treinos}}",
+  "@contagemDeTreinos": {
+    "description": "No cartão e em Treinos anteriores (T13).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "treinosEUltimo": "{treinos} · {ultimo}",
+  "@treinosEUltimo": {
+    "description": "1ª linha do treino no cartão: contagemDeTreinos e último.",
+    "placeholders": {
+      "treinos": {
+        "type": "String"
+      },
+      "ultimo": {
+        "type": "String"
+      }
+    }
+  },
+  "ultimoHoje": "último hoje",
+  "@ultimoHoje": {
+    "description": "No cartão, depois do número de treinos."
+  },
+  "ultimoOntem": "último ontem",
+  "@ultimoOntem": {
+    "description": "No cartão, depois do número de treinos."
+  },
+  "ultimoEm": "último em {data}",
+  "@ultimoEm": {
+    "description": "No cartão, depois do número de treinos; data é 16/12 ou 16/12/2025.",
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "aindaNaoTreinado": "Ainda não treinado",
+  "@aindaNaoTreinado": {
+    "description": "No cartão de um repertório sem nenhum treino."
+  },
+  "contagemDeCertos": "{quantidade, plural, =0{{quantidade} certos} =1{1 certo} other{{quantidade} certos}}",
+  "@contagemDeCertos": {
+    "description": "Lances certos na última vez, no cartão e no gráfico.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "contagemARever": "{quantidade} a rever",
+  "@contagemARever": {
+    "description": "Lances a rever na última vez, no cartão, no gráfico e em Treinos anteriores.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "certosEARever": "{certos} · {aRever}",
+  "@certosEARever": {
+    "description": "2ª linha do treino no cartão: contagemDeCertos e contagemARever.",
+    "placeholders": {
+      "certos": {
+        "type": "String"
+      },
+      "aRever": {
+        "type": "String"
+      }
+    }
+  },
+  "nomeETreinos": " · {treinos}",
+  "@nomeETreinos": {
+    "description": "Depois do nome do repertório, em Treinos anteriores; o nome corta, isto não.",
+    "placeholders": {
+      "treinos": {
+        "type": "String"
+      }
+    }
+  },
+  "nomeEData": " · {data}",
+  "@nomeEData": {
+    "description": "Depois do nome do repertório, em Lances para rever; o nome corta, isto não.",
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "hojeAs": "Hoje, {hora}",
+  "@hojeAs": {
+    "description": "Data de um treino.",
+    "placeholders": {
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
+  "ontemAs": "Ontem, {hora}",
+  "@ontemAs": {
+    "description": "Data de um treino.",
+    "placeholders": {
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
+  "dataAs": "{data}, {hora}",
+  "@dataAs": {
+    "description": "Data de um treino: 21/12, 13:05.",
+    "placeholders": {
+      "data": {
+        "type": "String"
+      },
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
+  "hojeAsNoMeio": "hoje, {hora}",
+  "@hojeAsNoMeio": {
+    "description": "Data de um treino no meio da frase.",
+    "placeholders": {
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
+  "ontemAsNoMeio": "ontem, {hora}",
+  "@ontemAsNoMeio": {
+    "description": "Data de um treino no meio da frase.",
+    "placeholders": {
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
+  "desdeOLance": "Desde {lance}",
+  "@desdeOLance": {
+    "description": "Rótulo de um treino que não partiu da posição inicial.",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "treinoInterrompido": "Treino interrompido",
+  "@treinoInterrompido": {
+    "description": "Título do fim de um treino antigo que parou no meio."
+  },
+  "contagemDeDiasSeguidos": "{quantidade, plural, =1{1 dia seguido} other{{quantidade} dias seguidos}}",
+  "@contagemDeDiasSeguidos": {
+    "description": "Etiqueta com a chama no fim do treino, a partir de 2 dias (T17).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "ultimosTreinos": "ÚLTIMOS TREINOS",
+  "@ultimosTreinos": {
+    "description": "Título do gráfico no fim do treino (T17)."
+  },
+  "legendaDosCertos": "certos",
+  "@legendaDosCertos": {
+    "description": "Legenda do gráfico dos últimos treinos."
+  },
+  "legendaARever": "a rever",
+  "@legendaARever": {
+    "description": "Legenda do gráfico dos últimos treinos."
+  },
+  "colunaDoGrafico": "Treino {numero}: {certos}, {aRever}",
+  "@colunaDoGrafico": {
+    "description": "O que o leitor de tela diz de uma coluna do gráfico.",
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "certos": {
+        "type": "String"
+      },
+      "aRever": {
+        "type": "String"
+      }
+    }
+  },
+  "naoFoiPossivelGuardarOTreino": "Não foi possível guardar este treino.",
+  "@naoFoiPossivelGuardarOTreino": {
+    "description": "No fim do treino, quando alguma resposta não foi gravada (T06)."
+  },
+  "naoFoiPossivelAbrirOsTreinos": "Não foi possível abrir os treinos.",
+  "@naoFoiPossivelAbrirOsTreinos": {
+    "description": "Em Treinos anteriores e no treino antigo, quando a leitura falha."
+  },
+  "acaoGravarTreino": "Ao gravar um treino",
+  "@acaoGravarTreino": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoAbrirTreinos": "Ao abrir os treinos",
+  "@acaoAbrirTreinos": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
   }
 }

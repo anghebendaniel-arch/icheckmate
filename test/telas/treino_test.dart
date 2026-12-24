@@ -2,12 +2,10 @@
 // pronta. As regras da sessão e do fim ficam em test/dominio/. A folha
 // "Treinar" e o estudo de verdade: estudo_treinar_test.dart.
 import 'dart:async';
-import 'dart:io';
 
 import 'package:chessground/chessground.dart';
-import 'package:dartchess/dartchess.dart' hide File;
+import 'package:dartchess/dartchess.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/leitor_de_pgn.dart';
@@ -18,23 +16,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../apoio/arvore_do_pgn.dart';
 import '../apoio/caro_kann_do_treino.dart';
+import '../apoio/roboto.dart';
 import '../apoio/tela_do_treino_de_teste.dart';
 
 /// Até a pergunta do 5… exf6.
 const _ateNxf6 = ['c7c6', 'd7d5', 'd5e4', 'g8f6'];
-
-/// Do SDK do Flutter, que já a baixa para o ícone do Material.
-Future<ByteData> _roboto(String peso) async {
-  // O Dart do Flutter fica em bin/cache/dart-sdk; o flutter_tester, em
-  // bin/cache/artifacts/engine/<plataforma>.
-  var pasta = File(Platform.resolvedExecutable).parent;
-  while (!Directory('${pasta.path}/material_fonts').existsSync()) {
-    pasta = pasta.parent;
-  }
-  final bytes = File('${pasta.path}/material_fonts/Roboto-$peso.ttf')
-      .readAsBytesSync();
-  return ByteData.sublistView(bytes);
-}
 
 void main() {
   final arvore = caroKannDoTreino();
@@ -609,13 +595,7 @@ void main() {
       'botões ficam na tela; deitado também não estoura', (tester) async {
     // A fonte de teste é quadrada, muito mais larga que a do aparelho: aqui a
     // medida usa a Roboto do Flutter, com outro nome para não vazar.
-    await tester.runAsync(() async {
-      final fontes = FontLoader('RobotoDoTreino');
-      for (final peso in ['Regular', 'Medium', 'Bold']) {
-        fontes.addFont(_roboto(peso));
-      }
-      await fontes.load();
-    });
+    await carregarRoboto(tester);
     const tela = Size(360, 640);
     void naTela(TreinoDeTeste t, String c) {
       final r = tester.getRect(chave(c));
@@ -632,7 +612,7 @@ void main() {
     }
 
     final t = TreinoDeTeste(tester, arvore);
-    await t.abrir(tamanho: tela, fonte: 1.3, familia: 'RobotoDoTreino');
+    await t.abrir(tamanho: tela, fonte: 1.3, familia: robotoDosTestes);
     await t.passar(200);
     naTela(t, 'treino-mensagem');
     await t.jogarTodos(['c7c6', 'd7d5', 'd5e4']);

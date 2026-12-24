@@ -9,6 +9,7 @@ import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
+import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
 import '../dominio/diagnostico.dart';
@@ -28,13 +29,15 @@ import 'estudo_vista.dart';
 /// lances guardados, 5 botões e o painel. Lance novo grava na hora, com
 /// DESFAZER. A linha atual segue a árvore que chega do banco: a cada árvore,
 /// é cortada antes do 1º lance que saiu. Com [linhaInicial] (aberto pela lista
-/// de lances para rever), começa nela e não mostra "Treinar".
+/// de lances para rever), começa nela e não mostra "Treinar" nem "Treinos
+/// anteriores".
 class TelaDoEstudo extends StatefulWidget {
   const TelaDoEstudo({
     super.key,
     required this.repertorioId,
     required this.repertorios,
     required this.arvores,
+    required this.treinos,
     required this.salvarArquivo,
     required this.preferencias,
     required this.carregarAberturas,
@@ -44,6 +47,7 @@ class TelaDoEstudo extends StatefulWidget {
   final int repertorioId;
   final RepositorioDeRepertorios repertorios;
   final RepositorioDaArvore arvores;
+  final RepositorioDeTreinos treinos;
   final SalvarArquivo salvarArquivo;
   final Preferencias preferencias;
   final Future<BaseDeAberturas> Function() carregarAberturas;
@@ -137,6 +141,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
     // A linha inicial só vale com a árvore: antes, o tabuleiro mostraria a
     // posição inicial com o último lance dela marcado.
     final inicial = _arvore == null ? widget.linhaInicial : null;
+    if (_arvore == null) unawaited(lerSeHaTreinos());
     setState(() {
       _arvore = arvore;
       _falhou = false;
@@ -326,6 +331,8 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
               : () => unawaited(treinar()),
           aComentar: _falhou ? null : _vista.ultimoLance,
           aoComentar: comentar,
+          temTreinos: temTreinos,
+          aoVerTreinos: () => unawaited(verTreinosAnteriores()),
           aoUsarComoCapa: () {
             if (!ocupado) unawaited(usarComoCapa());
           },

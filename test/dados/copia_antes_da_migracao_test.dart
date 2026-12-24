@@ -14,6 +14,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../drift/banco/generated/schema_v1.dart' as v1;
 import '../drift/banco/generated/schema_v2.dart' as v2;
+import '../drift/banco/generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -137,6 +138,32 @@ void main() {
     expect(File(copia).existsSync(), isFalse);
   });
 
+  test('banco da v3 (sem treinos): ganha a cópia antes de o app migrar para a '
+      'v4', () async {
+    final banco = v3.DatabaseAtV3(NativeDatabase(File(caminho)));
+    await banco
+        .into(banco.repertorios)
+        .insert(
+          const v3.RepertoriosData(
+            id: 1,
+            nome: 'Índia do Rei',
+            descricao: '',
+            cor: 'pretas',
+            criadoEm: 1766100000,
+            atualizadoEm: 1766100000,
+          ),
+        );
+    await banco.close();
+
+    final resultado = copiarAntesDeMigrar(caminho, BancoDoApp.versaoDoEsquema);
+    expect((resultado as Copiou).versaoCopiada, 3);
+    final novo = BancoDoApp(NativeDatabase(File(caminho)));
+    expect(await novo.select(novo.treinos).get(), isEmpty); // migra
+    await novo.close();
+    conferirArquivo(caminho, 4, ['Índia do Rei']);
+    conferirArquivo(copia, 3, ['Índia do Rei']);
+  });
+
   test('arquivo inexistente ou banco novo (user_version 0): não copia', () {
     expect(copiarAntesDeMigrar(caminho, 2), isA<NadaACopiar>());
     expect(File(caminho).existsSync(), isFalse, reason: 'não cria o banco');
@@ -172,8 +199,8 @@ void main() {
       conferirArquivo(copia, 1, ['Siciliana']);
     });
 
-    test('banco da v2 com árvore: copia na versão 2, antes de subir para a '
-        '3 (P03)', () async {
+    test('banco da v2 com árvore: copia na versão 2, antes de subir '
+        'para a do app (P03)', () async {
       final antigo = v2.DatabaseAtV2(NativeDatabase(File(caminho)));
       await antigo.customStatement(
         "INSERT INTO repertorios (id, nome, descricao, cor, criado_em, "
@@ -199,7 +226,7 @@ void main() {
       final lance = await banco.select(banco.lances).getSingle();
       await banco.close();
       expect((lance.san, lance.comentario), ('e4', null));
-      conferirArquivo(caminho, 3, ['Siciliana']);
+      conferirArquivo(caminho, 4, ['Siciliana']);
       // A cópia ficou como era: versão 2, com o lance e sem a coluna nova.
       conferirArquivo(copia, 2, ['Siciliana']);
       final copiado = sqlite3.open(copia, mode: OpenMode.readOnly);

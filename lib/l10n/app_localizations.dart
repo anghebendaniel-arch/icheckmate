@@ -1320,6 +1320,174 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ao guardar uma preferência'**
   String get acaoGravarPreferencias;
+
+  /// Título da tela e item do "⋮" do cartão e do estudo (T18).
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinos anteriores'**
+  String get treinosAnteriores;
+
+  /// No cartão e em Treinos anteriores (T13).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} treinos} =1{1 treino} other{{quantidade} treinos}}'**
+  String contagemDeTreinos(int quantidade);
+
+  /// 1ª linha do treino no cartão: contagemDeTreinos e último.
+  ///
+  /// In pt, this message translates to:
+  /// **'{treinos} · {ultimo}'**
+  String treinosEUltimo(String treinos, String ultimo);
+
+  /// No cartão, depois do número de treinos.
+  ///
+  /// In pt, this message translates to:
+  /// **'último hoje'**
+  String get ultimoHoje;
+
+  /// No cartão, depois do número de treinos.
+  ///
+  /// In pt, this message translates to:
+  /// **'último ontem'**
+  String get ultimoOntem;
+
+  /// No cartão, depois do número de treinos; data é 16/12 ou 16/12/2025.
+  ///
+  /// In pt, this message translates to:
+  /// **'último em {data}'**
+  String ultimoEm(String data);
+
+  /// No cartão de um repertório sem nenhum treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não treinado'**
+  String get aindaNaoTreinado;
+
+  /// Lances certos na última vez, no cartão e no gráfico.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} certos} =1{1 certo} other{{quantidade} certos}}'**
+  String contagemDeCertos(int quantidade);
+
+  /// Lances a rever na última vez, no cartão, no gráfico e em Treinos anteriores.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade} a rever'**
+  String contagemARever(int quantidade);
+
+  /// 2ª linha do treino no cartão: contagemDeCertos e contagemARever.
+  ///
+  /// In pt, this message translates to:
+  /// **'{certos} · {aRever}'**
+  String certosEARever(String certos, String aRever);
+
+  /// Depois do nome do repertório, em Treinos anteriores; o nome corta, isto não.
+  ///
+  /// In pt, this message translates to:
+  /// **' · {treinos}'**
+  String nomeETreinos(String treinos);
+
+  /// Depois do nome do repertório, em Lances para rever; o nome corta, isto não.
+  ///
+  /// In pt, this message translates to:
+  /// **' · {data}'**
+  String nomeEData(String data);
+
+  /// Data de um treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje, {hora}'**
+  String hojeAs(String hora);
+
+  /// Data de um treino.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ontem, {hora}'**
+  String ontemAs(String hora);
+
+  /// Data de um treino: 21/12, 13:05.
+  ///
+  /// In pt, this message translates to:
+  /// **'{data}, {hora}'**
+  String dataAs(String data, String hora);
+
+  /// Data de um treino no meio da frase.
+  ///
+  /// In pt, this message translates to:
+  /// **'hoje, {hora}'**
+  String hojeAsNoMeio(String hora);
+
+  /// Data de um treino no meio da frase.
+  ///
+  /// In pt, this message translates to:
+  /// **'ontem, {hora}'**
+  String ontemAsNoMeio(String hora);
+
+  /// Rótulo de um treino que não partiu da posição inicial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desde {lance}'**
+  String desdeOLance(String lance);
+
+  /// Título do fim de um treino antigo que parou no meio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino interrompido'**
+  String get treinoInterrompido;
+
+  /// Etiqueta com a chama no fim do treino, a partir de 2 dias (T17).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 dia seguido} other{{quantidade} dias seguidos}}'**
+  String contagemDeDiasSeguidos(int quantidade);
+
+  /// Título do gráfico no fim do treino (T17).
+  ///
+  /// In pt, this message translates to:
+  /// **'ÚLTIMOS TREINOS'**
+  String get ultimosTreinos;
+
+  /// Legenda do gráfico dos últimos treinos.
+  ///
+  /// In pt, this message translates to:
+  /// **'certos'**
+  String get legendaDosCertos;
+
+  /// Legenda do gráfico dos últimos treinos.
+  ///
+  /// In pt, this message translates to:
+  /// **'a rever'**
+  String get legendaARever;
+
+  /// O que o leitor de tela diz de uma coluna do gráfico.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino {numero}: {certos}, {aRever}'**
+  String colunaDoGrafico(int numero, String certos, String aRever);
+
+  /// No fim do treino, quando alguma resposta não foi gravada (T06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível guardar este treino.'**
+  String get naoFoiPossivelGuardarOTreino;
+
+  /// Em Treinos anteriores e no treino antigo, quando a leitura falha.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir os treinos.'**
+  String get naoFoiPossivelAbrirOsTreinos;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao gravar um treino'**
+  String get acaoGravarTreino;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao abrir os treinos'**
+  String get acaoAbrirTreinos;
 }
 
 class _AppLocalizationsDelegate
