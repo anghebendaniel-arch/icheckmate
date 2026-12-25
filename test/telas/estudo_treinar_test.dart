@@ -120,7 +120,7 @@ void main() {
 
   testWidgets('sem lances, "Treinar" apagado; com 1 lance do adversário, liga '
       'e nada há a treinar; abrir a folha tira o DESFAZER', (tester) async {
-    final (banco, _) = await abrirEstudo(tester, []);
+    final (banco, _) = await abrirEstudo(tester, linhas: []);
     expect(_treinarLigado(tester), isFalse);
     await jogar(tester, 'e2e4', tabuleiro: 'estudo-tabuleiro');
     await esperar(tester);

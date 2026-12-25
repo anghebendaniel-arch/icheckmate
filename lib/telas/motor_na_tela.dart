@@ -11,10 +11,11 @@ mixin MotorNaTela<T extends StatefulWidget> on State<T> {
   MotorDeAnalise get motorDaTela;
   Preferencias get preferenciasDoMotor;
 
-  late final ControleDoMotor motor = ControleDoMotor(
-    motorDaTela,
-    preferenciasDoMotor,
-  );
+  /// O treino cria o dele (E01b).
+  ControleDoMotor criarControleDoMotor() =>
+      ControleDoMotor(motorDaTela, preferenciasDoMotor);
+
+  late final ControleDoMotor motor = criarControleDoMotor();
   late final AppLifecycleListener _ciclo;
   bool _naFrente = true;
   bool _descoberta = true;

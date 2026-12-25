@@ -66,6 +66,7 @@ class FluxoDosTreinos {
         abrirAntigo: abrirAntigo,
       ),
       preferencias: preferencias,
+      motor: motor,
       carregarAberturas: carregarAberturas,
       lerArvore: _lerArvore,
       abrirEstudo: _abrirEstudo,

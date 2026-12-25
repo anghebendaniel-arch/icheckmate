@@ -7,8 +7,8 @@ import 'aberturas.dart';
 import 'arvore.dart';
 import 'linha_do_estudo.dart';
 
-/// A linha jogada, da posição de partida (a inicial, salvo num texto colado)
-/// ao último lance, e a posição mostrada ([indice]). Imutável: cada lance ou navegação devolve uma linha nova.
+/// A linha jogada, da posição de partida (a inicial, salvo num texto colado ou
+/// numa montada, E03) ao último lance, e a posição mostrada ([indice]). Imutável: cada lance ou navegação devolve uma linha nova.
 class LinhaJogada {
   LinhaJogada._(this.posicoes, this.lances, this.sans, this.indice);
 
@@ -112,6 +112,11 @@ class LinhaJogada {
     );
   }
 }
+
+/// A [posicao] como 1ª de uma linha: a inicial é sempre [Chess.initial], no
+/// lance 1.
+Position posicaoDePartida(Position posicao) =>
+    chaveDaPosicao(posicao) == chaveInicial ? Chess.initial : posicao;
 
 Move _normalizado(Position posicao, Move lance) =>
     lance is NormalMove ? posicao.normalizeMove(lance) : lance;

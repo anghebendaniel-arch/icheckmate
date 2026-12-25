@@ -19,6 +19,9 @@ const _marcaDoMeio = Color(0xFFD84315);
 const _larguraDaBarra = 12.0;
 const _espacoDaBarra = 2.0;
 
+/// O que a barra tira do tabuleiro.
+const larguraDaBarraDoMotor = _larguraDaBarra + _espacoDaBarra;
+
 /// As [setas] com a do [melhor] lance do motor, azul: se ele já está guardado,
 /// ela fica no lugar da seta dele, de cor [corDosGuardados].
 Set<Shape> comASetaDoMotor(
@@ -61,9 +64,7 @@ class TabuleiroComMotor extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: motor.noTabuleiro,
     builder: (context, noTabuleiro, _) {
-      final ladoDele = noTabuleiro.mostra
-          ? lado - _larguraDaBarra - _espacoDaBarra
-          : lado;
+      final ladoDele = noTabuleiro.mostra ? lado - larguraDaBarraDoMotor : lado;
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

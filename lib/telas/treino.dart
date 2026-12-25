@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dominio/aberturas.dart';
@@ -17,6 +18,8 @@ import '../dominio/treino_antigo.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'cartao_de_repertorio.dart';
+import 'motor_controle.dart';
+import 'motor_na_tela.dart';
 import 'treino_controle.dart';
 import 'treino_corpo.dart';
 import 'treino_datas.dart';
@@ -37,6 +40,7 @@ class TelaDoTreino extends StatefulWidget {
     required this.rodada,
     required this.treinos,
     required this.preferencias,
+    required this.motor,
     required this.carregarAberturas,
     required this.lerArvore,
     required this.abrirEstudo,
@@ -48,6 +52,7 @@ class TelaDoTreino extends StatefulWidget {
   final RodadaDoTreino rodada;
   final TreinosDaTela treinos;
   final Preferencias preferencias;
+  final MotorDeAnalise motor;
   final Future<BaseDeAberturas> Function() carregarAberturas;
 
   /// A árvore de agora: a pessoa pode mudar o repertório no estudo aberto
@@ -62,11 +67,21 @@ class TelaDoTreino extends StatefulWidget {
   State<TelaDoTreino> createState() => _TelaDoTreinoState();
 }
 
-class _TelaDoTreinoState extends State<TelaDoTreino> with GuardarOTreino {
+class _TelaDoTreinoState extends State<TelaDoTreino>
+    with GuardarOTreino, MotorNaTela {
+  @override
+  MotorDeAnalise get motorDaTela => widget.motor;
+  @override
+  Preferencias get preferenciasDoMotor => widget.preferencias;
+  @override
+  ControleDoMotor criarControleDoMotor() =>
+      ControleDoMotor.doTreino(motorDaTela, preferenciasDoMotor);
+
   @override
   late final ControleDoTreino controle = ControleDoTreino(
     widget.rodada,
     widget.preferencias,
+    motor,
     aoResponder: gravar,
     aoAbrirOFim: () => unawaited(lerHistorico()),
   );
@@ -240,6 +255,9 @@ class _TelaDoTreinoState extends State<TelaDoTreino> with GuardarOTreino {
     final textos = AppLocalizations.of(context);
     final noFim = controle.noFim;
     return AppBar(
+      // No treino, o que rola é o painel, longe da barra: ela não muda de cor.
+      notificationPredicate: (rolagem) =>
+          noFim && defaultScrollNotificationPredicate(rolagem),
       leading: IconButton(
         key: const Key('treino-fechar'),
         tooltip: textos.fecharOTreino,

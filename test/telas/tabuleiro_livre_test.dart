@@ -104,8 +104,8 @@ void main() {
     expect(_nomeNaTela(tester), 'Posição inicial');
     expect(find.text('Recomeçar'), findsNothing);
     expect(_fichas(tester), isEmpty);
-    // Os 5 de baixo do tabuleiro e o do motor (E01).
-    expect(find.byType(IconButton), findsNWidgets(6));
+    // Os 5 de baixo do tabuleiro, o do motor (E01) e o lápis (E03).
+    expect(find.byType(IconButton), findsNWidgets(7));
     expect(_chave('motor'), findsOneWidget);
     expect(_chave('estudo-bifurcacao-anterior'), findsNothing);
     expect(_ligado(tester, 'estudo-virar'), isTrue);

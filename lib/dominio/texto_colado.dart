@@ -5,7 +5,6 @@ library;
 
 import 'package:dartchess/dartchess.dart';
 
-import 'aberturas.dart';
 import 'arvore.dart';
 import 'conferencia_do_pgn.dart';
 import 'linha_do_estudo.dart';
@@ -104,17 +103,18 @@ TextoColado _soAPosicao(Position posicao, {AvisoDoTextoColado? aviso}) =>
 Position _posicaoDoFen(String fen) {
   try {
     final lido = Setup.parseFen(fen.trim());
-    final posicao = Chess.fromSetup(
-      Setup(
-        board: lido.board,
-        turn: lido.turn,
-        castlingRights: lido.castlingRights,
-        epSquare: lido.epSquare,
-        halfmoves: lido.halfmoves,
-        fullmoves: lido.fullmoves < 1 ? 1 : lido.fullmoves,
+    return posicaoDePartida(
+      Chess.fromSetup(
+        Setup(
+          board: lido.board,
+          turn: lido.turn,
+          castlingRights: lido.castlingRights,
+          epSquare: lido.epSquare,
+          halfmoves: lido.halfmoves,
+          fullmoves: lido.fullmoves < 1 ? 1 : lido.fullmoves,
+        ),
       ),
     );
-    return chaveDaPosicao(posicao) == chaveInicial ? Chess.initial : posicao;
   } on FenException {
     throw const ErroDoTextoColado(TipoDeErroDoTextoColado.fenInvalido);
   } on PositionSetupException {

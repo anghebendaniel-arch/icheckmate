@@ -178,7 +178,7 @@ void main() {
     });
 
     test('dois lances a pedir (T16c): a dica e a resposta de A só ficam se A '
-        'ainda falta; o erro é da posição', () {
+        'ainda falta; o erro e o motor são da posição', () {
       final duas = arvoreDasLinhas(['e4 e5 Nf3 Nc6', 'e4 c5 Nf3 d6']);
       final a = _lance(duas, 'e4 e5');
       final d6 = _lance(duas, 'e4 c5 Nf3 d6');
@@ -225,6 +225,72 @@ void main() {
               },
               errado,
               errado,
+            ),
+            // O motor (E01b) mostra a posição, e não o lance A.
+            (
+              'motor',
+              (r) {
+                r.sessao.abrirOMotor();
+              },
+              (ResultadoDoLance.comDica, null),
+              (ResultadoDoLance.comDica, null),
+            ),
+            (
+              'dica e motor',
+              (r) {
+                r.sessao.dica();
+                r.sessao.abrirOMotor();
+              },
+              (ResultadoDoLance.comDica, null),
+              (ResultadoDoLance.comDica, null),
+            ),
+            (
+              'motor e dica',
+              (r) {
+                r.sessao.abrirOMotor();
+                r.sessao.dica();
+              },
+              (ResultadoDoLance.comDica, null),
+              (ResultadoDoLance.comDica, null),
+            ),
+            (
+              'motor e resposta',
+              (r) {
+                r.sessao.abrirOMotor();
+                r.sessao.verResposta();
+              },
+              (ResultadoDoLance.comDica, null),
+              (ResultadoDoLance.resposta, null),
+            ),
+            (
+              'dica, motor e erro',
+              (r) {
+                r.sessao.dica();
+                r.sessao.abrirOMotor();
+                _errar(r);
+              },
+              (ResultadoDoLance.comDica, 'h6'),
+              (ResultadoDoLance.comDica, 'h6'),
+            ),
+            (
+              'erro, dica e motor',
+              (r) {
+                _errar(r);
+                r.sessao.dica();
+                r.sessao.abrirOMotor();
+              },
+              errado,
+              errado,
+            ),
+            (
+              'dica, erro e motor',
+              (r) {
+                r.sessao.dica();
+                _errar(r);
+                r.sessao.abrirOMotor();
+              },
+              errado,
+              (ResultadoDoLance.comDica, 'h6'),
             ),
           ];
       for (final (nome, fazer, esperadoSemA, esperadoComA) in casos) {

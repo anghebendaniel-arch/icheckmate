@@ -1,5 +1,6 @@
-// Cenários do Stockfish nas telas (E01, E02, E05): capturas 70 a 73, com um
-// motor falso de números fixos, e motor_de_verdade, com o nativo. Chamados pelo
+// Cenários do Stockfish nas telas (E01, E02, E05): capturas 70 a 75 (as duas
+// últimas no treino, E01b), com um motor falso de números fixos, e
+// motor_de_verdade, com o nativo. Chamados pelo
 // main() de cenarios_test.dart. Do Android, usam o toque e a captura; nada é
 // digitado. Nenhum depende da profundidade a que o motor chega.
 import 'package:chessground/chessground.dart';
@@ -33,6 +34,20 @@ const _daItaliana = <RespostaDoMotor>[
   (16, 'd2d3 g8f6 c2c3 e8g8 e1g1'),
   (16, 'e1g1 g8f6 d2d3 d7d6 c2c3'),
   (13, 'c2c3 g8f6 d2d3 a7a6 e1g1'),
+];
+
+final _d4 = chaveDepoisDe('e4 c6 d4');
+const _doD4 = <RespostaDoMotor>[
+  (40, 'd7d5 e4e5 c8f5 h2h4 h7h5 c2c4 e7e6'),
+  (70, 'g7g6 c2c4 d7d6 b1c3 g8f6 g1f3 f8g7'),
+  (80, 'd7d6 b1c3 g7g6 a2a4 f8g7 f2f4 a7a5'),
+];
+
+final _exf6 = chaveDepoisDe('e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ exf6');
+const _doExf6 = <RespostaDoMotor>[
+  (20, 'c2c3 f8d6 f1d3 e8g8 d1c2 f8e8 g1e2'),
+  (18, 'f1c4 d8e7 d1e2 c8e6'),
+  (15, 'g1f3 f8d6 f1e2 e8g8 e1g1'),
 ];
 
 /// O texto da linha [i] do motor: a avaliação e os lances.
@@ -203,6 +218,70 @@ void cenariosDoMotor() {
     await tocar(tester, 'motor-tentar');
     await esperar(tester, chave('motor-linha-2'));
     expect(find.text('O Stockfish não respondeu.'), findsNothing);
+  });
+
+  testWidgets('74-treino-motor-escuro e 75-treino-motor-comentario-escuro', (
+    tester,
+  ) async {
+    // CT-113 e CT-114. O treino anda por esperas próprias: depois de cada
+    // lance, espere o texto que só o próximo estado tem.
+    temaEscuro(tester);
+    final app = await abrirApp(
+      tester,
+      motor: MotorFalso(respostas: {_d4: _doD4, _exf6: _doExf6}),
+    );
+    await criarCaroKann(app);
+    await esperar(tester, find.text('Caro-Kann'));
+    await tester.tap(find.text('Caro-Kann'));
+    await esperar(tester, find.text('1. e4'));
+    await treinar(tester, 'treinar-tudo');
+    await aparecer(tester, 'As brancas jogaram 1. e4.');
+    await jogarNoTreino(tester, 'c7c6', 'As brancas jogaram 2. d4.');
+    void placar(String certos, String aRever) => expect(
+      (textoDe(tester, 'treino-certos'), textoDe(tester, 'treino-a-rever')),
+      (certos, aRever),
+    );
+    placar('1', '0');
+    expect(chave('motor-barra'), findsNothing);
+
+    await tocar(tester, 'motor');
+    await esperar(tester, chave('motor-linha-2'));
+    expect(_linha(tester, 0), startsWith('+0.4 2… d5'));
+    expect(_linha(tester, 1), startsWith('+0.7 2… g6'));
+    expect(_linha(tester, 2), startsWith('+0.8 2… d6'));
+    expect(
+      find.text(
+        'Com o motor aberto, este lance conta como “com dica”. Qual é o seu '
+        'lance?',
+      ),
+      findsOneWidget,
+    );
+    placar('1', '1');
+    expect(
+      tester.widget<Chessboard>(chave('treino-tabuleiro')).shapes,
+      isEmpty,
+    );
+    await capturar(tester, '74-treino-motor-escuro');
+
+    await jogarNoTreino(tester, 'd7d5', 'As brancas jogaram 3. Nc3.');
+    expect(chave('motor-barra'), findsNothing);
+    expect(chave('motor-linha-0'), findsNothing);
+    await jogarNoTreino(tester, 'd5e4', 'As brancas jogaram 4. Nxe4.');
+    await jogarNoTreino(tester, 'g8f6', 'As brancas jogaram 5. Nxf6+.');
+    await jogarNoTreino(tester, 'e7f6', 'Seguir');
+    await tocar(tester, 'motor');
+    await esperar(tester, chave('motor-linha-2'));
+    expect(_linha(tester, 0), startsWith('+0.2 6. c3'));
+    expect(find.text(comentarioDoExf6), findsOneWidget);
+    placar('4', '1');
+    await capturar(tester, '75-treino-motor-comentario-escuro');
+
+    await tocar(tester, 'treino-seguir');
+    await aparecer(tester, 'As brancas jogaram 6. c3.');
+    expect(chave('motor-barra'), findsNothing);
+    await tocar(tester, 'treino-fechar');
+    await esperar(tester, chave('fim-dica'));
+    expect(textoDe(tester, 'fim-dica'), '1');
   });
 
   testWidgets('motor_de_verdade', (tester) async {

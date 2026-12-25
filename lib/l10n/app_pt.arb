@@ -1167,6 +1167,14 @@
   "@dicaTexto": {
     "description": "Depois de \"Dica:\"."
   },
+  "comOMotorAberto": "Com o motor aberto,",
+  "@comOMotorAberto": {
+    "description": "Começo da mensagem do treino depois de abrir o motor na pergunta, em negrito (E01b). Depois dela vêm \"contaComoComDica\" e \"Qual é o seu lance?\"."
+  },
+  "contaComoComDica": "este lance conta como “com dica”.",
+  "@contaComoComDica": {
+    "description": "Depois de \"Com o motor aberto,\"."
+  },
   "respostaRotulo": "Resposta:",
   "@respostaRotulo": {
     "description": "Mensagem do treino, em negrito."
@@ -1652,8 +1660,128 @@
   "@linhasDoMotor": {
     "description": "Item de Configurações, seção Stockfish (E05)."
   },
-  "linhasDoMotorSubtitulo": "Quantos lances o motor mostra.",
+  "linhasDoMotorSubtitulo": "Quantos lances o motor mostra. No treino, até 3.",
   "@linhasDoMotorSubtitulo": {
     "description": "Texto embaixo de \"Linhas\"."
+  },
+  "posicaoMontada": "Posição montada",
+  "@posicaoMontada": {
+    "description": "No lugar do nome da abertura, no Tabuleiro livre, quando a posição veio de \"Montar posição\" e não está na base (E03)."
+  },
+  "montarPosicao": "Montar posição",
+  "@montarPosicao": {
+    "description": "Título da tela e dica de toque do lápis no Tabuleiro livre (E03)."
+  },
+  "abrirPosicao": "Abrir",
+  "@abrirPosicao": {
+    "description": "Tela \"Montar posição\" (E03): o botão do alto."
+  },
+  "quemJoga": "Quem joga",
+  "@quemJoga": {
+    "description": "Tela \"Montar posição\" (E03)."
+  },
+  "roque": "Roque",
+  "@roque": {
+    "description": "Tela \"Montar posição\" (E03)."
+  },
+  "roqueCurto": "O-O",
+  "@roqueCurto": {
+    "description": "Tela \"Montar posição\" (E03): botão do roque curto."
+  },
+  "roqueLongo": "O-O-O",
+  "@roqueLongo": {
+    "description": "Tela \"Montar posição\" (E03): botão do roque longo."
+  },
+  "roquesDasBrancas": "brancas",
+  "@roquesDasBrancas": {
+    "description": "Tela \"Montar posição\" (E03): embaixo dos dois botões de roque das brancas."
+  },
+  "roquesDasPretas": "pretas",
+  "@roquesDasPretas": {
+    "description": "Tela \"Montar posição\" (E03): embaixo dos dois botões de roque das pretas."
+  },
+  "nomeDoRoque": "{lado, select, curto{Roque curto} other{Roque longo}} {cor, select, white{das brancas} other{das pretas}}",
+  "@nomeDoRoque": {
+    "description": "Tela \"Montar posição\" (E03): o que o leitor de tela diz do botão. lado: \"curto\" ou \"longo\"; cor: \"white\" ou \"black\".",
+    "placeholders": {
+      "lado": {
+        "type": "String"
+      },
+      "cor": {
+        "type": "String"
+      }
+    }
+  },
+  "nomeDaPeca": "{peca, select, king{{cor, select, white{Rei branco} other{Rei preto}}} queen{{cor, select, white{Dama branca} other{Dama preta}}} rook{{cor, select, white{Torre branca} other{Torre preta}}} bishop{{cor, select, white{Bispo branco} other{Bispo preto}}} knight{{cor, select, white{Cavalo branco} other{Cavalo preto}}} other{{cor, select, white{Peão branco} other{Peão preto}}}}",
+  "@nomeDaPeca": {
+    "description": "Tela \"Montar posição\" (E03): o que o leitor de tela diz da peça na faixa. cor: \"white\" ou \"black\".",
+    "placeholders": {
+      "peca": {
+        "type": "String"
+      },
+      "cor": {
+        "type": "String"
+      }
+    }
+  },
+  "moverPecas": "Mover peças",
+  "@moverPecas": {
+    "description": "Tela \"Montar posição\" (E03): o que o leitor de tela diz da mão."
+  },
+  "tirarPecas": "Tirar peças",
+  "@tirarPecas": {
+    "description": "Tela \"Montar posição\" (E03): o que o leitor de tela diz da lixeira."
+  },
+  "virar": "Virar",
+  "@virar": {
+    "description": "Tela \"Montar posição\" (E03): botão que vira o tabuleiro."
+  },
+  "limpar": "Limpar",
+  "@limpar": {
+    "description": "Tela \"Montar posição\" (E03): botão que tira todas as peças."
+  },
+  "ajudaDeMontar": "Toque numa peça e nas casas, ou arraste com a mão. Nada é gravado.",
+  "@ajudaDeMontar": {
+    "description": "Tela \"Montar posição\" (E03), embaixo de tudo."
+  },
+  "faltaOReiDasBrancas": "Falta o rei das brancas.",
+  "@faltaOReiDasBrancas": {
+    "description": "Tela \"Montar posição\" (E03): por que a posição não vale."
+  },
+  "faltaOReiDasPretas": "Falta o rei das pretas.",
+  "@faltaOReiDasPretas": {
+    "description": "Tela \"Montar posição\" (E03): por que a posição não vale."
+  },
+  "faltamOsDoisReis": "Faltam os dois reis.",
+  "@faltamOsDoisReis": {
+    "description": "Tela \"Montar posição\" (E03): por que a posição não vale."
+  },
+  "reisLadoALado": "Os reis não podem ficar lado a lado.",
+  "@reisLadoALado": {
+    "description": "Tela \"Montar posição\" (E03): por que a posição não vale."
+  },
+  "peaoNaPonta": "Peão não pode ficar na 1ª nem na 8ª fileira.",
+  "@peaoNaPonta": {
+    "description": "Tela \"Montar posição\" (E03): por que a posição não vale."
+  },
+  "brancasEmXeque": "As brancas estão em xeque, mas quem joga são as pretas.",
+  "@brancasEmXeque": {
+    "description": "Tela \"Montar posição\" (E03): por que a posição não vale."
+  },
+  "pretasEmXeque": "As pretas estão em xeque, mas quem joga são as brancas.",
+  "@pretasEmXeque": {
+    "description": "Tela \"Montar posição\" (E03): por que a posição não vale."
+  },
+  "xequeImpossivel": "Este xeque não acontece numa partida.",
+  "@xequeImpossivel": {
+    "description": "Tela \"Montar posição\" (E03): por que a posição não vale."
+  },
+  "descartarAPosicao": "Descartar a posição?",
+  "@descartarAPosicao": {
+    "description": "Pergunta ao sair de \"Montar posição\" com mudança (E03)."
+  },
+  "oQueMontouNaoSeraGuardado": "O que você montou não será guardado.",
+  "@oQueMontouNaoSeraGuardado": {
+    "description": "Texto da pergunta \"Descartar a posição?\"."
   }
 }

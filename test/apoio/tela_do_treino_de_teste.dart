@@ -18,6 +18,7 @@ import 'package:icheckmate/telas/treino.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_de_teste.dart';
+import 'motor_falso.dart';
 import 'treinos_falsos.dart';
 
 Finder chave(String chave) => find.byKey(Key(chave));
@@ -30,6 +31,7 @@ class TreinoDeTeste {
   /// A que a tela relê; pode mudar no meio do teste.
   ArvoreDoRepertorio arvore;
   final preferencias = Preferencias.emMemoria();
+  MotorFalso motor = MotorFalso();
   final treinos = TreinosFalsos();
   final estudosAbertos = <LinhaDoEstudo>[];
   Object? erroAoReler;
@@ -94,6 +96,7 @@ class TreinoDeTeste {
                     ),
                     treinos: treinos.daTela,
                     preferencias: preferencias,
+                    motor: motor,
                     carregarAberturas: () async => aberturas,
                     lerArvore: () async => switch (erroAoReler) {
                       final erro? => throw erro,

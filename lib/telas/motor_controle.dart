@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dartchess/dartchess.dart' show NormalMove, Side;
 import 'package:flutter/foundation.dart';
@@ -7,6 +8,7 @@ import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dominio/diagnostico.dart';
+import '../dominio/escolhas_do_motor.dart';
 import '../dominio/posicao_no_motor.dart';
 import '../dominio/saida_do_motor.dart';
 
@@ -23,14 +25,25 @@ typedef MotorNoTabuleiro = ({bool mostra, NormalMove? melhor});
 /// resultado de outra posição nunca entra.
 class ControleDoMotor extends ChangeNotifier {
   ControleDoMotor(this._motor, this._preferencias)
-    : _ligado = _preferencias.motorLigado,
-      _linhasPedidas = _preferencias.linhasDoMotor;
+    : _noTreino = false,
+      _ligado = _preferencias.motorLigado;
+
+  /// O do treino (E01b): começa desligado, não lê nem grava a escolha das
+  /// outras telas e mostra até [linhasDoMotorNoTreino] linhas. Fechado, só para
+  /// o cálculo: a próxima pergunta não espera o motor abrir de novo.
+  ControleDoMotor.doTreino(this._motor, this._preferencias)
+    : _noTreino = true,
+      _ligado = false;
 
   /// Entre um resultado e o próximo na tela.
   static const intervalo = Duration(milliseconds: 200);
 
   final MotorDeAnalise _motor;
   final Preferencias _preferencias;
+  final bool _noTreino;
+
+  /// No treino: já ligou alguma vez.
+  bool _foiAberto = false;
 
   StreamSubscription<ResultadoDoMotor>? _assinatura;
   Timer? _espera;
@@ -59,7 +72,12 @@ class ControleDoMotor extends ChangeNotifier {
   /// legais.
   int get linhasReservadas => _reservadas;
   int _reservadas = 0;
-  int _linhasPedidas;
+  late int _linhasPedidas = linhasEscolhidas;
+
+  /// As de Configurações; no treino, até 3.
+  int get linhasEscolhidas => _noTreino
+      ? math.min(_preferencias.linhasDoMotor, linhasDoMotorNoTreino)
+      : _preferencias.linhasDoMotor;
 
   /// Nula antes do 1º resultado.
   int? get profundidade => _profundidade;
@@ -89,12 +107,12 @@ class ControleDoMotor extends ChangeNotifier {
 
   /// A tela está à vista: aba certa, nenhuma tela por cima e o app na frente.
   /// Ao voltar, relê as escolhas (outra tela pode ter mudado) e analisa de
-  /// novo.
+  /// novo; no treino, continua ligado ou desligado como estava.
   set aVista(bool aVista) {
     if (aVista == _aVista) return;
     _aVista = aVista;
     if (!aVista) return _parar();
-    _ligado = _preferencias.motorLigado;
+    if (!_noTreino) _ligado = _preferencias.motorLigado;
     _recomecar();
   }
 
@@ -107,9 +125,21 @@ class ControleDoMotor extends ChangeNotifier {
 
   void ligarOuDesligar() {
     _ligado = !_ligado;
+    if (_noTreino) {
+      _foiAberto = true;
+      return _recomecar();
+    }
     _preferencias.motorLigado = _ligado;
     _recomecar();
     if (!_ligado) unawaited(_motor.desligar());
+  }
+
+  /// Só no treino: volta a desligado, sem fechar o processo.
+  void fecharNoTreino() {
+    assert(_noTreino);
+    if (!_ligado) return;
+    _ligado = false;
+    _recomecar();
   }
 
   /// O serviço já fechou o motor que falhou: um pedido novo abre outro.
@@ -131,7 +161,7 @@ class ControleDoMotor extends ChangeNotifier {
     _falhou = false;
     _avaliacao = null;
     _reservadas = 0;
-    _linhasPedidas = _preferencias.linhasDoMotor;
+    _linhasPedidas = linhasEscolhidas;
     final posicao = _posicao;
     if (_ligado && posicao != null) {
       final (:situacao, :vez, :lancesLegais) = posicaoNoMotor(posicao.chave);
@@ -215,6 +245,10 @@ class ControleDoMotor extends ChangeNotifier {
   @override
   void dispose() {
     _parar();
+    // O processo aberto no treino não fica parado. Com a escolha das outras
+    // telas ligada, ele é delas: o estudo de baixo já voltou a pedir análise,
+    // e desligar acabaria com o pedido dele.
+    if (_foiAberto && !_preferencias.motorLigado) unawaited(_motor.desligar());
     _noTabuleiro.dispose();
     super.dispose();
   }

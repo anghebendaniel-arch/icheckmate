@@ -733,7 +733,7 @@ abstract class AppLocalizations {
   /// **'Copiar tudo'**
   String get copiarTudo;
 
-  /// Botão do Diagnóstico: apaga os registros de erro.
+  /// Tela "Montar posição" (E03): botão que tira todas as peças.
   ///
   /// In pt, this message translates to:
   /// **'Limpar'**
@@ -1339,6 +1339,18 @@ abstract class AppLocalizations {
   /// **'mexa a peça marcada.'**
   String get dicaTexto;
 
+  /// Começo da mensagem do treino depois de abrir o motor na pergunta, em negrito (E01b). Depois dela vêm "contaComoComDica" e "Qual é o seu lance?".
+  ///
+  /// In pt, this message translates to:
+  /// **'Com o motor aberto,'**
+  String get comOMotorAberto;
+
+  /// Depois de "Com o motor aberto,".
+  ///
+  /// In pt, this message translates to:
+  /// **'este lance conta como “com dica”.'**
+  String get contaComoComDica;
+
   /// Mensagem do treino, em negrito.
   ///
   /// In pt, this message translates to:
@@ -1822,8 +1834,158 @@ abstract class AppLocalizations {
   /// Texto embaixo de "Linhas".
   ///
   /// In pt, this message translates to:
-  /// **'Quantos lances o motor mostra.'**
+  /// **'Quantos lances o motor mostra. No treino, até 3.'**
   String get linhasDoMotorSubtitulo;
+
+  /// No lugar do nome da abertura, no Tabuleiro livre, quando a posição veio de "Montar posição" e não está na base (E03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Posição montada'**
+  String get posicaoMontada;
+
+  /// Título da tela e dica de toque do lápis no Tabuleiro livre (E03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Montar posição'**
+  String get montarPosicao;
+
+  /// Tela "Montar posição" (E03): o botão do alto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir'**
+  String get abrirPosicao;
+
+  /// Tela "Montar posição" (E03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem joga'**
+  String get quemJoga;
+
+  /// Tela "Montar posição" (E03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Roque'**
+  String get roque;
+
+  /// Tela "Montar posição" (E03): botão do roque curto.
+  ///
+  /// In pt, this message translates to:
+  /// **'O-O'**
+  String get roqueCurto;
+
+  /// Tela "Montar posição" (E03): botão do roque longo.
+  ///
+  /// In pt, this message translates to:
+  /// **'O-O-O'**
+  String get roqueLongo;
+
+  /// Tela "Montar posição" (E03): embaixo dos dois botões de roque das brancas.
+  ///
+  /// In pt, this message translates to:
+  /// **'brancas'**
+  String get roquesDasBrancas;
+
+  /// Tela "Montar posição" (E03): embaixo dos dois botões de roque das pretas.
+  ///
+  /// In pt, this message translates to:
+  /// **'pretas'**
+  String get roquesDasPretas;
+
+  /// Tela "Montar posição" (E03): o que o leitor de tela diz do botão. lado: "curto" ou "longo"; cor: "white" ou "black".
+  ///
+  /// In pt, this message translates to:
+  /// **'{lado, select, curto{Roque curto} other{Roque longo}} {cor, select, white{das brancas} other{das pretas}}'**
+  String nomeDoRoque(String lado, String cor);
+
+  /// Tela "Montar posição" (E03): o que o leitor de tela diz da peça na faixa. cor: "white" ou "black".
+  ///
+  /// In pt, this message translates to:
+  /// **'{peca, select, king{{cor, select, white{Rei branco} other{Rei preto}}} queen{{cor, select, white{Dama branca} other{Dama preta}}} rook{{cor, select, white{Torre branca} other{Torre preta}}} bishop{{cor, select, white{Bispo branco} other{Bispo preto}}} knight{{cor, select, white{Cavalo branco} other{Cavalo preto}}} other{{cor, select, white{Peão branco} other{Peão preto}}}}'**
+  String nomeDaPeca(String peca, String cor);
+
+  /// Tela "Montar posição" (E03): o que o leitor de tela diz da mão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover peças'**
+  String get moverPecas;
+
+  /// Tela "Montar posição" (E03): o que o leitor de tela diz da lixeira.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar peças'**
+  String get tirarPecas;
+
+  /// Tela "Montar posição" (E03): botão que vira o tabuleiro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Virar'**
+  String get virar;
+
+  /// Tela "Montar posição" (E03), embaixo de tudo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque numa peça e nas casas, ou arraste com a mão. Nada é gravado.'**
+  String get ajudaDeMontar;
+
+  /// Tela "Montar posição" (E03): por que a posição não vale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta o rei das brancas.'**
+  String get faltaOReiDasBrancas;
+
+  /// Tela "Montar posição" (E03): por que a posição não vale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta o rei das pretas.'**
+  String get faltaOReiDasPretas;
+
+  /// Tela "Montar posição" (E03): por que a posição não vale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltam os dois reis.'**
+  String get faltamOsDoisReis;
+
+  /// Tela "Montar posição" (E03): por que a posição não vale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os reis não podem ficar lado a lado.'**
+  String get reisLadoALado;
+
+  /// Tela "Montar posição" (E03): por que a posição não vale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peão não pode ficar na 1ª nem na 8ª fileira.'**
+  String get peaoNaPonta;
+
+  /// Tela "Montar posição" (E03): por que a posição não vale.
+  ///
+  /// In pt, this message translates to:
+  /// **'As brancas estão em xeque, mas quem joga são as pretas.'**
+  String get brancasEmXeque;
+
+  /// Tela "Montar posição" (E03): por que a posição não vale.
+  ///
+  /// In pt, this message translates to:
+  /// **'As pretas estão em xeque, mas quem joga são as brancas.'**
+  String get pretasEmXeque;
+
+  /// Tela "Montar posição" (E03): por que a posição não vale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este xeque não acontece numa partida.'**
+  String get xequeImpossivel;
+
+  /// Pergunta ao sair de "Montar posição" com mudança (E03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar a posição?'**
+  String get descartarAPosicao;
+
+  /// Texto da pergunta "Descartar a posição?".
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você montou não será guardado.'**
+  String get oQueMontouNaoSeraGuardado;
 }
 
 class _AppLocalizationsDelegate

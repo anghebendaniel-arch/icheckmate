@@ -42,6 +42,12 @@ class DicaPedida extends MensagemDoTreino {
   const DicaPedida();
 }
 
+/// "Com o motor aberto, este lance conta como “com dica”. Qual é o seu
+/// lance?" (E01b).
+class ComOMotorAberto extends MensagemDoTreino {
+  const ComOMotorAberto();
+}
+
 class RespostaVista extends MensagemDoTreino {
   const RespostaVista(this.lance);
 

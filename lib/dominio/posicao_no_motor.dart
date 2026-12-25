@@ -80,7 +80,7 @@ int _lancesLegais(Position posicao) {
 }
 
 /// O comando que põe a posição de [chave] no motor. Os contadores são sempre
-/// "0 1": os de um FEN colado podem ser enormes, e o motor fecharia o app.
+/// "0 1": a análise não precisa dos de um FEN colado.
 String comandoDaPosicao(String chave) => 'position fen $chave 0 1';
 
 /// Uma linha do motor como a tela a mostra.

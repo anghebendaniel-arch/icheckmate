@@ -25,6 +25,9 @@ enum TempoDeAnalise {
 const linhasDoMotorPossiveis = [1, 2, 3, 4, 5];
 const linhasDoMotorPadrao = 3;
 
+/// No treino, no máximo estas, mesmo com mais em Configurações (E02b).
+const linhasDoMotorNoTreino = 3;
+
 /// A quantidade guardada em [valor]; a padrão se ela não é possível.
 int linhasDoMotorDoValor(Object? valor) =>
     valor is int && linhasDoMotorPossiveis.contains(valor)

@@ -25,15 +25,16 @@ class BlocoDoMotor extends StatelessWidget {
 
   final ControleDoMotor motor;
 
-  /// Joga o 1º lance da linha; só recebe lance da posição na tela.
-  final ValueChanged<LanceDoMotor> aoTocar;
+  /// Joga o 1º lance da linha; só recebe lance da posição na tela. Nula, a
+  /// linha não aceita toque (treino).
+  final ValueChanged<LanceDoMotor>? aoTocar;
 
   /// Só no estudo; nula para o lance que repete uma posição.
   final MarcaDoLance? Function(LanceDoMotor)? marcaDe;
 
   /// A tela pode ainda não ter trocado a linha quando chega o 2º toque.
   void _tocar(LanceDoMotor lance) {
-    if (motor.mostra && lance.chave == motor.posicao?.chave) aoTocar(lance);
+    if (motor.mostra && lance.chave == motor.posicao?.chave) aoTocar!(lance);
   }
 
   @override
@@ -67,7 +68,9 @@ class BlocoDoMotor extends StatelessWidget {
                             primeira: i == 0,
                             comMarca: marcaDe != null,
                             marca: marcaDe?.call(lance),
-                            aoTocar: () => _tocar(lance),
+                            aoTocar: aoTocar == null
+                                ? null
+                                : () => _tocar(lance),
                           ),
                       ],
                     ),
@@ -127,6 +130,14 @@ double _comAFonte(BuildContext context, double tamanho) =>
 /// 30 dp; com a fonte grande, a etiqueta e 4 dp.
 double _alturaDaLinha(BuildContext context) =>
     math.max(30, _comAFonte(context, 20) + 4);
+
+/// O alto do bloco com o cabeçalho e [linhas] linhas.
+double alturaDoBlocoDoMotor(BuildContext context, int linhas) =>
+    8 +
+    MediaQuery.textScalerOf(context).scale(12) *
+        (DefaultTextStyle.of(context).style.height ?? 1.43) +
+    4 +
+    linhas * _alturaDaLinha(context);
 
 class _Aviso extends StatelessWidget {
   const _Aviso({required this.texto});
@@ -200,7 +211,7 @@ class _Linha extends StatelessWidget {
   final bool primeira;
   final bool comMarca;
   final MarcaDoLance? marca;
-  final VoidCallback aoTocar;
+  final VoidCallback? aoTocar;
 
   @override
   Widget build(BuildContext context) {

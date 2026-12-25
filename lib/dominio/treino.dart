@@ -123,6 +123,9 @@ class SessaoDeTreino {
   /// O lance que a dica ou a resposta da pergunta aberta mostrou.
   int? _lanceDaAjuda;
 
+  /// A pessoa abriu o motor na pergunta aberta, antes de qualquer erro (E01b).
+  var _motorAntesDoErro = false;
+
   /// Na volta de uma pausa, a linha foi cortada com o [tamanho] já atingido
   /// (T16c): acaba ali, sem começar outra.
   var _acabouNoCorte = false;
@@ -237,6 +240,16 @@ class SessaoDeTreino {
     return esperado;
   }
 
+  /// Abriu o motor antes de responder (E01b): conta como a dica. Devolve se
+  /// isso mudou o resultado: quem já errou ou teve ajuda fica como estava.
+  bool abrirOMotor() {
+    _esperado();
+    if (_jogadoNoLugar == null) _motorAntesDoErro = true;
+    if (_resultado != null) return false;
+    _resultado = ResultadoDoLance.comDica;
+    return true;
+  }
+
   /// Começa a próxima linha, na posição que o [FimDaLinha] diz.
   void proximaLinha() {
     final vez = this.vez;
@@ -322,17 +335,21 @@ class SessaoDeTreino {
 
   /// Decide onde o treino volta depois de [seguindoEm]. O erro é da pergunta:
   /// sem ela, não passa para a seguinte. A ajuda é do lance que ela mostrou:
-  /// só continua se ele ainda falta (T16c).
+  /// só continua se ele ainda falta (T16c). O motor mostrou a posição, e não um
+  /// lance: o "com dica" dele continua sempre (E01b).
   void _retomar(SessaoDeTreino antes, {required bool linhaInteira}) {
     final vezDeAntes = antes.vez;
     _acabouNoCorte =
         antes._acabouNoCorte || (!linhaInteira && _chegouAoTamanho);
     if (vezDeAntes is SuaVez && linhaInteira && vez is SuaVez) {
       _jogadoNoLugar = antes._jogadoNoLugar;
+      _motorAntesDoErro = antes._motorAntesDoErro;
       final ajuda = antes._lanceDaAjuda;
       if (ajuda == null || _pendentes!.ids.contains(ajuda)) {
         _resultado = antes._resultado;
         _lanceDaAjuda = ajuda;
+      } else if (_motorAntesDoErro) {
+        _resultado = ResultadoDoLance.comDica;
       } else if (_jogadoNoLugar != null) {
         _resultado = ResultadoDoLance.errado;
       }
@@ -369,6 +386,7 @@ class SessaoDeTreino {
     _resultado = null;
     _jogadoNoLugar = null;
     _lanceDaAjuda = null;
+    _motorAntesDoErro = false;
     _pendentes!.responder(lance);
     _andar(lance);
     // A conta já supõe o 1º pendente: só outra escolha a muda.

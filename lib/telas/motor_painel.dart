@@ -22,6 +22,12 @@ double topoDoIconeDoPainel(BuildContext context) {
   return math.max(0, respiroDoPainel + ficha / 2 - 1.75 - 20);
 }
 
+/// Do alto do painel até o fim do ícone.
+double fimDoIconeDoPainel(BuildContext context) =>
+    topoDoIconeDoPainel(context) + _ladoDoIcone;
+
+const _ladoDoIcone = 40.0;
+
 /// O alto do painel: as [fichas] com o respiro e os [icones] à direita. O
 /// respiro fica aqui, e não no padding da rolagem, porque os ícones sobem por
 /// ele: fora do bloco, essa parte apareceria sem receber toque.
@@ -50,9 +56,12 @@ class AltoDoPainel extends StatelessWidget {
 /// toque de 40 × 40, a 4 dp da borda. Com o motor indisponível (modo plano),
 /// apagado.
 class IconeDoMotor extends StatelessWidget {
-  const IconeDoMotor({super.key, required this.motor});
+  const IconeDoMotor({super.key, required this.motor, this.aoTocar});
 
   final ControleDoMotor motor;
+
+  /// Nula: liga e desliga o [motor]. No treino, quem decide é o controle dele.
+  final VoidCallback? aoTocar;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -70,10 +79,10 @@ class IconeDoMotor extends StatelessWidget {
         child: IconButton(
           key: const Key('motor'),
           tooltip: ligado ? textos.desligarOStockfish : textos.ligarOStockfish,
-          onPressed: motor.disponivel ? motor.ligarOuDesligar : null,
+          onPressed: motor.disponivel ? aoTocar ?? motor.ligarOuDesligar : null,
           style: IconButton.styleFrom(
-            fixedSize: const Size.square(40),
-            minimumSize: const Size.square(40),
+            fixedSize: const Size.square(_ladoDoIcone),
+            minimumSize: const Size.square(_ladoDoIcone),
             padding: EdgeInsets.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),

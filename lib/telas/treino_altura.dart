@@ -1,0 +1,100 @@
+/// Quanto o painel do treino precisa de altura (E01b), para o tabuleiro ter um
+/// tamanho só na pergunta, no comentário e no fim da linha. Sem a barra de
+/// gestos do Android.
+library;
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import 'medida_do_texto.dart';
+import 'motor_bloco.dart';
+import 'motor_painel.dart';
+
+/// O texto das mensagens do treino.
+const tamanhoDaMensagem = 14.5;
+
+/// Em volta da mensagem, em cima e embaixo; com o botão que muda de onde sai a
+/// próxima linha, menos embaixo dela.
+const respiroDaMensagem = (cima: 6.0, baixo: 10.0, baixoComBotao: 4.0);
+
+/// Dos lados da mensagem e entre ela e o botão.
+const ladosDaMensagem = 14.0;
+const antesDoBotaoDaMensagem = 12.0;
+
+/// O botão que muda de onde sai a próxima linha, com o espaço embaixo.
+const alturaDoBotaoDeMudar = 36.0;
+const embaixoDoBotaoDeMudar = 6.0;
+
+/// O lance mais comprido que se espera no fim de uma linha.
+const _lanceComprido = '10… Nbxd7+';
+
+/// O motor aberto: o que a pergunta precisa (o ícone, o bloco inteiro e 2
+/// linhas de mensagem). No comentário e no fim da linha, o bloco pode rolar.
+double alturaDoPainelComMotor(BuildContext context, int linhas) =>
+    fimDoIconeDoPainel(context) +
+    alturaDoBlocoDoMotor(context, linhas) +
+    2 * _linhaDaMensagem(context) +
+    respiroDaMensagem.cima +
+    respiroDaMensagem.baixo +
+    _folga;
+
+/// O motor fechado: o ícone e a mensagem maior, a do fim da linha com "Mudar
+/// para o começo".
+double alturaDoPainelSemMotor(BuildContext context, double largura) {
+  final textos = AppLocalizations.of(context);
+  final botao = medirTexto(
+    context,
+    TextSpan(
+      text: textos.proximaLinha,
+      style: Theme.of(context).textTheme.labelLarge,
+    ),
+  ).width;
+  // Os lados do FilledButton: 24, menos com a fonte grande.
+  final ladosDoBotao = ButtonStyleButton.scaledPadding(
+    const EdgeInsets.symmetric(horizontal: 24),
+    const EdgeInsets.symmetric(horizontal: 12),
+    const EdgeInsets.symmetric(horizontal: 6),
+    MediaQuery.textScalerOf(context).scale(14) / 14,
+  ).horizontal;
+  final doTexto =
+      largura -
+      2 * ladosDaMensagem -
+      antesDoBotaoDaMensagem -
+      botao -
+      ladosDoBotao;
+  final texto =
+      [textos.aProximaSaiDe(_lanceComprido), textos.aProximaSaiDoComeco]
+          .map(
+            (saiDe) => medirTexto(
+              context,
+              TextSpan(
+                style: const TextStyle(fontSize: tamanhoDaMensagem),
+                children: [
+                  TextSpan(
+                    text: textos.linhaCompleta,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  TextSpan(text: ' $saiDe'),
+                ],
+              ),
+              largura: math.max(0, doTexto),
+            ).height,
+          )
+          .reduce(math.max);
+  return fimDoIconeDoPainel(context) +
+      respiroDaMensagem.cima +
+      math.max(kMinInteractiveDimension, texto) +
+      respiroDaMensagem.baixoComBotao +
+      alturaDoBotaoDeMudar +
+      embaixoDoBotaoDeMudar +
+      _folga;
+}
+
+/// Para o arredondamento das linhas de texto.
+const _folga = 2.0;
+
+double _linhaDaMensagem(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(tamanhoDaMensagem) *
+    (DefaultTextStyle.of(context).style.height ?? 1.43);

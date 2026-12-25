@@ -8,12 +8,16 @@ import '../dominio/repertorio.dart';
 import '../dominio/treino.dart';
 import '../l10n/app_localizations.dart';
 import 'icone_do_treino.dart';
+import 'motor_barra.dart';
 import 'nome_da_abertura.dart';
+import 'treino_ajuda.dart';
+import 'treino_altura.dart';
 import 'treino_controle.dart';
 import 'treino_painel.dart';
 
 /// O corpo do treino, de cima para baixo: progresso, nome da abertura,
-/// tabuleiro, botões e painel.
+/// tabuleiro, botões e painel. O tabuleiro tem dois tamanhos: com o motor
+/// fechado e com ele aberto (E01b).
 class CorpoDoTreino extends StatelessWidget {
   const CorpoDoTreino({
     super.key,
@@ -27,23 +31,36 @@ class CorpoDoTreino extends StatelessWidget {
   final VoidCallback aoVirar;
 
   @override
-  Widget build(BuildContext context) {
-    final escala = MediaQuery.textScalerOf(context);
-    final progresso = escala.scale(20) + 14;
-    // O que o painel precisa: uma linha de fichas e 3 de mensagem.
-    final painel = escala.scale(88) + 24 + MediaQuery.paddingOf(context).bottom;
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: controle.motor.noTabuleiro,
+    builder: _corpo,
+  );
+
+  Widget _corpo(BuildContext context, Widget? _) {
+    final motor = controle.motor;
+    final comMotor = motor.noTabuleiro.value.mostra;
+    final progresso = MediaQuery.textScalerOf(context).scale(20) + 14;
+    final pretasEmbaixo =
+        (controle.sessao.cor == CorDoRepertorio.pretas) != virado;
     final marca = controle.marca;
     return LayoutBuilder(
       builder: (context, limites) {
-        // Como no estudo; se faltar altura para o painel, menor.
         final altura = limites.maxHeight;
+        final painel =
+            MediaQuery.paddingOf(context).bottom +
+            (comMotor
+                ? alturaDoPainelComMotor(context, motor.linhasEscolhidas)
+                : alturaDoPainelSemMotor(context, limites.maxWidth));
+        final livre = math.max(
+          altura * 0.4,
+          altura - progresso - 50 - _alturaDosBotoes - painel,
+        );
+        // Como no estudo; se faltar altura para o painel, menor. Com o motor,
+        // o tabuleiro tem a altura do quadrado menos a barra.
         final lado = [
           limites.maxWidth,
           altura * 0.6,
-          math.max(
-            altura * 0.4,
-            altura - progresso - 50 - _alturaDosBotoes - painel,
-          ),
+          livre + (comMotor ? larguraDaBarraDoMotor : 0),
         ].reduce(math.min);
         return Column(
           children: [
@@ -55,22 +72,26 @@ class CorpoDoTreino extends StatelessWidget {
               abertura: controle.abertura,
               posicaoInicial: controle.posicaoInicial,
             ),
-            Chessboard(
-              key: const Key('treino-tabuleiro'),
-              size: lado,
-              controller: controle.tabuleiro,
-              settings: ChessboardSettings(
-                animationDuration: controle.animacao,
+            TabuleiroComMotor(
+              motor: motor,
+              lado: lado,
+              pretasEmbaixo: pretasEmbaixo,
+              // Sem a seta do motor: ela seria a resposta.
+              tabuleiro: (lado, _) => Chessboard(
+                key: const Key('treino-tabuleiro'),
+                size: lado,
+                controller: controle.tabuleiro,
+                settings: ChessboardSettings(
+                  animationDuration: controle.animacao,
+                ),
+                orientation: pretasEmbaixo ? Side.black : Side.white,
+                shapes: controle.formas,
+                annotations: {
+                  if (marca != null)
+                    marca.casa: marca.certo ? _acertou : _errou,
+                },
+                onMove: controle.aoMover,
               ),
-              orientation:
-                  (controle.sessao.cor == CorDoRepertorio.pretas) != virado
-                  ? Side.black
-                  : Side.white,
-              shapes: controle.formas,
-              annotations: {
-                if (marca != null) marca.casa: marca.certo ? _acertou : _errou,
-              },
-              onMove: controle.aoMover,
             ),
             _Botoes(controle: controle, aoVirar: aoVirar),
             Expanded(child: PainelDoTreino(controle: controle)),

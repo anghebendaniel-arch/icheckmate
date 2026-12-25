@@ -928,6 +928,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dicaTexto => 'mexa a peça marcada.';
 
   @override
+  String get comOMotorAberto => 'Com o motor aberto,';
+
+  @override
+  String get contaComoComDica => 'este lance conta como “com dica”.';
+
+  @override
   String get respostaRotulo => 'Resposta:';
 
   @override
@@ -1279,5 +1285,129 @@ class AppLocalizationsPt extends AppLocalizations {
   String get linhasDoMotor => 'Linhas';
 
   @override
-  String get linhasDoMotorSubtitulo => 'Quantos lances o motor mostra.';
+  String get linhasDoMotorSubtitulo =>
+      'Quantos lances o motor mostra. No treino, até 3.';
+
+  @override
+  String get posicaoMontada => 'Posição montada';
+
+  @override
+  String get montarPosicao => 'Montar posição';
+
+  @override
+  String get abrirPosicao => 'Abrir';
+
+  @override
+  String get quemJoga => 'Quem joga';
+
+  @override
+  String get roque => 'Roque';
+
+  @override
+  String get roqueCurto => 'O-O';
+
+  @override
+  String get roqueLongo => 'O-O-O';
+
+  @override
+  String get roquesDasBrancas => 'brancas';
+
+  @override
+  String get roquesDasPretas => 'pretas';
+
+  @override
+  String nomeDoRoque(String lado, String cor) {
+    String _temp0 = intl.Intl.selectLogic(lado, {
+      'curto': 'Roque curto',
+      'other': 'Roque longo',
+    });
+    String _temp1 = intl.Intl.selectLogic(cor, {
+      'white': 'das brancas',
+      'other': 'das pretas',
+    });
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String nomeDaPeca(String peca, String cor) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'white': 'Rei branco',
+      'other': 'Rei preto',
+    });
+    String _temp1 = intl.Intl.selectLogic(cor, {
+      'white': 'Dama branca',
+      'other': 'Dama preta',
+    });
+    String _temp2 = intl.Intl.selectLogic(cor, {
+      'white': 'Torre branca',
+      'other': 'Torre preta',
+    });
+    String _temp3 = intl.Intl.selectLogic(cor, {
+      'white': 'Bispo branco',
+      'other': 'Bispo preto',
+    });
+    String _temp4 = intl.Intl.selectLogic(cor, {
+      'white': 'Cavalo branco',
+      'other': 'Cavalo preto',
+    });
+    String _temp5 = intl.Intl.selectLogic(cor, {
+      'white': 'Peão branco',
+      'other': 'Peão preto',
+    });
+    String _temp6 = intl.Intl.selectLogic(peca, {
+      'king': '$_temp0',
+      'queen': '$_temp1',
+      'rook': '$_temp2',
+      'bishop': '$_temp3',
+      'knight': '$_temp4',
+      'other': '$_temp5',
+    });
+    return '$_temp6';
+  }
+
+  @override
+  String get moverPecas => 'Mover peças';
+
+  @override
+  String get tirarPecas => 'Tirar peças';
+
+  @override
+  String get virar => 'Virar';
+
+  @override
+  String get ajudaDeMontar =>
+      'Toque numa peça e nas casas, ou arraste com a mão. Nada é gravado.';
+
+  @override
+  String get faltaOReiDasBrancas => 'Falta o rei das brancas.';
+
+  @override
+  String get faltaOReiDasPretas => 'Falta o rei das pretas.';
+
+  @override
+  String get faltamOsDoisReis => 'Faltam os dois reis.';
+
+  @override
+  String get reisLadoALado => 'Os reis não podem ficar lado a lado.';
+
+  @override
+  String get peaoNaPonta => 'Peão não pode ficar na 1ª nem na 8ª fileira.';
+
+  @override
+  String get brancasEmXeque =>
+      'As brancas estão em xeque, mas quem joga são as pretas.';
+
+  @override
+  String get pretasEmXeque =>
+      'As pretas estão em xeque, mas quem joga são as brancas.';
+
+  @override
+  String get xequeImpossivel => 'Este xeque não acontece numa partida.';
+
+  @override
+  String get descartarAPosicao => 'Descartar a posição?';
+
+  @override
+  String get oQueMontouNaoSeraGuardado =>
+      'O que você montou não será guardado.';
 }

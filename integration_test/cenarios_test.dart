@@ -6,9 +6,9 @@
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
 // neste arquivo (ou em cenarios_de_importar.dart, cenarios_de_exportar.dart,
 // cenarios_de_colar.dart, cenarios_do_treino.dart, cenarios_dos_treinos.dart,
-// cenarios_de_escolher.dart, cenarios_do_plano.dart e cenarios_do_motor.dart,
-// chamados pelo main() daqui), com o nome da captura começando pelo número
-// seguinte (74-…). Texto só pela função digitar.
+// cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart e
+// cenarios_de_montar.dart, chamados pelo main() daqui), com o nome da captura
+// começando pelo número seguinte (79-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -41,6 +41,7 @@ import 'cenarios_de_colar.dart';
 import 'cenarios_de_escolher.dart';
 import 'cenarios_de_exportar.dart';
 import 'cenarios_de_importar.dart';
+import 'cenarios_de_montar.dart';
 import 'cenarios_do_motor.dart';
 import 'cenarios_do_plano.dart';
 import 'cenarios_do_treino.dart';
@@ -699,6 +700,9 @@ void main() {
 
   // E01 + E02 + E05: 70 a 73 e motor_de_verdade.
   cenariosDoMotor();
+
+  // Montar posição (E03).
+  cenariosDeMontar();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

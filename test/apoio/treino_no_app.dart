@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/motor_de_analise.dart';
+import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
@@ -64,11 +66,17 @@ Future<void> jogar(
 
 /// Abre o app com o repertório "Caro-Kann" (pretas) e entra no estudo.
 Future<(BancoDoApp, int)> abrirEstudo(
-  WidgetTester tester, [
+  WidgetTester tester, {
   List<String> linhas = caroKannDoApp,
-]) async {
+  MotorDeAnalise? motor,
+  Preferencias? preferencias,
+}) async {
   telaDeCelular(tester);
-  final banco = await abrirAppDeTeste(tester);
+  final banco = await abrirAppDeTeste(
+    tester,
+    motor: motor,
+    preferencias: preferencias,
+  );
   late int id;
   await tester.runAsync(() async {
     final criado = RepositorioDeRepertorios(banco)

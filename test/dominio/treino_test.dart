@@ -439,6 +439,42 @@ void main() {
       termina(ResultadoDoLance.comDica, no: 'd4');
     });
 
+    test('o motor (E01b) conta uma vez, como a dica, e a pergunta seguinte '
+        'começa limpa', () {
+      expect(s.abrirOMotor(), isTrue);
+      expect(s.aRever, 1);
+      expect(s.abrirOMotor(), isFalse);
+      expect(s.aRever, 1);
+      termina(ResultadoDoLance.comDica);
+    });
+
+    test('o motor não muda o que já foi decidido; a resposta vista depois '
+        'dele, sim', () {
+      s.responder(d4);
+      expect(s.abrirOMotor(), isFalse);
+      termina(ResultadoDoLance.errado, no: 'd4');
+    });
+
+    test('motor e depois resposta: resposta, mesmo com erro depois', () {
+      s.abrirOMotor();
+      s.verResposta();
+      expect(s.abrirOMotor(), isFalse);
+      s.responder(d4);
+      termina(ResultadoDoLance.resposta, no: 'd4');
+    });
+
+    test('motor e depois erro: com dica, guardando o lance', () {
+      s.abrirOMotor();
+      s.responder(d4);
+      termina(ResultadoDoLance.comDica, no: 'd4');
+    });
+
+    test('o motor fora da vez da pessoa: StateError', () {
+      final pretas = SessaoDeTreino(s.arvore, CorDoRepertorio.pretas);
+      expect(pretas.vez, isA<VezDoApp>());
+      expect(pretas.abrirOMotor, throwsStateError);
+    });
+
     test('lance ilegal não conta', () {
       expect(s.responder(Move.parse('e2e5')!), isA<LanceIlegal>());
       expect(s.aRever, 0);

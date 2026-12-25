@@ -16,6 +16,7 @@ import '../l10n/app_localizations.dart';
 import 'estudo_navegacao.dart';
 import 'fichas_da_linha.dart';
 import 'janela_de_colar.dart';
+import 'montar_posicao.dart';
 import 'motor_barra.dart';
 import 'motor_bloco.dart';
 import 'motor_na_tela.dart';
@@ -25,7 +26,8 @@ import 'nome_da_abertura.dart';
 /// Tabuleiro livre (TEC-02, A03; na barra de baixo desde a R01): os dois
 /// lados jogam sem gravar. De cima para baixo: nome da abertura em 2 linhas,
 /// tabuleiro, os 5 botões do estudo e o painel com as fichas da linha.
-/// "Colar" troca a linha por um FEN ou um PGN (P05). O motor (E01) analisa a
+/// "Colar" troca a linha por um FEN ou um PGN (P05), e o lápis, por uma posição
+/// montada à mão (E03). O motor (E01) analisa a
 /// posição mostrada, e tocar numa linha dele joga o lance.
 class TelaTabuleiroLivre extends StatefulWidget {
   const TelaTabuleiroLivre({
@@ -52,10 +54,15 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre>
 
   LinhaJogada _linha = LinhaJogada.inicial();
   bool _pretasEmbaixo = false;
-  bool _colando = false;
+
+  /// "Colar" ou "Montar posição" já abre: o 2º de dois toques não faz nada.
+  bool _ocupado = false;
+
+  /// A linha sai de uma posição montada, e não de um texto colado.
+  bool _montada = false;
 
   /// `null` enquanto a base carrega: o texto fica "Posição inicial" (ou
-  /// "Posição colada") e o tabuleiro já aceita lances.
+  /// "Posição colada", "Posição montada") e o tabuleiro já aceita lances.
   BaseDeAberturas? _base;
 
   late final ChessboardController _tabuleiro = ChessboardController(
@@ -110,7 +117,7 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre>
     _mostrarNoMotor();
   }
 
-  /// Vai a chave, sem os contadores: os de um FEN colado podem ser enormes.
+  /// Vai a chave, sem os contadores: a análise não precisa deles.
   void _mostrarNoMotor() => motor.mostrar((
     chave: chaveDaPosicao(_linha.atual),
     antes: _linha.atual.ply,
@@ -118,8 +125,8 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre>
 
   Future<void> _colar() async {
     // Dois toques: ler a área de transferência demora um pouco.
-    if (_colando) return;
-    _colando = true;
+    if (_ocupado) return;
+    _ocupado = true;
     try {
       final copiado = await lerAreaDeTransferencia();
       // A pessoa pode ter trocado de aba enquanto lia.
@@ -127,12 +134,35 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre>
       final lido = await mostrarJanelaDeColar(context, copiado: copiado);
       if (lido != null && mounted) _abrir(lido);
     } finally {
-      _colando = false;
+      _ocupado = false;
+    }
+  }
+
+  Future<void> _montar() async {
+    if (_ocupado) return;
+    _ocupado = true;
+    // A escolha da promoção aberta ficaria por cima da posição nova, e o aviso
+    // do "Colar", por cima dos botões da outra tela.
+    _tabuleiro.pendingPromotion = null;
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    final aberta = await Navigator.of(context).push<PosicaoAberta>(
+      MaterialPageRoute(
+        builder: (_) =>
+            TelaDeMontar(posicao: _linha.atual, pretasEmbaixo: _pretasEmbaixo),
+      ),
+    );
+    _ocupado = false;
+    if (aberta == null || !mounted) return;
+    setState(() => _pretasEmbaixo = aberta.pretasEmbaixo);
+    if (aberta.posicao case final posicao?) {
+      _montada = true;
+      _irPara(LinhaJogada.de(posicao));
     }
   }
 
   void _abrir(TextoColado lido) {
     if (lido.ladoEmbaixo case final lado?) _pretasEmbaixo = lado == Side.black;
+    _montada = false;
     _irPara(lido.linha);
     final textos = AppLocalizations.of(context);
     final aviso = switch (lido.aviso) {
@@ -159,6 +189,12 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre>
       appBar: AppBar(
         title: Text(textos.tabuleiroLivre),
         actions: [
+          IconButton(
+            key: const Key('montar'),
+            tooltip: textos.montarPosicao,
+            onPressed: () => unawaited(_montar()),
+            icon: const Icon(Icons.edit_outlined),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton.tonalIcon(
@@ -180,7 +216,11 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre>
                 abertura: abertura,
                 posicaoInicial:
                     saiDaInicial && (_linha.noInicio || _base == null),
-                posicaoColada: !saiDaInicial,
+                semNome: saiDaInicial
+                    ? null
+                    : _montada
+                    ? textos.posicaoMontada
+                    : textos.posicaoColada,
               ),
               TabuleiroComMotor(
                 motor: motor,

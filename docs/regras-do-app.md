@@ -141,6 +141,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Acertou: ✓ na casa, uma pausa, e o app joga. Lance com comentário: ele aparece e o treino espera o "Seguir"; depois dele, o app joga sem pausa. Só o comentário do lance da pessoa aparece (T01b, T14).
 - Errou: a peça volta, ✗ na casa e a mensagem com o lance; ficam até o próximo lance, "Dica" ou "Ver resposta". Errar não tira a marca da dica nem a seta da resposta (T01b, T04).
 - "Dica" marca a peça e vira "Ver resposta", que mostra a seta e fica apagado até a próxima pergunta; a pessoa ainda joga o lance. Os dois só valem na vez dela (T04).
+- O ícone do motor, à direita das fichas, abre o Stockfish. Aberto na vez da pessoa, o lance conta como "com dica" já no toque, e a mensagem diz isso; fechar não desfaz. No comentário e no fim da linha, abrir não conta. Ele se fecha sozinho antes da pergunta seguinte (ver "Stockfish") (E01b).
 - Velocidade: 1x (pausa de 600 ms, animação de 400), 2x (300 e 200) e 3x (200 e 133); tocar passa para a próxima, e a 3x volta a 1x. Vale do próximo lance em diante e fica guardada no aparelho (T03). Na repetição do "Do começo", 300, 150 e 100 ms por lance, com a peça andando em dois terços disso (T20).
 - Vários lances seguidos do app: uma pausa só, e entram um a cada 120 ms, sem animação, em qualquer velocidade; o último antes da pergunta entra animado (T01b).
 - "Rever a linha" repete os lances da posição inicial até a atual e termina como estava; tocar de novo para na hora. Vale na vez da pessoa, com o comentário na tela e no fim da linha (T01b).
@@ -192,8 +193,8 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Falha ao ler: no cartão somem só as linhas do treino; no fim, os dias e o gráfico; a lista e o treino antigo mostram "Não foi possível abrir os treinos.". O erro vai ao Diagnóstico, em Repertórios (T06, T18).
 - Desenho em docs/mockups/T06.md. Os treinos entram no backup automático do Android, com o banco.
 
-## Stockfish (E01, E02, E05)
-- Um ícone no canto direito do alto do painel, no Tabuleiro livre e no estudo, liga e desliga o motor. De fábrica, desligado; a escolha fica guardada no aparelho e é a mesma nas duas telas. O motor roda no aparelho, sem internet. Desenho em docs/mockups/E01.md.
+## Stockfish (E01, E02, E05, E01b)
+- Um ícone no canto direito do alto do painel, no Tabuleiro livre e no estudo, liga e desliga o motor. De fábrica, desligado; a escolha fica guardada no aparelho e é a mesma nas duas telas. O treino é a terceira tela com o ícone, mas não usa essa escolha (E01b). O motor roda no aparelho, sem internet. Desenho em docs/mockups/E01.md.
 - Ligado: barra de avaliação à esquerda do tabuleiro, bloco "STOCKFISH" com os melhores lances e a continuação de cada um (até 8 meios-lances) e uma seta azul no melhor lance, no lugar da verde se ele já está guardado. Os números sobem durante o cálculo e param no tempo escolhido ("calculando · profundidade 9", "profundidade 22").
 - A avaliação é sempre do ponto de vista das brancas ("+0.2", "−0.1", "M3", "−M3"). A parte branca da barra fica do lado das brancas, também com o tabuleiro virado; no mate, a barra inteira é de quem o dá.
 - Tabuleiro livre: tocar numa linha joga o 1º lance dela. Estudo: ✓ se o lance já está guardado na posição (tocar só anda), + se é novo (tocar grava, com o aviso e o DESFAZER) e sem marca se ele repete uma posição anterior (tocar mostra o aviso). Promoção e roque do motor jogam direto, sem perguntar a peça. Dois toques jogam um lance só; enquanto um lance grava, as linhas não aceitam toque.
@@ -202,9 +203,10 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Modo plano: o motor fica como desligado, com o ícone apagado, e volta ao sair do modo. Árvore carregando ou que não abriu: sem ícone e sem cálculo.
 - Fim de partida: "Xeque-mate. Não há o que calcular." ou "Empate. Não há o que calcular.". Posição com peças que o Stockfish não aceita (mais de 16 de um lado, por exemplo): "O Stockfish não analisa esta posição.", sem erro no Diagnóstico.
 - O motor não abre, morre, não responde em 5 s ou termina sem nenhuma linha: "O Stockfish não respondeu.", com "Tentar de novo", e o erro vai ao Diagnóstico, em Stockfish. O tempo em segundo plano não conta; se a abertura falha e o app passou pelo segundo plano, ele tenta mais uma vez na volta, sem mostrar a falha.
+- No treino, ele começa sempre desligado e não muda a escolha guardada. Mostra a barra e até 3 linhas, sem seta, e tocar numa linha não faz nada. "Rever a linha" o põe em pausa. Se o motor falhar com ele aberto na pergunta, o lance conta como "com dica" do mesmo jeito. Desenho em docs/mockups/E01b.md (E01b).
 
 ## Configurações
-- Seção "Stockfish", a primeira: "Tempo de análise" por posição (5, 15 ou 30 s; de fábrica, 15) e "Linhas" (1 a 5; de fábrica, 3). Vale na hora: a tela com o motor ligado analisa de novo ao voltar (E05).
+- Seção "Stockfish", a primeira: "Tempo de análise" por posição (5, 15 ou 30 s; de fábrica, 15) e "Linhas" (1 a 5; de fábrica, 3; no treino, até 3). Vale na hora: a tela com o motor ligado analisa de novo ao voltar (E05).
 - Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).
 - Seção "Sobre" com "Licenças" e "Versão" (POL-01).
 - "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01) e as peças cburnett do ícone (GPLv2+) (POL-02).
@@ -234,6 +236,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Jogar a partir de uma posição do meio: se o lance é o mesmo que já vem depois na linha, só avança; se é outro, a linha passa a ser a nova a partir dali e o resto da antiga some, sem aviso. ⏮ e um lance novo começam outra linha (A03).
 - ⇅ põe as pretas embaixo; tocar de novo volta. Trocar de aba e voltar mantém a linha, a posição mostrada e o lado do tabuleiro (A03).
 - "Colar", à direita do título, abre a janela "Colar FEN ou PGN", com o texto da área de transferência já no campo (só é lida nesse toque). "Abrir" troca a linha sem perguntar; nada é gravado (P05).
+- O lápis, à esquerda de "Colar", abre "Montar posição" com a posição mostrada (E03).
 - FEN: abre a posição, com o lado que joga embaixo e sem fichas; só as peças bastam (brancas a jogar, sem roque). PGN: abre no fim da linha principal do 1º jogo, sem mudar o lado; as variantes e os outros jogos ficam de fora, com aviso, mesmo com erro neles. PGN só com cabeçalho FEN vale como um FEN (P05).
 - Numa linha colada, ⏮ volta à posição de partida e as fichas seguem o número do lance dela ("12… Bg7", "13. Nf3"). Sem nome na base até a posição mostrada (ou com a base carregando), o nome é "Posição colada" (P05).
 - Texto que não serve (lance ilegal, FEN impossível, outra variante do xadrez, Chess960 incluído, ou mais de 20.000 caracteres): a janela fica aberta, com o texto e a mensagem (P05).
@@ -241,3 +244,13 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - A cada lance ou navegação, o nome mostra "<ECO> <nome>" (em 2 linhas) da última posição, até a mostrada, da linha que está na base do Lichess (busca pela posição, então vale por transposição); se a linha sair da base, continua o último nome achado; antes do 1º nome, "Posição inicial" (TEC-02).
 - Enquanto a base carrega, o texto fica "Posição inicial" e o tabuleiro já aceita lances; ao terminar, o nome é calculado para a linha já jogada (TEC-02).
 - Xeque-mate, afogamento ou material insuficiente: o tabuleiro para de aceitar lances naquela posição e o nome continua com o último achado; ◀ volta e, de uma posição anterior, dá para jogar outro lance (TEC-02, A03).
+
+## Montar posição (E03)
+- Tela cheia, aberta pelo lápis do Tabuleiro livre, com a posição mostrada e o mesmo lado embaixo. Nada é gravado, e nada muda no Tabuleiro livre até o "Abrir". Desenho em docs/mockups/E03.md.
+- Começa com a mão: arrastar leva a peça para outra casa, e soltar fora do tabuleiro a tira. Se o Android interromper o arraste (o gesto de voltar, por exemplo), a peça fica onde estava.
+- Com uma peça escolhida, tocar numa casa a põe ali, no lugar da que houver; arrastar o dedo a põe em cada casa por onde passa. A lixeira faz o mesmo tirando. Há um rei por cor: pôr outro tira o primeiro.
+- Roque: só liga com o rei e a torre nas casas de onde saem; se um deles sai e volta, a escolha é lembrada.
+- "Virar" troca o lado do tabuleiro e as faixas; "Posição inicial" volta às 32 peças; "Limpar" tira todas.
+- Posição que não vale: "Abrir" apagado e o motivo embaixo do tabuleiro (falta rei, reis lado a lado, peão na 1ª ou na 8ª fileira, em xeque quem não joga, xeque impossível). Com peças demais para o Stockfish, há um aviso, e ela abre assim mesmo.
+- "Abrir" troca a linha do Tabuleiro livre pela posição, sem fichas, com o nome "Posição montada" até um lance chegar a uma posição da base. Sem mudança nas peças, na vez e nos roques, a linha que estava lá continua.
+- Voltar com mudança pergunta "Descartar a posição?": "Continuar editando" fica; "Descartar" volta ao Tabuleiro livre como ele estava.

@@ -99,7 +99,10 @@ void main() {
   testWidgets('anotar 2 passos, desfazer 1, completar 4 e concluir: volta à '
       'posição de origem, com o plano na lista', (tester) async {
     final semantica = tester.ensureSemantics();
-    final (banco, _) = await abrirEstudo(tester, ['$linhaAntesDoPlano h3']);
+    final (banco, _) = await abrirEstudo(
+      tester,
+      linhas: ['$linhaAntesDoPlano h3'],
+    );
     expect(chave('anotar-plano'), findsNothing, reason: 'posição inicial');
     await tocar(tester, 'estudo-fim');
     expect(chave('anotar-plano'), findsNothing, reason: 'vez da pessoa');
@@ -194,7 +197,7 @@ void main() {
 
   testWidgets('o voltar do Android e o ← saem do modo, e não do estudo; sem '
       'passo, nada foi gravado', (tester) async {
-    final (banco, _) = await abrirEstudo(tester, [linhaAntesDoPlano]);
+    final (banco, _) = await abrirEstudo(tester, linhas: [linhaAntesDoPlano]);
     await tocar(tester, 'estudo-fim');
     final antes = await _lances(tester, banco);
     await _anotar(tester);
@@ -231,7 +234,7 @@ void main() {
 
   testWidgets('apagar o plano e DESFAZER: volta igual, com os mesmos ids; '
       'apagar o único passo não fala da espera', (tester) async {
-    final (banco, _) = await abrirEstudo(tester, [linhaAntesDoPlano]);
+    final (banco, _) = await abrirEstudo(tester, linhas: [linhaAntesDoPlano]);
     await tocar(tester, 'estudo-fim');
     await _anotar(tester);
     await _passo(tester, 'c5a7');
@@ -264,7 +267,7 @@ void main() {
     '2 lances depois da espera: o plano e o ▶ param nela, e apagar os '
     'dois leva a espera, de volta para antes dela',
     (tester) async {
-      final (banco, _) = await abrirEstudo(tester, [linhaAntesDoPlano]);
+      final (banco, _) = await abrirEstudo(tester, linhas: [linhaAntesDoPlano]);
       await tocar(tester, 'estudo-fim');
       final antes = await _lances(tester, banco);
       await _anotar(tester);
@@ -297,7 +300,7 @@ void main() {
 
   testWidgets('passo que dá xeque: o plano termina nele, e só "Desfazer" e '
       '"Concluir" valem; passo que repete não grava', (tester) async {
-    final (banco, _) = await abrirEstudo(tester, ['e4 e5']);
+    final (banco, _) = await abrirEstudo(tester, linhas: ['e4 e5']);
     await tocar(tester, 'estudo-fim');
     await _anotar(tester);
     await _passo(tester, 'd8h4');
@@ -329,7 +332,7 @@ void main() {
   testWidgets('falha ao gravar e ao desfazer: avisa, vai ao Diagnóstico, nada '
       'fica pela metade e o modo continua', (tester) async {
     final acoes = <AcaoDoApp>[];
-    final (banco, _) = await abrirEstudo(tester, [linhaAntesDoPlano]);
+    final (banco, _) = await abrirEstudo(tester, linhas: [linhaAntesDoPlano]);
     await tocar(tester, 'estudo-fim');
     await _anotar(tester);
     final antes = await _lances(tester, banco);
@@ -396,7 +399,7 @@ void main() {
     final doTeste = FlutterError.onError;
     for (final (nome, sair, antes) in casos) {
       final acoes = <AcaoDoApp>[];
-      final (banco, _) = await abrirEstudo(tester, [linhaAntesDoPlano]);
+      final (banco, _) = await abrirEstudo(tester, linhas: [linhaAntesDoPlano]);
       await tocar(tester, 'estudo-fim');
       await _anotar(tester);
       FlutterError.onError = (d) =>
@@ -451,7 +454,7 @@ void main() {
   testWidgets('360 × 640 dp com a fonte a 1,3: a faixa e os botões do modo '
       'cabem ou rolam', (tester) async {
     await carregarRoboto(tester);
-    final (banco, _) = await abrirEstudo(tester, [linhaAntesDoPlano]);
+    final (banco, _) = await abrirEstudo(tester, linhas: [linhaAntesDoPlano]);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(360, 640);
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
