@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Roda no job "emulador" do .github/workflows/android.yml, dentro do
 # reactivecircus/android-emulator-runner (o campo script do runner roda linha
-# a linha, por isso o roteiro fica neste arquivo). Pede icheckmate-teste.apk
-# na raiz, já baixado da pré-release teste.
+# a linha, por isso o roteiro fica neste arquivo). Pede, na raiz, o
+# icheckmate-emulador-x86_64.apk, já baixado da pré-release teste (o
+# icheckmate-teste.apk é só arm64, para o celular).
 set -euo pipefail
 
 pacote=app.icheckmate.teste
 mkdir -p capturas
 
-# 1. O APK de teste de verdade (o mesmo da pré-release) abre e fica aberto.
-adb install -r icheckmate-teste.apk
+# 1. O APK de teste de verdade (o x86_64 da pré-release, da mesma compilação
+# do APK do celular) abre e fica aberto.
+adb install -r icheckmate-emulador-x86_64.apk
 adb shell monkey -p "$pacote" -c android.intent.category.LAUNCHER 1
 sleep 15
 if ! adb shell pidof "$pacote" >/dev/null; then

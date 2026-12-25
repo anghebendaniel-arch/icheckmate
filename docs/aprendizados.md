@@ -46,6 +46,9 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - (material_ui, R01) SnackBar com ação não some sozinho (`persist` padrão = `action != null`): passe `persist: false` quando o aviso tem prazo.
 - (drift, R01) Na versão 1, o `make-migrations` só exporta o JSON; os auxiliares do teste de esquema saem de `dart run drift_dev schema generate drift_schemas/banco/ test/drift/banco/generated/`.
 - (Actions, TEC-06) Cache com chave que não muda nunca é regravado: o `cache: gradle` do setup-java só olhava os .gradle e parou em 18/12, com os pacotes novos baixados a cada build. Ponha na chave o que muda o conteúdo (pubspec.lock) e use `restore-keys` para aproveitar o anterior.
+- (Android, TEC-05) Com `--split-per-abi`, o plugin do Flutter soma 1000 x o número do processador ao versionCode (o arm64 viraria 2001), e um APK posterior com número menor não instala por cima: a pessoa teria de desinstalar e perder os dados. O `force-version-code-ignoring-abi=true` em `android/gradle.properties` mantém o do pubspec; não tirar.
+- (Flutter 3.50, TEC-05) Para tirar do APK um asset de pacote, apague no `doLast` da tarefa `copyFlutterAssets<Tipo>`: ela não é mais uma `Copy` (não aceita `exclude`), e o `androidResources.ignoreAssetsPattern` não a alcança. O AssetManifest continua listando a imagem: só falha quem a pedir.
+- (Gradle na sessão, TEC-05) Sem SDK do Android, dá para ensaiar um trecho do build.gradle.kts que só mexe numa tarefa: o Gradle do projeto baixa de services.gradle.org, e a tarefa do Flutter pode ser copiada para um projeto à parte.
 
 ## Erros e Diagnóstico
 - Tratamento de erro vazio registra no capturador de erros; ignorar só com `// erro-ignorado: <motivo>` na linha ou na de cima, e um teste de guarda falha sem a marca.
@@ -67,7 +70,7 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - O `PgnGame.parsePgn` do dartchess não para no 2º jogo (só o `parseMultiGamePgn` corta, e só com linha em branco antes do "["): os lances dele entram na linha do 1º. Corte o texto antes (P05).
 - O dartchess exporta uma classe `File` (coluna do tabuleiro): em arquivo que usa `dart:io`, importe com `hide File` (TEC-02).
 - Roque vindo do chessground pode chegar como rei para a casa final (e1g1) ou para a torre (e1h1): normalize com `Position.normalizeMove` antes de jogar (TEC-02).
-- `multistockfish` traz os três sabores (light, chess e variant) e os três compilam no APK; só o light baixa a rede (de tests.stockfishchess.org) e só na compilação, com conferência de SHA-256 (TEC-02).
+- `multistockfish` traz os três sabores (light, chess e variant) e os três compilam; só o light vai no APK (os outros saem no `packaging` do build.gradle.kts, TEC-05: o pacote só abre a biblioteca do sabor pedido). Só o light baixa a rede (de tests.stockfishchess.org) e só na compilação, com conferência de SHA-256 (TEC-02).
 - Stockfish: FEN com peças demais (o dartchess aceita) faz o motor chamar `exit(1)`, que fecha o app inteiro: confira a contagem antes de mandar. O `Stockfish.create` tem prazo próprio de 5 s, que corre também em segundo plano (E01).
 - Cenário com o motor de verdade: sem `pumpAndSettle`, porque os números não param; e a 1ª linha nova pode chegar antes de o teste olhar: espere por ela, nunca pelo sumiço da velha (E01).
 - `ChessboardEditor` do chessground: no arraste rápido o `onEditedSquare` só começa depois de uns 36 dp e pula a casa de onde o dedo saiu; e um toque cancelado pelo Android chega como peça solta fora (`onDiscardedPiece`). Os dois se resolvem com um `Listener` por fora (E03).

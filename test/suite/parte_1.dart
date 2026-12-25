@@ -40,6 +40,7 @@ import '../dominio/treino_test.dart' as dominio_treino;
 import '../drift/banco/esquema_test.dart' as drift_banco_esquema;
 import '../guarda_de_dependencias_test.dart' as guarda_de_dependencias;
 import '../guarda_de_erros_test.dart' as guarda_de_erros;
+import '../guarda_do_apk_test.dart' as guarda_do_apk;
 import '../guarda_dos_cenarios_test.dart' as guarda_dos_cenarios;
 import '../suite/entradas_test.dart' as suite_entradas;
 import '../telas/colar_test.dart' as telas_colar;
@@ -106,6 +107,7 @@ void main() {
   group('drift/banco/esquema_test.dart', drift_banco_esquema.main);
   group('guarda_de_dependencias_test.dart', guarda_de_dependencias.main);
   group('guarda_de_erros_test.dart', guarda_de_erros.main);
+  group('guarda_do_apk_test.dart', guarda_do_apk.main);
   group('guarda_dos_cenarios_test.dart', guarda_dos_cenarios.main);
   group('suite/entradas_test.dart', suite_entradas.main);
   group('telas/colar_test.dart', telas_colar.main);

@@ -29,8 +29,8 @@ Toda dependência de `dependencies` e de `dev_dependencies` do `pubspec.yaml` te
 | Pacote | Versão | Licença | Vai no app? | Para quê |
 | --- | --- | --- | --- | --- |
 | multistockfish_light | 0.2.1 | GPL-3 | sim | biblioteca do sabor light do Stockfish (vem com o multistockfish) |
-| multistockfish_chess | 0.7.1 | GPL-3 | sim | sabor completo do Stockfish (vem com o multistockfish) |
-| multistockfish_variant | 0.5.1 | GPL-3 | sim | sabor de variantes do Stockfish (vem com o multistockfish) |
+| multistockfish_chess | 0.7.1 | GPL-3 | não (compila, mas sai do APK) | sabor completo do Stockfish (vem com o multistockfish) |
+| multistockfish_variant | 0.5.1 | GPL-3 | não (compila, mas sai do APK) | sabor de variantes do Stockfish (vem com o multistockfish) |
 | cupertino_ui | 1.1.8 | BSD-3 | sim | widgets do Cupertino (vem com o material_ui) |
 | path_provider_android | 2.3.2 | BSD-3 | sim | parte Android do path_provider (vem com o drift_flutter) |
 | jni | 1.3.0 | BSD-3 (cabeçalho JNI do Android, Apache-2.0) | sim | ponte nativa usada pelo path_provider_android |

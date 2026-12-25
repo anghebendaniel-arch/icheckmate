@@ -18,6 +18,8 @@ O iCan corrigiu estes pontos tarde, em sprints próprias (TEC-06 a TEC-09, TEC-1
 
 **Já feito na TEC-02b (19/12):** `flutter analyze --fatal-infos` no Actions e na Entrega (TEC-02b); suíte em 2 partes (`test/suite/`) com as 6 guardas, `--concurrency=2` (TEC-02b); `flutter drive` com limite de 15 min no `rodar.sh` (TEC-02b); capturas também no branch `capturas`, um único commit trocado a cada execução, porque o chat não baixa artefato (TEC-02b); medir: o resumo de toda sprint que mexer no workflow diz o tempo de cada job antes e a meta do depois, e o chat mede o depois na conferência (TEC-02b). Meta: até 10 min do envio ao APK publicado (no iCan eram 19 a 24 min).
 
+**Já feito na TEC-05 (25/12):** APK menor: um por processador (`--split-per-abi`), sem os sabores chess e variant do Stockfish e sem as peças e os tabuleiros do chessground que o app não usa; de 101,3 MB (um APK para tudo) para uns 37 MB no do celular e 38 MB no do emulador (esperado; o chat mede), com `ferramentas/apk/conferir.sh` antes de publicar.
+
 **Falta:**
 - Paralelizar quando a suíte passar de 3 min no Actions: separar `testes` (em matriz com as 2 partes da suíte) de `apk`, e `publicar` só depois dos dois verdes. Antes disso não compensa: cada job novo gasta 1 a 2 min preparando Java e Flutter, e a suíte hoje leva 15 s no Actions.
 - Se o job `emulador` ficar lento: rodá-lo só quando `lib/`, `test/`, `integration_test/`, `android/`, `assets/` ou `pubspec.*` mudarem, e guardar o estado do emulador em cache.

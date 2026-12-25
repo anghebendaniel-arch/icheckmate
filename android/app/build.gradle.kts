@@ -25,6 +25,7 @@ android {
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
         // flag during build.
+        // Aqui a opção está ligada em android/gradle.properties: o versionCode é o do pubspec.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         // Nome na tela inicial do Android (AndroidManifest.xml, ${nomeDoApp}).
@@ -58,6 +59,15 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    // O app só abre o sabor light do Stockfish (lib/app/processo_do_stockfish.dart).
+    // Os outros dois compilam com o multistockfish, mas ficam fora do APK em
+    // todos os tipos de build (no debug também, para o emulador provar).
+    packaging {
+        jniLibs {
+            excludes += setOf("**/libmultistockfish_chess.so", "**/libmultistockfish_variant.so")
+        }
+    }
 }
 
 kotlin {
@@ -68,4 +78,27 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// O chessground traz 41 conjuntos de peças e os tabuleiros de imagem; o app usa
+// só o conjunto padrão e o tabuleiro de cor lisa. O resto sai aqui, depois da
+// cópia dos assets: a tarefa do Flutter não é uma Copy (não aceita exclude), e o
+// androidResources.ignoreAssetsPattern não a alcança. O test/guarda_do_apk_test.dart
+// confere que este é o conjunto que o app desenha.
+val pecasDoApp = "cburnett"
+tasks.matching { it.name.startsWith("copyFlutterAssets") }.configureEach {
+    val pecas = pecasDoApp
+    inputs.property("pecasDoApp", pecas)
+    doLast {
+        val pacote = outputs.files.singleFile
+            .resolve("flutter_assets/packages/chessground/assets")
+        val conjuntos = pacote.resolve("piece_sets")
+        check(conjuntos.resolve(pecas).isDirectory) {
+            "O chessground não tem mais as peças $pecas em $conjuntos."
+        }
+        conjuntos.listFiles().orEmpty()
+            .filter { it.name != pecas }
+            .forEach { it.deleteRecursively() }
+        pacote.resolve("boards").deleteRecursively()
+    }
 }

@@ -102,24 +102,24 @@ jobs:
         # debug) e assinado com android/app/debug.keystore, então instala por
         # cima do anterior sem perder dados. É o "iCheckmate teste" (pacote
         # app.icheckmate.teste), que instala ao lado do app da loja.
-        # arm64 para o celular e x64 para o emulador do job seguinte.
-        run: flutter build apk --profile --target-platform android-arm64,android-x64
+        # Dois APKs numa compilação só: app-arm64-v8a-profile.apk para o celular
+        # e app-x86_64-profile.apk para o emulador do job seguinte. O versionCode
+        # dos dois é o do pubspec (android/gradle.properties).
+        run: flutter build apk --profile --split-per-abi --target-platform android-arm64,android-x64
 
+      # Tamanho e bibliotecas no resumo da execução; falha, antes de publicar, se
+      # sobrar ou faltar biblioteca ou peça, ou se o pacote ou o versionCode
+      # mudar. Confere os dois mesmo que o 1º falhe.
       - name: Medir o APK
         run: |
-          apk=build/app/outputs/flutter-apk/app-profile.apk
-          {
-            echo "## Tamanho do APK de teste"
-            echo
-            echo "APK: $(du -h "$apk" | cut -f1) ($(stat -c %s "$apk") bytes)"
-            echo
-            echo "| Biblioteca nativa | Tamanho (bytes) |"
-            echo "|---|---|"
-            unzip -l "$apk" | awk '$4 ~ /^lib\/.*\.so$/ { print "| " $4 " | " $1 " |" }'
-          } >> "$GITHUB_STEP_SUMMARY"
+          pasta=build/app/outputs/flutter-apk
+          falhou=0
+          bash ferramentas/apk/conferir.sh "$pasta/app-arm64-v8a-profile.apk" arm64-v8a || falhou=1
+          bash ferramentas/apk/conferir.sh "$pasta/app-x86_64-profile.apk" x86_64 || falhou=1
+          exit "$falhou"
 
       # Nunca deixa a release "teste" sem APK (um cancelamento no meio do
-      # passo não a esvazia): cria só se não existe; senão troca o anexo
+      # passo não a esvazia): cria só se não existe; senão troca os anexos
       # (--clobber), move a tag para este commit e atualiza o texto. O job
       # emulador confere que o texto começa com "Commit <7 do SHA>".
       - name: Publicar APK na release teste
@@ -127,18 +127,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/app/outputs/flutter-apk/app-profile.apk icheckmate-teste.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-profile.apk icheckmate-teste.apk
+          cp build/app/outputs/flutter-apk/app-x86_64-profile.apk icheckmate-emulador-x86_64.apk
           msg=$(git log -1 --format=%s)
           notas="Commit ${GITHUB_SHA::7}: ${msg}
-          Build de $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M') (horário de Brasília)."
+          Build de $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M') (horário de Brasília).
+          No celular, instale icheckmate-teste.apk. O outro arquivo é só para o emulador."
           if gh release view teste >/dev/null 2>&1; then
-            gh release upload teste icheckmate-teste.apk --clobber
+            gh release upload teste icheckmate-teste.apk icheckmate-emulador-x86_64.apk --clobber
             git tag -f teste "$GITHUB_SHA"
             git push --force -q origin refs/tags/teste
             gh release edit teste --prerelease \
               --title "iCheckmate teste (APK mais recente)" --notes "$notas"
           else
-            gh release create teste icheckmate-teste.apk \
+            gh release create teste icheckmate-teste.apk icheckmate-emulador-x86_64.apk \
               --prerelease --target "$GITHUB_SHA" \
               --title "iCheckmate teste (APK mais recente)" --notes "$notas"
           fi
@@ -222,8 +224,8 @@ jobs:
             echo "::error::A release teste é de outro commit. Esperava \"${esperado}\" e achei: ${texto%%$'\n'*}"
             exit 1
           fi
-          gh release download teste --pattern icheckmate-teste.apk --clobber
-          ls -l icheckmate-teste.apk
+          gh release download teste --pattern icheckmate-emulador-x86_64.apk --clobber
+          ls -l icheckmate-emulador-x86_64.apk
 
       # O campo script do runner não é um shell comum (roda linha a linha):
       # o roteiro fica em ferramentas/emulador/rodar.sh.
