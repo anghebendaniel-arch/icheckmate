@@ -10,6 +10,7 @@ import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
+import 'package:icheckmate/dominio/escolhas_do_motor.dart';
 import 'package:icheckmate/dominio/proxima_linha.dart';
 import 'package:icheckmate/dominio/tamanho_do_treino.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
@@ -92,6 +93,9 @@ void main() {
       'velocidade_do_treino': '3x',
       'tamanho_do_treino': 'tudo',
       'proxima_linha_do_treino': 'bifurcacao',
+      'motor_ligado': false,
+      'motor_tempo': 15,
+      'motor_linhas': 3,
     });
     arquivo.writeAsStringSync('{"tamanho_do_treino":"100"}');
     expect(
@@ -124,6 +128,36 @@ void main() {
     expect(
       (lidas.velocidade, lidas.proximaLinha),
       (VelocidadeDoTreino.duasVezes, ProximaLinha.comeco),
+    );
+    expect(registro.erros, isEmpty);
+  });
+
+  test('o Stockfish (E01, E05): ligado, tempo e linhas guardados; ausentes ou '
+      'desconhecidos: desligado, 15 s e 3 linhas', () async {
+    for (final texto in [
+      '',
+      '{"velocidade_do_treino":"2x"}',
+      '{"motor_ligado":"sim","motor_tempo":10,"motor_linhas":6}',
+      '{"motor_ligado":1,"motor_tempo":"5","motor_linhas":0}',
+    ]) {
+      arquivo.writeAsStringSync(texto);
+      final p = await Preferencias.abrir(arquivo);
+      expect(
+        (p.motorLigado, p.tempoDoMotor, p.linhasDoMotor),
+        (false, TempoDeAnalise.quinze, 3),
+        reason: texto,
+      );
+    }
+    final preferencias = await Preferencias.abrir(arquivo);
+    preferencias
+      ..motorLigado = true
+      ..tempoDoMotor = TempoDeAnalise.trinta
+      ..linhasDoMotor = 5;
+    await preferencias.gravado;
+    final lidas = await Preferencias.abrir(arquivo);
+    expect(
+      (lidas.motorLigado, lidas.tempoDoMotor, lidas.linhasDoMotor),
+      (true, TempoDeAnalise.trinta, 5),
     );
     expect(registro.erros, isEmpty);
   });

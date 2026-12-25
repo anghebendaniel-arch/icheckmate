@@ -5,10 +5,13 @@ import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart' show Side;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
+import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
 import 'package:icheckmate/telas/tabuleiro_livre.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../apoio/motor_falso.dart';
 
 /// Base lida do disco, sem compute: o teste de tela não espera isolate.
 final BaseDeAberturas _base = BaseDeAberturas.deTsv([
@@ -40,7 +43,11 @@ Widget _tela(Future<BaseDeAberturas> Function() carregar) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   locale: const Locale('pt'),
-  home: TelaTabuleiroLivre(carregarAberturas: carregar),
+  home: TelaTabuleiroLivre(
+    carregarAberturas: carregar,
+    motor: MotorFalso(),
+    preferencias: Preferencias.emMemoria(),
+  ),
 );
 
 Finder _chave(String chave) => find.byKey(Key(chave));
@@ -87,8 +94,8 @@ Future<void> _tocar(WidgetTester tester, String chave) async {
 }
 
 void main() {
-  testWidgets('abre com título, tabuleiro, "Posição inicial", 5 botões e '
-      'nenhuma ficha', (tester) async {
+  testWidgets('abre com título, tabuleiro, "Posição inicial", 5 botões, o '
+      'ícone do motor e nenhuma ficha', (tester) async {
     await tester.pumpWidget(_tela(() async => _base));
     await tester.pumpAndSettle();
 
@@ -97,7 +104,9 @@ void main() {
     expect(_nomeNaTela(tester), 'Posição inicial');
     expect(find.text('Recomeçar'), findsNothing);
     expect(_fichas(tester), isEmpty);
-    expect(find.byType(IconButton), findsNWidgets(5));
+    // Os 5 de baixo do tabuleiro e o do motor (E01).
+    expect(find.byType(IconButton), findsNWidgets(6));
+    expect(_chave('motor'), findsOneWidget);
     expect(_chave('estudo-bifurcacao-anterior'), findsNothing);
     expect(_ligado(tester, 'estudo-virar'), isTrue);
     for (final b in ['inicio', 'voltar', 'avancar', 'fim']) {

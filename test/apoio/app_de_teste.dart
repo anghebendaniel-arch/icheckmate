@@ -6,11 +6,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
+import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
+
+import 'motor_falso.dart';
 
 /// Base mínima: só o 1. e4 tem nome.
 final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
@@ -23,6 +26,7 @@ final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
 /// [escolherArquivo]: o seletor da importação (o padrão volta sem escolher).
 /// [salvarArquivo]: a tela "Salvar" (o padrão volta sem salvar).
 /// [preferencias]: a velocidade do treino (o padrão é 1x, em memória).
+/// [motor]: o Stockfish (o padrão é um falso sem respostas).
 /// [registro]: o registro do Diagnóstico (o padrão é um novo, em memória).
 Future<BancoDoApp> abrirAppDeTeste(
   WidgetTester tester, {
@@ -33,6 +37,7 @@ Future<BancoDoApp> abrirAppDeTeste(
   EscolherArquivo? escolherArquivo,
   SalvarArquivo? salvarArquivo,
   BancoDoApp? banco,
+  MotorDeAnalise? motor,
 }) async {
   banco ??= BancoDoApp(NativeDatabase.memory());
   await tester.pumpWidget(
@@ -46,6 +51,7 @@ Future<BancoDoApp> abrirAppDeTeste(
       salvarArquivo: salvarArquivo ?? (_, _) async => false,
       registro: registro ?? RegistroDeErros.emMemoria(),
       preferencias: preferencias ?? Preferencias.emMemoria(),
+      motor: motor ?? MotorFalso(),
     ),
   );
   await tester.pumpAndSettle();

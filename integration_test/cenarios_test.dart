@@ -6,8 +6,9 @@
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
 // neste arquivo (ou em cenarios_de_importar.dart, cenarios_de_exportar.dart,
 // cenarios_de_colar.dart, cenarios_do_treino.dart, cenarios_dos_treinos.dart,
-// cenarios_de_escolher.dart e cenarios_do_plano.dart, chamados pelo main()
-// daqui), com o nome da captura começando pelo número seguinte (68-…). Texto só pela função digitar.
+// cenarios_de_escolher.dart, cenarios_do_plano.dart e cenarios_do_motor.dart,
+// chamados pelo main() daqui), com o nome da captura começando pelo número
+// seguinte (74-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -31,7 +32,6 @@ import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:multistockfish/multistockfish.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -41,6 +41,7 @@ import 'cenarios_de_colar.dart';
 import 'cenarios_de_escolher.dart';
 import 'cenarios_de_exportar.dart';
 import 'cenarios_de_importar.dart';
+import 'cenarios_do_motor.dart';
 import 'cenarios_do_plano.dart';
 import 'cenarios_do_treino.dart';
 import 'cenarios_dos_treinos.dart';
@@ -228,6 +229,8 @@ void main() {
         matching: find.textContaining('(build '),
       ),
     );
+    expect(chave('motor-tempo'), findsOneWidget);
+    expect(chave('motor-linhas'), findsOneWidget);
     expect(find.text('Ajuda'), findsOneWidget);
     expect(find.text('Nenhum erro registrado'), findsOneWidget);
     await capturar(tester, '10-configuracoes');
@@ -249,6 +252,8 @@ void main() {
       }
     }
 
+    await tester.ensureVisible(chave('licencas'));
+    await tester.pumpAndSettle();
     await tester.tap(chave('licencas'));
     await tester.pumpAndSettle();
     expect(find.text('iCheckmate'), findsWidgets);
@@ -581,7 +586,7 @@ void main() {
         matching: find.textContaining('(build '),
       ),
     );
-    expect(find.text('Nenhum erro registrado'), findsNWidgets(4));
+    expect(find.text('Nenhum erro registrado'), findsNWidgets(5));
     expect(find.text('Versão 4'), findsOneWidget);
     await capturar(tester, '22-diagnostico-sem-erros');
   });
@@ -692,6 +697,9 @@ void main() {
   cenariosDeEscolher();
   cenariosDoPlano();
 
+  // E01 + E02 + E05: 70 a 73 e motor_de_verdade.
+  cenariosDoMotor();
+
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a
     // linha 1.e4 e5 da árvore, com um comentário em 1… e5 (CT-044), e um
@@ -768,26 +776,6 @@ void main() {
       expect(sobra, isEmpty, reason: 'cascata com as chaves estrangeiras');
       expect(treinos, isEmpty);
       expect(respostas, isEmpty);
-    }
-  });
-
-  testWidgets('stockfish_responde', (tester) async {
-    // Prova que a biblioteca nativa do sabor light carrega no Android. O
-    // create só termina com o motor pronto.
-    const limite = Duration(seconds: 20);
-    final motor = await Stockfish.create(flavor: StockfishFlavor.light);
-    try {
-      final pronto = motor.stdout.firstWhere((l) => l.trim() == 'readyok');
-      motor.stdin = 'isready';
-      await pronto.timeout(limite);
-
-      final lance = motor.stdout.firstWhere((l) => l.startsWith('bestmove'));
-      motor.stdin = 'position startpos';
-      motor.stdin = 'go depth 8';
-      final resposta = await lance.timeout(limite);
-      expect(resposta, startsWith('bestmove '));
-    } finally {
-      await motor.dispose();
     }
   });
 }

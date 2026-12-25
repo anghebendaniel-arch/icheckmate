@@ -5,6 +5,8 @@ import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/motor_de_analise.dart';
+import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/diagnostico.dart';
@@ -14,22 +16,40 @@ import '../l10n/app_localizations.dart';
 import 'estudo_navegacao.dart';
 import 'fichas_da_linha.dart';
 import 'janela_de_colar.dart';
+import 'motor_barra.dart';
+import 'motor_bloco.dart';
+import 'motor_na_tela.dart';
+import 'motor_painel.dart';
 import 'nome_da_abertura.dart';
 
 /// Tabuleiro livre (TEC-02, A03; na barra de baixo desde a R01): os dois
 /// lados jogam sem gravar. De cima para baixo: nome da abertura em 2 linhas,
 /// tabuleiro, os 5 botões do estudo e o painel com as fichas da linha.
-/// "Colar" troca a linha por um FEN ou um PGN (P05).
+/// "Colar" troca a linha por um FEN ou um PGN (P05). O motor (E01) analisa a
+/// posição mostrada, e tocar numa linha dele joga o lance.
 class TelaTabuleiroLivre extends StatefulWidget {
-  const TelaTabuleiroLivre({super.key, required this.carregarAberturas});
+  const TelaTabuleiroLivre({
+    super.key,
+    required this.carregarAberturas,
+    required this.motor,
+    required this.preferencias,
+  });
 
   final Future<BaseDeAberturas> Function() carregarAberturas;
+  final MotorDeAnalise motor;
+  final Preferencias preferencias;
 
   @override
   State<TelaTabuleiroLivre> createState() => _TelaTabuleiroLivreState();
 }
 
-class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
+class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre>
+    with MotorNaTela {
+  @override
+  MotorDeAnalise get motorDaTela => widget.motor;
+  @override
+  Preferencias get preferenciasDoMotor => widget.preferencias;
+
   LinhaJogada _linha = LinhaJogada.inicial();
   bool _pretasEmbaixo = false;
   bool _colando = false;
@@ -45,6 +65,7 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
   @override
   void initState() {
     super.initState();
+    _mostrarNoMotor();
     widget.carregarAberturas().then(
       (base) {
         if (mounted) setState(() => _base = base);
@@ -86,7 +107,14 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
   void _irPara(LinhaJogada linha) {
     setState(() => _linha = linha);
     _tabuleiro.updatePosition(_dadosDoTabuleiro(), resetPremove: true);
+    _mostrarNoMotor();
   }
+
+  /// Vai a chave, sem os contadores: os de um FEN colado podem ser enormes.
+  void _mostrarNoMotor() => motor.mostrar((
+    chave: chaveDaPosicao(_linha.atual),
+    antes: _linha.atual.ply,
+  ));
 
   Future<void> _colar() async {
     // Dois toques: ler a área de transferência demora um pouco.
@@ -154,12 +182,18 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
                     saiDaInicial && (_linha.noInicio || _base == null),
                 posicaoColada: !saiDaInicial,
               ),
-              Chessboard(
-                key: const Key('tabuleiro'),
-                size: lado,
-                controller: _tabuleiro,
-                orientation: _pretasEmbaixo ? Side.black : Side.white,
-                onMove: _aoMover,
+              TabuleiroComMotor(
+                motor: motor,
+                lado: lado,
+                pretasEmbaixo: _pretasEmbaixo,
+                tabuleiro: (lado, melhor) => Chessboard(
+                  key: const Key('tabuleiro'),
+                  size: lado,
+                  controller: _tabuleiro,
+                  orientation: _pretasEmbaixo ? Side.black : Side.white,
+                  shapes: comASetaDoMotor(const {}, melhor),
+                  onMove: _aoMover,
+                ),
               ),
               NavegacaoDoEstudo(
                 aoVirar: () => setState(() => _pretasEmbaixo = !_pretasEmbaixo),
@@ -177,14 +211,23 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre> {
                     ),
                   ),
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(top: 12, bottom: 12),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FichasDaLinha(
-                        fichas: _linha.fichas,
-                        atual: _linha.indice - 1,
-                        aoTocar: (i) => _irPara(_linha.irPara(i + 1)),
-                      ),
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AltoDoPainel(
+                          fichas: FichasDaLinha(
+                            fichas: _linha.fichas,
+                            atual: _linha.indice - 1,
+                            aoTocar: (i) => _irPara(_linha.irPara(i + 1)),
+                          ),
+                          icones: [IconeDoMotor(motor: motor)],
+                        ),
+                        BlocoDoMotor(
+                          motor: motor,
+                          aoTocar: (linha) => _aoMover(linha.lance),
+                        ),
+                      ],
                     ),
                   ),
                 ),

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -7,41 +6,29 @@ import '../app/relatar_erro.dart';
 import '../dominio/diagnostico.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
+import 'motor_painel.dart';
 
 /// Um lance do estudo com o que é preciso para comentá-lo (P03), fixado
 /// quando a tela o monta: a janela aberta por ele não relê a linha atual.
 /// `numerado`: "3… Bc5".
 typedef LanceAComentar = ({int id, String numerado, String? comentario});
 
-/// O ícone no fim da linha de lances, para comentar o último: 40 × 40 dp, a
-/// 4 dp da borda (na coluna das 🗑), na altura da 1ª linha de fichas.
+/// O ícone no fim da linha de lances, para comentar o último: 40 × 40 dp, à
+/// esquerda do ícone do motor, na altura da 1ª linha de fichas.
 class IconeDeComentar extends StatelessWidget {
   const IconeDeComentar({
     super.key,
     required this.numerado,
-    required this.respiro,
     required this.aoTocar,
   });
 
   final String numerado;
-
-  /// O espaço acima da 1ª linha de fichas.
-  final double respiro;
   final VoidCallback? aoTocar;
 
   @override
   Widget build(BuildContext context) {
-    // A altura de uma ficha (fichas_da_linha.dart): texto de 13,5 sp e 1 dp
-    // acima e abaixo; cresce com a fonte do sistema. O centro fica 1,75 dp
-    // acima do centro dela, para o ícone não passar do fim do bloco e empurrar
-    // o que vem embaixo.
-    final ficha =
-        MediaQuery.textScalerOf(context).scale(13.5) *
-            (DefaultTextStyle.of(context).style.height ?? 1.43) +
-        2;
-    final topo = math.max(0.0, respiro + ficha / 2 - 1.75 - 20);
     return Padding(
-      padding: EdgeInsets.only(top: topo, right: 4),
+      padding: EdgeInsets.only(top: topoDoIconeDoPainel(context)),
       child: IconButton(
         key: const Key('comentar'),
         tooltip: AppLocalizations.of(context).comentarLance(numerado),

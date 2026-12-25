@@ -81,6 +81,7 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
       treinos: widget.treinos,
       salvarArquivo: widget.salvarArquivo,
       preferencias: widget.preferencias,
+      motor: widget.motor,
       carregarAberturas: widget.carregarAberturas,
     ).abrirAnteriores,
   );

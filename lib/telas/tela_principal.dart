@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
+import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../app/registro_de_erros.dart';
 import '../app/versao.dart';
@@ -30,6 +31,7 @@ class TelaPrincipal extends StatefulWidget {
     required this.lerVersao,
     required this.registro,
     required this.preferencias,
+    required this.motor,
   });
 
   final RepositorioDeRepertorios repertorios;
@@ -42,6 +44,7 @@ class TelaPrincipal extends StatefulWidget {
   final LeitorDeVersao lerVersao;
   final RegistroDeErros registro;
   final Preferencias preferencias;
+  final MotorDeAnalise motor;
 
   @override
   State<TelaPrincipal> createState() => _TelaPrincipalState();
@@ -73,12 +76,18 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               escolherArquivo: widget.escolherArquivo,
               salvarArquivo: widget.salvarArquivo,
               preferencias: widget.preferencias,
+              motor: widget.motor,
               carregarAberturas: widget.carregarAberturas,
             ),
-            TelaTabuleiroLivre(carregarAberturas: widget.carregarAberturas),
+            TelaTabuleiroLivre(
+              carregarAberturas: widget.carregarAberturas,
+              motor: widget.motor,
+              preferencias: widget.preferencias,
+            ),
             TelaConfiguracoes(
               lerVersao: widget.lerVersao,
               registro: widget.registro,
+              preferencias: widget.preferencias,
             ),
           ],
         ),

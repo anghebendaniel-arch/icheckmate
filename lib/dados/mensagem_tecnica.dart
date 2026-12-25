@@ -9,6 +9,7 @@ import 'package:drift/drift.dart';
 import 'package:sqlite3/common.dart';
 
 import '../dominio/erro_de_arquivo.dart';
+import '../dominio/erro_do_motor.dart';
 import 'erros_do_banco.dart';
 
 /// Tamanho máximo da mensagem gravada.
@@ -54,6 +55,8 @@ String mensagemTecnica(Object erro) {
     BancoDeVersaoMaior() => '$original',
     // Falha do canal de arquivos (P01c): só o código curto.
     ErroDeArquivo(:final codigo) => codigo,
+    // Falha do Stockfish (E01): o código curto e o tipo do erro de origem.
+    ErroDoMotor() => '$original',
     // Tipo desconhecido: a mensagem pode trazer dados da pessoa.
     _ => '${original.runtimeType}',
   };

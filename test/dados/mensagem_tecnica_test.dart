@@ -16,6 +16,7 @@ import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/erro_de_arquivo.dart';
+import 'package:icheckmate/dominio/erro_do_motor.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -200,6 +201,14 @@ void main() {
       expect(mensagemTecnica(StateError('1ª\n2ª linha')), endsWith('1ª'));
     },
   );
+
+  test('ErroDoMotor (Stockfish): só o código e o tipo da causa (E01)', () {
+    expect(mensagemTecnica(const ErroDoMotor.semLinhas()), 'motor_sem_linhas');
+    expect(
+      mensagemTecnica(const ErroDoMotor.naoAbriu(StateError)),
+      'motor_nao_abriu (StateError)',
+    );
+  });
 
   test('ErroDeArquivo (canal de arquivos): só o código (P01c)', () {
     expect(mensagemTecnica(const ErroDeArquivo('nao_gravou')), 'nao_gravou');

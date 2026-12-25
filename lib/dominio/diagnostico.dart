@@ -11,6 +11,7 @@ enum AreaDoDiagnostico {
   repertorios('repertorios_ultimo_erro'),
   copia('copia_ultimo_erro'),
   aberturas('aberturas_ultimo_erro'),
+  stockfish('stockfish_ultimo_erro'),
   outros('outros_ultimo_erro');
 
   const AreaDoDiagnostico(this.chave);
@@ -36,6 +37,7 @@ enum AcaoDoApp {
   abrirTreinos(AreaDoDiagnostico.repertorios),
   copiarBanco(AreaDoDiagnostico.copia),
   carregarAberturas(AreaDoDiagnostico.aberturas),
+  analisarPosicao(AreaDoDiagnostico.stockfish),
   abrirArquivo(AreaDoDiagnostico.outros),
   exportarPgn(AreaDoDiagnostico.outros),
   lerAreaDeTransferencia(AreaDoDiagnostico.outros),

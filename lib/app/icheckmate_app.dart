@@ -9,6 +9,7 @@ import '../dominio/aberturas.dart';
 import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
 import 'arquivos_do_aparelho.dart';
+import 'motor_de_analise.dart';
 import 'preferencias.dart';
 import 'registro_de_erros.dart';
 import 'versao.dart';
@@ -25,6 +26,7 @@ class ICheckmateApp extends StatefulWidget {
     required this.salvarArquivo,
     required this.registro,
     required this.preferencias,
+    required this.motor,
   });
 
   /// Carrega a base de aberturas; no app, a dos assets
@@ -50,6 +52,10 @@ class ICheckmateApp extends StatefulWidget {
   /// O que a pessoa escolheu (a velocidade do treino, T03); no app, as do
   /// aparelho ([abrirPreferenciasDoAparelho]); nos testes, em memória.
   final Preferencias preferencias;
+
+  /// O Stockfish (E01), um só para o app inteiro; no app, um [ServicoDoMotor]
+  /// com o do aparelho (main.dart); nos testes, um falso. Quem cria, fecha.
+  final MotorDeAnalise motor;
 
   @override
   State<ICheckmateApp> createState() => _ICheckmateAppState();
@@ -91,6 +97,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
         lerVersao: widget.lerVersao,
         registro: widget.registro,
         preferencias: widget.preferencias,
+        motor: widget.motor,
       ),
     );
   }

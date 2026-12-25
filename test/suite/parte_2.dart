@@ -27,6 +27,7 @@ import '../telas/estudo_test.dart' as telas_estudo;
 import '../telas/estudo_treinar_test.dart' as telas_estudo_treinar;
 import '../telas/importar_planos_test.dart' as telas_importar_planos;
 import '../telas/meus_treinos_test.dart' as telas_meus_treinos;
+import '../telas/motor_test.dart' as telas_motor;
 import '../telas/tabuleiro_livre_test.dart' as telas_tabuleiro_livre;
 import '../telas/tela_principal_test.dart' as telas_tela_principal;
 import '../telas/treino_escolher_test.dart' as telas_treino_escolher;
@@ -63,6 +64,7 @@ void main() {
   group('telas/estudo_treinar_test.dart', telas_estudo_treinar.main);
   group('telas/importar_planos_test.dart', telas_importar_planos.main);
   group('telas/meus_treinos_test.dart', telas_meus_treinos.main);
+  group('telas/motor_test.dart', telas_motor.main);
   group('telas/tabuleiro_livre_test.dart', telas_tabuleiro_livre.main);
   group('telas/tela_principal_test.dart', telas_tela_principal.main);
   group('telas/treino_escolher_test.dart', telas_treino_escolher.main);

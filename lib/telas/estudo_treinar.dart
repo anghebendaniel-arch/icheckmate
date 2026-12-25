@@ -60,6 +60,7 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
     treinos: widget.treinos,
     salvarArquivo: widget.salvarArquivo,
     preferencias: widget.preferencias,
+    motor: widget.motor,
     carregarAberturas: widget.carregarAberturas,
   );
 

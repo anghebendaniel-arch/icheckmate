@@ -68,3 +68,5 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - O dartchess exporta uma classe `File` (coluna do tabuleiro): em arquivo que usa `dart:io`, importe com `hide File` (TEC-02).
 - Roque vindo do chessground pode chegar como rei para a casa final (e1g1) ou para a torre (e1h1): normalize com `Position.normalizeMove` antes de jogar (TEC-02).
 - `multistockfish` traz os três sabores (light, chess e variant) e os três compilam no APK; só o light baixa a rede (de tests.stockfishchess.org) e só na compilação, com conferência de SHA-256 (TEC-02).
+- Stockfish: FEN com peças demais (o dartchess aceita) faz o motor chamar `exit(1)`, que fecha o app inteiro: confira a contagem antes de mandar. O `Stockfish.create` tem prazo próprio de 5 s, que corre também em segundo plano (E01).
+- Cenário com o motor de verdade: sem `pumpAndSettle`, porque os números não param; e a 1ª linha nova pode chegar antes de o teste olhar: espere por ela, nunca pelo sumiço da velha (E01).

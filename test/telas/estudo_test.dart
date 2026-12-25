@@ -732,7 +732,12 @@ void main() {
         final ficha = tester.getRect(_chave('ficha-0'));
         expect(icone.size, const Size(40, 40));
         expect(icone.center.dy, closeTo(ficha.center.dy, 3));
-        expect(icone.right, tester.getRect(painel).right - 4);
+        // À esquerda do ícone do motor, que fica a 4 da borda (E01).
+        final motor = tester.getRect(_chave('motor'));
+        expect(motor.size, const Size(40, 40));
+        expect(motor.right, tester.getRect(painel).right - 4);
+        expect(motor.center.dy, icone.center.dy);
+        expect(icone.right, motor.left);
         for (var i = 0; i < _fichas(tester).length; i++) {
           expect(
             tester.getRect(_chave('ficha-$i')).right,
@@ -741,8 +746,8 @@ void main() {
         }
       }
 
-      // Uma linha de fichas: "LANCES GUARDADOS" no mesmo lugar que sem o
-      // ícone (na inicial não há fichas: 12 dp de respiro e 8 do título).
+      // Uma linha de fichas: "LANCES GUARDADOS" no mesmo lugar que sem os
+      // ícones. Na inicial, sem fichas, o ícone do motor fica sozinho no alto.
       await _tocar(tester, _chave('ficha-1'));
       conferirIcone();
       expect(
@@ -752,7 +757,7 @@ void main() {
       await _tocar(tester, _chave('estudo-inicio'));
       expect(
         topoDosGuardados(tester),
-        closeTo(tester.getRect(painel).top + 12 + 8, 0.01),
+        closeTo(tester.getRect(_chave('motor')).bottom + 8, 0.01),
       );
 
       // Duas linhas de fichas, e a fonte do sistema maior.
@@ -772,7 +777,7 @@ void main() {
       final larguraCom = tester.getSize(find.byType(FichasDaLinha)).width;
       await comentar(tester, banco, _idDe(arvore, 'd4'), 'Rompe o centro');
       expect(_chave('comentar'), findsNothing);
-      expect(tester.getSize(find.byType(FichasDaLinha)).width, larguraCom + 44);
+      expect(tester.getSize(find.byType(FichasDaLinha)).width, larguraCom + 40);
       await fecharApp(tester, banco);
     });
 

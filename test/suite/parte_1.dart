@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../app/arquivos_do_aparelho_test.dart' as app_arquivos_do_aparelho;
 import '../app/icone_test.dart' as app_icone;
+import '../app/motor_de_analise_test.dart' as app_motor_de_analise;
 import '../app/registro_de_erros_test.dart' as app_registro_de_erros;
 import '../app/servicos_reais_test.dart' as app_servicos_reais;
 import '../dados/banco_versao_maior_test.dart' as dados_banco_versao_maior;
@@ -29,8 +30,10 @@ import '../dominio/leitor_de_pgn_test.dart' as dominio_leitor_de_pgn;
 import '../dominio/linha_do_estudo_test.dart' as dominio_linha_do_estudo;
 import '../dominio/linha_jogada_test.dart' as dominio_linha_jogada;
 import '../dominio/nome_da_importacao_test.dart' as dominio_nome_da_importacao;
+import '../dominio/posicao_no_motor_test.dart' as dominio_posicao_no_motor;
 import '../dominio/ramo_mais_fraco_test.dart' as dominio_ramo_mais_fraco;
 import '../dominio/repertorio_test.dart' as dominio_repertorio;
+import '../dominio/saida_do_motor_test.dart' as dominio_saida_do_motor;
 import '../dominio/texto_colado_test.dart' as dominio_texto_colado;
 import '../dominio/treino_antigo_test.dart' as dominio_treino_antigo;
 import '../dominio/treino_test.dart' as dominio_treino;
@@ -53,6 +56,7 @@ import '../telas/treinos_anteriores_test.dart' as telas_treinos_anteriores;
 void main() {
   group('app/arquivos_do_aparelho_test.dart', app_arquivos_do_aparelho.main);
   group('app/icone_test.dart', app_icone.main);
+  group('app/motor_de_analise_test.dart', app_motor_de_analise.main);
   group('app/registro_de_erros_test.dart', app_registro_de_erros.main);
   group('app/servicos_reais_test.dart', app_servicos_reais.main);
   group('dados/banco_versao_maior_test.dart', dados_banco_versao_maior.main);
@@ -89,8 +93,10 @@ void main() {
     'dominio/nome_da_importacao_test.dart',
     dominio_nome_da_importacao.main,
   );
+  group('dominio/posicao_no_motor_test.dart', dominio_posicao_no_motor.main);
   group('dominio/ramo_mais_fraco_test.dart', dominio_ramo_mais_fraco.main);
   group('dominio/repertorio_test.dart', dominio_repertorio.main);
+  group('dominio/saida_do_motor_test.dart', dominio_saida_do_motor.main);
   group('dominio/texto_colado_test.dart', dominio_texto_colado.main);
   group('dominio/treino_antigo_test.dart', dominio_treino_antigo.main);
   group('dominio/treino_test.dart', dominio_treino.main);

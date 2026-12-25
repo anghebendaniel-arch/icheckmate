@@ -106,7 +106,7 @@ void main() {
         "acao": "gravarRepertorio", "mensagem": "m"},
       "aberturas_ultimo_erro": {"quando": "2026-12-22T14:05:00.000",
         "acao": "acaoDoFuturo", "mensagem": "m"},
-      "stockfish_ultimo_erro": {"quando": "2026-12-22T14:05:00.000",
+      "nuvem_ultimo_erro": {"quando": "2026-12-22T14:05:00.000",
         "acao": "gravarRepertorio", "mensagem": "m"},
       "outros_ultimo_erro": {"quando": 5, "acao": "lerVersao"}
     }''');

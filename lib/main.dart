@@ -4,7 +4,9 @@ import 'app/arquivos_do_aparelho.dart';
 import 'app/carregar_aberturas.dart';
 import 'app/icheckmate_app.dart';
 import 'app/licencas.dart';
+import 'app/motor_de_analise.dart';
 import 'app/preferencias.dart';
+import 'app/processo_do_stockfish.dart';
 import 'app/registro_de_erros.dart';
 import 'app/relatar_erro.dart';
 import 'app/versao.dart';
@@ -30,6 +32,7 @@ Future<void> main() async {
       salvarArquivo: salvarArquivoNoAparelho,
       registro: registro,
       preferencias: preferencias,
+      motor: ServicoDoMotor(abrir: abrirStockfish),
     ),
   );
 }

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import '../dominio/diagnostico.dart';
+import '../dominio/escolhas_do_motor.dart';
 import '../dominio/proxima_linha.dart';
 import '../dominio/tamanho_do_treino.dart';
 import '../dominio/velocidade_do_treino.dart';
@@ -18,17 +19,23 @@ const nomeDoArquivoDasPreferencias = 'preferencias.json';
 const _chaveDaVelocidade = 'velocidade_do_treino';
 const _chaveDoTamanho = 'tamanho_do_treino';
 const _chaveDaProxima = 'proxima_linha_do_treino';
+const _chaveDoMotorLigado = 'motor_ligado';
+const _chaveDoTempoDoMotor = 'motor_tempo';
+const _chaveDasLinhasDoMotor = 'motor_linhas';
 
 /// O que a pessoa escolheu e o app guarda (T03: a velocidade do treino; T16: o
-/// tamanho dele; T20: de onde sai a próxima linha), num JSON pequeno. Ausente,
-/// corrompido ou com valor desconhecido: o padrão. Falha ao ler ou gravar vai
+/// tamanho dele; T20: de onde sai a próxima linha; E01 e E05: o Stockfish ligado,
+/// o tempo e as linhas dele), num JSON pequeno. Ausente, corrompido ou com valor desconhecido: o padrão. Falha ao ler ou gravar vai
 /// ao Diagnóstico e nunca impede o app de abrir nem o treino: a escolha vale
 /// até fechar o app.
 class Preferencias {
   Preferencias._(this._arquivo, Map<Object?, Object?> dados)
     : _velocidade = VelocidadeDoTreino.doTexto(dados[_chaveDaVelocidade]),
       _tamanho = TamanhoDoTreino.doTexto(dados[_chaveDoTamanho]),
-      _proximaLinha = ProximaLinha.doTexto(dados[_chaveDaProxima]);
+      _proximaLinha = ProximaLinha.doTexto(dados[_chaveDaProxima]),
+      _motorLigado = dados[_chaveDoMotorLigado] == true,
+      _tempoDoMotor = TempoDeAnalise.doValor(dados[_chaveDoTempoDoMotor]),
+      _linhasDoMotor = linhasDoMotorDoValor(dados[_chaveDasLinhasDoMotor]);
 
   /// Sem arquivo (testes e cenários).
   Preferencias.emMemoria() : this._(null, const {});
@@ -67,6 +74,30 @@ class Preferencias {
   set proximaLinha(ProximaLinha nova) {
     if (nova == _proximaLinha) return;
     _proximaLinha = nova;
+    unawaited(_gravar());
+  }
+
+  bool _motorLigado;
+  bool get motorLigado => _motorLigado;
+  set motorLigado(bool ligado) {
+    if (ligado == _motorLigado) return;
+    _motorLigado = ligado;
+    unawaited(_gravar());
+  }
+
+  TempoDeAnalise _tempoDoMotor;
+  TempoDeAnalise get tempoDoMotor => _tempoDoMotor;
+  set tempoDoMotor(TempoDeAnalise novo) {
+    if (novo == _tempoDoMotor) return;
+    _tempoDoMotor = novo;
+    unawaited(_gravar());
+  }
+
+  int _linhasDoMotor;
+  int get linhasDoMotor => _linhasDoMotor;
+  set linhasDoMotor(int novas) {
+    if (novas == _linhasDoMotor) return;
+    _linhasDoMotor = novas;
     unawaited(_gravar());
   }
 
@@ -109,6 +140,9 @@ class Preferencias {
           _chaveDaVelocidade: _velocidade.texto,
           _chaveDoTamanho: _tamanho.texto,
           _chaveDaProxima: _proximaLinha.texto,
+          _chaveDoMotorLigado: _motorLigado,
+          _chaveDoTempoDoMotor: _tempoDoMotor.segundos,
+          _chaveDasLinhasDoMotor: _linhasDoMotor,
         });
         try {
           final temporario = File('${arquivo.path}.tmp');

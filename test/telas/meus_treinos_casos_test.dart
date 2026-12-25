@@ -19,6 +19,7 @@ import 'package:icheckmate/telas/meus_treinos.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
+import '../apoio/motor_falso.dart';
 import '../apoio/treino_no_app.dart' show bancoComCaroKann;
 import '../apoio/treinos_de_teste.dart';
 
@@ -69,6 +70,7 @@ Widget _tela(
     escolherArquivo: () async => null,
     salvarArquivo: (_, _) async => false,
     preferencias: Preferencias.emMemoria(),
+    motor: MotorFalso(),
     carregarAberturas: () async => baseDeTeste,
   ),
 );

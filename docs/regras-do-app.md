@@ -119,6 +119,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - A janela só fecha depois que a árvore com o texto novo está na tela: reabrir logo depois de salvar mostra sempre o texto gravado. Se só essa releitura falhar, a janela fecha (o texto está salvo) e o estudo mostra "Não foi possível abrir o repertório.". Dois toques em "Salvar" gravam uma vez e fecham só a janela (P03c).
 - Lance que saiu com o "⋮" aberto (pelo DESFAZER): tocar em "Comentar <lance>" não faz nada (P03c).
 - Em "LANCES GUARDADOS", o lance com comentário tem uma 3ª linha com o ícone e o começo do texto, numa linha só, com reticências (P03).
+- O ícone do motor fica à direita do ícone de comentar; com ele ligado, o bloco "STOCKFISH" entra antes de "LANCES GUARDADOS" (ver "Stockfish") (E01).
 - Com o teclado aberto (janela do comentário ou "Editar nome e descrição"), o tabuleiro atrás não muda de tamanho; o campo e os botões ficam acima do teclado (P03).
 - A árvore não abre: "Não foi possível abrir o repertório." no lugar do painel, sem ícone nem quadro de comentário, e o erro vai ao Diagnóstico, em Repertórios (R02b).
 - A cada mudança na árvore (lance novo, DESFAZER, ramo apagado), a linha atual é cortada antes do 1º lance que saiu (R02b).
@@ -191,7 +192,19 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Falha ao ler: no cartão somem só as linhas do treino; no fim, os dias e o gráfico; a lista e o treino antigo mostram "Não foi possível abrir os treinos.". O erro vai ao Diagnóstico, em Repertórios (T06, T18).
 - Desenho em docs/mockups/T06.md. Os treinos entram no backup automático do Android, com o banco.
 
+## Stockfish (E01, E02, E05)
+- Um ícone no canto direito do alto do painel, no Tabuleiro livre e no estudo, liga e desliga o motor. De fábrica, desligado; a escolha fica guardada no aparelho e é a mesma nas duas telas. O motor roda no aparelho, sem internet. Desenho em docs/mockups/E01.md.
+- Ligado: barra de avaliação à esquerda do tabuleiro, bloco "STOCKFISH" com os melhores lances e a continuação de cada um (até 8 meios-lances) e uma seta azul no melhor lance, no lugar da verde se ele já está guardado. Os números sobem durante o cálculo e param no tempo escolhido ("calculando · profundidade 9", "profundidade 22").
+- A avaliação é sempre do ponto de vista das brancas ("+0.2", "−0.1", "M3", "−M3"). A parte branca da barra fica do lado das brancas, também com o tabuleiro virado; no mate, a barra inteira é de quem o dá.
+- Tabuleiro livre: tocar numa linha joga o 1º lance dela. Estudo: ✓ se o lance já está guardado na posição (tocar só anda), + se é novo (tocar grava, com o aviso e o DESFAZER) e sem marca se ele repete uma posição anterior (tocar mostra o aviso). Promoção e roque do motor jogam direto, sem perguntar a peça. Dois toques jogam um lance só; enquanto um lance grava, as linhas não aceitam toque.
+- Ao trocar de posição, as linhas e a seta velhas somem na hora, o espaço das linhas fica reservado e a barra fica onde estava até o 1º resultado novo. Um resultado de outra posição nunca aparece.
+- O motor para com outra aba, com outra tela por cima e com o app em segundo plano, e volta a calcular quando a tela volta. Uma janela, um menu ou uma folha por cima não o param. Com um estudo sobre o outro, só o da frente calcula.
+- Modo plano: o motor fica como desligado, com o ícone apagado, e volta ao sair do modo. Árvore carregando ou que não abriu: sem ícone e sem cálculo.
+- Fim de partida: "Xeque-mate. Não há o que calcular." ou "Empate. Não há o que calcular.". Posição com peças que o Stockfish não aceita (mais de 16 de um lado, por exemplo): "O Stockfish não analisa esta posição.", sem erro no Diagnóstico.
+- O motor não abre, morre, não responde em 5 s ou termina sem nenhuma linha: "O Stockfish não respondeu.", com "Tentar de novo", e o erro vai ao Diagnóstico, em Stockfish. O tempo em segundo plano não conta; se a abertura falha e o app passou pelo segundo plano, ele tenta mais uma vez na volta, sem mostrar a falha.
+
 ## Configurações
+- Seção "Stockfish", a primeira: "Tempo de análise" por posição (5, 15 ou 30 s; de fábrica, 15) e "Linhas" (1 a 5; de fábrica, 3). Vale na hora: a tela com o motor ligado analisa de novo ao voltar (E05).
 - Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).
 - Seção "Sobre" com "Licenças" e "Versão" (POL-01).
 - "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01) e as peças cburnett do ícone (GPLv2+) (POL-02).
@@ -199,15 +212,16 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 
 ## Diagnóstico (TEC-03)
 - Abre por Configurações → Diagnóstico, por cima da barra de baixo, com ←. A tela inteira rola. Desenho em docs/mockups/TEC-03.md.
-- 4 áreas, sempre nesta ordem: Repertórios, Cópia antes de atualizar, Aberturas, Outros. Cada uma guarda só o último erro (dois seguidos: fica o último): data e hora do aparelho ("22/12/2026 às 14:05"), o que o app fazia ("Ao gravar um repertório") e a mensagem técnica, em inglês, inteira. Sem erro: "Nenhum erro registrado".
+- 5 áreas, sempre nesta ordem: Repertórios, Cópia antes de atualizar, Aberturas, Stockfish (E01), Outros. Cada uma guarda só o último erro (dois seguidos: fica o último): data e hora do aparelho ("22/12/2026 às 14:05"), o que o app fazia ("Ao gravar um repertório") e a mensagem técnica, em inglês, inteira. Sem erro: "Nenhum erro registrado".
 - Outros: falha ao ler a versão do app e todo erro não previsto ("Durante o uso do app").
 - A mensagem técnica nunca leva nome ou descrição de repertório, comentário nem posição: do erro do SQLite, só o código e a mensagem; dos tipos que o app conhece, os campos sem dados da pessoa, até 300 caracteres; do canal de arquivos, só o código (`nao_abriu`, `nao_gravou`, `ocupado`, `interrompido`); de qualquer outro tipo, só o tipo (P01c). Também sem o endereço nem o caminho de arquivo, que trazem o nome dele (P01b). A pilha não é gravada.
 - O log do Android recebe a mesma mensagem técnica, com a pilha, de todo erro relatado com ação e de todo erro do banco; outro erro sem ação (de layout, por exemplo) vai inteiro (P03c).
 - Ações dos arquivos: "Abrir arquivo" (P01b) e "Exportar PGN" (P04), em Outros, e "Importar repertório", em Repertórios (P01b).
 - Ações dos treinos: "Ao gravar um treino" e "Ao abrir os treinos", em Repertórios (T06).
-- Ações das preferências: "Ao ler as preferências" e "Ao guardar uma preferência", em Outros. A velocidade, o tamanho e a próxima linha do treino ficam no `preferencias.json`, na pasta de suporte (no backup automático do Android); ausente, corrompido ou com valor desconhecido, valem 1x, 50 e "Da bifurcação"; se não der para guardar, a escolha vale até fechar o app (T03, T16, T20).
+- Ação do motor: "Ao analisar uma posição", em Stockfish. A mensagem é só um código (`motor_nao_abriu`, `motor_morreu`, `motor_nao_recebeu`, `motor_nao_respondeu`, `motor_sem_linhas`, `motor_posicao_recusada`), nunca a posição (E01).
+- Ações das preferências: "Ao ler as preferências" e "Ao guardar uma preferência", em Outros. A velocidade, o tamanho e a próxima linha do treino e as escolhas do motor (ligado, tempo e linhas) ficam no `preferencias.json`, na pasta de suporte (no backup automático do Android); ausente, corrompido ou com valor desconhecido, valem 1x, 50, "Da bifurcação", motor desligado, 15 s e 3 linhas; se não der para guardar, a escolha vale até fechar o app (T03, T16, T20, E05).
 - Seção "Este app": "Versão" (como em Configurações) e "Banco de dados" / "Versão 4".
-- "Copiar tudo" copia a versão do app ("não lida" se a leitura falhou), a do banco e as 4 áreas, com erro ou sem, e mostra "Copiado.". "Limpar" apaga os registros na hora, sem confirmação, e nunca mexe nos repertórios; sem erros, fica apagado.
+- "Copiar tudo" copia a versão do app ("não lida" se a leitura falhou), a do banco e as 5 áreas, com erro ou sem, e mostra "Copiado.". "Limpar" apaga os registros na hora, sem confirmação, e nunca mexe nos repertórios; sem erros, fica apagado.
 - Com a tela aberta, um erro novo aparece sozinho. Os registros continuam depois de fechar e abrir o app (arquivo `diagnostico.json` na pasta de suporte do app, fora do banco, no backup automático do Android). Arquivo ausente: sem erros; corrompido, ou com área ou ação de uma versão mais nova: ignora só o que não entende. Falha ao ler ou gravar o arquivo nunca impede o app de abrir: o registro fica em memória até fechar o app.
 - Nada é enviado: o texto só sai do aparelho se a pessoa copiar e colar.
 
@@ -215,7 +229,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Na tela inicial, ícone adaptável (Android 8+): tabuleiro 2x2 com dama e duas torres brancas dando mate no rei preto e três setas verdes; fundo marrom. Ícones temáticos (Android 13+): versão de uma cor só. O APK de teste tem o mesmo desenho no tema azul. Desenho em docs/mockups/POL-02.md.
 
 ## Tabuleiro livre e nome da abertura
-- O Tabuleiro livre (barra de baixo), título "Tabuleiro livre", mostra de cima para baixo: o nome da abertura em 2 linhas, igual ao do estudo ("Posição inicial" antes do 1º lance), o tabuleiro (brancas embaixo), os 5 botões do estudo (⇅ ⏮ ◀ ▶ ⏭, sem « e ») e o painel com as fichas da linha jogada, com a ficha da posição mostrada destacada; na posição inicial o painel fica vazio. Os lances não são gravados em repertório (TEC-02, R01, A03).
+- O Tabuleiro livre (barra de baixo), título "Tabuleiro livre", mostra de cima para baixo: o nome da abertura em 2 linhas, igual ao do estudo ("Posição inicial" antes do 1º lance), o tabuleiro (brancas embaixo), os 5 botões do estudo (⇅ ⏮ ◀ ▶ ⏭, sem « e ») e o painel com as fichas da linha jogada, com a ficha da posição mostrada destacada; na posição inicial o painel tem só o ícone do motor. No alto do painel, à direita, o ícone do motor; com ele ligado, o bloco "STOCKFISH" fica embaixo das fichas (ver "Stockfish") (E01). Os lances não são gravados em repertório (TEC-02, R01, A03).
 - ◀ e ⏮ voltam na linha sem apagá-la; ▶ e ⏭ avançam de novo; tocar numa ficha vai para aquela posição. Botão sem efeito fica apagado (A03).
 - Jogar a partir de uma posição do meio: se o lance é o mesmo que já vem depois na linha, só avança; se é outro, a linha passa a ser a nova a partir dali e o resto da antiga some, sem aviso. ⏮ e um lance novo começam outra linha (A03).
 - ⇅ põe as pretas embaixo; tocar de novo volta. Trocar de aba e voltar mantém a linha, a posição mostrada e o lado do tabuleiro (A03).

@@ -10,7 +10,9 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
+import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/preferencias.dart';
+import 'package:icheckmate/app/processo_do_stockfish.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/app/versao.dart';
@@ -39,6 +41,28 @@ void main() {
     // Os dois falam com o canal do próprio app.
     final canal = File('lib/app/arquivos_do_aparelho.dart').readAsStringSync();
     expect(canal, contains("MethodChannel('app.icheckmate/arquivos')"));
+  });
+
+  test('o main.dart usa o Stockfish do aparelho, um só (E01)', () {
+    const motor = 'motor: ServicoDoMotor(abrir: abrirStockfish),';
+    expect(motor.allMatches(main), hasLength(1));
+    const AbrirProcesso abrir = abrirStockfish;
+    expect(abrir, isNotNull);
+    // O real é o do pacote, no sabor da rede pequena; em mais nenhum lugar.
+    final criam = [
+      for (final arquivo
+          in Directory('lib')
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.dart')))
+        if (arquivo.readAsStringSync().contains('Stockfish.create('))
+          arquivo.path,
+    ];
+    expect(criam, ['lib/app/processo_do_stockfish.dart']);
+    expect(
+      File(criam.single).readAsStringSync(),
+      contains('flavor: StockfishFlavor.light,'),
+    );
   });
 
   test('o main.dart registra as licenças antes de abrir o app', () {
@@ -132,7 +156,8 @@ void main() {
       expect(
         arquivo.readAsStringSync(),
         '{"velocidade_do_treino":"3x","tamanho_do_treino":"50",'
-        '"proxima_linha_do_treino":"bifurcacao"}',
+        '"proxima_linha_do_treino":"bifurcacao","motor_ligado":false,'
+        '"motor_tempo":15,"motor_linhas":3}',
       );
 
       final registro = RegistroDeErros.emMemoria();

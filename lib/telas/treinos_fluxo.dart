@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
+import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
@@ -29,6 +30,7 @@ class FluxoDosTreinos {
     required this.treinos,
     required this.salvarArquivo,
     required this.preferencias,
+    required this.motor,
     required this.carregarAberturas,
   }) : _navegador = Navigator.of(context);
 
@@ -39,6 +41,7 @@ class FluxoDosTreinos {
   final RepositorioDeTreinos treinos;
   final SalvarArquivo salvarArquivo;
   final Preferencias preferencias;
+  final MotorDeAnalise motor;
   final Future<BaseDeAberturas> Function() carregarAberturas;
 
   Future<void> _abrir(Widget tela) =>
@@ -101,6 +104,7 @@ class FluxoDosTreinos {
       treinos: treinos,
       salvarArquivo: salvarArquivo,
       preferencias: preferencias,
+      motor: motor,
       carregarAberturas: carregarAberturas,
       linhaInicial: linha,
     ),

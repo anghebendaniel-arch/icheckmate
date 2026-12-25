@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/licencas.dart';
 import 'package:icheckmate/app/versao.dart';
+import 'package:icheckmate/telas/configuracoes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
@@ -90,6 +91,16 @@ void main() {
     );
     await tester.tap(_chave('aba-configuracoes'));
     await tester.pumpAndSettle();
+    // A seção "Stockfish" vem antes: "Sobre" fica embaixo da tela.
+    await tester.scrollUntilVisible(
+      _chave('versao'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(TelaConfiguracoes),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Sobre'), findsOneWidget);
     expect(
       find.text('Código aberto (GPL-3) e licenças de terceiros'),
@@ -135,6 +146,16 @@ void main() {
     );
 
     await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    // A seção "Stockfish" vem antes: "Sobre" fica embaixo da tela.
+    await tester.scrollUntilVisible(
+      _chave('versao'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(TelaConfiguracoes),
+        matching: find.byType(Scrollable),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Sobre'), findsOneWidget);
     await fecharApp(tester, banco);

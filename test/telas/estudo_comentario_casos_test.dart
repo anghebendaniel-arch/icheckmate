@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
 import '../apoio/arvore_de_teste.dart';
+import '../apoio/motor_falso.dart';
 
 Finder _chave(String chave) => find.byKey(Key(chave));
 
@@ -126,6 +127,7 @@ void main() {
                   treinos: RepositorioDeTreinos(banco),
                   salvarArquivo: (_, _) async => false,
                   preferencias: Preferencias.emMemoria(),
+                  motor: MotorFalso(),
                   carregarAberturas: () async => baseDeTeste,
                 ),
               ),

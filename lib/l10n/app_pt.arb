@@ -1551,5 +1551,109 @@
   "acaoAbrirTreinos": "Ao abrir os treinos",
   "@acaoAbrirTreinos": {
     "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "stockfish": "Stockfish",
+  "@stockfish": {
+    "description": "Seção de Configurações e área do Diagnóstico (E05)."
+  },
+  "acaoAnalisarPosicao": "Ao analisar uma posição",
+  "@acaoAnalisarPosicao": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "ligarOStockfish": "Ligar o Stockfish",
+  "@ligarOStockfish": {
+    "description": "Dica do ícone do motor, desligado (E01)."
+  },
+  "desligarOStockfish": "Desligar o Stockfish",
+  "@desligarOStockfish": {
+    "description": "Dica do ícone do motor, ligado (E01)."
+  },
+  "tituloDoMotor": "STOCKFISH",
+  "@tituloDoMotor": {
+    "description": "Título do bloco do motor no painel."
+  },
+  "motorCalculando": "calculando…",
+  "@motorCalculando": {
+    "description": "No bloco do motor, antes do 1º resultado."
+  },
+  "motorCalculandoNaProfundidade": "calculando · profundidade {profundidade}",
+  "@motorCalculandoNaProfundidade": {
+    "description": "No bloco do motor, durante o cálculo.",
+    "placeholders": {
+      "profundidade": {
+        "type": "int"
+      }
+    }
+  },
+  "motorProfundidade": "profundidade {profundidade}",
+  "@motorProfundidade": {
+    "description": "No bloco do motor, no fim do cálculo.",
+    "placeholders": {
+      "profundidade": {
+        "type": "int"
+      }
+    }
+  },
+  "motorNaoRespondeu": "O Stockfish não respondeu.",
+  "@motorNaoRespondeu": {
+    "description": "No bloco do motor, quando ele falha."
+  },
+  "tentarDeNovoOMotor": "Tentar de novo",
+  "@tentarDeNovoOMotor": {
+    "description": "Botão ao lado de \"O Stockfish não respondeu.\"."
+  },
+  "motorXequeMate": "Xeque-mate. Não há o que calcular.",
+  "@motorXequeMate": {
+    "description": "No bloco do motor, no fim da partida."
+  },
+  "motorEmpate": "Empate. Não há o que calcular.",
+  "@motorEmpate": {
+    "description": "No bloco do motor, no fim da partida."
+  },
+  "motorPosicaoRecusada": "O Stockfish não analisa esta posição.",
+  "@motorPosicaoRecusada": {
+    "description": "No bloco do motor, numa posição com peças demais."
+  },
+  "motorAvaliacao": "Avaliação do Stockfish: {avaliacao}",
+  "@motorAvaliacao": {
+    "description": "O que o leitor de tela diz da barra do motor. avaliacao: \"+0.2\", \"M3\", \"calculando…\".",
+    "placeholders": {
+      "avaliacao": {
+        "type": "String"
+      }
+    }
+  },
+  "motorLanceGuardado": "guardado",
+  "@motorLanceGuardado": {
+    "description": "O que o leitor de tela diz do ✓ numa linha do motor, no estudo."
+  },
+  "motorLanceNovo": "novo",
+  "@motorLanceNovo": {
+    "description": "O que o leitor de tela diz do + numa linha do motor, no estudo."
+  },
+  "tempoDeAnalise": "Tempo de análise",
+  "@tempoDeAnalise": {
+    "description": "Item de Configurações, seção Stockfish (E05)."
+  },
+  "tempoDeAnaliseSubtitulo": "Por posição. Mais tempo dá um resultado mais confiável e gasta mais bateria.",
+  "@tempoDeAnaliseSubtitulo": {
+    "description": "Texto embaixo de \"Tempo de análise\"."
+  },
+  "segundosDeAnalise": "{segundos} s",
+  "@segundosDeAnalise": {
+    "description": "Opção do tempo de análise: \"15 s\".",
+    "placeholders": {
+      "segundos": {
+        "type": "int"
+      }
+    }
+  },
+  "linhasDoMotor": "Linhas",
+  "@linhasDoMotor": {
+    "description": "Item de Configurações, seção Stockfish (E05)."
+  },
+  "linhasDoMotorSubtitulo": "Quantos lances o motor mostra.",
+  "@linhasDoMotorSubtitulo": {
+    "description": "Texto embaixo de \"Linhas\"."
   }
 }

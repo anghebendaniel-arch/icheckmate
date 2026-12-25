@@ -1698,6 +1698,132 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ao abrir os treinos'**
   String get acaoAbrirTreinos;
+
+  /// Seção de Configurações e área do Diagnóstico (E05).
+  ///
+  /// In pt, this message translates to:
+  /// **'Stockfish'**
+  String get stockfish;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao analisar uma posição'**
+  String get acaoAnalisarPosicao;
+
+  /// Dica do ícone do motor, desligado (E01).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligar o Stockfish'**
+  String get ligarOStockfish;
+
+  /// Dica do ícone do motor, ligado (E01).
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligar o Stockfish'**
+  String get desligarOStockfish;
+
+  /// Título do bloco do motor no painel.
+  ///
+  /// In pt, this message translates to:
+  /// **'STOCKFISH'**
+  String get tituloDoMotor;
+
+  /// No bloco do motor, antes do 1º resultado.
+  ///
+  /// In pt, this message translates to:
+  /// **'calculando…'**
+  String get motorCalculando;
+
+  /// No bloco do motor, durante o cálculo.
+  ///
+  /// In pt, this message translates to:
+  /// **'calculando · profundidade {profundidade}'**
+  String motorCalculandoNaProfundidade(int profundidade);
+
+  /// No bloco do motor, no fim do cálculo.
+  ///
+  /// In pt, this message translates to:
+  /// **'profundidade {profundidade}'**
+  String motorProfundidade(int profundidade);
+
+  /// No bloco do motor, quando ele falha.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Stockfish não respondeu.'**
+  String get motorNaoRespondeu;
+
+  /// Botão ao lado de "O Stockfish não respondeu.".
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get tentarDeNovoOMotor;
+
+  /// No bloco do motor, no fim da partida.
+  ///
+  /// In pt, this message translates to:
+  /// **'Xeque-mate. Não há o que calcular.'**
+  String get motorXequeMate;
+
+  /// No bloco do motor, no fim da partida.
+  ///
+  /// In pt, this message translates to:
+  /// **'Empate. Não há o que calcular.'**
+  String get motorEmpate;
+
+  /// No bloco do motor, numa posição com peças demais.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Stockfish não analisa esta posição.'**
+  String get motorPosicaoRecusada;
+
+  /// O que o leitor de tela diz da barra do motor. avaliacao: "+0.2", "M3", "calculando…".
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliação do Stockfish: {avaliacao}'**
+  String motorAvaliacao(String avaliacao);
+
+  /// O que o leitor de tela diz do ✓ numa linha do motor, no estudo.
+  ///
+  /// In pt, this message translates to:
+  /// **'guardado'**
+  String get motorLanceGuardado;
+
+  /// O que o leitor de tela diz do + numa linha do motor, no estudo.
+  ///
+  /// In pt, this message translates to:
+  /// **'novo'**
+  String get motorLanceNovo;
+
+  /// Item de Configurações, seção Stockfish (E05).
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo de análise'**
+  String get tempoDeAnalise;
+
+  /// Texto embaixo de "Tempo de análise".
+  ///
+  /// In pt, this message translates to:
+  /// **'Por posição. Mais tempo dá um resultado mais confiável e gasta mais bateria.'**
+  String get tempoDeAnaliseSubtitulo;
+
+  /// Opção do tempo de análise: "15 s".
+  ///
+  /// In pt, this message translates to:
+  /// **'{segundos} s'**
+  String segundosDeAnalise(int segundos);
+
+  /// Item de Configurações, seção Stockfish (E05).
+  ///
+  /// In pt, this message translates to:
+  /// **'Linhas'**
+  String get linhasDoMotor;
+
+  /// Texto embaixo de "Linhas".
+  ///
+  /// In pt, this message translates to:
+  /// **'Quantos lances o motor mostra.'**
+  String get linhasDoMotorSubtitulo;
 }
 
 class _AppLocalizationsDelegate

@@ -24,3 +24,12 @@ Future<void> gravarLinha(
     chave = chaveDaPosicao(posicao.play(lance));
   }
 }
+
+/// A chave da posição depois dos lances em SAN, a partir da inicial.
+String chaveDepoisDe(String sans) {
+  var posicao = posicaoDaChave(chaveInicial);
+  for (final san in sans.split(' ')) {
+    posicao = posicao.play(posicao.parseSan(san)!);
+  }
+  return chaveDaPosicao(posicao);
+}

@@ -7,10 +7,15 @@ import 'package:material_ui/material_ui.dart';
 import '../dominio/arvore.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/plano.dart';
+import '../dominio/posicao_no_motor.dart';
 import 'estudo_comentario.dart';
 import 'estudo_navegacao.dart';
 import 'estudo_painel.dart';
 import 'estudo_vista.dart';
+import 'motor_barra.dart';
+import 'motor_bloco.dart';
+import 'motor_controle.dart';
+import 'motor_painel.dart';
 import 'nome_da_abertura.dart';
 
 /// O corpo do estudo, de cima para baixo: nome da abertura, tabuleiro, os 7
@@ -31,6 +36,8 @@ class CorpoDoEstudo extends StatelessWidget {
     required this.ocupado,
     required this.painelParado,
     required this.faixa,
+    required this.motor,
+    required this.aoTocarNoMotor,
     required this.aoMover,
     required this.aoVirar,
     required this.aoIrPara,
@@ -56,6 +63,10 @@ class CorpoDoEstudo extends StatelessWidget {
   /// O painel acabou de mudar embaixo do dedo: não recebe toque.
   final bool painelParado;
   final Widget? faixa;
+  final ControleDoMotor motor;
+
+  /// O 1º lance de uma linha do motor.
+  final ValueChanged<Move> aoTocarNoMotor;
   final void Function(Move, {bool? viaDragAndDrop}) aoMover;
   final VoidCallback aoVirar;
   final ValueChanged<LinhaDoEstudo> aoIrPara;
@@ -77,6 +88,14 @@ class CorpoDoEstudo extends StatelessWidget {
   VoidCallback? _ir(LinhaDoEstudo? destino) =>
       destino == null ? null : () => aoIrPara(destino);
 
+  /// Repete uma posição: sem marca.
+  static MarcaDoLance? _marcaDe(ArvoreDoRepertorio arvore, LanceDoMotor l) =>
+      switch (arvore.oQueAconteceAoJogar(l.chave, l.lance).tipo) {
+        TipoDeJogada.jaExiste => MarcaDoLance.guardado,
+        TipoDeJogada.novo => MarcaDoLance.novo,
+        TipoDeJogada.repete || TipoDeJogada.ilegal => null,
+      };
+
   @override
   Widget build(BuildContext context) {
     final a = arvore;
@@ -96,14 +115,25 @@ class CorpoDoEstudo extends StatelessWidget {
               abertura: vista.abertura,
               posicaoInicial: linha.naInicial || semBase,
             ),
-            Chessboard(
-              key: const Key('estudo-tabuleiro'),
-              size: lado,
-              controller: tabuleiro,
-              orientation: pretasEmbaixo ? Side.black : Side.white,
-              shapes: mostrarSetas ? vista.setas : const {},
-              annotations: mostrarSetas ? vista.selos : const {},
-              onMove: aoMover,
+            TabuleiroComMotor(
+              motor: motor,
+              lado: lado,
+              pretasEmbaixo: pretasEmbaixo,
+              tabuleiro: (lado, melhor) => Chessboard(
+                key: const Key('estudo-tabuleiro'),
+                size: lado,
+                controller: tabuleiro,
+                orientation: pretasEmbaixo ? Side.black : Side.white,
+                shapes: mostrarSetas
+                    ? comASetaDoMotor(
+                        vista.setas,
+                        melhor,
+                        corDosGuardados: corDasSetas,
+                      )
+                    : const {},
+                annotations: mostrarSetas ? vista.selos : const {},
+                onMove: aoMover,
+              ),
             ),
             NavegacaoDoEstudo(
               aoVirar: () {
@@ -144,6 +174,12 @@ class CorpoDoEstudo extends StatelessWidget {
                         plano: vista.plano,
                         itens: vista.itens,
                         faixa: faixa,
+                        iconeDoMotor: IconeDoMotor(motor: motor),
+                        blocoDoMotor: BlocoDoMotor(
+                          motor: motor,
+                          marcaDe: a == null ? null : (l) => _marcaDe(a, l),
+                          aoTocar: (l) => aoTocarNoMotor(l.lance),
+                        ),
                         aoTocarFicha: _anotando
                             ? null
                             : (i) {

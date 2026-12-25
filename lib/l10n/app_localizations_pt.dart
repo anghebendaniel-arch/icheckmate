@@ -1208,4 +1208,76 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get acaoAbrirTreinos => 'Ao abrir os treinos';
+
+  @override
+  String get stockfish => 'Stockfish';
+
+  @override
+  String get acaoAnalisarPosicao => 'Ao analisar uma posição';
+
+  @override
+  String get ligarOStockfish => 'Ligar o Stockfish';
+
+  @override
+  String get desligarOStockfish => 'Desligar o Stockfish';
+
+  @override
+  String get tituloDoMotor => 'STOCKFISH';
+
+  @override
+  String get motorCalculando => 'calculando…';
+
+  @override
+  String motorCalculandoNaProfundidade(int profundidade) {
+    return 'calculando · profundidade $profundidade';
+  }
+
+  @override
+  String motorProfundidade(int profundidade) {
+    return 'profundidade $profundidade';
+  }
+
+  @override
+  String get motorNaoRespondeu => 'O Stockfish não respondeu.';
+
+  @override
+  String get tentarDeNovoOMotor => 'Tentar de novo';
+
+  @override
+  String get motorXequeMate => 'Xeque-mate. Não há o que calcular.';
+
+  @override
+  String get motorEmpate => 'Empate. Não há o que calcular.';
+
+  @override
+  String get motorPosicaoRecusada => 'O Stockfish não analisa esta posição.';
+
+  @override
+  String motorAvaliacao(String avaliacao) {
+    return 'Avaliação do Stockfish: $avaliacao';
+  }
+
+  @override
+  String get motorLanceGuardado => 'guardado';
+
+  @override
+  String get motorLanceNovo => 'novo';
+
+  @override
+  String get tempoDeAnalise => 'Tempo de análise';
+
+  @override
+  String get tempoDeAnaliseSubtitulo =>
+      'Por posição. Mais tempo dá um resultado mais confiável e gasta mais bateria.';
+
+  @override
+  String segundosDeAnalise(int segundos) {
+    return '$segundos s';
+  }
+
+  @override
+  String get linhasDoMotor => 'Linhas';
+
+  @override
+  String get linhasDoMotorSubtitulo => 'Quantos lances o motor mostra.';
 }

@@ -1,23 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/preferencias.dart';
 import '../app/registro_de_erros.dart';
 import '../app/relatar_erro.dart';
 import '../app/versao.dart';
 import '../dominio/diagnostico.dart';
 import '../l10n/app_localizations.dart';
+import 'configuracoes_motor.dart';
 import 'diagnostico.dart';
 
-/// Configurações (POL-01): seção "Ajuda" com o Diagnóstico (TEC-03) e seção
-/// "Sobre" com Licenças e Versão.
+/// Configurações (POL-01): seções "Stockfish" (E05), "Ajuda", com o
+/// Diagnóstico (TEC-03), e "Sobre", com Licenças e Versão.
 class TelaConfiguracoes extends StatefulWidget {
   const TelaConfiguracoes({
     super.key,
     required this.lerVersao,
     required this.registro,
+    required this.preferencias,
   });
 
   final LeitorDeVersao lerVersao;
   final RegistroDeErros registro;
+  final Preferencias preferencias;
 
   @override
   State<TelaConfiguracoes> createState() => _TelaConfiguracoesState();
@@ -52,6 +56,8 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
       appBar: AppBar(title: Text(textos.configuracoes)),
       body: ListView(
         children: [
+          TituloDaSecao(textos.stockfish),
+          ConfiguracoesDoMotor(preferencias: widget.preferencias),
           TituloDaSecao(textos.ajuda),
           ListenableBuilder(
             listenable: widget.registro,

@@ -7,6 +7,7 @@ import 'estudo_comentario.dart';
 import 'estudo_plano_painel.dart';
 import 'estudo_vista.dart';
 import 'fichas_da_linha.dart';
+import 'motor_painel.dart';
 
 /// Um lance guardado da posição, já com o que o painel mostra (calculado uma
 /// vez por árvore ou posição nova, não a cada build).
@@ -48,6 +49,8 @@ class PainelDoEstudo extends StatelessWidget {
     required this.plano,
     required this.itens,
     required this.faixa,
+    required this.iconeDoMotor,
+    required this.blocoDoMotor,
     required this.aoTocarFicha,
     required this.aoComentar,
     required this.aoTocarOutroCaminho,
@@ -71,6 +74,12 @@ class PainelDoEstudo extends StatelessWidget {
   final PlanoNaLista? plano;
   final List<ItemDoLance> itens;
   final Widget? faixa;
+
+  /// O último à direita, no alto.
+  final Widget iconeDoMotor;
+
+  /// Acima dos lances guardados.
+  final Widget blocoDoMotor;
   final ValueChanged<int>? aoTocarFicha;
   final VoidCallback? aoComentar;
   final VoidCallback? aoTocarOutroCaminho;
@@ -81,9 +90,6 @@ class PainelDoEstudo extends StatelessWidget {
 
   /// Nula: sem "Anotar plano".
   final VoidCallback? aoAnotarPlano;
-
-  /// Espaço acima das fichas (e do aviso).
-  static const _respiro = 12.0;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +104,7 @@ class PainelDoEstudo extends StatelessWidget {
     if (falhou) {
       conteudo = [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, _respiro + 24, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, respiroDoPainel + 24, 24, 24),
           child: Text(
             textos.naoFoiPossivelAbrirORepertorio,
             textAlign: TextAlign.center,
@@ -135,6 +141,7 @@ class PainelDoEstudo extends StatelessWidget {
               ),
             ),
           ),
+        blocoDoMotor,
         if (faixa case final faixa?) faixa else ..._lista(context, secundario),
       ];
     }
@@ -193,31 +200,21 @@ class PainelDoEstudo extends StatelessWidget {
     ];
   }
 
-  /// As fichas com o respiro do alto e, se o último lance não tem
-  /// comentário, o ícone à direita delas. O respiro fica aqui, e não no
-  /// padding da rolagem, porque o ícone sobe por ele: fora do bloco, essa
-  /// parte apareceria sem receber toque.
+  /// As fichas e, à direita, o ícone de comentar (se o último lance não tem
+  /// comentário) e o do motor.
   Widget _fichasEIcone() {
     final lance = ultimoLance;
-    final linha = Padding(
-      padding: const EdgeInsets.only(top: _respiro),
-      child: FichasDaLinha(
+    return AltoDoPainel(
+      fichas: FichasDaLinha(
         fichas: fichas,
         esperas: esperas,
         atual: fichas.length - 1,
         aoTocar: aoTocarFicha,
       ),
-    );
-    if (lance == null || lance.comentario != null) return linha;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: linha),
-        IconeDeComentar(
-          numerado: lance.numerado,
-          respiro: _respiro,
-          aoTocar: aoComentar,
-        ),
+      icones: [
+        if (lance != null && lance.comentario == null)
+          IconeDeComentar(numerado: lance.numerado, aoTocar: aoComentar),
+        iconeDoMotor,
       ],
     );
   }

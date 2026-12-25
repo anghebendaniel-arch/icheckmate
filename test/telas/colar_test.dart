@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
+import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
@@ -19,6 +20,7 @@ import 'package:icheckmate/telas/tabuleiro_livre.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
+import '../apoio/motor_falso.dart';
 
 final BaseDeAberturas _base = BaseDeAberturas.deTsv([
   for (final caminho in arquivosDaBase) File(caminho).readAsStringSync(),
@@ -297,7 +299,11 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('pt'),
-        home: TelaTabuleiroLivre(carregarAberturas: () => carregando.future),
+        home: TelaTabuleiroLivre(
+          carregarAberturas: () => carregando.future,
+          motor: MotorFalso(),
+          preferencias: Preferencias.emMemoria(),
+        ),
       ),
     );
     await _colar(

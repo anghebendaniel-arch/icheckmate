@@ -12,6 +12,7 @@ import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/licencas.dart';
+import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/versao.dart';
@@ -25,6 +26,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/apoio/arvore_de_teste.dart';
+import '../test/apoio/motor_falso.dart';
 
 // Preparado na 1ª linha do main(), antes de qualquer testWidgets. Variável de
 // topo com inicializador só roda no 1º uso, e aí o testWidgets já criou outro
@@ -162,9 +164,10 @@ typedef AppDoCenario = ({
 /// licenças), mas num banco em memória novo (ou [banco], do cenário) e com o
 /// registro de erros em memória (ou [registro]) e um seletor de arquivos que
 /// volta sem escolher (ou [escolherArquivo]) e uma tela "Salvar" que volta sem
-/// salvar (ou [salvarArquivo]) e as preferências em memória, com o treino em
-/// 1x (ou [preferencias]); devolve o banco e os repositórios para preparar
-/// dados. O app sai da tela e o banco fecha no fim do cenário.
+/// salvar (ou [salvarArquivo]), as preferências em memória, com o treino em 1x
+/// e o motor desligado (ou [preferencias]), e um Stockfish falso (ou [motor]:
+/// o pumpAndSettle não combina com números que mudam); devolve o banco e os
+/// repositórios para preparar dados. O app sai da tela e o banco fecha no fim do cenário.
 Future<AppDoCenario> abrirApp(
   WidgetTester tester, {
   BancoDoApp? banco,
@@ -172,6 +175,7 @@ Future<AppDoCenario> abrirApp(
   EscolherArquivo? escolherArquivo,
   SalvarArquivo? salvarArquivo,
   Preferencias? preferencias,
+  MotorDeAnalise? motor,
 }) async {
   registrarLicencas();
   _registrarLicencasDosPacotes();
@@ -189,6 +193,7 @@ Future<AppDoCenario> abrirApp(
       salvarArquivo: salvarArquivo ?? (_, _) async => false,
       registro: registro ?? RegistroDeErros.emMemoria(),
       preferencias: preferencias ?? Preferencias.emMemoria(),
+      motor: motor ?? MotorFalso(),
     ),
   );
   await tester.pumpAndSettle();

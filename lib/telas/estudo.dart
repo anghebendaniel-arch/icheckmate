@@ -5,6 +5,7 @@ import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
+import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dados/repositorio_da_arvore.dart';
@@ -25,6 +26,7 @@ import 'estudo_plano.dart';
 import 'estudo_ramos.dart';
 import 'estudo_treinar.dart';
 import 'estudo_vista.dart';
+import 'motor_na_tela.dart';
 
 /// O estudo do repertório (R02b, R03, A01), em tela cheia por cima da
 /// TelaPrincipal: nome da abertura em 2 linhas, tabuleiro com setas para os
@@ -42,6 +44,7 @@ class TelaDoEstudo extends StatefulWidget {
     required this.treinos,
     required this.salvarArquivo,
     required this.preferencias,
+    required this.motor,
     required this.carregarAberturas,
     this.linhaInicial,
   });
@@ -52,6 +55,7 @@ class TelaDoEstudo extends StatefulWidget {
   final RepositorioDeTreinos treinos;
   final SalvarArquivo salvarArquivo;
   final Preferencias preferencias;
+  final MotorDeAnalise motor;
   final Future<BaseDeAberturas> Function() carregarAberturas;
   final LinhaDoEstudo? linhaInicial;
 
@@ -65,7 +69,13 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
         MenuDoEstudo,
         TreinarDoEstudo,
         GravarNoEstudo,
-        PlanoDoEstudo {
+        PlanoDoEstudo,
+        MotorNaTela {
+  @override
+  MotorDeAnalise get motorDaTela => widget.motor;
+  @override
+  Preferencias get preferenciasDoMotor => widget.preferencias;
+
   StreamSubscription<List<Repertorio>>? _ativos;
   StreamSubscription<ArvoreDoRepertorio>? _observacao;
   Repertorio? _repertorio;
@@ -142,6 +152,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
     relatarErro(erro, pilha, AcaoDoApp.abrirRepertorio);
     if (!mounted) return;
     setState(() => _falhou = true);
+    _mostrarNoMotor();
     soltarOPasso();
   }
 
@@ -195,7 +206,19 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
   void atualizarTabuleiro({bool animar = true}) {
     if (!mounted) return;
     _tabuleiro.updatePosition(_dadosDoTabuleiro(), animate: animar);
+    _mostrarNoMotor();
   }
+
+  /// O motor (E01) analisa o que o tabuleiro mostra, também com um lance
+  /// gravando; sem a árvore ou no modo plano, nada.
+  void _mostrarNoMotor() => motor.mostrar(
+    _arvore == null || _falhou || anotando
+        ? null
+        : (
+            chave: pendente?.chave ?? _vista.chave,
+            antes: _linha.lances.length + (pendente == null ? 0 : 1),
+          ),
+  );
 
   @override
   void avisar(String texto, {VoidCallback? desfazer}) =>
@@ -290,7 +313,9 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
     painelParado: painelParado,
     faixa: faixaDoPlano(_vista.anotado),
     ocupado: ocupado,
+    motor: motor,
     aoMover: _aoMover,
+    aoTocarNoMotor: jogar,
     aoVirar: () => setState(() => _virado = !_virado),
     aoIrPara: irPara,
     aoApagar: (item) => unawaited(apagar(item)),
