@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/pagina_no_navegador.dart';
 import '../app/preferencias.dart';
 import '../app/registro_de_erros.dart';
 import '../app/relatar_erro.dart';
@@ -10,16 +11,19 @@ import 'configuracoes_motor.dart';
 import 'diagnostico.dart';
 
 /// Configurações (POL-01): seções "Stockfish" (E05), "Ajuda", com o
-/// Diagnóstico (TEC-03), e "Sobre", com Licenças e Versão.
+/// Diagnóstico (TEC-03), e "Sobre", com Política de privacidade (POL-04),
+/// Licenças e Versão.
 class TelaConfiguracoes extends StatefulWidget {
   const TelaConfiguracoes({
     super.key,
     required this.lerVersao,
+    required this.abrirPagina,
     required this.registro,
     required this.preferencias,
   });
 
   final LeitorDeVersao lerVersao;
+  final AbrirPagina abrirPagina;
   final RegistroDeErros registro;
   final Preferencias preferencias;
 
@@ -30,6 +34,9 @@ class TelaConfiguracoes extends StatefulWidget {
 class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
   /// `null` enquanto lê ou se a leitura falhou.
   VersaoDoApp? _versao;
+
+  /// O pedido de abrir a política ainda não respondeu: outro toque não vale.
+  bool _abrindoPolitica = false;
 
   @override
   void initState() {
@@ -43,6 +50,28 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
         relatarErro(erro, pilha, AcaoDoApp.lerVersao);
       },
     );
+  }
+
+  Future<void> _abrirPolitica() async {
+    if (_abrindoPolitica) return;
+    _abrindoPolitica = true;
+    try {
+      await widget.abrirPagina(enderecoDaPolitica);
+    } catch (erro, pilha) {
+      relatarErro(erro, pilha, AcaoDoApp.abrirPolitica);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..removeCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).naoFoiPossivelAbrirAPagina,
+            ),
+          ),
+        );
+    } finally {
+      _abrindoPolitica = false;
+    }
   }
 
   @override
@@ -80,6 +109,15 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
             ),
           ),
           TituloDaSecao(textos.sobre),
+          ListTile(
+            key: const Key('politica'),
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: Text(textos.politicaDePrivacidade),
+            subtitle: Text(textos.politicaSubtitulo),
+            // Não é a setinha dos vizinhos: sai do app.
+            trailing: const Icon(Icons.open_in_new),
+            onTap: _abrirPolitica,
+          ),
           ListTile(
             key: const Key('licencas'),
             leading: const Icon(Icons.copyright),

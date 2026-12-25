@@ -108,6 +108,18 @@
   "@sobre": {
     "description": "Título de seção em Configurações."
   },
+  "politicaDePrivacidade": "Política de privacidade",
+  "@politicaDePrivacidade": {
+    "description": "Item de Configurações que abre a política no navegador (POL-04)."
+  },
+  "politicaSubtitulo": "Seus dados ficam no seu aparelho",
+  "@politicaSubtitulo": {
+    "description": "Subtítulo do item Política de privacidade (POL-04)."
+  },
+  "naoFoiPossivelAbrirAPagina": "Não foi possível abrir a página.",
+  "@naoFoiPossivelAbrirAPagina": {
+    "description": "Aviso quando o navegador não abre a política (POL-04)."
+  },
   "licencas": "Licenças",
   "@licencas": {
     "description": "Item de Configurações que abre a tela de licenças."
@@ -529,6 +541,10 @@
   },
   "acaoLerVersao": "Ao ler a versão do app",
   "@acaoLerVersao": {
+    "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
+  },
+  "acaoAbrirPolitica": "Ao abrir a política de privacidade",
+  "@acaoAbrirPolitica": {
     "description": "O que o app fazia quando o erro aconteceu (Diagnóstico)."
   },
   "acaoUsoDoApp": "Durante o uso do app",

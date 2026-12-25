@@ -92,6 +92,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sobre => 'Sobre';
 
   @override
+  String get politicaDePrivacidade => 'Política de privacidade';
+
+  @override
+  String get politicaSubtitulo => 'Seus dados ficam no seu aparelho';
+
+  @override
+  String get naoFoiPossivelAbrirAPagina => 'Não foi possível abrir a página.';
+
+  @override
   String get licencas => 'Licenças';
 
   @override
@@ -425,6 +434,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get acaoLerVersao => 'Ao ler a versão do app';
+
+  @override
+  String get acaoAbrirPolitica => 'Ao abrir a política de privacidade';
 
   @override
   String get acaoUsoDoApp => 'Durante o uso do app';

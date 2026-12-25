@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
+import 'package:icheckmate/app/pagina_no_navegador.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/versao.dart';
@@ -26,6 +27,7 @@ final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
 /// [base]: outra base de aberturas (o estudo usa a real, lida do disco).
 /// [escolherArquivo]: o seletor da importação (o padrão volta sem escolher).
 /// [salvarArquivo]: a tela "Salvar" (o padrão volta sem salvar).
+/// [abrirPagina]: o navegador (o padrão não faz nada).
 /// [preferencias]: a velocidade do treino (o padrão é 1x, em memória).
 /// [motor]: o Stockfish (o padrão é um falso sem respostas).
 /// [assets]: os arquivos do app (o padrão são os de verdade).
@@ -38,6 +40,7 @@ Future<BancoDoApp> abrirAppDeTeste(
   Preferencias? preferencias,
   EscolherArquivo? escolherArquivo,
   SalvarArquivo? salvarArquivo,
+  AbrirPagina? abrirPagina,
   BancoDoApp? banco,
   MotorDeAnalise? motor,
   AssetBundle? assets,
@@ -54,6 +57,7 @@ Future<BancoDoApp> abrirAppDeTeste(
             () async => const VersaoDoApp(versao: '1.0.0', build: '1'),
         escolherArquivo: escolherArquivo ?? () async => null,
         salvarArquivo: salvarArquivo ?? (_, _) async => false,
+        abrirPagina: abrirPagina ?? (_) async {},
         registro: registro ?? RegistroDeErros.emMemoria(),
         preferencias: preferencias ?? Preferencias.emMemoria(),
         motor: motor ?? MotorFalso(),

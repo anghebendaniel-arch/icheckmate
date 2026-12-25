@@ -9,6 +9,7 @@ import 'package:drift/drift.dart';
 import 'package:sqlite3/common.dart';
 
 import '../dominio/erro_de_arquivo.dart';
+import '../dominio/erro_de_pagina.dart';
 import '../dominio/erro_do_motor.dart';
 import 'erros_do_banco.dart';
 
@@ -55,6 +56,8 @@ String mensagemTecnica(Object erro) {
     BancoDeVersaoMaior() => '$original',
     // Falha do canal de arquivos (P01c): só o código curto.
     ErroDeArquivo(:final codigo) => codigo,
+    // Falha ao abrir o navegador (POL-04): só o código curto.
+    ErroDePagina(:final codigo) => codigo,
     // Falha do Stockfish (E01): o código curto e o tipo do erro de origem.
     ErroDoMotor() => '$original',
     // Tipo desconhecido: a mensagem pode trazer dados da pessoa.

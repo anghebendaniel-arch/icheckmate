@@ -21,6 +21,7 @@ import 'package:dartchess/dartchess.dart';
 import 'package:drift/native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/pagina_no_navegador.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
@@ -223,15 +224,18 @@ void main() {
   testWidgets('10-configuracoes, 11-licencas e 86-licenca-dos-prontos', (
     tester,
   ) async {
-    await abrirApp(tester);
+    final paginas = <Uri>[];
+    await abrirApp(tester, abrirPagina: (uri) async => paginas.add(uri));
     await tester.tap(chave('aba-configuracoes'));
     await tester.pumpAndSettle();
-    // Versão lida do APK instalado (package_info_plus).
+    // Versão lida do APK instalado (package_info_plus). O item é o último da
+    // lista e pode ficar abaixo da dobra: a captura 10 é do topo, sem rolar.
     await esperar(
       tester,
       find.descendant(
-        of: chave('versao'),
-        matching: find.textContaining('(build '),
+        of: find.byKey(const Key('versao'), skipOffstage: false),
+        matching: find.textContaining('(build ', skipOffstage: false),
+        skipOffstage: false,
       ),
     );
     expect(chave('motor-tempo'), findsOneWidget);
@@ -239,6 +243,13 @@ void main() {
     expect(find.text('Ajuda'), findsOneWidget);
     expect(find.text('Nenhum erro registrado'), findsOneWidget);
     await capturar(tester, '10-configuracoes');
+
+    // CT-129: a política, com o navegador falso (POL-04).
+    await tester.ensureVisible(chave('politica'));
+    await tester.pumpAndSettle();
+    await tester.tap(chave('politica'));
+    await tester.pumpAndSettle();
+    expect(paginas, [enderecoDaPolitica]);
 
     String notices;
     try {

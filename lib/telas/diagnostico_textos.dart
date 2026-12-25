@@ -38,6 +38,7 @@ String nomeDaAcao(AppLocalizations textos, AcaoDoApp acao) => switch (acao) {
   AcaoDoApp.lerVersao => textos.acaoLerVersao,
   AcaoDoApp.lerPreferencias => textos.acaoLerPreferencias,
   AcaoDoApp.gravarPreferencias => textos.acaoGravarPreferencias,
+  AcaoDoApp.abrirPolitica => textos.acaoAbrirPolitica,
   AcaoDoApp.usoDoApp => textos.acaoUsoDoApp,
 };
 

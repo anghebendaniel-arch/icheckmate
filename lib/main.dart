@@ -5,6 +5,7 @@ import 'app/carregar_aberturas.dart';
 import 'app/icheckmate_app.dart';
 import 'app/licencas.dart';
 import 'app/motor_de_analise.dart';
+import 'app/pagina_no_navegador.dart';
 import 'app/preferencias.dart';
 import 'app/processo_do_stockfish.dart';
 import 'app/registro_de_erros.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
       lerVersao: lerVersaoDoAparelho,
       escolherArquivo: escolherArquivoDoAparelho,
       salvarArquivo: salvarArquivoNoAparelho,
+      abrirPagina: abrirPaginaNoNavegador,
       registro: registro,
       preferencias: preferencias,
       motor: ServicoDoMotor(abrir: abrirStockfish),

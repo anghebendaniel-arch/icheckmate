@@ -219,7 +219,8 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 ## Configurações
 - Seção "Stockfish", a primeira: "Tempo de análise" por posição (5, 15 ou 30 s; de fábrica, 15) e "Linhas" (1 a 5; de fábrica, 3; no treino, até 3). Vale na hora: a tela com o motor ligado analisa de novo ao voltar (E05).
 - Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).
-- Seção "Sobre" com "Licenças" e "Versão" (POL-01).
+- Seção "Sobre" com "Política de privacidade" (POL-04), "Licenças" e "Versão" (POL-01), nesta ordem.
+- "Política de privacidade" ("Seus dados ficam no seu aparelho") abre https://anghebendaniel-arch.github.io/icheckmate/privacidade.html no navegador do aparelho; o voltar do Android devolve o app como ele estava. Dois toques seguidos abrem uma página só. Não abriu: "Não foi possível abrir a página.", e o erro vai ao Diagnóstico, em Outros; se a tela já saiu, só o erro. Sem internet, quem avisa é o navegador (POL-04).
 - "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01), as peças cburnett do ícone (GPLv2+) (POL-02) e os textos dos repertórios prontos (CC BY-SA 4.0) (R05).
 - "Versão" mostra "<versão> (build <número>)" lida do app instalado; sem leitura, fica sem subtítulo e o erro vai ao Diagnóstico, em Outros (POL-01, TEC-03).
 
@@ -230,6 +231,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - A mensagem técnica nunca leva nome ou descrição de repertório, comentário nem posição: do erro do SQLite, só o código e a mensagem; dos tipos que o app conhece, os campos sem dados da pessoa, até 300 caracteres; do canal de arquivos, só o código (`nao_abriu`, `nao_gravou`, `ocupado`, `interrompido`); de qualquer outro tipo, só o tipo (P01c). Também sem o endereço nem o caminho de arquivo, que trazem o nome dele (P01b). A pilha não é gravada.
 - O log do Android recebe a mesma mensagem técnica, com a pilha, de todo erro relatado com ação e de todo erro do banco; outro erro sem ação (de layout, por exemplo) vai inteiro (P03c).
 - Ações dos arquivos: "Abrir arquivo" (P01b) e "Exportar PGN" (P04), em Outros, e "Importar repertório", em Repertórios (P01b).
+- Ação da política: "Ao abrir a política de privacidade", em Outros. A mensagem é só um código (`endereco_recusado`, `sem_navegador`, `nao_abriu`) (POL-04).
 - Ações dos repertórios prontos: "Ao abrir os repertórios prontos" e "Ao adicionar um repertório pronto", em Repertórios (R05).
 - Ações dos treinos: "Ao gravar um treino" e "Ao abrir os treinos", em Repertórios (T06).
 - Ação do motor: "Ao analisar uma posição", em Stockfish. A mensagem é só um código (`motor_nao_abriu`, `motor_morreu`, `motor_nao_recebeu`, `motor_nao_respondeu`, `motor_sem_linhas`, `motor_posicao_recusada`), nunca a posição (E01).

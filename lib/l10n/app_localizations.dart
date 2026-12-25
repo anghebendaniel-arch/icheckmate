@@ -253,6 +253,24 @@ abstract class AppLocalizations {
   /// **'Sobre'**
   String get sobre;
 
+  /// Item de Configurações que abre a política no navegador (POL-04).
+  ///
+  /// In pt, this message translates to:
+  /// **'Política de privacidade'**
+  String get politicaDePrivacidade;
+
+  /// Subtítulo do item Política de privacidade (POL-04).
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados ficam no seu aparelho'**
+  String get politicaSubtitulo;
+
+  /// Aviso quando o navegador não abre a política (POL-04).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir a página.'**
+  String get naoFoiPossivelAbrirAPagina;
+
   /// Item de Configurações que abre a tela de licenças.
   ///
   /// In pt, this message translates to:
@@ -702,6 +720,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ao ler a versão do app'**
   String get acaoLerVersao;
+
+  /// O que o app fazia quando o erro aconteceu (Diagnóstico).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao abrir a política de privacidade'**
+  String get acaoAbrirPolitica;
 
   /// O que o app fazia quando o erro aconteceu (Diagnóstico).
   ///

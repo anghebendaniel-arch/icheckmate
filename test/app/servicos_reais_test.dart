@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
+import 'package:icheckmate/app/pagina_no_navegador.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/processo_do_stockfish.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
@@ -41,6 +42,14 @@ void main() {
     // Os dois falam com o canal do próprio app.
     final canal = File('lib/app/arquivos_do_aparelho.dart').readAsStringSync();
     expect(canal, contains("MethodChannel('app.icheckmate/arquivos')"));
+  });
+
+  test('o main.dart abre as páginas no navegador do Android (POL-04)', () {
+    expect(main, contains('abrirPagina: abrirPaginaNoNavegador,'));
+    const AbrirPagina abrir = abrirPaginaNoNavegador;
+    expect(abrir, isNotNull);
+    final canal = File('lib/app/pagina_no_navegador.dart').readAsStringSync();
+    expect(canal, contains("MethodChannel('app.icheckmate/paginas')"));
   });
 
   test('o main.dart usa o Stockfish do aparelho, um só (E01)', () {

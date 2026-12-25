@@ -1,0 +1,39 @@
+# Site do app (POL-04): publica a pasta site/ no GitHub Pages. Hoje só a
+# política de privacidade, que o app abre em Configurações:
+# https://anghebendaniel-arch.github.io/icheckmate/privacidade.html
+# Pede Settings > Pages > Source: GitHub Actions (ligado pelo Daniel).
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+# Um envio por vez; o que está no ar nunca fica pela metade.
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}privacidade.html
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - name: Publicar no GitHub Pages
+        id: publicar
+        uses: actions/deploy-pages@v5

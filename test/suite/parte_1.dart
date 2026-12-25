@@ -56,6 +56,9 @@ import '../telas/treino_proxima_test.dart' as telas_treino_proxima;
 import '../telas/treinos_anteriores_test.dart' as telas_treinos_anteriores;
 import '../dominio/curso_pronto_test.dart' as dominio_curso_pronto;
 import '../telas/prontos_layout_test.dart' as telas_prontos_layout;
+import '../app/pagina_no_navegador_test.dart' as app_pagina_no_navegador;
+import '../guarda_da_politica_test.dart' as guarda_da_politica;
+import '../telas/configuracoes_test.dart' as telas_configuracoes;
 
 void main() {
   group('app/arquivos_do_aparelho_test.dart', app_arquivos_do_aparelho.main);
@@ -126,4 +129,7 @@ void main() {
   group('telas/treinos_anteriores_test.dart', telas_treinos_anteriores.main);
   group('dominio/curso_pronto_test.dart', dominio_curso_pronto.main);
   group('telas/prontos_layout_test.dart', telas_prontos_layout.main);
+  group('app/pagina_no_navegador_test.dart', app_pagina_no_navegador.main);
+  group('guarda_da_politica_test.dart', guarda_da_politica.main);
+  group('telas/configuracoes_test.dart', telas_configuracoes.main);
 }

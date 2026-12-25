@@ -13,6 +13,7 @@ import 'package:icheckmate/app/carregar_aberturas.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/licencas.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
+import 'package:icheckmate/app/pagina_no_navegador.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/versao.dart';
@@ -164,7 +165,8 @@ typedef AppDoCenario = ({
 /// licenças), mas num banco em memória novo (ou [banco], do cenário) e com o
 /// registro de erros em memória (ou [registro]) e um seletor de arquivos que
 /// volta sem escolher (ou [escolherArquivo]) e uma tela "Salvar" que volta sem
-/// salvar (ou [salvarArquivo]), as preferências em memória, com o treino em 1x
+/// salvar (ou [salvarArquivo]), um navegador que não abre (ou [abrirPagina]:
+/// o de verdade tiraria o app da frente), as preferências em memória, com o treino em 1x
 /// e o motor desligado (ou [preferencias]), e um Stockfish falso (ou [motor]:
 /// o pumpAndSettle não combina com números que mudam); devolve o banco e os
 /// repositórios para preparar dados. O app sai da tela e o banco fecha no fim do cenário.
@@ -174,6 +176,7 @@ Future<AppDoCenario> abrirApp(
   RegistroDeErros? registro,
   EscolherArquivo? escolherArquivo,
   SalvarArquivo? salvarArquivo,
+  AbrirPagina? abrirPagina,
   Preferencias? preferencias,
   MotorDeAnalise? motor,
 }) async {
@@ -191,6 +194,7 @@ Future<AppDoCenario> abrirApp(
       lerVersao: lerVersaoDoAparelho,
       escolherArquivo: escolherArquivo ?? () async => null,
       salvarArquivo: salvarArquivo ?? (_, _) async => false,
+      abrirPagina: abrirPagina ?? (_) async {},
       registro: registro ?? RegistroDeErros.emMemoria(),
       preferencias: preferencias ?? Preferencias.emMemoria(),
       motor: motor ?? MotorFalso(),

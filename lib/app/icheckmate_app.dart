@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
 import 'arquivos_do_aparelho.dart';
 import 'motor_de_analise.dart';
+import 'pagina_no_navegador.dart';
 import 'preferencias.dart';
 import 'registro_de_erros.dart';
 import 'versao.dart';
@@ -24,6 +25,7 @@ class ICheckmateApp extends StatefulWidget {
     required this.lerVersao,
     required this.escolherArquivo,
     required this.salvarArquivo,
+    required this.abrirPagina,
     required this.registro,
     required this.preferencias,
     required this.motor,
@@ -44,6 +46,9 @@ class ICheckmateApp extends StatefulWidget {
 
   /// Onde gravar o PGN exportado (P04); no app, [salvarArquivoNoAparelho].
   final SalvarArquivo salvarArquivo;
+
+  /// O navegador (POL-04); no app, [abrirPaginaNoNavegador].
+  final AbrirPagina abrirPagina;
 
   /// Último erro de cada área (Diagnóstico); no app, o do aparelho
   /// ([abrirRegistroDoAparelho]); nos testes, um em memória.
@@ -93,6 +98,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
         importacao: _importacao,
         escolherArquivo: widget.escolherArquivo,
         salvarArquivo: widget.salvarArquivo,
+        abrirPagina: widget.abrirPagina,
         carregarAberturas: _carregarAberturas,
         lerVersao: widget.lerVersao,
         registro: widget.registro,

@@ -16,6 +16,7 @@ import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/erro_de_arquivo.dart';
+import 'package:icheckmate/dominio/erro_de_pagina.dart';
 import 'package:icheckmate/dominio/erro_do_motor.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -212,6 +213,13 @@ void main() {
 
   test('ErroDeArquivo (canal de arquivos): só o código (P01c)', () {
     expect(mensagemTecnica(const ErroDeArquivo('nao_gravou')), 'nao_gravou');
+  });
+
+  test('ErroDePagina (navegador): só o código (POL-04)', () {
+    expect(
+      mensagemTecnica(const ErroDePagina('sem_navegador')),
+      'sem_navegador',
+    );
   });
 }
 

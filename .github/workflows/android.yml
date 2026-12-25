@@ -13,6 +13,8 @@ on:
       - 'docs/**'
       - '**.md'
       - '.claude/**'
+      - 'site/**'
+      - '.github/workflows/site.yml'
   workflow_dispatch:
 
 # Dois envios seguidos ao main: o build antigo é cancelado.

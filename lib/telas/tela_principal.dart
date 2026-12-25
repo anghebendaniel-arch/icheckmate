@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
 import '../app/motor_de_analise.dart';
+import '../app/pagina_no_navegador.dart';
 import '../app/preferencias.dart';
 import '../app/registro_de_erros.dart';
 import '../app/versao.dart';
@@ -27,6 +28,7 @@ class TelaPrincipal extends StatefulWidget {
     required this.importacao,
     required this.escolherArquivo,
     required this.salvarArquivo,
+    required this.abrirPagina,
     required this.carregarAberturas,
     required this.lerVersao,
     required this.registro,
@@ -40,6 +42,7 @@ class TelaPrincipal extends StatefulWidget {
   final ImportacaoDeRepertorio importacao;
   final EscolherArquivo escolherArquivo;
   final SalvarArquivo salvarArquivo;
+  final AbrirPagina abrirPagina;
   final Future<BaseDeAberturas> Function() carregarAberturas;
   final LeitorDeVersao lerVersao;
   final RegistroDeErros registro;
@@ -86,6 +89,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
             ),
             TelaConfiguracoes(
               lerVersao: widget.lerVersao,
+              abrirPagina: widget.abrirPagina,
               registro: widget.registro,
               preferencias: widget.preferencias,
             ),
