@@ -5,8 +5,6 @@
 /// espera guardada tem pelo menos um lance da pessoa depois dela.
 library;
 
-import 'dart:collection';
-
 import 'package:dartchess/dartchess.dart';
 
 import 'arvore.dart';
@@ -89,35 +87,6 @@ extension PlanosDaArvore on ArvoreDoRepertorio {
       atual = posicaoPorId(passo.paraPosicaoId);
     }
     return passos;
-  }
-
-  /// A árvore sem as esperas e sem o que só se alcança por elas, para o PGN, e
-  /// quantos planos ficaram de fora: um por sequência, não por espera.
-  ({ArvoreDoRepertorio arvore, int planos}) semPlanos() {
-    final inicio = raiz;
-    final esperas = lances.where((l) => l.ehEspera).toList();
-    if (inicio == null || esperas.isEmpty) return (arvore: this, planos: 0);
-    final depoisDeEspera = {for (final l in esperas) l.paraPosicaoId};
-    // Começa um plano a espera que não vem de um passo de outro.
-    final planos = esperas.where(
-      (l) => lancesQueChegam(posicaoPorId(l.dePosicaoId)!)
-          .every((anterior) => !depoisDeEspera.contains(anterior.dePosicaoId)),
-    );
-    final ficam = <int>{inicio.id};
-    final fila = Queue.of([inicio]);
-    while (fila.isNotEmpty) {
-      for (final l in lancesDe(fila.removeFirst())) {
-        if (l.ehEspera || !ficam.add(l.paraPosicaoId)) continue;
-        fila.add(posicaoPorId(l.paraPosicaoId)!);
-      }
-    }
-    return (
-      arvore: ArvoreDoRepertorio(
-        posicoes.where((p) => ficam.contains(p.id)),
-        lances.where((l) => !l.ehEspera && ficam.contains(l.dePosicaoId)),
-      ),
-      planos: planos.length,
-    );
   }
 }
 

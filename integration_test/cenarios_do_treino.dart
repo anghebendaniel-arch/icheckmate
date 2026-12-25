@@ -1,6 +1,6 @@
 // Cenários da T01b: a folha "Treinar", o treino, o fim e a lista (capturas 45
-// a 54), e a velocidade guardada no arquivo do aparelho. Chamados pelo main()
-// de cenarios_test.dart.
+// a 54), a próxima linha do começo (T20, captura 69) e a velocidade guardada
+// no arquivo do aparelho. Chamados pelo main() de cenarios_test.dart.
 // O repertório tem 8 lances das pretas em 2 linhas, sem bifurcação do
 // adversário: o sorteio da sessão não muda nada do que se confere. O treino
 // anda por esperas próprias, que o pumpAndSettle não conhece: depois de cada
@@ -140,6 +140,45 @@ void cenariosDoTreino() {
     await esperar(tester, chave('treinar'));
     await esperarSumir(tester, chave('fim-concluir'));
     expect(fichas(tester), isEmpty, reason: 'onde o estudo estava');
+  });
+
+  testWidgets('69-proxima-do-comeco', (tester) async {
+    // CT-103 e CT-104. A repetição dura pouco: não é capturada.
+    await _abrirEstudo(tester);
+    await treinar(tester, 'treinar-tudo');
+    await aparecer(tester, 'As brancas jogaram 1. e4.');
+    await jogarNoTreino(tester, 'c7c6', 'As brancas jogaram 2. d4.');
+    await jogarNoTreino(tester, 'd7d5', 'As brancas jogaram 3. Nc3.');
+    await jogarNoTreino(tester, 'd5e4', 'As brancas jogaram 4. Nxe4.');
+    await jogarNoTreino(tester, 'g8f6', 'As brancas jogaram 5. Nxf6+.');
+    await jogarNoTreino(tester, 'e7f6', 'Seguir');
+    await tocar(tester, 'treino-seguir');
+    await aparecer(tester, 'As brancas jogaram 6. c3.');
+    await jogarNoTreino(tester, 'f8d6', 'Linha completa.');
+    expect(find.text('Mudar para o começo'), findsOneWidget);
+    await tocar(tester, 'treino-mudar-proxima');
+    await aparecer(tester, 'A próxima sai do começo.');
+    expect(find.text('Mudar para a bifurcação'), findsOneWidget);
+    await capturar(tester, '69-proxima-do-comeco');
+
+    await tocar(tester, 'treino-seguir');
+    await aparecer(tester, 'As brancas jogaram 5. Nxf6+.');
+    expect(textoDe(tester, 'treino-linha'), 'Linha 2 de 2');
+    expect(textoDe(tester, 'treino-faltam'), 'faltam 2 lances');
+
+    await tocar(tester, 'treino-fechar');
+    await aparecer(tester, 'Treino em pausa');
+    await tocar(tester, 'fim-concluir');
+    await esperar(tester, chave('treinar'));
+    await esperarSumir(tester, chave('fim-concluir'));
+    await tocar(tester, 'treinar');
+    await esperar(tester, chave('folha-titulo'));
+    bool marcada(String c) => find
+        .descendant(of: chave(c), matching: find.byIcon(Icons.check))
+        .evaluate()
+        .isNotEmpty;
+    expect(marcada('proxima-comeco'), isTrue);
+    expect(marcada('proxima-bifurcacao'), isFalse);
   });
 
   testWidgets('velocidade_guardada', (tester) async {

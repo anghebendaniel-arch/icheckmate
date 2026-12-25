@@ -131,7 +131,8 @@ void main() {
       final arquivo = File('${pasta.path}/$nomeDoArquivoDasPreferencias');
       expect(
         arquivo.readAsStringSync(),
-        '{"velocidade_do_treino":"3x","tamanho_do_treino":"50"}',
+        '{"velocidade_do_treino":"3x","tamanho_do_treino":"50",'
+        '"proxima_linha_do_treino":"bifurcacao"}',
       );
 
       final registro = RegistroDeErros.emMemoria();

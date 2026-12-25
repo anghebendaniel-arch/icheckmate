@@ -377,6 +377,77 @@ void main() {
     await fecharApp(tester, banco);
   });
 
+  testWidgets('a leitura da árvore falha com um passo gravando (R08c): dá para '
+      'sair do modo, também quando o pedido veio antes; o passo fica gravado', (
+    tester,
+  ) async {
+    Future<void> concluir() => tester.tap(chave('plano-concluir'));
+    Future<void> seta() => tester.tap(find.byType(BackButton));
+    Future<void> android() async => tester.binding.handlePopRoute();
+    final casos = <(String, Future<void> Function(), bool)>[
+      ('Concluir, depois', concluir, false),
+      ('←, depois', seta, false),
+      ('voltar do Android, depois', android, false),
+      ('Concluir, antes', concluir, true),
+      ('voltar do Android, antes', android, true),
+    ];
+    // Conferidos só depois de devolver o tratador do teste.
+    final achados = <(String, List<Object?>)>[];
+    final doTeste = FlutterError.onError;
+    for (final (nome, sair, antes) in casos) {
+      final acoes = <AcaoDoApp>[];
+      final (banco, _) = await abrirEstudo(tester, [linhaAntesDoPlano]);
+      await tocar(tester, 'estudo-fim');
+      await _anotar(tester);
+      FlutterError.onError = (d) =>
+          d is DetalhesDoErroDoApp ? acoes.add(d.acao) : doTeste?.call(d);
+      final soltar = await _segurarOBanco(tester, banco);
+      await _passo(tester, 'c5a7');
+      if (antes) await sair();
+      // Entra na fila depois do passo e antes da leitura que ele provoca.
+      unawaited(banco.customStatement('ALTER TABLE lances RENAME TO sumiu'));
+      soltar.complete();
+      await esperar(tester);
+      final saiuSozinho = chave('plano-faixa').evaluate().isEmpty;
+      final concluirA = chave('plano-concluir').evaluate().length;
+      if (!antes) {
+        await sair();
+        await esperar(tester);
+      }
+      FlutterError.onError = doTeste;
+      final gravou = await tester.runAsync(
+        () => banco.customSelect("SELECT * FROM sumiu WHERE san = 'Ba7'").get(),
+      );
+      achados.add((
+        nome,
+        [
+          acoes.contains(AcaoDoApp.abrirRepertorio),
+          acoes.contains(AcaoDoApp.gravarLance),
+          saiuSozinho,
+          concluirA,
+          chave('plano-faixa').evaluate().length,
+          chave('estudo-tabuleiro').evaluate().length,
+          gravou!.length,
+        ],
+      ));
+      await tester.pump(_folga);
+      await fecharApp(tester, banco);
+    }
+    for (final ((nome, achado), (_, _, antes)) in [
+      for (final (i, a) in achados.indexed) (a, casos[i]),
+    ]) {
+      expect(achado, [
+        true,
+        false,
+        antes,
+        antes ? 0 : 1,
+        0,
+        1,
+        1,
+      ], reason: nome);
+    }
+  });
+
   testWidgets('360 × 640 dp com a fonte a 1,3: a faixa e os botões do modo '
       'cabem ou rolam', (tester) async {
     await carregarRoboto(tester);

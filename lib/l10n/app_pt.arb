@@ -626,6 +626,25 @@
   "@corDoRepertorio": {
     "description": "Rótulo dos botões Brancas e Pretas na tela de importar."
   },
+  "trocarEsperasPorPlanos": "Trocar esperas por planos",
+  "@trocarEsperasPorPlanos": {
+    "description": "Cartão da tela de importar (R08b)."
+  },
+  "idasEVoltasViramPlanos": "{lances} idas e voltas do rei {cor, select, brancas{branco} other{preto}} viram {planos, plural, =1{1 plano} other{{planos} planos}}.",
+  "@idasEVoltasViramPlanos": {
+    "description": "2ª linha do cartão \"Trocar esperas por planos\". lances: os lances do rei que saem, 2 ou mais; cor: a do adversário.",
+    "placeholders": {
+      "lances": {
+        "type": "int"
+      },
+      "cor": {
+        "type": "String"
+      },
+      "planos": {
+        "type": "int"
+      }
+    }
+  },
   "contagemDeComentarios": "{quantidade, plural, =0{Nenhum comentário} =1{1 comentário} other{{quantidade} comentários}}",
   "@contagemDeComentarios": {
     "description": "Resumo do arquivo na tela de importar.",
@@ -821,7 +840,7 @@
   },
   "pgnSalvoSemPlanos": "{quantidade, plural, =0{PGN salvo.} =1{PGN salvo. 1 plano ficou de fora.} other{PGN salvo. {quantidade} planos ficaram de fora.}}",
   "@pgnSalvoSemPlanos": {
-    "description": "Aviso depois de exportar um repertório com planos (R08a; até a R08b).",
+    "description": "Aviso depois de exportar um repertório com planos que não cabem no PGN (R08b).",
     "placeholders": {
       "quantidade": {
         "type": "int"
@@ -1006,6 +1025,18 @@
   "@tamanhoTudo": {
     "description": "Ficha do tamanho do treino: sem limite (T16)."
   },
+  "deOndeSaiAProxima": "Próxima linha",
+  "@deOndeSaiAProxima": {
+    "description": "Antes das fichas \"Da bifurcação\" e \"Do começo\", na folha \"Treinar\" (T20)."
+  },
+  "daBifurcacao": "Da bifurcação",
+  "@daBifurcacao": {
+    "description": "Ficha da folha \"Treinar\": a próxima linha sai da bifurcação que falta (T20)."
+  },
+  "doComeco": "Do começo",
+  "@doComeco": {
+    "description": "Ficha da folha \"Treinar\": o app repete a linha desde o começo do treino (T20)."
+  },
   "fecharOTreino": "Sair do treino",
   "@fecharOTreino": {
     "description": "Dica do ✕ da barra do treino e do fim do treino."
@@ -1165,6 +1196,27 @@
   "aProximaSaiDaInicial": "A próxima sai da posição inicial.",
   "@aProximaSaiDaInicial": {
     "description": "De onde sai a próxima linha do treino."
+  },
+  "aProximaSaiDoComeco": "A próxima sai do começo.",
+  "@aProximaSaiDoComeco": {
+    "description": "De onde sai a próxima linha do treino, com \"Do começo\" (T20)."
+  },
+  "mudarParaOComeco": "Mudar para o começo",
+  "@mudarParaOComeco": {
+    "description": "Botão do fim da linha do treino (T20)."
+  },
+  "mudarParaABifurcacao": "Mudar para a bifurcação",
+  "@mudarParaABifurcacao": {
+    "description": "Botão do fim da linha do treino (T20)."
+  },
+  "repetindoAte": "Repetindo até {lance}.",
+  "@repetindoAte": {
+    "description": "Mensagem do treino enquanto o app joga sozinho até a bifurcação (T20).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
   },
   "seguir": "Seguir",
   "@seguir": {

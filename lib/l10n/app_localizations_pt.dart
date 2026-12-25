@@ -494,6 +494,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get corDoRepertorio => 'Cor do repertório';
 
   @override
+  String get trocarEsperasPorPlanos => 'Trocar esperas por planos';
+
+  @override
+  String idasEVoltasViramPlanos(int lances, String cor, int planos) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'branco',
+      'other': 'preto',
+    });
+    String _temp1 = intl.Intl.pluralLogic(
+      planos,
+      locale: localeName,
+      other: '$planos planos',
+      one: '1 plano',
+    );
+    return '$lances idas e voltas do rei $_temp0 viram $_temp1.';
+  }
+
+  @override
   String contagemDeComentarios(int quantidade) {
     String _temp0 = intl.Intl.pluralLogic(
       quantidade,
@@ -801,6 +819,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tamanhoTudo => 'Tudo';
 
   @override
+  String get deOndeSaiAProxima => 'Próxima linha';
+
+  @override
+  String get daBifurcacao => 'Da bifurcação';
+
+  @override
+  String get doComeco => 'Do começo';
+
+  @override
   String get fecharOTreino => 'Sair do treino';
 
   @override
@@ -918,6 +945,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aProximaSaiDaInicial => 'A próxima sai da posição inicial.';
+
+  @override
+  String get aProximaSaiDoComeco => 'A próxima sai do começo.';
+
+  @override
+  String get mudarParaOComeco => 'Mudar para o começo';
+
+  @override
+  String get mudarParaABifurcacao => 'Mudar para a bifurcação';
+
+  @override
+  String repetindoAte(String lance) {
+    return 'Repetindo até $lance.';
+  }
 
   @override
   String get seguir => 'Seguir';

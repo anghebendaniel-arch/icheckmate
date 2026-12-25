@@ -1,5 +1,5 @@
-// Cenários da P01b+P02+P03c: importar um PGN (capturas 29 a 33) e as
-// correções do comentário (34 e 35). Chamados pelo main() de
+// Cenários da P01b+P02+P03c: importar um PGN (capturas 29 a 33; 68, o plano
+// da R08b) e as correções do comentário (34 e 35). Chamados pelo main() de
 // cenarios_test.dart, o único arquivo que o job "emulador" roda. O seletor do
 // Android fica fora: cada cenário entrega a amostra pela costura do app.
 import 'dart:convert';
@@ -44,7 +44,7 @@ void cenariosDeImportar() {
   });
 
   testWidgets('30-importar-pretas e 31-estudo-importado', (tester) async {
-    // CT-047.
+    // CT-047, CT-099 e CT-100.
     await _importar(tester, 'amostra-albin-pretas.pgn', amostraAlbin);
     await esperar(tester, find.byType(TelaDeImportar));
     expect(find.text('49 posições'), findsOneWidget);
@@ -52,6 +52,16 @@ void cenariosDeImportar() {
     expect(find.text('1 transposição juntada'), findsOneWidget);
     expect(find.textContaining('Sugestão: pretas.'), findsOneWidget);
     expect(_importarLigado(tester), isTrue);
+    expect(find.text('Trocar esperas por planos'), findsOneWidget);
+    expect(
+      find.text('2 idas e voltas do rei branco viram 1 plano.'),
+      findsOneWidget,
+    );
+    final chaveDosPlanos = find.descendant(
+      of: chave('trocar-planos'),
+      matching: find.byType(Switch),
+    );
+    expect(tester.widget<Switch>(chaveDosPlanos).value, isTrue);
     await capturar(tester, '30-importar-pretas');
 
     await tester.tap(chave('importar'));
@@ -59,6 +69,13 @@ void cenariosDeImportar() {
     await esperar(tester, find.text('LANCES GUARDADOS'));
     expect(find.text('Amostra Contragambito Albin Pretas'), findsOneWidget);
     await capturar(tester, '31-estudo-importado');
+
+    await tocar(tester, 'estudo-fim');
+    await tocar(tester, 'estudo-voltar');
+    await tocar(tester, 'estudo-voltar');
+    await esperar(tester, find.text('h5 → h4'));
+    expect(find.text('2 passos'), findsOneWidget);
+    await capturar(tester, '68-plano-importado');
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();

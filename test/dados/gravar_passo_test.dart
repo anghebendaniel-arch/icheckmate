@@ -54,7 +54,7 @@ void main() {
     final antes = await tudo();
     final primeiro = await arvores.gravarPasso(rep, await chave(), 'c5a7');
     expect(primeiro.tipo, TipoDeJogada.novo);
-    expect(primeiro.criou, primeiro.esperaId);
+    expect(primeiro.criou, [primeiro.esperaId, primeiro.lanceId]);
     expect(await tudo(), isNot(antes), reason: 'também o atualizado_em');
     final a = await arvore();
     final espera = a.lancePorId(primeiro.esperaId!)!;
@@ -65,13 +65,13 @@ void main() {
 
     final outro = await arvores.gravarPasso(rep, await chave(), 'c8e6');
     expect(outro.esperaId, primeiro.esperaId);
-    expect(outro.criou, outro.lanceId);
+    expect(outro.criou, [outro.lanceId]);
     expect((await arvore()).lancePorId(outro.lanceId!)!.ordem, 2);
 
     final gravado = await tudo();
     final igual = await arvores.gravarPasso(rep, await chave(), 'c5a7');
     expect(igual.tipo, TipoDeJogada.jaExiste);
-    expect(igual.criou, isNull);
+    expect(igual.criou, isEmpty);
     expect(
       (igual.esperaId, igual.lanceId),
       (primeiro.esperaId, primeiro.lanceId),
@@ -91,7 +91,8 @@ void main() {
     ]) {
       final r = await arvores.gravarPasso(rep, fim, uci);
       expect(r.tipo, tipo, reason: uci);
-      expect((r.esperaId, r.lanceId, r.criou), (null, null, null));
+      expect((r.esperaId, r.lanceId), (null, null));
+      expect(r.criou, isEmpty);
     }
     expect(await tudo(), antes);
   });
@@ -145,11 +146,60 @@ void main() {
     final novo = await arvores.gravarPasso(rep, await chave(), 'c5a7');
     final comEspera = (await tudo()).split('\n').skip(1);
     final segundo = await arvores.gravarPasso(rep, await chave(), 'c8e6');
-    await arvores.apagarRamo(segundo.criou!);
+    await arvores.apagarPasso(segundo.criou);
     expect((await tudo()).split('\n').skip(1), comEspera);
-    await arvores.apagarRamo(novo.criou!);
+    await arvores.apagarPasso(novo.criou);
     expect((await tudo()).split('\n').skip(1), antes);
   });
+
+  test('a posição depois da espera já existia por outro caminho (R08c): '
+      'desfazer tira a espera e o lance, e nada além deles', () async {
+    // Depois de 1. e4 e5, a espera chega à posição do 1. e3 e5 2. e4.
+    await gravarLinha(arvores, rep, 'e3 e5 e4');
+    await gravarLinha(arvores, rep, 'e4 e5');
+    final antes = (await tudo()).split('\n').skip(1);
+    final passo = await arvores.gravarPasso(rep, await chave('e4 e5'), 'b8c6');
+    expect(passo.criou, [passo.esperaId, passo.lanceId]);
+    final a = await arvore();
+    expect(linhaDe(a, 'e3 e5 e4 Nc6').lances.last.id, passo.lanceId);
+    // Com outro lance depois dela, a posição fica, e a espera sai assim mesmo.
+    await arvores.apagarPasso(passo.criou);
+    expect((await tudo()).split('\n').skip(1), antes);
+
+    // O lance já existia: só a espera é do passo.
+    await gravarLinha(arvores, rep, 'e3 e5 e4 Nc6 Nf3');
+    final comNc6 = (await tudo()).split('\n').skip(1);
+    final soAEspera = await arvores.gravarPasso(
+      rep,
+      await chave('e4 e5'),
+      'b8c6',
+    );
+    expect(soAEspera.criou, [soAEspera.esperaId]);
+    await arvores.apagarPasso(soAEspera.criou);
+    expect((await tudo()).split('\n').skip(1), comNc6);
+  });
+
+  test(
+    'desfazer um passo que falha no meio não deixa nada pela metade',
+    () async {
+      await gravarLinha(arvores, rep, 'e3 e5 e4');
+      await gravarLinha(arvores, rep, 'e4 e5');
+      final passo = await arvores.gravarPasso(
+        rep,
+        await chave('e4 e5'),
+        'b8c6',
+      );
+      final antes = await tudo();
+      // O lance sai; a espera, não.
+      await banco.customStatement(
+        "CREATE TRIGGER falha BEFORE DELETE ON lances WHEN OLD.uci = '0000' "
+        "BEGIN SELECT RAISE(ABORT, 'disco'); END",
+      );
+      await expectLater(arvores.apagarPasso(passo.criou), throwsA(anything));
+      expect(await tudo(), antes);
+      await banco.customStatement('DROP TRIGGER falha');
+    },
+  );
 
   test('apagar o plano, ou o único passo, e restaurar: tudo volta com os '
       'mesmos ids', () async {

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import '../dominio/diagnostico.dart';
+import '../dominio/proxima_linha.dart';
 import '../dominio/tamanho_do_treino.dart';
 import '../dominio/velocidade_do_treino.dart';
 import 'relatar_erro.dart';
@@ -16,15 +17,18 @@ const nomeDoArquivoDasPreferencias = 'preferencias.json';
 /// Nunca renomear: são as chaves do JSON gravado.
 const _chaveDaVelocidade = 'velocidade_do_treino';
 const _chaveDoTamanho = 'tamanho_do_treino';
+const _chaveDaProxima = 'proxima_linha_do_treino';
 
 /// O que a pessoa escolheu e o app guarda (T03: a velocidade do treino; T16: o
-/// tamanho dele), num JSON pequeno. Ausente, corrompido ou com valor
-/// desconhecido: o padrão. Falha ao ler ou gravar vai ao Diagnóstico e nunca
-/// impede o app de abrir nem o treino: a escolha vale até fechar o app.
+/// tamanho dele; T20: de onde sai a próxima linha), num JSON pequeno. Ausente,
+/// corrompido ou com valor desconhecido: o padrão. Falha ao ler ou gravar vai
+/// ao Diagnóstico e nunca impede o app de abrir nem o treino: a escolha vale
+/// até fechar o app.
 class Preferencias {
   Preferencias._(this._arquivo, Map<Object?, Object?> dados)
     : _velocidade = VelocidadeDoTreino.doTexto(dados[_chaveDaVelocidade]),
-      _tamanho = TamanhoDoTreino.doTexto(dados[_chaveDoTamanho]);
+      _tamanho = TamanhoDoTreino.doTexto(dados[_chaveDoTamanho]),
+      _proximaLinha = ProximaLinha.doTexto(dados[_chaveDaProxima]);
 
   /// Sem arquivo (testes e cenários).
   Preferencias.emMemoria() : this._(null, const {});
@@ -55,6 +59,14 @@ class Preferencias {
   set tamanho(TamanhoDoTreino novo) {
     if (novo == _tamanho) return;
     _tamanho = novo;
+    unawaited(_gravar());
+  }
+
+  ProximaLinha _proximaLinha;
+  ProximaLinha get proximaLinha => _proximaLinha;
+  set proximaLinha(ProximaLinha nova) {
+    if (nova == _proximaLinha) return;
+    _proximaLinha = nova;
     unawaited(_gravar());
   }
 
@@ -96,6 +108,7 @@ class Preferencias {
         final texto = jsonEncode({
           _chaveDaVelocidade: _velocidade.texto,
           _chaveDoTamanho: _tamanho.texto,
+          _chaveDaProxima: _proximaLinha.texto,
         });
         try {
           final temporario = File('${arquivo.path}.tmp');

@@ -49,8 +49,18 @@ class RespostaVista extends MensagemDoTreino {
 }
 
 class LinhaCompleta extends MensagemDoTreino {
-  const LinhaCompleta(this.saiDe);
+  const LinhaCompleta(this.saiDe, {this.doComeco = false});
 
   /// O lance de onde sai a próxima linha; nulo na posição inicial.
   final String? saiDe;
+
+  /// O app repete a linha do começo do treino até ali (T20).
+  final bool doComeco;
+}
+
+/// "Repetindo até 5. Nxf6+." (T20).
+class Repetindo extends MensagemDoTreino {
+  const Repetindo(this.ate);
+
+  final String ate;
 }

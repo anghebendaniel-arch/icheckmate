@@ -105,6 +105,8 @@ class PainelDoEstudo extends StatelessWidget {
             style: tema.textTheme.bodyLarge,
           ),
         ),
+        // Do modo plano tem de dar para sair também aqui (R08c).
+        ?faixa,
       ];
     } else {
       conteudo = [

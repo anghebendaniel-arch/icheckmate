@@ -3,11 +3,31 @@
 library;
 
 enum VelocidadeDoTreino {
-  umaVez('1x', Duration(milliseconds: 600), Duration(milliseconds: 400)),
-  duasVezes('2x', Duration(milliseconds: 300), Duration(milliseconds: 200)),
-  tresVezes('3x', Duration(milliseconds: 200), Duration(milliseconds: 133));
+  umaVez(
+    '1x',
+    Duration(milliseconds: 600),
+    Duration(milliseconds: 400),
+    Duration(milliseconds: 300),
+  ),
+  duasVezes(
+    '2x',
+    Duration(milliseconds: 300),
+    Duration(milliseconds: 200),
+    Duration(milliseconds: 150),
+  ),
+  tresVezes(
+    '3x',
+    Duration(milliseconds: 200),
+    Duration(milliseconds: 133),
+    Duration(milliseconds: 100),
+  );
 
-  const VelocidadeDoTreino(this.texto, this.pausa, this.animacao);
+  const VelocidadeDoTreino(
+    this.texto,
+    this.pausa,
+    this.animacao,
+    this.passoDaRepeticao,
+  );
 
   /// O que o botão mostra e o que fica guardado: nunca mudar.
   final String texto;
@@ -18,6 +38,11 @@ enum VelocidadeDoTreino {
 
   /// O movimento da peça no tabuleiro.
   final Duration animacao;
+
+  /// Entre um lance e outro quando o app repete a linha do começo do treino até
+  /// a bifurcação (T20), e o movimento da peça ali: dois terços disso.
+  final Duration passoDaRepeticao;
+  Duration get animacaoDaRepeticao => passoDaRepeticao * 2 ~/ 3;
 
   /// Entre um lance e outro no "Rever a linha".
   Duration get passoDoRever => animacao + const Duration(milliseconds: 100);

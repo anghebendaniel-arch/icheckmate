@@ -3,26 +3,34 @@ import 'package:material_ui/material_ui.dart';
 import '../app/relatar_erro.dart';
 import '../dados/importacao_de_repertorio.dart';
 import '../dominio/diagnostico.dart';
+import '../dominio/esperas_do_rei.dart';
 import '../dominio/leitor_de_pgn.dart';
 import '../dominio/nome_da_importacao.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
+import 'importar_planos.dart';
 import 'importar_resumo.dart';
 
 /// "Importar repertório" (P01b, P02), em tela cheia: o resumo do arquivo já
-/// lido, o nome, a descrição e a cor, com a sugerida marcada. Nada é gravado
-/// antes do "Importar", que fecha a tela com o id do repertório novo.
+/// lido, os planos a trocar (R08b), o nome, a descrição e a cor, com a sugerida
+/// marcada. Nada é gravado antes do "Importar", que fecha a tela com o id do
+/// repertório novo.
 class TelaDeImportar extends StatefulWidget {
   const TelaDeImportar({
     super.key,
     required this.nomeDoArquivo,
     required this.lido,
+    required this.comPlanos,
     required this.importacao,
   });
 
   final String nomeDoArquivo;
   final PgnLido lido;
+
+  /// Para cada cor em que há idas e voltas do rei a trocar, o arquivo com os
+  /// planos no lugar delas (R08b).
+  final Map<CorDoRepertorio, PgnComPlanos> comPlanos;
   final ImportacaoDeRepertorio importacao;
 
   @override
@@ -38,6 +46,9 @@ class _EstadoDaImportacao extends State<TelaDeImportar> {
   );
   final TextEditingController _descricao = TextEditingController();
   late CorDoRepertorio? _cor = widget.lido.corSugerida;
+
+  /// A chave do cartão dos planos; vale enquanto a tela está aberta.
+  bool _trocarPlanos = true;
   bool _gravando = false;
   bool _falhou = false;
 
@@ -57,7 +68,7 @@ class _EstadoDaImportacao extends State<TelaDeImportar> {
     });
     try {
       final id = await widget.importacao.importar(
-        widget.lido,
+        (_trocarPlanos ? widget.comPlanos[cor]?.lido : null) ?? widget.lido,
         nome: _nome.text,
         descricao: _descricao.text,
         cor: cor,
@@ -132,6 +143,18 @@ class _EstadoDaImportacao extends State<TelaDeImportar> {
         const SizedBox(height: 16),
         ResumoDoArquivo(lido: widget.lido),
         const SizedBox(height: 16),
+        if (_cor case final cor?)
+          if (widget.comPlanos[cor] case final planos?) ...[
+            CartaoDosPlanos(
+              planos: planos,
+              cor: cor,
+              ligado: _trocarPlanos,
+              aoMudar: _gravando
+                  ? null
+                  : (ligado) => setState(() => _trocarPlanos = ligado),
+            ),
+            const SizedBox(height: 16),
+          ],
         CamposDoRepertorio(
           nome: _nome,
           descricao: _descricao,

@@ -9,6 +9,7 @@ import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/plano.dart';
+import '../dominio/proxima_linha.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/rodada_do_treino.dart';
 import '../dominio/treino.dart';
@@ -47,14 +48,15 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
   /// o fim abre, também na volta a um fim anterior.
   ControleDoTreino(
     this._rodada,
-    this._preferencias, {
+    this.preferencias, {
     required this.aoResponder,
     required this.aoAbrirOFim,
   }) {
     _decidir(pausa: true);
   }
 
-  final Preferencias _preferencias;
+  @override
+  final Preferencias preferencias;
   final ValueChanged<LanceTreinado> aoResponder;
   final VoidCallback aoAbrirOFim;
   RodadaDoTreino _rodada;
@@ -123,12 +125,9 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
     };
   }
 
-  @override
-  VelocidadeDoTreino get velocidade => _preferencias.velocidade;
-
   /// Vale do próximo lance em diante.
   void trocarVelocidade() {
-    _preferencias.velocidade = velocidade.proxima;
+    preferencias.velocidade = velocidade.proxima;
     notifyListeners();
   }
 
@@ -142,9 +141,9 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
       case FimDoTreino():
         _fase = FaseDoTreino.vezDoApp;
         pausa ? esperar(velocidade.pausa, abrirOFim) : abrirOFim();
-      case FimDaLinha(:final comecoDaProxima):
+      case FimDaLinha():
         _fase = FaseDoTreino.fimDaLinha;
-        _mensagem = LinhaCompleta(_lanceDaLinha(comecoDaProxima - 1));
+        _mensagem = _linhaCompleta();
       case SuaVez():
         _fase = FaseDoTreino.suaVez;
         final ultimo = sessao.linha.lances.length - 1;
@@ -163,6 +162,11 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
     }
     if (!noFim) mostrar(animar: animar);
   }
+
+  LinhaCompleta _linhaCompleta() => LinhaCompleta(
+    _lanceDaLinha((sessao.vez as FimDaLinha).comecoDaProxima - 1),
+    doComeco: proximaLinhaSai == ProximaLinha.comeco,
+  );
 
   /// "5… exf6"; nulo antes do 1º lance.
   String? _lanceDaLinha(int i) =>
@@ -227,11 +231,26 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha {
     _decidir(pausa: false);
   }
 
+  /// Troca a escolha guardada, sem começar a linha.
+  void mudarAProximaLinha() {
+    final agora = proximaLinhaSai;
+    if (agora == null || revendo) return;
+    preferencias.proximaLinha = agora.outra;
+    _mensagem = _linhaCompleta();
+    notifyListeners();
+  }
+
+  /// A sessão vai para a bifurcação; "do começo", só a tela repete a linha até
+  /// ela.
   void proximaLinha() {
     if (_fase != FaseDoTreino.fimDaLinha || revendo) return;
+    final repete = proximaLinhaSai == ProximaLinha.comeco;
     sessao.proximaLinha();
     _limparPergunta();
-    _decidir(pausa: true, animar: false);
+    if (!repete) return _decidir(pausa: true, animar: false);
+    _fase = FaseDoTreino.vezDoApp;
+    _mensagem = Repetindo(_lanceDaLinha(sessao.linha.lances.length - 1)!);
+    repetirDoComeco(() => _decidir(pausa: true, animar: false));
   }
 
   bool get podePedirAjuda =>

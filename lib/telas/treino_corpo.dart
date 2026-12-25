@@ -60,7 +60,7 @@ class CorpoDoTreino extends StatelessWidget {
               size: lado,
               controller: controle.tabuleiro,
               settings: ChessboardSettings(
-                animationDuration: controle.velocidade.animacao,
+                animationDuration: controle.animacao,
               ),
               orientation:
                   (controle.sessao.cor == CorDoRepertorio.pretas) != virado

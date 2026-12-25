@@ -1,5 +1,5 @@
-// O "Treinar" do estudo (T01b, T02, T08, T16), no app inteiro com banco em memória: a
-// folha, o treino por cima do estudo e o estudo aberto pela lista. O treino
+// O "Treinar" do estudo (T01b, T02, T08, T16, T20), no app inteiro com banco em
+// memória: a folha, o treino por cima do estudo e o estudo aberto pela lista. O treino
 // em si: treino_test.dart.
 import 'dart:async';
 
@@ -10,6 +10,7 @@ import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
+import 'package:icheckmate/dominio/proxima_linha.dart';
 import 'package:icheckmate/dominio/tamanho_do_treino.dart';
 import 'package:icheckmate/telas/treino.dart';
 import 'package:material_ui/material_ui.dart';
@@ -276,8 +277,10 @@ void main() {
     await fecharApp(tester, banco);
   });
 
-  testWidgets('360 × 640 dp com a fonte a 1,3: a folha rola até o tamanho, sem '
-      'estouro', (tester) async {
+  testWidgets('360 × 640 dp com a fonte a 1,3: a folha rola até o tamanho e '
+      'a próxima linha, sem estouro; a escolha fica guardada (T20)', (
+    tester,
+  ) async {
     await carregarRoboto(tester);
     final (banco, preferencias) = await _abrirTreinado(tester);
     tester.view.devicePixelRatio = 1;
@@ -292,6 +295,24 @@ void main() {
     await tocar(tester, 'tamanho-tudo');
     expect(preferencias.tamanho, TamanhoDoTreino.tudo);
     expect(tester.getRect(chave('tamanho-tudo')).bottomRight.dy, lessThan(640));
+
+    expect(find.text('Próxima linha'), findsOneWidget);
+    bool marcada(String c) => find
+        .descendant(of: chave(c), matching: find.byIcon(Icons.check))
+        .evaluate()
+        .isNotEmpty;
+    expect(marcada('proxima-bifurcacao'), isTrue);
+    await tester.ensureVisible(chave('proxima-comeco'));
+    await tester.pumpAndSettle();
+    await tocar(tester, 'proxima-comeco');
+    expect(preferencias.proximaLinha, ProximaLinha.comeco);
+    expect(marcada('proxima-bifurcacao'), isFalse);
+    expect(marcada('proxima-comeco'), isTrue);
+    expect(marcada('tamanho-tudo'), isTrue);
+    final ficha = tester.getRect(chave('proxima-comeco'));
+    expect(ficha.top, greaterThan(tester.getRect(chave('tamanho-tudo')).top));
+    expect(ficha.bottom, lessThan(640));
+    expect(ficha.right, lessThan(360));
     await fecharApp(tester, banco);
   });
 

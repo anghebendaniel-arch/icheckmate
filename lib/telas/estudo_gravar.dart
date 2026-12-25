@@ -106,14 +106,14 @@ mixin GravarNoEstudo on State<TelaDoEstudo> {
     try {
       resultado = await gravar();
     } catch (erro, pilha) {
-      _desistirDoPendente();
+      desistirDoPendente(novo);
       falhaAoSalvar(erro, pilha, AcaoDoApp.gravarLance);
       return;
     }
     if (!mounted) return;
     if (resultado.ids == null) {
       // O banco viu outra árvore (o lance já existe ou repete): nada gravou.
-      _desistirDoPendente();
+      desistirDoPendente(novo);
       if (resultado.tipo == TipoDeJogada.repete) {
         avisar(AppLocalizations.of(context).lanceRepetePosicao);
       }
@@ -123,8 +123,9 @@ mixin GravarNoEstudo on State<TelaDoEstudo> {
     concluirPendente();
   }
 
-  void _desistirDoPendente() {
-    if (!mounted) return;
+  /// [novo] não entra na linha; sem efeito se ele já não prende a tela.
+  void desistirDoPendente(LancePendente novo) {
+    if (!mounted || !identical(_pendente, novo)) return;
     setState(() {
       _pendente = null;
       ocupado = false;

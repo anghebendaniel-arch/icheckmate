@@ -1,5 +1,5 @@
-// Cenários da P04 + P01c: exportar um PGN (capturas 36 a 39; com um plano,
-// R08a, sem captura) e o canal de arquivos de verdade (arquivos_reais, sem
+// Cenários da P04 + P01c: exportar um PGN (capturas 36 a 39; com planos,
+// R08b, sem captura) e o canal de arquivos de verdade (arquivos_reais, sem
 // captura). Chamados pelo main() de
 // cenarios_test.dart. A tela "Salvar" do Android fica fora: cada cenário a
 // troca por uma que guarda o que recebeu.
@@ -144,7 +144,7 @@ void cenariosDeExportar() {
   });
 
   testWidgets('exportar_com_plano', (tester) async {
-    // CT-097, sem captura.
+    // CT-101, sem captura.
     final salvos = <String>[];
     final app = await abrirApp(
       tester,
@@ -155,13 +155,25 @@ void cenariosDeExportar() {
     );
     final id = await _criar(app);
     await gravarLinhaComPlano(app.arvores, id, 'd4 Nf6 c4 g6 — Bg7 — d6');
-    await esperar(tester, chave('menu-$id'));
-    await tester.tap(chave('menu-$id'));
-    await esperar(tester, chave('exportar-$id'));
-    await tester.tap(chave('exportar-$id'));
-    await esperar(tester, find.text('PGN salvo. 1 plano ficou de fora.'));
+    Future<void> exportar(String aviso) async {
+      await esperar(tester, chave('menu-$id'));
+      await tester.tap(chave('menu-$id'));
+      await esperar(tester, chave('exportar-$id'));
+      await tester.tap(chave('exportar-$id'));
+      await esperar(tester, find.text(aviso));
+    }
+
+    await exportar('PGN salvo.');
     expect(salvos.single, contains('1. d4 Nf6 2. c4 g6 3. Nc3'));
+    expect(salvos.single, contains('3. Kd2 Bg7 4. Ke1 d6'));
     expect(salvos.single, isNot(contains('—')));
+
+    // Aqui o rei branco não tem para onde ir.
+    await esperarSumir(tester, find.text('PGN salvo.'));
+    await gravarLinhaComPlano(app.arvores, id, 'Nf3 Nf6 — g6 — Bg7');
+    await exportar('PGN salvo. 1 plano ficou de fora.');
+    expect(salvos.last, contains('3. Kd2 Bg7 4. Ke1 d6'));
+    expect(salvos.last, contains('1. Nf3 Nf6'));
   });
 
   testWidgets('arquivos_reais', (tester) async {

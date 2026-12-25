@@ -66,6 +66,9 @@ RodadaDoTreino _so(
   anterior: de,
 );
 
+void _errar(RodadaDoTreino r) =>
+    expect(r.responder(Move.parse('h7h6')!), isA<ForaDoRepertorio>());
+
 LanceDaArvore _lance(ArvoreDoRepertorio arvore, String sans) =>
     linhaDe(arvore, sans).lances.last;
 
@@ -172,6 +175,124 @@ void main() {
         expect(retorno.resposta.resultado, ResultadoDoLance.certo);
         expect(retorno.resposta.jogadoNoLugar, isNull);
       }
+    });
+
+    test('dois lances a pedir (T16c): a dica e a resposta de A só ficam se A '
+        'ainda falta; o erro é da posição', () {
+      final duas = arvoreDasLinhas(['e4 e5 Nf3 Nc6', 'e4 c5 Nf3 d6']);
+      final a = _lance(duas, 'e4 e5');
+      final d6 = _lance(duas, 'e4 c5 Nf3 d6');
+      final semA = _apagando(duas, a);
+      final lanceB = Move.parse('c7c5')!;
+      const certo = (ResultadoDoLance.certo, null);
+      const errado = (ResultadoDoLance.errado, 'h6');
+      final casos =
+          <
+            (
+              String,
+              void Function(RodadaDoTreino),
+              (ResultadoDoLance, String?) semA,
+              (ResultadoDoLance, String?) comA,
+            )
+          >[
+            (
+              'dica',
+              (r) => r.sessao.dica(),
+              certo,
+              (ResultadoDoLance.comDica, null),
+            ),
+            (
+              'resposta',
+              (r) => r.sessao.verResposta(),
+              certo,
+              (ResultadoDoLance.resposta, null),
+            ),
+            ('erro', (r) => _errar(r), errado, errado),
+            (
+              'dica e erro',
+              (r) {
+                r.sessao.dica();
+                _errar(r);
+              },
+              errado,
+              (ResultadoDoLance.comDica, 'h6'),
+            ),
+            (
+              'erro e resposta',
+              (r) {
+                _errar(r);
+                r.sessao.verResposta();
+              },
+              errado,
+              errado,
+            ),
+          ];
+      for (final (nome, fazer, esperadoSemA, esperadoComA) in casos) {
+        RodadaDoTreino emPausa() {
+          final r = _inteiro(duas);
+          _ateAPergunta(r);
+          expect(r.sessao.linha.lances.single.san, 'e4');
+          fazer(r);
+          return r;
+        }
+
+        (ResultadoDoLance, String?) responderB(RodadaDoTreino r) {
+          expect(r.sessao.vez, isA<SuaVez>(), reason: nome);
+          final LanceRespondido(:resposta) =
+              r.responder(lanceB) as LanceRespondido;
+          return (resposta.resultado, resposta.jogadoNoLugar);
+        }
+
+        // A apagado no estudo.
+        final apagado = emPausa()..seguirEm(semA);
+        expect(
+          apagado.sessao.aRever,
+          esperadoSemA == certo ? 0 : 1,
+          reason: nome,
+        );
+        expect(responderB(apagado), esperadoSemA, reason: '$nome, A apagado');
+        // A respondido certo no ramo.
+        final comRamo = emPausa();
+        final ramo = _so(comRamo, duas, [a]);
+        _acertar(ramo);
+        expect(ramo.continuar(duas), comRamo);
+        expect(responderB(comRamo), esperadoSemA, reason: '$nome, ramo');
+        // Só outro lance saiu: A ainda falta.
+        final igual = emPausa()..seguirEm(_apagando(duas, d6));
+        expect(responderB(igual), esperadoComA, reason: '$nome, A falta');
+      }
+    });
+
+    test('tamanho já atingido e a linha cortada (T16c): acaba ali, com o '
+        'placar que tinha; "Continuar" oferece outro treino', () {
+      final d6 = _lance(arvore, 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6');
+      final r = _inteiro(arvore, tamanho: 5);
+      expect(_acertar(r, 6), hasLength(6));
+      expect(r.sessao.vez, isA<SuaVez>());
+      final nova = _apagando(arvore, d6);
+      r.seguirEm(nova);
+      expect(r.sessao.vez, isA<FimDoTreino>());
+      expect((r.sessao.faltam, r.sessao.total), (0, 6));
+      expect((r.sessao.certos, r.sessao.linhaAtual), (6, 1));
+      expect(r.sessao.totalDeLinhas, 1);
+      expect(r.sessao.paraDepois, hasLength(19));
+      expect(r.numeros.interrompido, isFalse);
+      final (:treino, :faltam, :outroTreino) = r.paraContinuar(nova)!;
+      expect((treino, faltam, outroTreino), (r, 19, true));
+      expect(_acertar(r.continuar(nova)!), hasLength(19));
+
+      // Sem chegar ao tamanho, segue na próxima linha, como sempre.
+      final menos = _inteiro(arvore, tamanho: 20);
+      _acertar(menos, 6);
+      menos.seguirEm(nova);
+      expect(menos.sessao.linhaAtual, 2);
+      expect(menos.numeros.interrompido, isTrue);
+      // Com a linha inteira, ela vai até o fim, como sempre.
+      final inteira = _inteiro(arvore, tamanho: 5);
+      _acertar(inteira, 6);
+      inteira.seguirEm(_apagando(arvore, _lance(arvore, 'e4 c6')));
+      expect(inteira.sessao.vez, isA<SuaVez>());
+      expect(_acertar(inteira), ['a6']);
     });
 
     test('lance gravado nesse meio-tempo não é pedido, mas jogá-lo é "também '

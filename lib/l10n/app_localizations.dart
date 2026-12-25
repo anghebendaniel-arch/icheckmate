@@ -823,6 +823,18 @@ abstract class AppLocalizations {
   /// **'Cor do repertório'**
   String get corDoRepertorio;
 
+  /// Cartão da tela de importar (R08b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar esperas por planos'**
+  String get trocarEsperasPorPlanos;
+
+  /// 2ª linha do cartão "Trocar esperas por planos". lances: os lances do rei que saem, 2 ou mais; cor: a do adversário.
+  ///
+  /// In pt, this message translates to:
+  /// **'{lances} idas e voltas do rei {cor, select, brancas{branco} other{preto}} viram {planos, plural, =1{1 plano} other{{planos} planos}}.'**
+  String idasEVoltasViramPlanos(int lances, String cor, int planos);
+
   /// Resumo do arquivo na tela de importar.
   ///
   /// In pt, this message translates to:
@@ -991,7 +1003,7 @@ abstract class AppLocalizations {
   /// **'PGN salvo.'**
   String get pgnSalvo;
 
-  /// Aviso depois de exportar um repertório com planos (R08a; até a R08b).
+  /// Aviso depois de exportar um repertório com planos que não cabem no PGN (R08b).
   ///
   /// In pt, this message translates to:
   /// **'{quantidade, plural, =0{PGN salvo.} =1{PGN salvo. 1 plano ficou de fora.} other{PGN salvo. {quantidade} planos ficaram de fora.}}'**
@@ -1195,6 +1207,24 @@ abstract class AppLocalizations {
   /// **'Tudo'**
   String get tamanhoTudo;
 
+  /// Antes das fichas "Da bifurcação" e "Do começo", na folha "Treinar" (T20).
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima linha'**
+  String get deOndeSaiAProxima;
+
+  /// Ficha da folha "Treinar": a próxima linha sai da bifurcação que falta (T20).
+  ///
+  /// In pt, this message translates to:
+  /// **'Da bifurcação'**
+  String get daBifurcacao;
+
+  /// Ficha da folha "Treinar": o app repete a linha desde o começo do treino (T20).
+  ///
+  /// In pt, this message translates to:
+  /// **'Do começo'**
+  String get doComeco;
+
   /// Dica do ✕ da barra do treino e do fim do treino.
   ///
   /// In pt, this message translates to:
@@ -1338,6 +1368,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'A próxima sai da posição inicial.'**
   String get aProximaSaiDaInicial;
+
+  /// De onde sai a próxima linha do treino, com "Do começo" (T20).
+  ///
+  /// In pt, this message translates to:
+  /// **'A próxima sai do começo.'**
+  String get aProximaSaiDoComeco;
+
+  /// Botão do fim da linha do treino (T20).
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar para o começo'**
+  String get mudarParaOComeco;
+
+  /// Botão do fim da linha do treino (T20).
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar para a bifurcação'**
+  String get mudarParaABifurcacao;
+
+  /// Mensagem do treino enquanto o app joga sozinho até a bifurcação (T20).
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetindo até {lance}.'**
+  String repetindoAte(String lance);
 
   /// Botão do treino depois do comentário (T14).
   ///

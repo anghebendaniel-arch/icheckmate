@@ -140,7 +140,9 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
   @override
   void falhaAoAbrir(Object erro, StackTrace pilha) {
     relatarErro(erro, pilha, AcaoDoApp.abrirRepertorio);
-    if (mounted) setState(() => _falhou = true);
+    if (!mounted) return;
+    setState(() => _falhou = true);
+    soltarOPasso();
   }
 
   @override

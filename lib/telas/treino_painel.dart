@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../dominio/proxima_linha.dart';
 import '../l10n/app_localizations.dart';
 import 'estudo_comentario.dart';
 import 'fichas_da_linha.dart';
@@ -110,8 +111,9 @@ class _Mensagem extends StatelessWidget {
     };
     final partes = _partes(textos, cores);
     if (partes.isEmpty && botao == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+    final proxima = controle.proximaLinhaSai;
+    final mensagem = Padding(
+      padding: EdgeInsets.fromLTRB(14, 6, 14, proxima == null ? 10 : 4),
       child: Row(
         children: [
           Expanded(
@@ -138,6 +140,35 @@ class _Mensagem extends StatelessWidget {
           ],
         ],
       ),
+    );
+    if (proxima == null) return mensagem;
+    final paraOComeco = proxima == ProximaLinha.bifurcacao;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        mensagem,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+          child: TextButton.icon(
+            key: const Key('treino-mudar-proxima'),
+            onPressed: livre ? controle.mudarAProximaLinha : null,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: Icon(
+              paraOComeco ? Icons.first_page : Icons.fork_right,
+              size: 18,
+            ),
+            label: Text(
+              paraOComeco
+                  ? textos.mudarParaOComeco
+                  : textos.mudarParaABifurcacao,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -188,10 +219,13 @@ class _Mensagem extends StatelessWidget {
         forte(textos.respostaRotulo),
         TextSpan(text: textos.respostaTexto(lance)),
       ],
-      LinhaCompleta(:final saiDe) => [
+      Repetindo(:final ate) => [forte(textos.repetindoAte(ate), cores.primary)],
+      LinhaCompleta(:final saiDe, :final doComeco) => [
         forte(textos.linhaCompleta),
         TextSpan(
-          text: saiDe == null
+          text: doComeco
+              ? textos.aProximaSaiDoComeco
+              : saiDe == null
               ? textos.aProximaSaiDaInicial
               : textos.aProximaSaiDe(saiDe),
         ),

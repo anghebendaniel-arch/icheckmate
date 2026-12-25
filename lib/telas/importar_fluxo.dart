@@ -8,6 +8,7 @@ import '../app/arquivos_do_aparelho.dart';
 import '../app/relatar_erro.dart';
 import '../dados/importacao_de_repertorio.dart';
 import '../dominio/diagnostico.dart';
+import '../dominio/esperas_do_rei.dart';
 import '../dominio/leitor_de_pgn.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
@@ -15,23 +16,22 @@ import 'importar_repertorio.dart';
 import 'tela_bloqueada.dart';
 
 /// Devolve o id do repertório importado; nulo se a pessoa voltou, cancelou ou
-/// o arquivo não serve (com o aviso já mostrado).
+/// o arquivo não serve (com o aviso já mostrado). [ler]: outra leitura, para os
+/// testes; roda num isolate.
 Future<int?> importarArquivoPgn(
   BuildContext context, {
   required EscolherArquivo escolher,
   required ImportacaoDeRepertorio importacao,
+  ArquivoLido Function(Uint8List) ler = lerPgnComPlanos,
 }) async {
   final navegador = Navigator.of(context);
-  final ({String nome, PgnLido lido})? aberto;
+  final ({String nome, ArquivoLido arquivo})? aberto;
   try {
     aberto = await comTelaBloqueada(context, (contar) async {
       final arquivo = await escolher();
       if (arquivo == null) return null;
       contar();
-      return (
-        nome: arquivo.nome,
-        lido: await compute(lerPgnDosBytes, arquivo.bytes),
-      );
+      return (nome: arquivo.nome, arquivo: await compute(ler, arquivo.bytes));
     }, textoDaDemora: AppLocalizations.of(context).lendoOArquivo);
   } catch (erro, pilha) {
     // Arquivo que não serve não é falha do app: só o resto vai ao Diagnóstico.
@@ -44,12 +44,17 @@ Future<int?> importarArquivoPgn(
     return null;
   }
   if (aberto == null || !navegador.mounted) return null;
-  final (:nome, :lido) = aberto;
+  final (:nome, arquivo: (:lido, :comPlanos, :falha)) = aberto;
+  if (falha case (final erro, final pilha)) {
+    // O arquivo continua importável, com os lances do rei como estão nele.
+    relatarErro(erro, pilha, AcaoDoApp.importarRepertorio);
+  }
   return navegador.push(
     MaterialPageRoute<int>(
       builder: (_) => TelaDeImportar(
         nomeDoArquivo: nome,
         lido: lido,
+        comPlanos: comPlanos,
         importacao: importacao,
       ),
     ),

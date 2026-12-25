@@ -1,11 +1,9 @@
 // Os planos (R08a) na árvore e na linha: a espera, os passos, apagar, a capa,
-// os saltos do ◀ e do ▶, o "Anotar plano" e a árvore que vai para o PGN.
+// os saltos do ◀ e do ▶ e o "Anotar plano".
 import 'package:dartchess/dartchess.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/arvore.dart';
-import 'package:icheckmate/dominio/escritor_de_pgn.dart';
 import 'package:icheckmate/dominio/espera.dart';
-import 'package:icheckmate/dominio/leitor_de_pgn.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/plano.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
@@ -237,56 +235,6 @@ void main() {
     final escolhida = arvore.capa(naEspera);
     expect(escolhida.chave, naEspera);
     expect(escolhida.ultimoLance!.san, 'e5');
-  });
-
-  group('para o PGN', () {
-    test('sem plano, a mesma árvore', () {
-      final arvore = arvoreComPlanos(['e4 e5']);
-      final (arvore: igual, :planos) = arvore.semPlanos();
-      expect(igual, same(arvore));
-      expect(planos, 0);
-    });
-
-    test('saem as esperas e o que só se alcança por elas; conta um plano por '
-        'sequência', () {
-      final arvore = arvoreComPlanos(
-        [
-          '$linhaComPlano h3 Qd7',
-          '$linhaAntesDoPlano h3 h6',
-          'e4 c5 — a6',
-          'e4 c5 Nf3 d6 — g6 — Bg7',
-        ],
-        comentarios: {'Ba7': 'Só no plano.', 'c5': 'Fica.'},
-      );
-      final (arvore: semEles, :planos) = arvore.semPlanos();
-      expect(planos, 3);
-      expect(
-        [for (final l in semEles.lances) l.san],
-        [...linhaAntesDoPlano.split(' '), 'h3', 'h6', 'c5', 'Nf3', 'd6'],
-      );
-      expect(semEles.lances.any((l) => l.comentario == 'Só no plano.'), false);
-      // O que sai no arquivo é o que o leitor aceita.
-      final lido = lerPgn(
-        escreverPgn((
-          nome: 'x',
-          data: DateTime(2026),
-          arvore: semEles,
-          incluirComentarios: true,
-        )),
-      );
-      expect(lido.lances, hasLength(semEles.lances.length));
-    });
-
-    test('o que também se alcança sem o plano fica', () {
-      // 1. e3 e5 2. e4 chega à posição de depois da espera.
-      final arvore = arvoreComPlanos(['e4 e5 — a6 Nf3', 'e3 e5 e4']);
-      final (arvore: semEles, :planos) = arvore.semPlanos();
-      expect(planos, 1);
-      expect(
-        [for (final l in semEles.lances) l.san],
-        ['e4', 'e5', 'a6', 'Nf3', 'e3', 'e5', 'e4'],
-      );
-    });
   });
 
   test('toda espera guardada tem um lance depois, qualquer que seja o '

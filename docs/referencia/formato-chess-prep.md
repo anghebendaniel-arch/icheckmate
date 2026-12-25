@@ -31,7 +31,7 @@ A tabela conta a árvore do arquivo. Juntada pelo app (contada pelo chat em 22/1
 4. Aceitar mais de um lance do próprio lado na mesma posição. No treino, vale qualquer um deles ou só o principal (o 1º), conforme opção.
 5. Guardar por posição e juntar transposições: a mesma posição vinda de ordens de lances diferentes é um nó só (para não treinar duas vezes nem ter duas cópias para editar).
 6. Ler comentários e exportar com ou sem eles.
-7. Aceitar "lances de espera": no repertório de pretas real há cerca de 30 idas e voltas do rei branco (`Kh1`, `Kg1`, `Kh1`…) que só mostram o plano das pretas. São lances legais e entram como lances normais do adversário. Um jeito próprio de anotar "plano" é a R08, depois do Bloco 3 (decisão de 22/12).
+7. Aceitar "lances de espera": no repertório de pretas real há cerca de 30 idas e voltas do rei branco (`Kh1`, `Kg1`, `Kh1`…) que só mostram o plano das pretas. São lances legais. Na importação, com a chave "Trocar esperas por planos" ligada, viram planos (R08b); desligada, entram como lances normais do adversário. Na exportação, os planos voltam a ser idas e voltas do rei.
 8. Exportar no mesmo formato, para o arquivo voltar ao Chess Prep sem perda (a ser conferido pelo Daniel com um arquivo exportado pelo iCheckmate).
 
 ## Amostras sintéticas (`test/amostras/chess_prep/`) e resultados esperados

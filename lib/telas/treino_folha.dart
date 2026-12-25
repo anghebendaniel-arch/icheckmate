@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/preferencias.dart';
 import '../dominio/linha_do_estudo.dart';
+import '../dominio/proxima_linha.dart';
 import '../dominio/tamanho_do_treino.dart';
 import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino.dart';
@@ -19,8 +20,8 @@ typedef OpcoesDeTreinar = ({
   SessaoDeTreino? novos,
 });
 
-/// A folha "Treinar" (T01b, T02, T08, T16): devolve a opção escolhida, nula se
-/// a pessoa a fechou. O tamanho escolhido fica nas [preferencias].
+/// A folha "Treinar" (T01b, T02, T08, T16, T20): devolve a opção escolhida, nula
+/// se a pessoa a fechou. O tamanho e a próxima linha ficam nas [preferencias].
 Future<TipoDeTreino?> mostrarFolhaDeTreinar(
   BuildContext context, {
   required OpcoesDeTreinar opcoes,
@@ -122,7 +123,7 @@ class _Folha extends StatelessWidget {
               tipo: TipoDeTreino.novos,
               sessao: novos,
             ),
-            _Tamanhos(preferencias: preferencias),
+            _Escolhas(preferencias: preferencias),
           ],
         ),
       ),
@@ -146,48 +147,72 @@ class _Folha extends StatelessWidget {
       lanceNumerado(linha.lances.length - 1, linha.lances.last.san);
 }
 
-/// "Tamanho" e as fichas 20, 50 e Tudo (T16).
-class _Tamanhos extends StatefulWidget {
-  const _Tamanhos({required this.preferencias});
+/// "Tamanho" (T16) e "Próxima linha" (T20), cada um com as fichas dele. A
+/// escolha fica nas [preferencias].
+class _Escolhas extends StatefulWidget {
+  const _Escolhas({required this.preferencias});
 
   final Preferencias preferencias;
 
   @override
-  State<_Tamanhos> createState() => _TamanhosState();
+  State<_Escolhas> createState() => _EscolhasState();
 }
 
-class _TamanhosState extends State<_Tamanhos> {
+class _EscolhasState extends State<_Escolhas> {
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            textos.tamanhoDoTreino,
-            style: TextStyle(
-              fontSize: 13,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
+    final preferencias = widget.preferencias;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _linha(textos.tamanhoDoTreino, [
           for (final tamanho in TamanhoDoTreino.values)
             _Ficha(
               key: Key('tamanho-${tamanho.texto}'),
               texto: tamanho.lances == null
                   ? textos.tamanhoTudo
                   : tamanho.texto,
-              marcada: widget.preferencias.tamanho == tamanho,
-              aoTocar: () =>
-                  setState(() => widget.preferencias.tamanho = tamanho),
+              marcada: preferencias.tamanho == tamanho,
+              aoTocar: () => setState(() => preferencias.tamanho = tamanho),
             ),
-        ],
-      ),
+        ]),
+        _linha(textos.deOndeSaiAProxima, [
+          for (final proxima in ProximaLinha.values)
+            _Ficha(
+              key: Key('proxima-${proxima.texto}'),
+              texto: switch (proxima) {
+                ProximaLinha.bifurcacao => textos.daBifurcacao,
+                ProximaLinha.comeco => textos.doComeco,
+              },
+              marcada: preferencias.proximaLinha == proxima,
+              aoTocar: () =>
+                  setState(() => preferencias.proximaLinha = proxima),
+            ),
+        ]),
+      ],
     );
   }
+
+  /// O rótulo e as fichas, que descem se não couberem ao lado dele.
+  Widget _linha(String rotulo, List<Widget> fichas) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+    child: Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          rotulo,
+          style: TextStyle(
+            fontSize: 13,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        ...fichas,
+      ],
+    ),
+  );
 }
 
 class _Ficha extends StatelessWidget {

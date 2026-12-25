@@ -1,4 +1,4 @@
-// Velocidade do treino (T03): tempos, ordem dos toques e texto guardado.
+// Velocidade do treino (T03, T20): tempos, ordem dos toques e texto guardado.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 
@@ -12,9 +12,15 @@ void main() {
             v.pausa.inMilliseconds,
             v.animacao.inMilliseconds,
             v.passoDoRever.inMilliseconds,
+            v.passoDaRepeticao.inMilliseconds,
+            v.animacaoDaRepeticao.inMilliseconds,
           ),
       ],
-      [('1x', 600, 400, 500), ('2x', 300, 200, 300), ('3x', 200, 133, 233)],
+      [
+        ('1x', 600, 400, 500, 300, 200),
+        ('2x', 300, 200, 300, 150, 100),
+        ('3x', 200, 133, 233, 100, 66),
+      ],
     );
     expect(entreLancesSeguidosDoApp.inMilliseconds, 120);
   });

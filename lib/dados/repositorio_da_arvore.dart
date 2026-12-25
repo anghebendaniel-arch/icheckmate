@@ -8,80 +8,9 @@ import '../dominio/comentario.dart';
 import '../dominio/espera.dart';
 import '../dominio/plano.dart';
 import 'banco.dart';
+import 'resultados_da_arvore.dart';
 
-/// Para o cartão de Meus treinos (R02b): o "N posições" e a capa.
-class ResumoDaArvore {
-  const ResumoDaArvore({
-    required this.repertorioId,
-    required this.totalDePosicoes,
-    required this.chaveDaCapa,
-    required this.ultimoLanceDaCapa,
-  });
-
-  final int repertorioId;
-  final int totalDePosicoes;
-  final String chaveDaCapa;
-
-  /// Último lance do caminho mais curto até a capa; nulo na inicial.
-  final LanceDaArvore? ultimoLanceDaCapa;
-}
-
-/// Resultado de [RepositorioDaArvore.gravarLance]. [lanceId] só quando
-/// gravou ([TipoDeJogada.novo]).
-class ResultadoDaGravacao {
-  const ResultadoDaGravacao(this.jogada, this.lanceId);
-
-  final Jogada jogada;
-  final int? lanceId;
-
-  TipoDeJogada get tipo => jogada.tipo;
-}
-
-/// Resultado de [RepositorioDaArvore.gravarPasso]: a espera e o lance, novos ou
-/// já guardados; nulos se o passo não vale ([TipoDeJogada.repete] ou ilegal).
-class ResultadoDoPasso {
-  const ResultadoDoPasso(this.tipo, {this.esperaId, this.lanceId, this.criou});
-
-  final TipoDeJogada tipo;
-  final int? esperaId;
-  final int? lanceId;
-
-  /// O lance a apagar para desfazer só o que este passo gravou: a espera, se
-  /// foi ele que a criou; senão, o lance. Nulo se nada gravou.
-  final int? criou;
-}
-
-/// O que [RepositorioDaArvore.apagarRamo] tirou, linha por linha, para
-/// desfazer com [RepositorioDaArvore.restaurarRamo].
-class RamoApagado {
-  const RamoApagado({
-    required this.repertorioId,
-    required this.posicoes,
-    required this.lances,
-    required this.atualizadoEmAntes,
-    required this.atualizadoEmDoApagar,
-    required this.maiorLanceIdQueFicou,
-    required this.quantidadeDePosicoes,
-  });
-
-  final int repertorioId;
-  final List<LinhaDePosicao> posicoes;
-  final List<LinhaDeLance> lances;
-
-  /// atualizado_em do repertório antes de apagar: o desfazer o devolve.
-  final DateTime atualizadoEmAntes;
-
-  /// atualizado_em que o apagar gravou (como o banco o guarda, em segundos)
-  /// e o maior id de lance do repertório que ficou (0 se nenhum): o desfazer
-  /// só vale se os dois continuam iguais, isto é, se nada mudou depois
-  /// (R02c). O id pega o lance gravado no mesmo segundo do apagar, porque o
-  /// autoIncrement nunca reusa id.
-  final DateTime atualizadoEmDoApagar;
-  final int maiorLanceIdQueFicou;
-
-  /// Posições que saíram, sem contar a inicial (PlanoDeApagar).
-  final int quantidadeDePosicoes;
-}
+export 'resultados_da_arvore.dart';
 
 /// Leitura e gravação da árvore do repertório (R02a). As regras ficam em
 /// [ArvoreDoRepertorio]; aqui, a árvore inteira é lida com uma consulta por
@@ -327,7 +256,10 @@ class RepositorioDaArvore {
       passo.tipo,
       esperaId: esperaId,
       lanceId: lanceId,
-      criou: passo.espera == null ? esperaId : lanceId,
+      criou: [
+        if (passo.espera == null) esperaId,
+        if (existente == null) lanceId,
+      ],
     );
   });
 
@@ -398,10 +330,12 @@ class RepositorioDaArvore {
         await _mudarAtualizadoEm(linha.repertorioId, _agora());
       });
 
+  Future<LinhaDeLance?> _lanceSeExiste(int lanceId) => (_banco.select(
+    _banco.lances,
+  )..where((t) => t.id.equals(lanceId))).getSingleOrNull();
+
   Future<LinhaDeLance> _linhaDoLance(int lanceId) async {
-    final linha = await (_banco.select(
-      _banco.lances,
-    )..where((t) => t.id.equals(lanceId))).getSingleOrNull();
+    final linha = await _lanceSeExiste(lanceId);
     if (linha == null) throw StateError('lance $lanceId não encontrado');
     return linha;
   }
@@ -435,6 +369,16 @@ class RepositorioDaArvore {
       atualizadoEmAntes: repertorio.atualizadoEm,
       quantidadeDePosicoes: plano.quantidadeDePosicoes,
     );
+  });
+
+  /// O "Desfazer" do modo plano (R08c): tira tudo o que um passo gravou
+  /// ([ResultadoDoPasso.criou]), e nada além disso. O lance sai antes: se era o
+  /// único depois da espera, ela já sai com ele.
+  Future<void> apagarPasso(List<int> criou) => _banco.transaction(() async {
+    for (final (i, id) in criou.reversed.indexed) {
+      if (i > 0 && await _lanceSeExiste(id) == null) continue;
+      await apagarRamo(id);
+    }
   });
 
   Future<int> _maiorLanceId(int repertorioId) async {

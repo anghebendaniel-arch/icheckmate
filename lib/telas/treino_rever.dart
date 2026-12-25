@@ -1,17 +1,20 @@
 import 'package:chessground/chessground.dart';
 import 'package:flutter/foundation.dart';
 
+import '../app/preferencias.dart';
 import '../dominio/linha_do_estudo.dart';
+import '../dominio/proxima_linha.dart';
 import '../dominio/treino.dart';
 import '../dominio/velocidade_do_treino.dart';
 import 'treino_controle.dart';
 
 /// "Rever a linha", do [ControleDoTreino] (saiu de treino_controle.dart na
-/// T06): repete os lances da linha no tabuleiro, sem mudar a sessão.
+/// T06): repete os lances da linha no tabuleiro, sem mudar a sessão. Também o
+/// que o app joga sozinho antes da próxima linha, com "Do começo" (T20).
 mixin ReverALinha {
   SessaoDeTreino get sessao;
   FaseDoTreino get fase;
-  VelocidadeDoTreino get velocidade;
+  Preferencias get preferencias;
   ChessboardController get tabuleiro;
 
   /// A espera do treino: uma por vez.
@@ -19,9 +22,32 @@ mixin ReverALinha {
   void pararEspera();
   void mostrar({bool animar = true});
 
+  VelocidadeDoTreino get velocidade => preferencias.velocidade;
+
+  /// De onde sai a próxima linha (T20). Nulo fora do fim da linha, ou se ela já
+  /// sairia do começo do treino: não há o que escolher.
+  ProximaLinha? get proximaLinhaSai => switch (sessao.vez) {
+    FimDaLinha(:final comecoDaProxima)
+        when fase == FaseDoTreino.fimDaLinha &&
+            comecoDaProxima > sessao.tamanhoDoComeco =>
+      preferencias.proximaLinha,
+    _ => null,
+  };
+
   /// Quantos lances da linha estão no tabuleiro; nulo fora do rever.
   int? _revistos;
   bool get revendo => _revistos != null;
+
+  /// O que fazer no fim de [repetirDoComeco]; nulo no "Rever a linha".
+  VoidCallback? _depoisDeRepetir;
+  bool get _repetindo => _depoisDeRepetir != null;
+
+  Duration get _passo =>
+      _repetindo ? velocidade.passoDaRepeticao : velocidade.passoDoRever;
+
+  /// O movimento da peça no tabuleiro.
+  Duration get animacao =>
+      _repetindo ? velocidade.animacaoDaRepeticao : velocidade.animacao;
 
   LinhaDoEstudo get linhaMostrada => switch (_revistos) {
     final n? => sessao.linha.ateAFicha(n - 1),
@@ -43,9 +69,20 @@ mixin ReverALinha {
   void reverOuParar() {
     if (!podeRever) return;
     if (revendo) return _pararDeRever();
-    _revistos = 0;
     tabuleiro.pendingPromotion = null;
-    esperar(velocidade.passoDoRever, _reverMaisUm);
+    _comecarDe(0);
+  }
+
+  /// Joga sozinho do começo do treino até a posição da sessão e, no fim ou no
+  /// ↺, chama [depois].
+  void repetirDoComeco(VoidCallback depois) {
+    _depoisDeRepetir = depois;
+    _comecarDe(sessao.tamanhoDoComeco);
+  }
+
+  void _comecarDe(int lances) {
+    _revistos = lances;
+    esperar(_passo, _reverMaisUm);
     mostrar(animar: false);
   }
 
@@ -56,16 +93,20 @@ mixin ReverALinha {
     if (n < lances.length && lances[n].ehEspera) n++;
     if (n == lances.length) return _pararDeRever();
     _revistos = n + 1;
-    esperar(velocidade.passoDoRever, _reverMaisUm);
+    esperar(_passo, _reverMaisUm);
     mostrar();
   }
 
   void _pararDeRever() {
     pararEspera();
-    _revistos = null;
-    mostrar(animar: false);
+    final depois = _depoisDeRepetir;
+    esquecerORever();
+    depois == null ? mostrar(animar: false) : depois();
   }
 
   /// Sai do rever sem mexer na tela, que vai mudar.
-  void esquecerORever() => _revistos = null;
+  void esquecerORever() {
+    _revistos = null;
+    _depoisDeRepetir = null;
+  }
 }

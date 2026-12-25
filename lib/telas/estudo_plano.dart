@@ -15,9 +15,9 @@ import 'estudo_gravar.dart';
 import 'estudo_plano_painel.dart';
 import 'estudo_vista.dart';
 
-/// Um passo jogado no modo plano: a linha de antes dele e o lance a apagar para
-/// desfazê-lo (nulo se nada foi gravado).
-typedef _Passo = ({LinhaDoEstudo antes, int? criou});
+/// Um passo jogado no modo plano: a linha de antes dele e o que ele gravou, para
+/// desfazer (vazio se nada foi gravado).
+typedef _Passo = ({LinhaDoEstudo antes, List<int> criou});
 
 /// O modo plano (R08a): o adversário espera, e a pessoa joga só os lances dela,
 /// um atrás do outro, cada um gravado na hora com a espera de antes dele. O
@@ -40,6 +40,7 @@ mixin PlanoDoEstudo on State<TelaDoEstudo> {
   void tirarAviso();
   void falhaAoSalvar(Object erro, StackTrace pilha, AcaoDoApp ao);
   LancePendente? get pendente;
+  void desistirDoPendente(LancePendente novo);
   Future<void> gravarComPendente(
     LancePendente novo,
     Future<({TipoDeJogada tipo, List<int>? ids})> Function() gravar,
@@ -57,6 +58,9 @@ mixin PlanoDoEstudo on State<TelaDoEstudo> {
 
   /// Pediram para sair com um passo gravando ou saindo: sai quando acabar.
   bool _sairDepois = false;
+
+  /// O último passo que foi gravar.
+  LancePendente? _gravando;
 
   /// O modo acabou de abrir ou de fechar: o painel mudou embaixo do dedo, e o
   /// 2º de dois toques rápidos não pode valer nele, nem no ← do estudo.
@@ -113,7 +117,7 @@ mixin PlanoDoEstudo on State<TelaDoEstudo> {
     final passo = arvore.oQueAconteceNoPasso(deChave, lance);
     switch (passo.tipo) {
       case TipoDeJogada.jaExiste:
-        _passos.add((antes: antes, criou: null));
+        _passos.add((antes: antes, criou: const []));
         irPara(antes.com(passo.espera!).com(passo.jogada.lanceExistente!));
       case TipoDeJogada.novo:
         unawaited(_gravarPasso(antes, deChave, passo.jogada));
@@ -130,7 +134,7 @@ mixin PlanoDoEstudo on State<TelaDoEstudo> {
     String deChave,
     Jogada jogada,
   ) async {
-    int? criou;
+    var criou = const <int>[];
     final novo = LancePendente(
       jogada.chaveDeDestino!,
       Move.parse(jogada.uci!)!,
@@ -139,6 +143,7 @@ mixin PlanoDoEstudo on State<TelaDoEstudo> {
         _sairSePediram();
       },
     );
+    _gravando = novo;
     await gravarComPendente(novo, () async {
       final gravado = await widget.arvores.gravarPasso(
         widget.repertorioId,
@@ -161,13 +166,23 @@ mixin PlanoDoEstudo on State<TelaDoEstudo> {
     if (pendente == null) _sairDepois = false;
   }
 
+  /// A leitura da árvore falhou (R08c): ela não vai chegar com o passo que está
+  /// gravando, e sem isto a tela ficaria presa no modo. O passo que foi ao banco
+  /// fica gravado.
+  void soltarOPasso() {
+    final passo = _gravando;
+    if (passo == null || !identical(pendente, passo)) return;
+    desistirDoPendente(passo);
+    _sairSePediram();
+  }
+
   Future<void> _desfazerPasso() async {
     if (_passos.isEmpty) return;
     final (:antes, :criou) = _passos.last;
-    if (criou != null) {
+    if (criou.isNotEmpty) {
       ocupar(true);
       try {
-        await widget.arvores.apagarRamo(criou);
+        await widget.arvores.apagarPasso(criou);
       } catch (erro, pilha) {
         _sairDepois = false;
         ocupar(false);
@@ -178,7 +193,7 @@ mixin PlanoDoEstudo on State<TelaDoEstudo> {
     }
     _passos.removeLast();
     irPara(antes);
-    if (criou == null) return;
+    if (criou.isEmpty) return;
     // Sem o passo na árvore da tela, ele pode ser jogado de novo.
     await relerArvore();
     ocupar(false);

@@ -1,5 +1,5 @@
 // "Exportar PGN" do cartão e do estudo (P04): a árvore, a janela dos
-// comentários, o texto gerado fora da tela e a tela "Salvar" do Android.
+// comentários, os planos convertidos e o texto gerado fora da tela e a tela "Salvar" do Android.
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +8,7 @@ import '../app/relatar_erro.dart';
 import '../dominio/arvore.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/escritor_de_pgn.dart';
-import '../dominio/plano.dart';
+import '../dominio/planos_para_o_pgn.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'tela_bloqueada.dart';
@@ -45,8 +45,16 @@ Future<String?> _exportar(
     relatarErro(erro, pilha, AcaoDoApp.abrirRepertorio);
     return textos.naoFoiPossivelAbrirORepertorio;
   }
-  // Até a R08b, os planos ficam fora do arquivo; o aviso diz quantos.
-  final (:arvore, :planos) = lida.semPlanos();
+  var arvore = lida;
+  var deFora = 0;
+  if (lida.lances.any((l) => l.ehEspera)) {
+    try {
+      (:arvore, :deFora) = await compute(planosEmLancesDoRei, lida);
+    } catch (erro, pilha) {
+      relatarErro(erro, pilha, AcaoDoApp.exportarPgn);
+      return textos.naoFoiPossivelExportar;
+    }
+  }
   if (arvore.raiz == null) return textos.repertorioSemLances;
   final comentarios = arvore.lances.where((l) => l.comentario != null).length;
   var incluir = false;
@@ -72,7 +80,7 @@ Future<String?> _exportar(
     ));
     final salvou = await salvar(nomeDoArquivoPgn(nome), bytes);
     if (!salvou) return null;
-    return planos == 0 ? textos.pgnSalvo : textos.pgnSalvoSemPlanos(planos);
+    return deFora == 0 ? textos.pgnSalvo : textos.pgnSalvoSemPlanos(deFora);
   } catch (erro, pilha) {
     relatarErro(erro, pilha, AcaoDoApp.exportarPgn);
     return textos.naoFoiPossivelExportar;

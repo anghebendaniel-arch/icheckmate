@@ -134,22 +134,33 @@ void main() {
   setUp(() => tratadorOriginal = FlutterError.onError);
   tearDown(() => FlutterError.onError = tratadorOriginal);
 
-  testWidgets('com planos: ficam fora do arquivo, e o aviso diz quantos; sem '
-      'escolher onde salvar, nenhum aviso', (tester) async {
-    for (final (planos, aviso) in [
-      (['e4 e5 — a6 — h6'], 'PGN salvo. 1 plano ficou de fora.'),
+  testWidgets('com planos (R08b): entram como idas e voltas do rei; o que não '
+      'cabe fica fora, e o aviso diz quantos; sem escolher onde salvar, nenhum '
+      'aviso', (tester) async {
+    const naoCabe = 'Nf3 Nf6 — g6 — Bg7'; // o rei branco não tem lance
+    for (final (planos, aviso, trecho) in [
+      (['e4 e5 Nf3 d6 — a6 — h6'], _salvo, '3. Ke2 a6 4. Ke1 h6'),
+      (['e4 e5 Nf3 d6 — a6'], _salvo, '3. Ke2 a6 4. Ke1 *'),
       (
-        ['e4 e5 — a6', 'e4 c5 — a6', 'e4 c5 Nf3 d6 — g6'],
-        'PGN salvo. 3 planos ficaram de fora.',
+        ['d4 Nf6 c4 g6 Nc3 Bg7 e4 d6', 'd4 Nf6 c4 g6 — Bg7 — d6'],
+        _salvo,
+        '3. Kd2 Bg7 4. Ke1 d6',
+      ),
+      ([naoCabe], 'PGN salvo. 1 plano ficou de fora.', 'Nf3 Nf6'),
+      (
+        [naoCabe, 'Nf3 d5 — c6'],
+        'PGN salvo. 2 planos ficaram de fora.',
+        'Nf3 Nf6',
       ),
     ]) {
       final (:banco, :salvar, :id) = await _abrir(tester, planos: planos);
       await _exportarPeloCartao(tester, id);
       await _ate(tester, find.text(aviso));
       final texto = salvar.pedidos.single.$2;
-      expect(texto, contains('1. e4 e5'));
+      expect(texto, contains(trecho));
       expect(texto, isNot(contains('—')));
-      expect(texto, isNot(contains('a6')));
+      expect(texto, isNot(contains('--')));
+      expect(texto, isNot(contains('1. Nf3 Nf6 2.')));
       salvar.resposta = () async => false;
       await _ateQue(tester, () => find.text(aviso).evaluate().isEmpty);
       await _exportarPeloCartao(tester, id);
@@ -159,6 +170,25 @@ void main() {
       await fecharApp(tester, banco);
     }
   });
+
+  testWidgets(
+    'a janela conta as posições da árvore que vai ao arquivo (R08b)',
+    (tester) async {
+      final (:banco, :salvar, :id) = await _abrir(
+        tester,
+        comentario: 'Centro',
+        planos: ['e4 e5 Nf3 d6 — a6'],
+      );
+      await _exportarPeloCartao(tester, id);
+      await _ate(tester, _janela);
+      // e4 e5 Nf3 d6 Ke2 a6 Ke1; no app, a espera não conta como posição.
+      expect(find.textContaining('Índia do Rei · 7 posições.'), findsOneWidget);
+      await tester.tap(_janela);
+      await _ate(tester, find.text(_salvo));
+      expect(salvar.pedidos.single.$2, contains('{Centro}'));
+      await fecharApp(tester, banco);
+    },
+  );
 
   testWidgets('cartão: o item no meio do menu; sem comentários, direto ao '
       '"Salvar", e o aviso some em 4 s', (tester) async {
