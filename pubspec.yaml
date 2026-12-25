@@ -58,5 +58,8 @@ flutter:
     - assets/aberturas/c.tsv
     - assets/aberturas/d.tsv
     - assets/aberturas/e.tsv
+    # Repertórios prontos (OpenRep e iCheckmate, CC BY-SA 4.0); origem em
+    # assets/repertorios/ORIGEM.md.
+    - assets/repertorios/
     # Ícones do treino, desenhados para o app (ferramentas/icones_do_treino).
     - assets/icones/

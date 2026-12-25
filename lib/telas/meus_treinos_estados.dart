@@ -75,41 +75,61 @@ class TextoNoCentro extends StatelessWidget {
   );
 }
 
-/// Sem repertórios fora da lixeira.
+/// Sem repertórios fora da lixeira. No centro da tela; se não couber (deitado,
+/// fonte grande), rola.
 class SemRepertorios extends StatelessWidget {
-  const SemRepertorios({super.key});
+  const SemRepertorios({super.key, required this.aoVerProntos});
+
+  /// "Ver repertórios prontos" (R05).
+  final VoidCallback aoVerProntos;
 
   @override
-  Widget build(BuildContext context) {
-    final textos = AppLocalizations.of(context);
-    final tema = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Opacity(
-              opacity: 0.55,
-              child: MiniTabuleiro(lado: 120, cor: CorDoRepertorio.brancas),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              textos.nenhumRepertorioAinda,
-              style: tema.textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              textos.toqueEmCriar,
-              style: tema.textTheme.bodyMedium?.copyWith(
-                color: tema.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, medidas) => SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: medidas.maxHeight),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: _conteudo(context),
+          ),
         ),
       ),
+    ),
+  );
+
+  Widget _conteudo(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    final tema = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Opacity(
+          opacity: 0.55,
+          child: MiniTabuleiro(lado: 120, cor: CorDoRepertorio.brancas),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          textos.nenhumRepertorioAinda,
+          style: tema.textTheme.titleMedium,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          textos.toqueEmCriar,
+          style: tema.textTheme.bodyMedium?.copyWith(
+            color: tema.colorScheme.onSurfaceVariant,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 20),
+        FilledButton.tonalIcon(
+          key: const Key('ver-prontos'),
+          onPressed: aoVerProntos,
+          icon: const Icon(Icons.auto_stories_outlined),
+          label: Text(textos.verRepertoriosProntos),
+        ),
+      ],
     );
   }
 }

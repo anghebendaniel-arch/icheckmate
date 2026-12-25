@@ -1,0 +1,125 @@
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "1"]
+[Variation "Short system: 4.Nf3 and 5.Be2"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 {Prepara …d5, com o apoio do peão de c.} 2. d4 d5 {Ataca o peão de e4.} 3. e5 {Advance Variation: as brancas ganham espaço.} 3... Bf5 {O bispo se desenvolve fora da cadeia de peões, antes de …e6.} 4. Nf3 e6 {Completa a cadeia de peões, com o bispo já do lado de fora.} 5. Be2 c5 {Ataque à base da cadeia de peões, em d4.} 6. O-O Nc6 {Aumenta a pressão em d4.} 7. c3 cxd4 {Troca em d4 e abre a coluna c.} 8. cxd4 Nge7 {O cavalo segue para c8 e b6 ou para g6.} 9. Nc3 Nc8 {Manobra conhecida: o cavalo vai para b6, de onde controla c4.} 10. Kh1 Nb6 {Plano: completar o desenvolvimento e pressionar a ala da dama.} 11. Kg1 Be7 {Prepara o roque.} 12. Kh1 O-O {Rei em segurança, com …f6 ou …Rc8 a seguir.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "2"]
+[Variation "4.Bd3: trade the bishops"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Bd3 {As brancas oferecem a troca de bispos.} 4... Bxd3 {Aceita a troca.} 5. Qxd3 e6 {Com os peões em casas claras, o bispo de f8 é o bom.} 6. Nf3 c5 {O plano de sempre: atacar a base da cadeia.} 7. O-O Nc6 {Aumenta a pressão em d4.} 8. c3 Qb6 {Mais um ataque a d4, e b2 também vira alvo.} 9. Kh1 cxd4 {Plano: três peças contra d4.} 10. Kg1 Nge7 {O cavalo segue para f5.} 11. Kh1 Nf5 {O ataque a d4 está completo.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "3"]
+[Variation "4.h4: the aggressive try"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 {As brancas ameaçam g4 e h5 para prender o bispo.} 4... h5 {Dificulta g4. A casa g5 fica fraca, mas o bispo está seguro.} 5. c4 e6 {Mantém o bispo em f5 e segue o desenvolvimento.} 6. Nc3 Ne7 {O cavalo segue para g6, de onde ataca h4.} 7. Nge2 dxc4 {Captura o peão de c4, que ficou sem defesa.} 8. Kd2 Nd7 {Plano: levar um cavalo a d5 e outro a f5.} 9. Ke1 Nb6 {Defende c4 e mira d5.} 10. Kd2 Nbd5 {Ocupa d5, casa que nenhum peão branco ataca.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "4"]
+[Variation "Advance: the aggressive 4.Nc3 and 5.g4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3 e6 {O bispo de f5 ganha o apoio do peão de e6.} 5. g4 {As brancas ganham espaço e atacam o bispo, mas enfraquecem a própria ala do rei.} 5... Bg6 {O bispo recua e mantém a diagonal.} 6. Nge2 c5 {Ataca a base da cadeia, o contrajogo típico da Advance Variation.} 7. Be3 Nc6 {Aumenta a pressão em d4.} 8. dxc5 Nxe5 {Recupera o peão, com o cavalo numa ótima casa central.} 9. Kd2 Nf6 {Plano: atacar os peões avançados da ala do rei.} 10. Ke1 h5 {Ataca g4 com o cavalo e o peão.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "5"]
+[Variation "Off-book: 6.f4? weakening e1–h4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3 e6 5. g4 Bg6 6. f4 {As brancas querem f5, mas abrem a diagonal e1–h4.} 6... Qh4+ {Xeque pela diagonal aberta.} 7. Ke2 {O rei branco precisa se mover.} 7... Qxg4+ {Ganha o peão com outro xeque.} 8. Nf3 Be7 {Desenvolve com calma. As pretas têm um peão a mais, e o rei branco está exposto.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "6"]
+[Variation "Classical main line"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 {Captura. O cavalo branco retoma em e4.} 4. Nxe4 Bf5 {Classical Variation: o bispo sai com ataque ao cavalo.} 5. Ng3 {O cavalo ataca o bispo.} 5... Bg6 {Recua e mantém a diagonal b1–h7.} 6. h4 {As brancas ameaçam h5 para prender o bispo.} 6... h6 {Abre a casa h7 para o bispo.} 7. Nf3 Nd7 {Impede Ne5, que atacaria o bispo.} 8. h5 Bh7 {O bispo fica seguro em h7.} 9. Bd3 Bxd3 {Troca a melhor peça de ataque das brancas.} 10. Qxd3 e6 {Firma a estrutura de peões.} 11. Bd2 Ngf6 {Desenvolve. As brancas costumam fazer o roque grande aqui.} 12. O-O-O Be7 {Segue o roque pequeno. A posição é sólida, sem fraquezas.} 13. Kb1 O-O {Plano: rocar e abrir o centro com …c5.} 14. Kc1 c5 {Ataca d4 e abre linhas contra o rei branco.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "7"]
+[Variation "6.N1e2: the ...e5 counterpunch"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. N1e2 {As brancas planejam Nf4 contra o bispo.} 6... Nf6 {Desenvolve normalmente.} 7. Nf4 e5 {Contra-ataque no centro.} 8. dxe5 Qa5+ {Xeque, e a dama recupera e5 em seguida.} 9. c3 Qxe5+ {O material fica igual, e as peças pretas estão ativas.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "8"]
+[Variation "Exchange Variation"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. exd5 cxd5 {A estrutura fica simétrica, com a coluna c semiaberta para as pretas.} 4. Bd3 Nc6 {Pressiona d4.} 5. c3 Nf6 {Desenvolve e controla e4.} 6. Bf4 Bg4 {O bispo sai antes de …e6, como sempre.} 7. Qb3 {As brancas atacam b7.} 7... Qd7 {Defende b7 com a dama, que também apoia o bispo.} 8. Nd2 e6 {Com o bispo fora, …e6 firma a cadeia de peões.} 9. Ngf3 Bxf3 {Troca antes de Ne5.} 10. Nxf3 Bd6 {Ativa o bispo. Seguem o roque e o ataque de minoria com …b5 e …b4.} 11. Kd1 O-O {Plano: ataque de minoria das pretas.} 12. Ke1 Rab8 {A torre apoia o avanço do peão de b.} 13. Kd1 b5 {Prepara …b4.} 14. Ke1 b4 {Ataca c3 e deixa um peão fraco nas brancas.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "9"]
+[Variation "Fantasy Variation: 3.f3"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. f3 {Fantasy Variation: agressiva, mas enfraquece a ala do rei.} 3... e6 {Lance sólido, que prepara …Bb4 e …c5.} 4. Nc3 Bb4 {Crava o cavalo e pressiona e4.} 5. Bd2 Ne7 {Em e7, o cavalo deixa livre o peão de f.} 6. a3 Bxc3 {Troca o bispo atacado pelo cavalo de c3.} 7. Bxc3 O-O {Roca primeiro. Com o centro fechado, não há pressa.} 8. Ne2 b6 {Prepara …Ba6, para trocar o bispo ruim, e apoia …c5.} 9. Qd2 c5 {Ataca d4. Com o peão em f3, o centro branco tem menos apoio.} 10. exd5 exd5 {Retoma com o peão: d5 fica firme, e a coluna e se abre para a torre.} 11. Kd1 Ba6 {Plano: ativar o bispo e pressionar o centro. Mira o cavalo de e2.} 12. Ke1 Nbc6 {Mais uma peça contra d4.} 13. Kd1 Re8 {A torre ocupa a coluna e aberta.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "10"]
+[Variation "Two Knights: 2.Nc3 and 3.Nf3"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. Nc3 d5 {Ataca e4, como é típico da Caro-Kann.} 3. Nf3 {Two Knights Attack.} 3... Bg4 {Crava o cavalo. Se for atacado, o bispo o captura.} 4. h3 Bxf3 {Cede o par de bispos em troca de um centro sólido.} 5. Qxf3 e6 {Os peões em casas claras combinam com o bispo de f8.} 6. d3 Nf6 {Desenvolve o cavalo para a melhor casa.} 7. Bd2 Nbd7 {Desenvolvimento flexível. Seguem …Bc5 ou …Be7 e o roque.} 8. O-O-O Qb6 {A dama mira b2 e f2, com posição sólida.} 9. Kb1 Bb4 {Plano: pressionar c3 e atacar o rei branco.} 10. Kc1 O-O {Rei em segurança.} 11. Kb1 a5 {Começa o avanço dos peões.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "11"]
+[Variation "Panov-Botvinnik Attack: 4.c4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 {Panov Attack: as brancas atacam d5 de novo e buscam jogo ativo.} 4... Nf6 {Desenvolve e defende d5.} 5. Nc3 e6 {Apoia d5 e abre a diagonal do bispo.} 6. Nf3 Be7 {Desenvolve e prepara o roque.} 7. cxd5 Nxd5 {Retoma com o cavalo. As brancas ficam com um peão isolado em d4.} 8. Bd3 Nc6 {Desenvolve e pressiona d4.} 9. O-O O-O {Roca. O plano é bloquear d5, trocar peças e atacar d4.} 10. Re1 Bf6 {O bispo se junta ao ataque a d4, com posição confortável.} 11. Kf1 b6 {Plano: bloquear d5 e jogar contra o peão isolado.} 12. Kg1 Bb7 {O bispo controla d5 pela diagonal grande.} 13. Kf1 Rc8 {A torre ocupa a coluna c.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "12"]
+[Variation "Accelerated Panov: 2.c4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. c4 {As brancas disputam d5 de imediato.} 2... d5 {Ocupa o centro do mesmo jeito.} 3. exd5 cxd5 {Retoma em direção ao centro.} 4. cxd5 Nf6 {Desenvolve com ataque a d5, sem pressa de retomar.} 5. Nc3 Nxd5 {Agora retoma, com o cavalo bem centralizado.} 6. Nf3 Nc6 {Desenvolve e mira d4.} 7. d4 Bg4 {Crava o cavalo e aumenta a pressão em d4.} 8. Qb3 {As brancas atacam b7 e o cavalo de d5.} 8... Bxf3 {Entrega o bispo para estragar os peões brancos.} 9. gxf3 e6 {Defende o cavalo de d5. Os peões brancos da ala do rei estão quebrados, e as pretas têm jogo fácil.} 10. Kd1 Be7 {Plano: explorar os peões brancos quebrados com o rei seguro.} 11. Ke1 O-O {Roca.} 12. Kd1 Rc8 {A torre ocupa a coluna c.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "13"]
+[Variation "Hillbilly Attack: 2.Bc4 and Qh5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. Bc4 {Hillbilly Attack: as brancas miram f7 com Qh5.} 2... d5 {Ataca o bispo de imediato.} 3. Bb3 dxe4 {Captura o peão.} 4. Qh5 {Ameaça Qxf7+.} 4... g6 {Fecha o caminho da dama até f7.} 5. Qe2 Nf6 {Desenvolve e defende e4.} 6. Nc3 Bf5 {Mais um defensor para e4, com o bispo ativo.} 7. f3 exf3 {Captura, para que as brancas não joguem fxe4.} 8. Nxf3 Bg7 {Desenvolve o bispo. As pretas têm um peão a mais e ótima posição.} 9. Kd1 Nbd7 {Plano: completar o desenvolvimento e atacar o bispo de b3.} 10. Ke1 O-O {Rei em segurança.} 11. Kd1 Nc5 {Ataca o bispo e controla e4.} *
+
+[Event "Caro-Kann Defense"]
+[Site "iCheckmate"]
+[Round "14"]
+[Variation "Off-book: Hillbilly 7.d3?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c6 2. Bc4 d5 3. Bb3 dxe4 4. Qh5 g6 5. Qe2 Nf6 6. Nc3 Bf5 7. d3 {As brancas tentam abrir linhas, mas perdem outro peão.} 7... exd3 {Captura em d3 e abre a coluna d para a dama.} 8. cxd3 Qxd3 {Captura de novo: só a dama branca defendia d3.} 9. Qxd3 Bxd3 {As pretas têm dois peões a mais no final.} *

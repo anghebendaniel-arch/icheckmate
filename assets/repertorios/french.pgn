@@ -1,0 +1,197 @@
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "1"]
+[Variation "Advance: 6. a3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 {Prepara …d5, com o apoio do peão de e.} 2. d4 d5 {Ataca o peão de e4.} 3. e5 {Advance Variation: as brancas ganham espaço.} 3... c5 {Ataca d4, a base da cadeia de peões das brancas.} 4. c3 Nc6 {Desenvolve e aumenta a pressão em d4.} 5. Nf3 Qb6 {A dama mira d4 e b2.} 6. a3 {Prepara b4, para ganhar espaço na ala da dama.} 6... Nh6 {O cavalo vai a f5, de onde ataca d4.} 7. b4 cxd4 {Troca antes que as brancas avancem mais.} 8. cxd4 Nf5 {Terceiro ataque ao peão de d4.} 9. Bb2 Bd7 {Desenvolve o bispo de casas claras e libera a torre de a8.} 10. Kd2 Be7 {Plano: rocar e atacar e5 com …f6.} 11. Ke1 O-O {Rei em segurança, com a torre na coluna f.} 12. Kd2 f6 {Ataca o centro branco pelo outro lado.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "2"]
+[Variation "Advance: 6. Be2"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Be2 cxd4 {Troca em d4 e abre a coluna c.} 7. cxd4 Nh6 {O cavalo segue para f5.} 8. Nc3 Nf5 {Ataca d4 pela terceira vez.} 9. Na4 {As brancas atacam a dama.} 9... Qa5+ {Sai do ataque com xeque.} 10. Bd2 Bb4 {Desenvolve e oferece a troca de bispos.} 11. Bc3 Bxc3+ {Troca o bispo passivo das brancas.} 12. Nxc3 O-O {Roca. A próxima ruptura é …f6.} 13. Kf1 Bd7 {Plano: a ruptura …f6 com todas as peças em jogo.} 14. Ke1 Rac8 {A torre ocupa a coluna c aberta.} 15. Kf1 f6 {Ataca e5 e abre a coluna f.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "3"]
+[Variation "Advance: Milner-Barry Gambit"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 {As brancas entregam o peão de d4 por desenvolvimento.} 6... cxd4 {Aceita o desafio em d4.} 7. cxd4 Bd7 {Lance essencial. Se 7… Nxd4 8. Nxd4 Qxd4, 9. Bb5+ ganha a dama.} 8. O-O Nxd4 {Agora a captura é segura.} 9. Nxd4 Qxd4 {As pretas ficam com um peão a mais.} 10. Nc3 a6 {Impede Nb5, o salto mais perigoso das brancas.} 11. Kh1 Ne7 {Plano: devolver as peças ao centro e manter o peão a mais.} 12. Kg1 Nc6 {Defende a dama e ataca e5.} 13. Kh1 Be7 {Prepara o roque.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "4"]
+[Variation "Advance: 4. dxc5"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. e5 c5 4. dxc5 {As brancas desfazem o próprio centro.} 4... Nc6 {Desenvolve e ataca e5. O peão de c5 volta em seguida.} 5. Nf3 Bxc5 {Recupera o peão com uma peça ativa.} 6. Bd3 f6 {Ataca e5, o último peão do centro branco.} 7. Qe2 fxe5 {Troca e abre a coluna f.} 8. Nxe5 Nxe5 {Elimina o cavalo central.} 9. Qxe5 Nf6 {Desenvolve e defende d5.} 10. O-O O-O {Roca, com a torre na coluna f semiaberta.} 11. Kh1 Bd6 {Plano: pressão na diagonal b8–h2 e na coluna f. Ataca a dama.} 12. Kg1 Qc7 {Dama e bispo miram h2.} 13. Kh1 Bd7 {Libera a torre de a8.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "5"]
+[Variation "Advance: 4. Nf3 em gambito"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. e5 c5 4. Nf3 {As brancas deixam d4 sem defesa para desenvolver depressa.} 4... cxd4 {Captura o peão.} 5. Bd3 Nc6 {Desenvolve, defende d4 e ataca e5.} 6. O-O Nge7 {O cavalo segue para g6, para pressionar e5.} 7. Bf4 Ng6 {Ataca o bispo de f4 e o peão de e5.} 8. Bg3 Be7 {Desenvolve e prepara o roque.} 9. Re1 O-O {Roca com um peão a mais.} 10. Kf1 Qb6 {Plano: defender d4 e romper com …f6. A dama também mira b2.} 11. Kg1 Bd7 {Completa o desenvolvimento.} 12. Kf1 f6 {Ataca e5, o ponto forte das brancas.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "6"]
+[Variation "Advance: 4. Qg4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. e5 c5 4. Qg4 {A dama sai cedo e mira g7.} 4... cxd4 {Captura no centro enquanto a dama está longe.} 5. Nf3 Nc6 {Desenvolve e ataca e5.} 6. Bd3 h5 {Ataca a dama e ganha um tempo.} 7. Qf4 f6 {Ataca o peão de e5.} 8. exf6 gxf6 {Retoma em direção ao centro e controla e5.} 9. Kd1 e5 {Plano: ocupar o centro e rocar grande. Ataca a dama.} 10. Ke1 Be6 {Apoia d5.} 11. Kd1 Qd7 {Prepara o roque grande.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "7"]
+[Variation "Exchange: 4. Nf3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. exd5 {Exchange Variation: a estrutura fica simétrica.} 3... exd5 {Retoma e libera o bispo de c8, o problema habitual da French.} 4. Nf3 Nf6 {Desenvolve e controla e4.} 5. Bd3 Bd6 {O bispo ocupa a diagonal b8–h2.} 6. O-O O-O {Roca.} 7. Bg5 Bg4 {Responde com a mesma cravada.} 8. Nbd2 Nbd7 {Apoia o cavalo de f6.} 9. c3 c6 {Firma d5 e abre c7 para a dama.} 10. Qc2 Qc7 {A dama sai da cravada e apoia d6.} 11. Kh1 Rfe8 {Plano: ocupar a coluna e e trocar o bispo de d3.} 12. Kg1 Bh5 {O bispo segue para g6.} 13. Kh1 Bg6 {Oferece a troca do bispo que mira h7.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "8"]
+[Variation "Exchange: 4. c4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. exd5 exd5 4. c4 {As brancas buscam um jogo mais aberto.} 4... Nf6 {Desenvolve e defende d5.} 5. Nc3 Bb4 {Crava o cavalo.} 6. Nf3 O-O {Roca antes que o centro se abra.} 7. Be2 dxc4 {Captura e deixa as brancas com um peão isolado em d4.} 8. Bxc4 Bg4 {Crava o cavalo que defende d4.} 9. Kf1 Nc6 {Plano: três peças contra o peão isolado de d4.} 10. Ke1 Qd7 {Libera d8 para a torre.} 11. Kf1 Rad8 {A torre completa a pressão em d4.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "9"]
+[Variation "Exchange: 4. Bd3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. exd5 exd5 4. Bd3 Nc6 {Ataca d4.} 5. c3 Bd6 {Desenvolve o bispo para uma diagonal ativa.} 6. Ne2 Qh4 {Impede Bf4 e mira a ala do rei.} 7. Nd2 Bg4 {Desenvolve e prepara o roque grande.} 8. Kf1 Nf6 {Plano: roque grande e ataque na coluna e.} 9. Ke1 O-O-O {Rei em segurança, com as torres ligadas em breve.} 10. Kf1 Rhe8 {A torre ocupa a coluna e aberta.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "10"]
+[Variation "Classical: 4. Bg5"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 {Ataca e4 pela segunda vez.} 4. Bg5 Be7 {Desfaz a cravada.} 5. e5 Nfd7 {O cavalo recua para apoiar …c5.} 6. Bxe7 Qxe7 {Retoma com a dama, que prepara o roque.} 7. f4 O-O {Roca antes de atacar o centro.} 8. Nf3 c5 {A ruptura típica da French, contra d4.} 9. Qd2 Nc6 {Aumenta a pressão em d4.} 10. O-O-O c4 {Ganha espaço e inicia o avanço contra o rei branco.} 11. Kb1 a6 {Plano: ataque de peões contra o rei em c1.} 12. Kc1 b5 {O avanço ganha apoio de c4.} 13. Kb1 b4 {Ataca o cavalo de c3 e abre linhas.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "11"]
+[Variation "Classical: 6. h4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 Be7 5. e5 Nfd7 6. h4 {As brancas oferecem o peão de h4 para abrir a coluna h.} 6... c5 {Recusa o peão e ataca o centro.} 7. Bxe7 Kxe7 {Retoma com o rei: se a dama retomasse, Nb5 criaria problemas em c7 e d6.} 8. f4 Nc6 {Desenvolve e ataca d4.} 9. dxc5 Nxc5 {Retoma com o cavalo, que controla d3 e e4.} 10. Qg4 Kf8 {Defende g7 e tira o rei do centro.} 11. Kd1 Bd7 {Plano: jogo na coluna c, com o rei seguro em f8.} 12. Ke1 Rc8 {A torre ocupa a coluna c.} 13. Kd1 b5 {Ganha espaço e ameaça …b4.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "12"]
+[Variation "Classical: 4. exd5"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. exd5 exd5 {Retoma e abre o bispo de c8.} 5. Bg5 Be7 {Desfaz a cravada.} 6. Bd3 O-O {Roca.} 7. Nge2 c6 {Firma o peão de d5.} 8. Qd2 Nbd7 {Desenvolve e libera a torre de a8.} 9. Kd1 Re8 {Plano: ocupar a coluna e e levar o cavalo a e6.} 10. Ke1 Nf8 {Defende h7 e segue para e6.} 11. Kd1 Ne6 {Ataca o bispo de g5 e o peão de d4.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "13"]
+[Variation "Steinitz: 5. f4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 {As brancas atacam o cavalo.} 4... Nfd7 {Recua e prepara …c5.} 5. f4 c5 {Ataca d4, a base do centro branco.} 6. Nf3 Nc6 {Desenvolve e pressiona d4.} 7. Be3 cxd4 {Abre a coluna c.} 8. Nxd4 Bc5 {Crava o cavalo de d4 no bispo de e3.} 9. Qd2 O-O {Roca. Cada lado vai atacar o rei do outro.} 10. O-O-O a6 {Prepara …b5.} 11. Kb1 Nxd4 {Plano: trocar em d4 e avançar os peões da ala da dama.} 12. Kc1 b5 {Começa o ataque ao rei branco.} 13. Kb1 b4 {Ataca o cavalo de c3.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "14"]
+[Variation "Steinitz: 5. Nf3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. Nf3 c5 {A mesma ruptura contra d4.} 6. dxc5 Nc6 {Desenvolve e ataca e5 antes de recuperar o peão.} 7. Bf4 Bxc5 {Recupera o peão.} 8. Bd3 f6 {Ataca o peão de e5.} 9. exf6 Nxf6 {Retoma com o cavalo e abre a coluna f.} 10. O-O O-O {Roca, com a torre na coluna f.} 11. Kh1 Bd6 {Plano: a ruptura …e5. Oferece a troca do bispo que controla e5.} 12. Kg1 e5 {Ocupa o centro com o avanço que faltava.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "15"]
+[Variation "Tarrasch: 5. Bd3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. Nd2 {Tarrasch Variation: o cavalo evita a cravada em c3.} 3... Nf6 {Ataca e4 e provoca e5.} 4. e5 Nfd7 {Recua e prepara …c5.} 5. Bd3 c5 {Ataca d4.} 6. c3 Nc6 {Aumenta a pressão em d4.} 7. Ne2 cxd4 {Abre a coluna c.} 8. cxd4 f6 {Ataca o outro lado da cadeia, em e5.} 9. exf6 Nxf6 {Retoma e ativa o cavalo.} 10. O-O Bd6 {Desenvolve e controla e5 e f4.} 11. Nf3 O-O {Roca.} 12. Bf4 Bxf4 {Troca o defensor de e5.} 13. Nxf4 Ne4 {O cavalo ocupa e4, apoiado por d5.} 14. Kh1 Bd7 {Plano: completar o desenvolvimento e pressionar d4 e f4.} 15. Kg1 Qf6 {A dama ataca d4 e f4.} 16. Kh1 Rae8 {As duas torres ficam no jogo central.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "16"]
+[Variation "Tarrasch: 5. f4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. Nd2 Nf6 4. e5 Nfd7 5. f4 c5 {Ataca d4.} 6. c3 Nc6 {Pressiona d4.} 7. Ndf3 cxd4 {Fixa o alvo em d4.} 8. cxd4 Nb6 {O cavalo mira c4 e libera o bispo de c8.} 9. Bd3 Bd7 {Desenvolve o bispo.} 10. Ne2 a5 {Ganha espaço na ala da dama, onde as pretas vão jogar.} 11. O-O a4 {Toma b3 das brancas.} 12. Kh1 Nb4 {Plano: usar as casas fracas b4 e c4. Ataca o bispo de d3.} 13. Kg1 Nc4 {O outro cavalo ocupa c4.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "17"]
+[Variation "King's Indian Attack"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d3 {King’s Indian Attack: as brancas evitam o centro aberto.} 2... d5 {Ocupa o centro.} 3. Nd2 Nf6 {Desenvolve e ataca e4.} 4. Ngf3 c5 {Ganha espaço na ala da dama.} 5. g3 Nc6 {Desenvolve e controla d4 e e5.} 6. Bg2 Be7 {Prepara o roque.} 7. O-O O-O {Roca.} 8. Re1 b5 {Começa o avanço na ala da dama.} 9. e5 Nd7 {O cavalo recua e mira e5 e c5.} 10. Nf1 b4 {O avanço continua.} 11. h4 a5 {Apoia b4 e prepara …a4.} 12. Kh1 a4 {Plano: abrir a ala da dama antes do ataque branco.} 13. Kg1 a3 {Cria casas fracas em volta de b2.} 14. Kh1 Ba6 {O bispo ocupa a diagonal até f1.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "18"]
+[Variation "Wing Gambit"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. Nf3 d5 {Ocupa o centro.} 3. e5 c5 {Ganha espaço e impede d4 fácil.} 4. b4 {Wing Gambit: as brancas dão um peão para montar o centro.} 4... cxb4 {Aceita o gambito.} 5. a3 Nc6 {Desenvolve em vez de capturar em a3.} 6. axb4 Bxb4 {Mantém o peão a mais.} 7. c3 Be7 {Recua para uma casa segura.} 8. d4 Bd7 {Desenvolve. As pretas têm um peão a mais.} 9. Kd2 Nh6 {Plano: rocar e manter o peão a mais. O cavalo segue para f5.} 10. Ke1 Nf5 {Controla d4 e h4.} 11. Kd2 O-O {Rei em segurança.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "19"]
+[Variation "Two Knights: 3. Nc3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. Nf3 d5 3. Nc3 Nf6 {Desenvolve e ataca e4.} 4. e5 Nfd7 {Recua e prepara …c5.} 5. d4 c5 6. Bb5 Nc6 {Desenvolve e bloqueia a diagonal.} 7. O-O a6 {Obriga o bispo a decidir.} 8. Bxc6 bxc6 {Retoma em direção ao centro e reforça d5.} 9. Kh1 cxd4 {Plano: usar a massa de peões no centro.} 10. Kg1 c5 {Apoia d4 e abre a diagonal do bispo de c8.} 11. Kh1 Be7 {Prepara o roque.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "20"]
+[Variation "Chigorin: 2. Qe2"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. Qe2 {Chigorin Variation: a dama apoia e5 e dificulta …d5.} 2... c5 {Muda de plano e controla d4.} 3. Nf3 Nc6 {Desenvolve e reforça o controle de d4.} 4. g3 g6 {Responde com o fianchetto.} 5. Bg2 Bg7 {O bispo ocupa a diagonal grande.} 6. O-O Nge7 {Deixa livre a diagonal do bispo de g7.} 7. d3 O-O {Roca.} 8. Kh1 d5 {Plano: ganhar espaço e pressionar a diagonal a6–f1.} 9. Kg1 b6 {Abre a casa a6 para o bispo.} 10. Kh1 Ba6 {O bispo mira d3 e e2.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "21"]
+[Variation "2. Bc4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. Bc4 {Desenvolve cedo o bispo, que logo vira alvo.} 2... d5 {Ganha um tempo contra o bispo.} 3. exd5 exd5 {Retoma com ataque ao bispo.} 4. Bb3 Nf6 {Desenvolve e defende d5.} 5. d4 Bd6 {O bispo ocupa a diagonal b8–h2.} 6. Nf3 O-O {Roca.} 7. O-O Bg4 {Crava o cavalo.} 8. Kh1 Nc6 {Plano: ocupar a coluna e e a casa e4. Ataca d4.} 9. Kg1 Re8 {A torre ocupa a coluna e aberta.} 10. Kh1 Ne4 {O cavalo ocupa o centro.} *
+
+[Event "French Defense"]
+[Site "iCheckmate"]
+[Round "22"]
+[Variation "3. Bd3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. Bd3 {Lance natural, mas o bispo vai mudar de casa de novo.} 3... dxe4 {Captura e obriga o bispo a retomar.} 4. Bxe4 Nf6 {Desenvolve com ataque ao bispo.} 5. Bf3 c5 {Ataca d4.} 6. Ne2 Nc6 {Pressiona d4.} 7. Be3 cxd4 {Troca e abre a posição.} 8. Nxd4 Ne5 {Ataca o bispo de f3, que perde a boa diagonal.} 9. Kf1 Bd6 {Plano: completar o desenvolvimento, com vantagem de tempo.} 10. Ke1 O-O {Rei em segurança.} 11. Kf1 a6 {Tira b5 do cavalo e prepara …Qc7.} *

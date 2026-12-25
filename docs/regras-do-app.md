@@ -13,8 +13,8 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - O "voltar" do Android em Tabuleiro livre ou Configurações volta para Meus treinos; em Meus treinos, fecha o app; com um diálogo aberto, fecha só o diálogo (R01).
 
 ## Meus treinos
-- Sem repertórios fora da lixeira: tabuleiro inicial pequeno e apagado, "Nenhum repertório ainda" e o convite para tocar em "Criar", para montar um repertório ou importar um arquivo PGN; sem pesquisa nem filtro (R01, P01b).
-- "＋ Criar" abre um menu logo abaixo do botão: "Novo repertório" e "Importar arquivo PGN" (P01b, ver "Importação de PGN").
+- Sem repertórios fora da lixeira: tabuleiro inicial pequeno e apagado, "Nenhum repertório ainda", o convite para começar por um repertório pronto ou tocar em "Criar", para montar um ou importar um arquivo PGN, e o botão "Ver repertórios prontos"; sem pesquisa nem filtro. Se não couber (deitado, fonte grande), rola (R01, P01b, R05).
+- "＋ Criar" abre um menu logo abaixo do botão: "Novo repertório", "Repertórios prontos" (R05, ver "Repertórios prontos") e "Importar arquivo PGN" (P01b, ver "Importação de PGN").
 - "Novo repertório": Nome (até 60, uma linha), Descrição (opcional, até 200, aceita quebra de linha) e Brancas | Pretas, que começa em Brancas (R01).
 - Nome e descrição perdem os espaços das pontas; nome vazio ou só com espaços desliga "Criar" e "Salvar"; nome repetido é permitido; descrição vazia vira '' (R01).
 - "Criar" e "Salvar" desligam enquanto gravam; dois toques, mesmo antes do próximo quadro, gravam uma vez e fecham só o diálogo (P03c). "Cancelar", tocar fora ou o "voltar" não gravam; durante a gravação ficam desligados e o diálogo não fecha (R01, R01c).
@@ -82,6 +82,17 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - O mesmo lance com comentários diferentes por dois caminhos: fica o 1º não vazio, com aviso. Comentário antes do 1º lance do jogo ou de uma variante, ou de um lance que repete: fica de fora, com aviso (P01a).
 - NAGs e resultado não mudam nada e não geram aviso (P01a).
 - Cor sugerida: conta, na árvore juntada, as posições com 2 ou mais lances, pela cor de quem joga; o repertório é da cor que ramifica menos; empate, inclusive 0 a 0, fica sem sugestão (P01a, regra da P02).
+
+## Repertórios prontos (R05)
+- 10 cursos dentro do app, 4 de brancas e depois 6 de pretas, na ordem do catálogo, com explicações em português e planos. Funcionam sem internet. Desenho em docs/mockups/R05.md.
+- Abrem pelo "＋ Criar" ou, sem repertórios, pelo botão da tela vazia (dois toques abrem uma lista só). O DESFAZER da lixeira sai.
+- Tocar num curso abre a tela dele (dois toques abrem uma só): capa, números, descrição e o que tem dentro. Voltar sem adicionar: a lista está no mesmo lugar da rolagem.
+- "Adicionar aos meus treinos" grava de uma vez um repertório comum, com o nome e a cor do curso, as explicações, os planos e a descrição "Do OpenRep (CC BY-SA 4.0), traduzido." ou "Do iCheckmate (CC BY-SA 4.0).", e abre o estudo dele. O ← do estudo volta a Meus treinos, não à lista. Capa automática. Depois disso, editar, comentar, exportar e apagar são os de sempre.
+- Enquanto adiciona: "Adicionando…", botões apagados, e nem o ← nem o voltar do Android valem. Dois toques gravam uma vez.
+- Falha ao adicionar (ler, trocar pelos planos ou gravar): "Não foi possível salvar. Tente de novo." acima do botão, nada fica gravado, e o erro vai ao Diagnóstico. Nunca grava um curso sem os planos.
+- "Já tenho": um repertório fora da lixeira com o mesmo nome, letra por letra, e a mesma cor, também se foi a pessoa que o criou; renomeado, deixa de contar. Na lista, "Nos seus treinos"; no curso, "Abrir o que já tenho" (o mudado por último; empate, o de maior id; dois toques abrem um estudo só) e "Adicionar outra cópia". A tela do curso acompanha os repertórios até o toque num dos botões.
+- O catálogo não abre: "Não foi possível abrir os repertórios prontos.", e o erro vai ao Diagnóstico; voltar e entrar tenta de novo. O banco não abre: a lista aparece sem as marcas, e o erro já foi ao Diagnóstico por Meus treinos.
+- O crédito dos textos aparece no fim da lista, embaixo do botão do curso, na descrição gravada e em Licenças.
 
 ## Exportação de PGN (P04)
 - "Exportar PGN" fica no menu do cartão, entre "Editar nome e descrição" e "Mover para a lixeira", e no "⋮" do estudo. Sem comentários no repertório, abre direto a tela "Salvar" do Android, com "<nome do repertório>.pgn"; com pelo menos um, antes vem a janela com a chave "Incluir comentários", ligada.
@@ -209,7 +220,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Seção "Stockfish", a primeira: "Tempo de análise" por posição (5, 15 ou 30 s; de fábrica, 15) e "Linhas" (1 a 5; de fábrica, 3; no treino, até 3). Vale na hora: a tela com o motor ligado analisa de novo ao voltar (E05).
 - Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).
 - Seção "Sobre" com "Licenças" e "Versão" (POL-01).
-- "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01) e as peças cburnett do ícone (GPLv2+) (POL-02).
+- "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01), as peças cburnett do ícone (GPLv2+) (POL-02) e os textos dos repertórios prontos (CC BY-SA 4.0) (R05).
 - "Versão" mostra "<versão> (build <número>)" lida do app instalado; sem leitura, fica sem subtítulo e o erro vai ao Diagnóstico, em Outros (POL-01, TEC-03).
 
 ## Diagnóstico (TEC-03)
@@ -219,6 +230,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - A mensagem técnica nunca leva nome ou descrição de repertório, comentário nem posição: do erro do SQLite, só o código e a mensagem; dos tipos que o app conhece, os campos sem dados da pessoa, até 300 caracteres; do canal de arquivos, só o código (`nao_abriu`, `nao_gravou`, `ocupado`, `interrompido`); de qualquer outro tipo, só o tipo (P01c). Também sem o endereço nem o caminho de arquivo, que trazem o nome dele (P01b). A pilha não é gravada.
 - O log do Android recebe a mesma mensagem técnica, com a pilha, de todo erro relatado com ação e de todo erro do banco; outro erro sem ação (de layout, por exemplo) vai inteiro (P03c).
 - Ações dos arquivos: "Abrir arquivo" (P01b) e "Exportar PGN" (P04), em Outros, e "Importar repertório", em Repertórios (P01b).
+- Ações dos repertórios prontos: "Ao abrir os repertórios prontos" e "Ao adicionar um repertório pronto", em Repertórios (R05).
 - Ações dos treinos: "Ao gravar um treino" e "Ao abrir os treinos", em Repertórios (T06).
 - Ação do motor: "Ao analisar uma posição", em Stockfish. A mensagem é só um código (`motor_nao_abriu`, `motor_morreu`, `motor_nao_recebeu`, `motor_nao_respondeu`, `motor_sem_linhas`, `motor_posicao_recusada`), nunca a posição (E01).
 - Ações das preferências: "Ao ler as preferências" e "Ao guardar uma preferência", em Outros. A velocidade, o tamanho e a próxima linha do treino e as escolhas do motor (ligado, tempo e linhas) ficam no `preferencias.json`, na pasta de suporte (no backup automático do Android); ausente, corrompido ou com valor desconhecido, valem 1x, 50, "Da bifurcação", motor desligado, 15 s e 3 linhas; se não der para guardar, a escolha vale até fechar o app (T03, T16, T20, E05).

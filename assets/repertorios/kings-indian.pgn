@@ -1,0 +1,116 @@
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "1"]
+[Variation "Mar del Plata"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 {Desenvolve e controla e4.} 2. c4 g6 {Prepara o fianchetto.} 3. Nc3 Bg7 {O bispo de g7 é a peça central da King’s Indian.} 4. e4 d6 {Controla e5 e prepara o avanço …e5.} 5. Nf3 O-O {Primeiro, a segurança do rei.} 6. Be2 e5 {A ruptura principal: ataca d4.} 7. O-O Nc6 {Aumenta a pressão em d4.} 8. d5 {As brancas fecham o centro.} 8... Ne7 {O cavalo segue para a ala do rei.} 9. Ne1 {As brancas planejam c5 na ala da dama.} 9... Nd7 {Libera o avanço do peão de f.} 10. Be3 f5 {O peão de f inicia o ataque na ala do rei.} 11. f3 f4 {Ganha espaço e ataca o bispo.} 12. Bf2 g5 {O avanço continua, com …g4 a seguir. É o ataque típico da Mar del Plata.} 13. Kh1 Nf6 {Plano: o ataque de peões na ala do rei. O cavalo volta para apoiar …g4.} 14. Kg1 Ng6 {Libera e7 e reforça a ala do rei.} 15. Kh1 h5 {Apoia …g4.} 16. Kg1 g4 {Abre linhas contra o rei branco.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "2"]
+[Variation "Petrosian: 7.d5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. d5 {Petrosian Variation: as brancas fecham o centro de imediato.} 7... a5 {Impede b4.} 8. Bg5 h6 {Obriga o bispo a decidir.} 9. Bh4 Na6 {O cavalo segue para c5, um posto excelente.} 10. Kf1 Qe8 {Plano: preparar …f5. A dama sai da cravada.} 11. Ke1 Nh7 {Libera o peão de f.} 12. Kf1 f5 {A ruptura principal: ataca e4.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "3"]
+[Variation "Exchange: 7.dxe5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. dxe5 {As brancas trocam em busca de um final calmo.} 7... dxe5 {Retoma. O centro fica simétrico.} 8. Qxd8 Rxd8 {Retoma com a torre, que ocupa a coluna d aberta.} 9. Bg5 Re8 {A torre defende e5, e o cavalo de f6 sai da cravada.} 10. Nd5 Nxd5 {Troca o cavalo ativo das brancas.} 11. cxd5 c6 {Ataca d5 de imediato. A posição está igual.} 12. Kd1 cxd5 {Plano: desfazer o centro e ativar as peças.} 13. Ke1 Nd7 {O cavalo segue para c5.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "4"]
+[Variation "Averbakh: 6.Bg5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 {Averbakh: as brancas deixam f3 livre para o peão ou o cavalo.} 5... O-O {Roca primeiro, como sempre.} 6. Bg5 {Desenvolve o bispo e dificulta …e5 por ora.} 6... c5 {Ataca o centro pelo outro lado.} 7. d5 h6 {Obriga o bispo a decidir.} 8. Be3 e6 {Ataca d5 e prepara a abertura da coluna e.} 9. Qd2 exd5 {Abre a coluna e para a torre.} 10. exd5 Kh7 {Defende o peão de h6, atacado pelo bispo e pela dama. As pretas têm jogo ativo na coluna e.} 11. Kd1 Re8 {Plano: ocupar a coluna e e a casa e5.} 12. Ke1 Nbd7 {Prepara …Ne5.} 13. Kd1 Ne5 {O cavalo ocupa e5 e ataca c4.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "5"]
+[Variation "Makogonov: 5.h3"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3 {Makogonov: impede …Ng4 e …Bg4.} 5... O-O {Roca antes de escolher um plano.} 6. Nf3 e5 {A ruptura típica.} 7. d5 a5 {Impede b4 e garante c5 para um cavalo.} 8. Bg5 Na6 {O cavalo segue para c5, a melhor casa.} 9. Kd2 Qe8 {Plano: preparar …f5. A dama sai da cravada.} 10. Ke1 Nh5 {Libera o peão de f e mira f4.} 11. Kd2 f5 {A ruptura principal: ataca e4.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "6"]
+[Variation "Sämisch: 5.f3"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 {Sämisch: centro firme, com Be3, Qd2 e avanço dos peões na ala do rei.} 5... O-O {Roca primeiro e depois ataca o centro.} 6. Be3 e5 {Ataca o centro mesmo assim.} 7. Nge2 c6 {Prepara …b5 ou …d5 para abrir linhas na ala da dama, onde o rei branco pode rocar.} 8. Qd2 Nbd7 {Apoia e5 e mantém a opção de …b5.} 9. O-O-O a6 {Prepara …b5 contra o rei branco.} 10. Kb1 b5 {Plano: ataque direto ao rei em c1.} 11. Kc1 Qa5 {A dama mira a2 e c3.} 12. Kb1 b4 {Afasta o cavalo de c3 e abre linhas.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "7"]
+[Variation "Four Pawns Attack: 5.f4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 {Four Pawns Attack: um centro enorme, que também pode virar alvo.} 5... O-O {Roca antes que a posição se abra.} 6. Nf3 c5 {Ataca o centro pelo flanco.} 7. d5 e6 {Ataca d5 de imediato.} 8. Be2 exd5 {Abre a coluna e para a torre.} 9. cxd5 Re8 {Pressiona e4. As peças pretas estão ativas, e o centro branco, sob ataque.} 10. Kf1 Bg4 {Plano: pressionar e4 e controlar e5. Crava o cavalo de f3.} 11. Ke1 Nbd7 {Controla e5.} 12. Kf1 a6 {Prepara …b5.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "8"]
+[Variation "Off-book: Sämisch 9.Bh6?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 7. Nge2 c6 8. Qd2 Nbd7 9. Bh6 {As brancas se apressam em trocar os bispos e permitem um golpe em e4.} 9... Nxe4 {Captura o peão. Se as brancas retomarem, um xeque de dama ganha o bispo de h6.} 10. Nxe4 Qh4+ {Xeque, com ataque ao bispo de h6.} 11. g3 Qxh6 {Recupera o bispo. As pretas têm um peão a mais e ótima posição.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "9"]
+[Variation "Fianchetto: Panno setup"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 {O bispo ocupa a diagonal grande.} 4. g3 O-O {Roca cedo.} 5. Bg2 d6 {Controla e5 e abre o bispo de c8.} 6. O-O Nc6 {Panno: o cavalo pressiona d4.} 7. Nc3 a6 {Prepara …Rb8 e …b5.} 8. d5 Na5 {O cavalo ataca c4.} 9. Nd2 c5 {Apoia o cavalo e ganha espaço na ala da dama. Seguem …Rb8 e …b5.} 10. Kh1 Rb8 {Plano: abrir a coluna b. A torre apoia …b5.} 11. Kg1 b5 {Ataca c4, já pressionado pelo cavalo de a5.} 12. Kh1 bxc4 {Abre a coluna b para a torre.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "10"]
+[Variation "Against the London"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. Bf4 g6 {A formação da King’s Indian também serve contra a London.} 3. e3 Bg7 {O bispo mira a diagonal grande e e5.} 4. Nf3 O-O {Rei em segurança antes da luta no centro.} 5. Be2 d6 {Prepara …e5.} 6. O-O Nbd7 {Apoia e5 com o cavalo.} 7. h3 Qe8 {A dama apoia …e5.} 8. c4 e5 {Rompe no centro e ataca o bispo de f4.} 9. Bh2 Ne4 {O cavalo ocupa e4 e mira c3, d2 e g5.} 10. Nc3 Nxc3 {Troca os cavalos e deixa as brancas com peões dobrados na coluna c.} 11. bxc3 b6 {Prepara …Bb7. Depois vêm …f5 e …e4, com posição confortável.} 12. Kh1 f5 {Plano: avançar no centro e na ala do rei.} 13. Kg1 e4 {Ganha espaço e limita as peças brancas.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "11"]
+[Variation "Trompowsky: 2.Bg5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. Bg5 {Trompowsky Attack: as brancas querem dobrar os peões com Bxf6.} 2... Ne4 {Sai do ataque e ataca o bispo.} 3. Bf4 c5 {Ataca d4 de imediato.} 4. f3 Qa5+ {O xeque força as brancas a fechar a diagonal.} 5. c3 Nf6 {O cavalo recua, com a ala do rei branca enfraquecida por f3.} 6. d5 Qb6 {Ataca b2, e as brancas gastam tempo para defendê-lo.} 7. Kd2 g6 {Plano: fianchetto, com pressão na diagonal grande até b2.} 8. Ke1 Bg7 {O bispo mira b2.} 9. Kd2 O-O {Rei em segurança.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "12"]
+[Variation "Off-book: Trompowsky 3.f3?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. Bg5 Ne4 3. f3 {As brancas atacam o cavalo, mas deixam o bispo de g5 ser capturado.} 3... Nxg5 {Captura o bispo.} 4. h4 Ne6 {O cavalo recua para uma casa segura.} 5. Nc3 d6 {Desenvolve com calma. As pretas têm uma peça a mais.} *
+
+[Event "King's Indian Defense"]
+[Site "iCheckmate"]
+[Round "13"]
+[Variation "Off-book: Trompowsky 5.Nc3?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. Bg5 Ne4 3. Bf4 c5 4. f3 Qa5+ 5. Nc3 {Bloquear com o cavalo permite que o cavalo de e4 o capture.} 5... Nxc3 {Captura o cavalo.} 6. bxc3 Qxc3+ {Ganha um peão com xeque e ataque à torre de a1.} 7. Bd2 Qxd4 {Captura também em d4. As pretas têm dois peões a mais.} *

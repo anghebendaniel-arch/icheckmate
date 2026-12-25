@@ -6,9 +6,10 @@
 // capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
 // neste arquivo (ou em cenarios_de_importar.dart, cenarios_de_exportar.dart,
 // cenarios_de_colar.dart, cenarios_do_treino.dart, cenarios_dos_treinos.dart,
-// cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart e
-// cenarios_de_montar.dart, chamados pelo main() daqui), com o nome da captura
-// começando pelo número seguinte (79-…). Texto só pela função digitar.
+// cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart,
+// cenarios_de_montar.dart e cenarios_dos_prontos.dart, chamados pelo main()
+// daqui), com o nome da captura começando pelo número seguinte (87-…). Texto
+// só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -45,6 +46,7 @@ import 'cenarios_de_montar.dart';
 import 'cenarios_do_motor.dart';
 import 'cenarios_do_plano.dart';
 import 'cenarios_do_treino.dart';
+import 'cenarios_dos_prontos.dart';
 import 'cenarios_dos_treinos.dart';
 
 void main() {
@@ -218,7 +220,9 @@ void main() {
     ]);
   });
 
-  testWidgets('10-configuracoes e 11-licencas', (tester) async {
+  testWidgets('10-configuracoes, 11-licencas e 86-licenca-dos-prontos', (
+    tester,
+  ) async {
     await abrirApp(tester);
     await tester.tap(chave('aba-configuracoes'));
     await tester.pumpAndSettle();
@@ -280,6 +284,18 @@ void main() {
       );
       expect(find.text(pacote), findsOneWidget);
     }
+
+    // CT-124: os textos dos repertórios prontos (R05).
+    final prontos = find.text('Repertórios prontos (OpenRep, commit 10aa162)');
+    await tester.scrollUntilVisible(prontos, 300, scrollable: lista);
+    await tester.pumpAndSettle();
+    await tester.tap(prontos);
+    await esperar(tester, find.textContaining('mje07'));
+    expect(
+      find.text('O OpenRep não participa do iCheckmate nem o recomenda.'),
+      findsOneWidget,
+    );
+    await capturar(tester, '86-licenca-dos-prontos');
   });
 
   // R02b, R03 e A01: cartões com capa e o estudo do repertório. As árvores
@@ -703,6 +719,9 @@ void main() {
 
   // Montar posição (E03).
   cenariosDeMontar();
+
+  // R05: os repertórios prontos (cenarios_dos_prontos.dart).
+  cenariosDosProntos();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

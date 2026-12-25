@@ -44,7 +44,7 @@
   "@nenhumRepertorioAinda": {
     "description": "Título da tela vazia de Meus treinos."
   },
-  "toqueEmCriar": "Toque em “Criar” para montar um repertório de brancas ou de pretas, ou para importar um arquivo PGN.",
+  "toqueEmCriar": "Comece por um repertório pronto, com planos e explicações, ou toque em “Criar” para montar o seu ou importar um arquivo PGN.",
   "@toqueEmCriar": {
     "description": "Texto da tela vazia de Meus treinos."
   },
@@ -1783,5 +1783,158 @@
   "oQueMontouNaoSeraGuardado": "O que você montou não será guardado.",
   "@oQueMontouNaoSeraGuardado": {
     "description": "Texto da pergunta \"Descartar a posição?\"."
+  },
+  "verRepertoriosProntos": "Ver repertórios prontos",
+  "@verRepertoriosProntos": {
+    "description": "Botão da tela vazia de Meus treinos (R05)."
+  },
+  "repertoriosProntos": "Repertórios prontos",
+  "@repertoriosProntos": {
+    "description": "Item do menu do botão Criar e título da lista dos cursos (R05)."
+  },
+  "menuProntosAjuda": "10 aberturas, com planos",
+  "@menuProntosAjuda": {
+    "description": "2ª linha do item \"Repertórios prontos\" do menu."
+  },
+  "apresentacaoDosProntos": "Lances explicados e {planos} passo a passo, para saber o que fazer depois da abertura. O curso vira um repertório seu.",
+  "@apresentacaoDosProntos": {
+    "description": "Alto da lista dos repertórios prontos; planos é o planosEmDestaque.",
+    "placeholders": {
+      "planos": {
+        "type": "String"
+      }
+    }
+  },
+  "planosEmDestaque": "planos",
+  "@planosEmDestaque": {
+    "description": "A palavra em destaque da apresentacaoDosProntos."
+  },
+  "comAsBrancas": "COM AS BRANCAS",
+  "@comAsBrancas": {
+    "description": "Título de seção da lista dos repertórios prontos."
+  },
+  "comAsPretas": "COM AS PRETAS",
+  "@comAsPretas": {
+    "description": "Título de seção da lista dos repertórios prontos."
+  },
+  "nivelIniciante": "Iniciante",
+  "@nivelIniciante": {
+    "description": "Nível de um repertório pronto."
+  },
+  "nivelIntermediario": "Intermediário",
+  "@nivelIntermediario": {
+    "description": "Nível de um repertório pronto."
+  },
+  "nivelAvancado": "Avançado",
+  "@nivelAvancado": {
+    "description": "Nível de um repertório pronto."
+  },
+  "contagemDePlanos": "{quantidade, plural, =0{nenhum plano} =1{1 plano} other{{quantidade} planos}}",
+  "@contagemDePlanos": {
+    "description": "Quantos planos um repertório pronto tem.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "contagemDeExplicacoes": "{quantidade, plural, =0{nenhuma explicação} =1{1 explicação} other{{quantidade} explicações}}",
+  "@contagemDeExplicacoes": {
+    "description": "Quantos lances de um repertório pronto têm comentário.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "nosSeusTreinos": "Nos seus treinos",
+  "@nosSeusTreinos": {
+    "description": "Marca, na lista, do repertório pronto que a pessoa já tem."
+  },
+  "creditoDosProntos": "Oito cursos vêm do OpenRep, de mje07, traduzidos e adaptados. Os planos, a Najdorf e a French são do iCheckmate. Textos: CC BY-SA 4.0.",
+  "@creditoDosProntos": {
+    "description": "Fim da lista dos repertórios prontos."
+  },
+  "brancasCom": "Brancas, com {lances}",
+  "@brancasCom": {
+    "description": "Tela do repertório pronto: a cor e os lances de onde ele parte.",
+    "placeholders": {
+      "lances": {
+        "type": "String"
+      }
+    }
+  },
+  "pretasContra": "Pretas, contra {lances}",
+  "@pretasContra": {
+    "description": "Tela do repertório pronto: a cor e os lances de onde ele parte.",
+    "placeholders": {
+      "lances": {
+        "type": "String"
+      }
+    }
+  },
+  "oQueTemDentro": "O QUE TEM DENTRO",
+  "@oQueTemDentro": {
+    "description": "Título dos capítulos, na tela do repertório pronto."
+  },
+  "adicionarAosMeusTreinos": "Adicionar aos meus treinos",
+  "@adicionarAosMeusTreinos": {
+    "description": "Botão da tela do repertório pronto."
+  },
+  "adicionando": "Adicionando…",
+  "@adicionando": {
+    "description": "O botão de adicionar enquanto o repertório pronto é gravado."
+  },
+  "voceJaTem": "Você já tem este repertório em Meus treinos.",
+  "@voceJaTem": {
+    "description": "Tela do repertório pronto que a pessoa já tem."
+  },
+  "abrirOQueJaTenho": "Abrir o que já tenho",
+  "@abrirOQueJaTenho": {
+    "description": "Botão da tela do repertório pronto que a pessoa já tem."
+  },
+  "adicionarOutraCopia": "Adicionar outra cópia",
+  "@adicionarOutraCopia": {
+    "description": "Botão da tela do repertório pronto que a pessoa já tem."
+  },
+  "cursoDoOpenRep": "Curso do OpenRep, de mje07, traduzido e adaptado.",
+  "@cursoDoOpenRep": {
+    "description": "Crédito embaixo do botão, na tela do repertório pronto."
+  },
+  "cursoDoICheckmate": "Curso do iCheckmate.",
+  "@cursoDoICheckmate": {
+    "description": "Crédito embaixo do botão, na tela do repertório pronto."
+  },
+  "licencaDosTextos": "Textos: CC BY-SA 4.0",
+  "@licencaDosTextos": {
+    "description": "2ª linha do crédito, na tela do repertório pronto."
+  },
+  "descricaoDoOpenRep": "Do OpenRep (CC BY-SA 4.0), traduzido.",
+  "@descricaoDoOpenRep": {
+    "description": "Descrição gravada no repertório que veio de um curso do OpenRep."
+  },
+  "descricaoDoICheckmate": "Do iCheckmate (CC BY-SA 4.0).",
+  "@descricaoDoICheckmate": {
+    "description": "Descrição gravada no repertório que veio de um curso do iCheckmate."
+  },
+  "erroAoAbrirProntos": "Não foi possível abrir os repertórios prontos.",
+  "@erroAoAbrirProntos": {
+    "description": "No lugar da lista, quando o catálogo não abre."
+  },
+  "acaoAbrirProntos": "Ao abrir os repertórios prontos",
+  "@acaoAbrirProntos": {
+    "description": "Diagnóstico: ação."
+  },
+  "acaoAdicionarPronto": "Ao adicionar um repertório pronto",
+  "@acaoAdicionarPronto": {
+    "description": "Diagnóstico: ação."
+  },
+  "prontosNome": "Repertórios prontos (OpenRep, commit 10aa162)",
+  "@prontosNome": {
+    "description": "Entrada da tela de licenças (R05)."
+  },
+  "prontosLicenca": "Oito cursos vêm do OpenRep, de mje07: github.com/mje07/openrep\n\nLicença: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nO que mudou: textos traduzidos para o português do Brasil, com ajustes; planos acrescentados; linhas juntadas num repertório só; sem setas, testes e vídeos.\n\nA tradução, os planos e os cursos French Defense e Sicilian Najdorf, do iCheckmate, têm a mesma licença.\n\nO OpenRep não participa do iCheckmate nem o recomenda.",
+  "@prontosLicenca": {
+    "description": "Texto da entrada na tela de licenças: 5 parágrafos."
   }
 }

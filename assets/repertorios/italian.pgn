@@ -1,0 +1,215 @@
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "1"]
+[Variation "Pianissimo main line"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 {Ocupa o centro e abre caminho para a dama e o bispo de casas claras.} 1... e5 2. Nf3 {Desenvolve com ameaça: o cavalo ataca e5.} 2... Nc6 {Defende o peão com um lance de desenvolvimento.} 3. Bc4 {O bispo da Italian Game mira f7, casa que só o rei preto defende.} 3... Bc5 {Giuoco Piano: as pretas respondem com o mesmo lance e miram f2.} 4. c3 {Prepara d4 e abre as casas b3 e c2 para o bispo.} 4... Nf6 {Ataca o peão de e4.} 5. d3 {Defende e4 e mantém o centro firme. É a forma moderna e paciente de jogar.} 5... d6 6. O-O {Põe o rei em segurança e traz a torre para o jogo.} 6... O-O 7. Re1 {A torre defende e4, apoia um futuro d4 e libera f1 para o cavalo.} 7... a6 {Abre a casa a7 para o bispo.} 8. a4 {Ganha espaço na ala da dama e impede …b5.} 8... Ba7 9. h3 {Impede …Bg4, que cravaria o cavalo, e …Ng4.} 9... h6 10. Nbd2 {Começa a manobra do cavalo: d2, f1 e g3, de onde mira f5 e h5.} 10... Re8 11. Nf1 {Segue para g3 e abre a diagonal do bispo de c1.} 11... Be6 {Oferece a troca de bispos para reduzir a pressão em f7.} 12. Bxe6 {Aceita a troca. A torre em e6 pode virar alvo do cavalo mais tarde.} 12... Rxe6 13. Ng3 {O cavalo chega a g3 e mira f5 e h5.} 13... Kf8 14. Nh4 {Plano: ataque na ala do rei. O cavalo de f3 abre caminho para a dama e apoia f5.} 14... Kg8 15. Nhf5 {Ocupa f5, com ataque a g7 e h6.} 15... Kf8 16. Qf3 {A dama se junta ao ataque.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "2"]
+[Variation "Black plays an early ...d5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 O-O 6. O-O {Roque cedo, como em quase toda a Italian Game.} 6... d5 {As pretas buscam liberdade com uma ruptura imediata no centro.} 7. exd5 {Captura para abrir a coluna e e trazer o cavalo preto para o centro.} 7... Nxd5 8. Re1 {O peão de e5 fica atacado duas vezes e defendido só pelo cavalo de c6.} 8... Bg4 {Crava o cavalo e, assim, defende e5 de forma indireta.} 9. h3 {Obriga o bispo a decidir entre trocar e recuar.} 9... Bh5 10. Nbd2 {Traz mais uma peça e prepara Ne4 ou Nf1.} 10... Nb6 11. Bb3 {Mantém o bispo na diagonal a2–g8, apontado para o rei.} 11... Qd6 12. Ne4 {Ataca a dama e o bispo de c5. As brancas estão confortáveis.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "3"]
+[Variation "Black plays ...Qe7"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Qe7 {Defende e5 mais uma vez antes de d4, ideia antiga da Giuoco Piano.} 5. d4 {Como as pretas vão manter o peão em e5, as brancas montam o centro grande já.} 5... Bb6 {O bispo fica na diagonal e pressiona d4.} 6. O-O {Roca antes de abrir a posição.} 6... d6 7. h3 {Impede …Bg4, que cravaria o cavalo e aumentaria a pressão em d4.} 7... Nf6 8. Re1 {Defende e4 e mantém o centro inteiro.} 8... O-O 9. Na3 {O cavalo vai a c2 para dar mais apoio a d4. É uma manobra conhecida.} 9... h6 10. Nc2 {O peão de d4 fica firme. As ideias seguintes são b4, a4 e Bd3.} 10... Kh8 11. b4 {Plano: ganhar espaço na ala da dama com o centro firme.} 11... Kg8 12. a4 {Ameaça a5 contra o bispo de b6.} 12... Kh8 13. Bd3 {O bispo reforça e4.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "4"]
+[Variation "Black plays an early ...d6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 d6 {Lance sólido, mas que não ataca e4. As brancas podem ser mais ambiciosas que d3.} 5. d4 {Sem …Nf6, o peão de e4 não está atacado, e d4 pode vir de imediato.} 5... exd4 6. cxd4 {Dois peões lado a lado no centro.} 6... Bb6 {O bispo recua e continua a mirar d4.} 7. Nc3 {Desenvolve e defende e4.} 7... Nf6 8. h3 {Tira g4 do bispo, que cravaria o cavalo defensor de d4.} 8... O-O 9. O-O {Roca. O centro dá mais espaço às brancas.} 9... Kh8 10. Re1 {Plano: apoiar o centro e usar o espaço. A torre defende e4.} 10... Kg8 11. Bg5 {Crava o cavalo de f6, defensor do centro e do rei.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "5"]
+[Variation "Black plays ...a5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 O-O 6. O-O d6 7. Re1 a5 {Ganha espaço, impede b4 e abre a casa a7 para o bispo.} 8. h3 {Tira a casa g4 das peças pretas.} 8... h6 9. Nbd2 {Começa a manobra do cavalo para f1 e g3.} 9... Be6 {As pretas oferecem a troca de bispos.} 10. Bb5 {Evita a troca e ataca o cavalo de c6, que defende e5.} 10... Ne7 {Tira o cavalo do ataque.} 11. d4 {Sem o cavalo em c6, o centro preto perde apoio, e as brancas abrem o jogo.} 11... Kh8 12. Nf1 {Plano: levar o cavalo a g3 e mantê-lo pronto para f5.} 12... Kg8 13. Ng3 {Mira f5 e h5.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "6"]
+[Variation "Black plays ...Bb6 early"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O Bb6 {O bispo recua antes de d4 ou b4.} 7. a4 {Ameaça a5, que deixaria o bispo de b6 quase sem casas.} 7... a6 {Abre a casa a7 para o bispo.} 8. Re1 {Defende e4 e libera f1, como de costume.} 8... O-O 9. h3 {Impede …Bg4 e …Ng4.} 9... h6 10. Nbd2 {O cavalo segue para f1 e g3, e as brancas chegam à formação ideal.} 10... Kh8 11. Nf1 {Plano: a manobra típica do cavalo até g3.} 11... Kg8 12. Ng3 {Mira f5 e h5.} 12... Kh8 13. Be3 {Oferece a troca do bispo ativo das pretas.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "7"]
+[Variation "Black pins with ...Bg4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O Bg4 {Crava o cavalo de f3 na dama.} 7. h3 {Obriga o bispo a decidir agora.} 7... Bh5 {As pretas mantêm a cravada.} 8. Nbd2 {Dá mais um defensor a f3 e alivia a cravada.} 8... O-O 9. Bb3 {Tira o bispo do alcance de …Na5 e …d5. Ele continua a mirar f7.} 9... a6 10. Re1 {A torre apoia e4. Seguem Nf1 e Ng3, que ataca o bispo de h5.} 10... Kh8 11. Nf1 {Plano: atacar o bispo de h5 com o cavalo.} 11... Kg8 12. Ng3 {Ataca o bispo.} 12... Kh8 13. Nf5 {Ocupa f5, perto do rei.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "8"]
+[Variation "Main line: 5...Na5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 {Two Knights Defense: em vez de defender f7, as pretas atacam e4.} 4. Ng5 {Ataca f7 duas vezes, com o cavalo e o bispo.} 4... d5 {Fecha a diagonal do bispo. É a melhor defesa.} 5. exd5 {Captura o peão.} 5... Na5 {O lance certo: ataca o bispo em vez de retomar em d5.} 6. Bb5+ {Sai do ataque com xeque.} 6... c6 7. dxc6 {Captura mais um peão. Por ora, são dois a mais.} 7... bxc6 8. Be2 {Recua o bispo. As pretas deram um peão por desenvolvimento rápido.} 8... h6 9. Nf3 {O cavalo atacado volta para f3, a melhor casa.} 9... e4 10. Ne5 {Ocupa e5, um posto avançado forte. As brancas têm um peão a mais, e as pretas, compensação.} 10... Bd6 11. d4 {Apoia o cavalo de e5 e abre a diagonal do bispo de c1.} 11... Kf8 12. O-O {Plano: segurar o cavalo em e5 e o peão a mais. Primeiro, a segurança do rei.} 12... Ke8 13. Bf4 {Dá mais um apoio ao cavalo de e5.} 13... Kf8 14. Nd2 {Ataca o peão de e4 e completa o desenvolvimento.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "9"]
+[Variation "The Fried Liver Attack"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 {Retomada natural, mas é um erro: o cavalo de d5 vira alvo.} 6. Nxf7 {Fried Liver: sacrifício de cavalo que leva o rei preto para o centro.} 6... Kxf7 7. Qf3+ {Xeque. A dama e o bispo atacam o cavalo de d5.} 7... Ke6 {Único lance que mantém o cavalo.} 8. Nc3 {Mais um ataque ao cavalo cravado em d5. O rei preto está preso no centro.} 8... Nb4 {As pretas defendem d5 pela terceira vez.} 9. O-O {As brancas rocam antes de seguir com o ataque; o rei preto continua no centro.} 9... c6 {As pretas reforçam d5 mais uma vez.} 10. d4 {Abre o centro. Segue Re1, com as linhas abertas contra o rei. O ataque vale mais que a peça a menos.} 10... Kd6 11. a3 {Plano: afastar o cavalo de b4, que defende d5.} 11... Ke6 12. dxe5 {Abre linhas contra o rei, com ameaça a d5.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "10"]
+[Variation "Traxler: 4...Bc5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5 {Traxler Counterattack, um gambito arriscado. Capturar em f7 com o cavalo leva a grandes complicações.} 5. Bxf7+ {A opção segura: captura com o bispo e dá xeque.} 5... Ke7 {O rei vai a e7, e as pretas perdem o roque.} 6. Bb3 {Recua o bispo. As brancas têm um peão a mais, e o rei preto não pode mais rocar.} 6... Rf8 {As pretas usam a coluna f aberta.} 7. O-O {Roca logo para tirar o rei da linha de fogo.} 7... d6 8. Nc3 {Desenvolve para o centro. As brancas têm um peão a mais e o rei mais seguro.} 8... Qe8 9. d3 {Lance firme. Com Be3 a seguir, o ataque das pretas perde força.} 9... Kd7 10. Nf3 {Plano: levar o cavalo para casa segura e apagar o ataque preto.} 10... Ke7 11. Be3 {Oferece a troca do bispo ativo de c5.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "11"]
+[Variation "Main line: 6...Bd7"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ Bd7 {Bloqueio menos comum: desenvolve uma peça e oferece a troca de bispos.} 7. Qe2 {Mantém a cravada em d7 e pressiona e5.} 7... Be7 8. Nc3 {Desenvolve e defende o peão a mais, em d5.} 8... O-O 9. O-O {Roca com um peão a mais. As pretas precisam mostrar a compensação.} 9... Kh8 10. d3 {Plano: completar o desenvolvimento e pressionar e5.} 10... Kg8 11. Bd2 {Desenvolve e libera a1 para a torre.} 11... Kh8 12. Rae1 {As peças pesadas miram e5.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "12"]
+[Variation "The Lolli Attack: 6.d4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. d4 {Lolli Attack: abre o centro antes do sacrifício, para que todas as peças participem.} 6... exd4 7. O-O {Roca e prepara a torre para a coluna e.} 7... Be7 8. Nxf7 {Agora vem o sacrifício, que traz o rei para o centro.} 8... Kxf7 9. Qf3+ {Xeque, com ataque ao cavalo de d5.} 9... Ke6 {O rei tenta segurar o cavalo e fica exposto demais. O certo era 9… Ke8.} 10. Nc3 {Mais pressão no cavalo cravado. Se 10… dxc3, Re1+ alcança o rei no centro. O ataque é decisivo.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "13"]
+[Variation "Ulvestad: 5...b5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 b5 {Gambito com veneno: ataca o bispo e quer recuperar d5 com vantagem.} 6. Bf1 {O recuo é o melhor lance. Depois de Bxb5, as pretas retomam em d5 com boa posição.} 6... h6 {As pretas atacam o cavalo.} 7. Nxf7 {Em vez de recuar, o cavalo captura em f7. A peça volta no lance seguinte.} 7... Kxf7 8. dxc6 {Captura o cavalo de c6. As brancas ficam com dois peões a mais, e o rei preto, exposto.} 8... Ke7 9. Nc3 {Plano: desenvolver depressa com o rei preto exposto.} 9... Kf7 10. Be2 {Prepara o roque.} 10... Ke7 11. O-O {Rei em segurança, com a torre pronta para a coluna f.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "14"]
+[Variation "Fritz: 5...Nd4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nd4 {Fritz Variation: as pretas ameaçam …Nxd5 e contam com a ideia …b5.} 6. c3 {Ataca o cavalo de imediato.} 6... b5 {As pretas contra-atacam o bispo.} 7. Bf1 {De novo f1: o bispo fica seguro, e b5 vira alvo.} 7... Nxd5 8. cxd4 {Captura o cavalo.} 8... Qxg5 {As pretas recuperam a peça e atacam g2.} 9. Bxb5+ {Captura um peão com xeque.} 9... Kd8 10. O-O {Roca. O rei preto está preso no centro.} 10... Bb7 11. Qf3 {Responde às ameaças na diagonal grande e pressiona o cavalo de d5. As brancas têm um peão a mais e o rei mais seguro.} 11... Kc8 12. Nc3 {Plano: atacar d5 e o rei no centro.} 12... Kd8 13. d3 {Abre o bispo de c1.} 13... Kc8 14. Bd2 {Completa o desenvolvimento e libera a torre de a1.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "15"]
+[Variation "Hungarian Defence: 3...Be7"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Be7 {Hungarian Defense: sólida e passiva, evita as linhas agudas.} 4. d4 {Ocupa o centro enquanto as pretas jogam de forma passiva.} 4... d6 {As pretas mantêm o peão em e5.} 5. d5 {Ganha espaço e ataca o cavalo. As peças pretas ficam apertadas.} 5... Nb8 6. Bd3 {O bispo recua para defender e4.} 6... Nf6 7. c4 {Ganha espaço na ala da dama e reforça d5.} 7... O-O 8. h3 {Impede …Bg4 e …Ng4. Depois vêm o roque e a expansão.} 8... Kh8 9. O-O {Plano: desenvolver com calma e usar o espaço.} 9... Kg8 10. Nc3 {Reforça e4 e d5.} 10... Kh8 11. Be3 {Mira a ala da dama, onde vem a expansão com b4 e c5.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "16"]
+[Variation "Semi-Italian: 3...d6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 d6 {Lance sólido e passivo: o bispo de f8 fica atrás do peão de d6.} 4. d4 {Abre o jogo enquanto as pretas estão apertadas.} 4... exd4 {As pretas cedem o centro.} 5. Nxd4 {Retoma com o cavalo, que chega a uma ótima casa central.} 5... Nf6 6. Nxc6 {Troca os cavalos e deixa as pretas com peões dobrados na coluna c.} 6... bxc6 7. Nc3 {Desenvolve e defende e4.} 7... Be7 8. O-O {Roca.} 8... O-O 9. b3 {Prepara Bb2, com o bispo apontado para g7. A estrutura das brancas é melhor.} 9... Kh8 10. Bb2 {Plano: pressão na diagonal grande contra g7.} 10... Kg8 11. Re1 {A torre apoia e4.} 11... Kh8 12. Qf3 {A dama se aproxima da ala do rei.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "17"]
+[Variation "Semi-Italian: punish ...Nf6 with Ng5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 d6 4. c3 {Lance calmo, que prepara d4.} 4... Nf6 {Lance natural, mas, com o bispo de f8 preso, f7 fica fraco.} 5. Ng5 {Ataca f7 duas vezes, com o cavalo e o bispo.} 5... d5 {As pretas fecham a diagonal, como na Two Knights Defense.} 6. exd5 {Captura o peão. O cavalo que retomar em d5 vira alvo.} 6... Nxd5 7. d4 {Primeiro abre o centro, como no Lolli Attack.} 7... Be7 8. Nxf7 {Agora vem o sacrifício, que traz o rei para o centro.} 8... Kxf7 9. Qf3+ {Xeque, com ataque ao cavalo de d5.} 9... Ke6 10. O-O {Roca para trazer a torre a e1. O rei preto fica exposto no centro.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "18"]
+[Variation "Blackburne Shilling Gambit"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 {Armadilha: depois de Nxe5, …Qg5 complica o jogo.} 4. Nxd4 {A resposta simples: trocar o cavalo.} 4... exd4 5. O-O {Roca e segue o desenvolvimento. As pretas perderam tempo com um cavalo que já saiu do tabuleiro.} 5... Bc5 {Lance natural, mas é um erro: ninguém defende o bispo de c5.} 6. Bxf7+ {O bispo se sacrifica para tirar o rei da casa inicial.} 6... Kxf7 7. Qh5+ {Xeque com ataque duplo: a dama também ataca o bispo de c5.} 7... g6 8. Qxc5 {Recupera a peça. As brancas têm um peão a mais, e o rei preto perdeu o roque.} 8... Kg7 9. d3 {Plano: desenvolver e consolidar o peão a mais.} 9... Kf7 10. Nd2 {O cavalo segue para f3 ou c4.} 10... Kg7 11. Nf3 {Apoia o centro e protege o rei.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "19"]
+[Variation "The Legal Trap idea"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 d6 {Ordem de lances da Philidor Defense.} 3. Bc4 {O bispo vai a c4 do mesmo jeito e mira f7.} 3... Bg4 {Crava o cavalo na dama.} 4. Nc3 {Desenvolve e prepara uma armadilha famosa.} 4... g6 {Lance lento. O certo era desenvolver uma peça.} 5. Nxe5 {Sacrifício de Legal: as brancas deixam a dama ser capturada em d1.} 5... Bxd1 {As pretas capturam a dama e levam mate.} 6. Bxf7+ {Xeque. O rei só tem uma casa.} 6... Ke7 7. Nd5# {Xeque-mate com três peças leves. O padrão se chama Legal’s Mate.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "20"]
+[Variation "The ...h5 sacrifice that backfires"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O Bg4 7. h3 h5 {Armadilha comum: as pretas oferecem o bispo para abrir a coluna h.} 8. hxg4 {Captura. A ideia das pretas só funciona se as brancas errarem depois.} 8... hxg4 9. Ng5 {Tira o cavalo do ataque do peão e ataca f7.} 9... g3 {As pretas tentam abrir o roque.} 10. Be3 {Fecha a diagonal do bispo de c5 e propõe a troca. O ataque preto perde força.} 10... Bxe3 11. fxe3 {Retoma e abre a coluna f para a torre. As brancas têm uma peça a mais e atacam f7.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "21"]
+[Variation "4...h6? walks into Nxf7"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 h6 {Ataca o cavalo, mas ignora a ameaça em f7.} 5. Nxf7 {Garfo: o cavalo ataca a dama e a torre de h8.} 5... Qe7 {A dama sai do ataque.} 6. Nxh8 {Captura a torre. As brancas têm torre e peão a mais.} 6... d5 {As pretas abrem linhas e contam em capturar o cavalo de h8 depois.} 7. exd5 {Captura o peão. Mesmo que o cavalo de h8 se perca, a vantagem material é grande.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "22"]
+[Variation "Rousseau Gambit: 3...f5?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 f5 {Rousseau Gambit: enfraquece e6, g6 e a diagonal a2–g8.} 4. d3 {Defende e4 e mantém a posição sob controle.} 4... Nf6 5. Ng5 {Mira as casas fracas f7 e e6.} 5... Qe7 {A dama defende f7, mas atrapalha as próprias peças.} 6. Nf7 {O cavalo ataca a torre de h8, apoiado pelo bispo. Se a dama capturar em f7, Bxf7+ ganha a dama.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "23"]
+[Variation "Off-book: Traxler 6...h6?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5 5. Bxf7+ Ke7 6. Bb3 h6 {Lance natural, mas o cavalo não precisa recuar.} 7. Nf7 {Garfo: o cavalo ataca a dama de d8 e a torre de h8.} 7... Qe8 8. Nxh8 {Captura a torre.} 8... d6 9. Nc3 {Desenvolve. O cavalo de h8 pode se perder, mas as brancas já ganharam a qualidade e um peão.} *
+
+[Event "Italian Game"]
+[Site "iCheckmate"]
+[Round "24"]
+[Variation "Off-book: Fritz 6...Nxd5?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nd4 6. c3 Nxd5 {Lance natural, mas deixa o cavalo de d4 sem defesa.} 7. cxd4 {Captura o cavalo de graça.} 7... Nf4 {As pretas buscam ameaças em g2 e d3.} 8. Bxf7+ {Captura mais um peão com xeque, com apoio do cavalo de g5.} 8... Ke7 9. d3 {Abre o bispo de c1 contra o cavalo de f4 e fecha d3. As brancas têm uma peça e um peão a mais.} *

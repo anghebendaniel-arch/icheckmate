@@ -1,4 +1,4 @@
-// tempo-medido: 65 s
+// tempo-medido: 98 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
@@ -53,6 +53,8 @@ import '../telas/montar_posicao_test.dart' as telas_montar_posicao;
 import '../telas/treino_guardar_test.dart' as telas_treino_guardar;
 import '../telas/treino_proxima_test.dart' as telas_treino_proxima;
 import '../telas/treinos_anteriores_test.dart' as telas_treinos_anteriores;
+import '../dominio/curso_pronto_test.dart' as dominio_curso_pronto;
+import '../telas/prontos_layout_test.dart' as telas_prontos_layout;
 
 void main() {
   group('app/arquivos_do_aparelho_test.dart', app_arquivos_do_aparelho.main);
@@ -120,4 +122,6 @@ void main() {
   group('telas/treino_guardar_test.dart', telas_treino_guardar.main);
   group('telas/treino_proxima_test.dart', telas_treino_proxima.main);
   group('telas/treinos_anteriores_test.dart', telas_treinos_anteriores.main);
+  group('dominio/curso_pronto_test.dart', dominio_curso_pronto.main);
+  group('telas/prontos_layout_test.dart', telas_prontos_layout.main);
 }

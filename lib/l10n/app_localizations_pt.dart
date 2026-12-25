@@ -44,7 +44,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get toqueEmCriar =>
-      'Toque em “Criar” para montar um repertório de brancas ou de pretas, ou para importar um arquivo PGN.';
+      'Comece por um repertório pronto, com planos e explicações, ou toque em “Criar” para montar o seu ou importar um arquivo PGN.';
 
   @override
   String get nenhumRepertorioEncontrado => 'Nenhum repertório encontrado.';
@@ -1410,4 +1410,128 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get oQueMontouNaoSeraGuardado =>
       'O que você montou não será guardado.';
+
+  @override
+  String get verRepertoriosProntos => 'Ver repertórios prontos';
+
+  @override
+  String get repertoriosProntos => 'Repertórios prontos';
+
+  @override
+  String get menuProntosAjuda => '10 aberturas, com planos';
+
+  @override
+  String apresentacaoDosProntos(String planos) {
+    return 'Lances explicados e $planos passo a passo, para saber o que fazer depois da abertura. O curso vira um repertório seu.';
+  }
+
+  @override
+  String get planosEmDestaque => 'planos';
+
+  @override
+  String get comAsBrancas => 'COM AS BRANCAS';
+
+  @override
+  String get comAsPretas => 'COM AS PRETAS';
+
+  @override
+  String get nivelIniciante => 'Iniciante';
+
+  @override
+  String get nivelIntermediario => 'Intermediário';
+
+  @override
+  String get nivelAvancado => 'Avançado';
+
+  @override
+  String contagemDePlanos(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade planos',
+      one: '1 plano',
+      zero: 'nenhum plano',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String contagemDeExplicacoes(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade explicações',
+      one: '1 explicação',
+      zero: 'nenhuma explicação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nosSeusTreinos => 'Nos seus treinos';
+
+  @override
+  String get creditoDosProntos =>
+      'Oito cursos vêm do OpenRep, de mje07, traduzidos e adaptados. Os planos, a Najdorf e a French são do iCheckmate. Textos: CC BY-SA 4.0.';
+
+  @override
+  String brancasCom(String lances) {
+    return 'Brancas, com $lances';
+  }
+
+  @override
+  String pretasContra(String lances) {
+    return 'Pretas, contra $lances';
+  }
+
+  @override
+  String get oQueTemDentro => 'O QUE TEM DENTRO';
+
+  @override
+  String get adicionarAosMeusTreinos => 'Adicionar aos meus treinos';
+
+  @override
+  String get adicionando => 'Adicionando…';
+
+  @override
+  String get voceJaTem => 'Você já tem este repertório em Meus treinos.';
+
+  @override
+  String get abrirOQueJaTenho => 'Abrir o que já tenho';
+
+  @override
+  String get adicionarOutraCopia => 'Adicionar outra cópia';
+
+  @override
+  String get cursoDoOpenRep =>
+      'Curso do OpenRep, de mje07, traduzido e adaptado.';
+
+  @override
+  String get cursoDoICheckmate => 'Curso do iCheckmate.';
+
+  @override
+  String get licencaDosTextos => 'Textos: CC BY-SA 4.0';
+
+  @override
+  String get descricaoDoOpenRep => 'Do OpenRep (CC BY-SA 4.0), traduzido.';
+
+  @override
+  String get descricaoDoICheckmate => 'Do iCheckmate (CC BY-SA 4.0).';
+
+  @override
+  String get erroAoAbrirProntos =>
+      'Não foi possível abrir os repertórios prontos.';
+
+  @override
+  String get acaoAbrirProntos => 'Ao abrir os repertórios prontos';
+
+  @override
+  String get acaoAdicionarPronto => 'Ao adicionar um repertório pronto';
+
+  @override
+  String get prontosNome => 'Repertórios prontos (OpenRep, commit 10aa162)';
+
+  @override
+  String get prontosLicenca =>
+      'Oito cursos vêm do OpenRep, de mje07: github.com/mje07/openrep\n\nLicença: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nO que mudou: textos traduzidos para o português do Brasil, com ajustes; planos acrescentados; linhas juntadas num repertório só; sem setas, testes e vídeos.\n\nA tradução, os planos e os cursos French Defense e Sicilian Najdorf, do iCheckmate, têm a mesma licença.\n\nO OpenRep não participa do iCheckmate nem o recomenda.';
 }

@@ -93,13 +93,17 @@ void main() {
     await tester.pumpAndSettle();
     final botao = tester.getRect(_chave('criar-repertorio'));
     final novo = tester.getRect(_chave('menu-novo-repertorio'));
+    final prontos = tester.getRect(_chave('menu-prontos'));
     final importar = tester.getRect(_chave('menu-importar-pgn'));
     expect(novo.height, 56);
     // A fonte do teste é mais larga: aqui a ajuda quebra em duas linhas.
     expect(importar.height, greaterThanOrEqualTo(56));
     expect(novo.top, closeTo(botao.bottom + 8, 1));
-    expect(importar.top, novo.bottom);
+    expect(prontos.top, novo.bottom);
+    expect(importar.top, prontos.bottom);
     expect(find.text('Novo repertório'), findsOneWidget);
+    expect(find.text('Repertórios prontos'), findsOneWidget);
+    expect(find.text('10 aberturas, com planos'), findsOneWidget);
     expect(find.text('Importar arquivo PGN'), findsOneWidget);
     expect(find.text('Do Chess Prep ou de outro app'), findsOneWidget);
 

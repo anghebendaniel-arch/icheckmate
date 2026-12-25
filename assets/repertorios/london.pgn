@@ -1,0 +1,143 @@
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "1"]
+[Variation "Main setup vs ...e6 and ...Bd6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 {Ocupa o centro com o peão da dama.} 1... d5 2. Bf4 {O lance típico da London: o bispo sai antes de e3, para não ficar preso.} 2... Nf6 3. e3 {Apoia d4 e abre a diagonal do bispo de casas claras.} 3... e6 4. Nf3 {Desenvolve para o centro e mira e5.} 4... Bd6 {As pretas oferecem a troca dos bispos de casas escuras.} 5. Bg3 {Recua em vez de trocar. Se as pretas capturarem, hxg3 abre a coluna h para a torre.} 5... O-O 6. Nbd2 {Na London, o cavalo vai a d2, e não a c3, para que o peão de c apoie d4.} 6... c5 7. c3 {A pirâmide da London: c3, d4 e e3.} 7... Nc6 8. Bd3 {O bispo ocupa a melhor diagonal e mira h7.} 8... b6 9. Ne5 {O cavalo ocupa e5 e lidera o ataque na ala do rei.} 9... Bb7 10. f4 {Firma o cavalo em e5 e prepara o ataque.} 10... Kh8 11. Qf3 {Plano: ataque na ala do rei com o cavalo firme em e5.} 11... Kg8 12. O-O {Traz a torre para a coluna f.} 12... Kh8 13. Bh4 {Crava o cavalo de f6, defensor de h7.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "2"]
+[Variation "Black trades: ...Bxg3"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Bg3 Bxg3 {As pretas trocam os bispos.} 6. hxg3 {Retoma com o peão de h e abre a coluna para a torre.} 6... Nbd7 7. Nbd2 {A formação de sempre: cavalo em d2, com c3 a seguir.} 7... O-O 8. Bd3 {O bispo e a torre de h1 miram h7.} 8... c5 9. c3 {Completa a pirâmide.} 9... Qc7 10. Ne5 {O cavalo ocupa e5, apoiado por d4. O bispo e a torre continuam a mirar h7.} 10... Kh8 11. f4 {Plano: firmar o cavalo em e5 e abrir a ala do rei.} 11... Kg8 12. Qf3 {A dama apoia o avanço dos peões.} 12... Kh8 13. g4 {Ameaça g5, contra o cavalo que defende h7.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "3"]
+[Variation "Black hits back with ...Qb6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 {As pretas atacam d4 de imediato.} 4. c3 {Apoia d4 com o peão. Depois de …cxd4 e exd4, o centro continua firme.} 4... Nc6 5. Nd2 {O cavalo vai a d2, deixa f3 para o outro e prepara Qb3.} 5... Qb6 {As pretas atacam b2 e d4.} 6. Qb3 {Opõe a dama. Se as pretas trocarem em b3, axb3 abre a coluna a.} 6... c4 {As pretas atacam a dama e ganham espaço.} 7. Qc2 {A dama recua e continua a mirar e4 e a diagonal b1–h7.} 7... Bf5 {O bispo ataca a dama, mas ninguém defende f5.} 8. Qxf5 {Captura o bispo. As pretas podem tomar em b2, mas a peça vale muito mais.} 8... Qxb2 {As pretas atacam a torre de a1.} 9. Qb1 {Oferece a troca de damas e salva a torre.} 9... Qxc3 {As pretas capturam mais um peão.} 10. Ne2 {Desenvolve com ataque à dama.} 10... Qb4 11. a3 {Ataca a dama de novo e força a troca.} 11... Qxb1+ 12. Nxb1 {Sem damas, as brancas têm uma peça por dois peões, vantagem que costuma decidir o final.} 12... Kd8 13. f3 {Plano: ativar o rei e usar a peça a mais no final. Primeiro, controla e4.} 13... Ke8 14. Kf2 {No final, o rei fica melhor no centro.} 14... Kd8 15. Nd2 {Traz o cavalo de volta ao jogo.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "4"]
+[Variation "Black takes on d4 early"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 cxd4 {As pretas desfazem a tensão.} 6. exd4 {Retoma em direção ao centro e abre a coluna e para a torre.} 6... Bf5 {O bispo de casas claras sai antes de …e6.} 7. Ngf3 {Desenvolve e controla e5.} 7... e6 8. Qb3 {Ataca b7, que o bispo de f5 já não defende.} 8... Qc8 {As pretas defendem b7 de forma passiva.} 9. Bb5 {Crava o cavalo de c6. Seguem Ne5 e o roque, com jogo fácil.} 9... Kd8 10. Ne5 {Plano: aumentar a pressão no cavalo cravado de c6.} 10... Ke8 11. O-O {Rei em segurança.} 11... Kd8 12. Rfe1 {A torre ocupa a coluna e semiaberta.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "5"]
+[Variation "Black chases the bishop with ...Nh5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 {O cavalo em d2 controla e4 e mantém a opção de Ngf3.} 4... c5 5. c3 {Apoia d4: a pirâmide da London.} 5... Nc6 6. Ngf3 {As peças leves vão para as casas de sempre.} 6... Nh5 {As pretas buscam trocar o bispo, ideia comum contra a London.} 7. Bg5 {Sai do ataque e ataca a dama de d8.} 7... Be7 8. Bxe7 {Troca os bispos. O cavalo de h5 fica fora de jogo.} 8... Qxe7 9. Bd3 {Desenvolve o bispo para a ala do rei. Seguem o roque e Ne5, enquanto o cavalo de h5 precisa voltar.} 9... Kd8 10. O-O {Plano: a formação de ataque da London.} 10... Ke8 11. Ne5 {O cavalo ocupa o centro.} 11... Kd8 12. f4 {Firma o cavalo e prepara o ataque.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "6"]
+[Variation "Black castles first and fianchettoes"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 Bd6 {As pretas oferecem a troca dos bispos de casas escuras.} 5. Bg3 {Mantém o bispo. Se as pretas capturarem, hxg3 abre a coluna h.} 5... O-O 6. Ngf3 {Desenvolve e mira e5.} 6... b6 {As pretas preparam …Bb7 para disputar e4.} 7. Bd3 {O bispo mira h7, no roque das pretas.} 7... Bb7 8. Ne5 {O cavalo ocupa o centro, apoiado por d4, e mira c6, d7, f7 e g4.} 8... c5 9. c3 {Completa a pirâmide. Seguem Qf3 ou f4, para apoiar e5 e atacar o rei.} 9... Kh8 10. f4 {Plano: firmar o cavalo em e5 e atacar o rei.} 10... Kg8 11. Qf3 {A dama se aproxima e controla e4.} 11... Kh8 12. O-O {Traz a torre para a coluna f.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "7"]
+[Variation "Classical setup vs ...g6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. Bf4 {O bispo da London sai cedo, como sempre.} 2... g6 {As pretas preparam …Bg7, com uma formação da King’s Indian.} 3. e3 {Firma a cadeia de peões.} 3... Bg7 4. Nf3 {Desenvolve e controla e5.} 4... O-O 5. Be2 {Contra o fianchetto, Be2 é mais sólido que Bd3: o jogo passa pelo centro, não pelo ataque ao rei.} 5... d6 6. h3 {Abre a casa h2 para o bispo, e …Nh5 deixa de forçar a troca.} 6... Nbd7 7. O-O {Roca.} 7... Qe8 {As pretas preparam …e5.} 8. c4 {Ganha espaço na ala da dama, longe das peças pretas.} 8... e5 9. Bh2 {Sai do ataque do peão. Em h2, o bispo está seguro e ainda pressiona e5.} 9... Kh8 10. Nc3 {Plano: avançar na ala da dama. O cavalo controla d5 e e4.} 10... Kg8 11. b4 {Ganha espaço.} 11... Kh8 12. c5 {Ataca d6, a base do centro preto.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "8"]
+[Variation "Black plays ...d5 and ...g6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 d5 5. c3 {A pirâmide limita o bispo de g7.} 5... O-O 6. Be2 {Desenvolvimento sólido.} 6... c5 7. O-O {Primeiro, a segurança do rei.} 7... Nc6 8. Nbd2 {O cavalo apoia as rupturas e4 e c4.} 8... Qb6 9. Qb3 {A mesma resposta a …Qb6: oferecer a troca de damas.} 9... Qxb3 10. axb3 {A coluna a se abre para a torre, e os peões dobrados controlam a4 e c4.} 10... Kh8 11. h3 {Plano: posição calma, com espaço e o melhor bispo. Abre h2 para ele.} 11... Kg8 12. Ne5 {O cavalo ocupa o centro.} 12... Kh8 13. b4 {Os peões dobrados ganham atividade contra c5.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "9"]
+[Variation "Black plays ...d6 and ...c5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. Bf4 d6 {As pretas preparam …e5 contra o bispo.} 3. e3 {Apoia d4 e abre a diagonal do bispo de f1.} 3... g6 4. Nf3 {Controla e5 e dificulta …e5.} 4... Bg7 5. h3 {Abre a casa h2 para o bispo, fora do alcance de …Nh5.} 5... O-O 6. Be2 {Lance modesto e sólido, que prepara o roque.} 6... c5 {As pretas atacam d4 pelo flanco.} 7. c3 {Firma d4 com um peão.} 7... Nc6 8. O-O {Roca. A posição é sólida e permite Nbd2 e e4 depois.} 8... Kh8 9. Nbd2 {Plano: preparar a ruptura e4.} 9... Kg8 10. e4 {Ocupa o centro.} 10... Kh8 11. Re1 {A torre apoia e4.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "10"]
+[Variation "Against the Dutch: 1...f5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 f5 {Dutch Defense: as pretas controlam e4 com um peão.} 2. Bf4 {O mesmo lance de bispo de sempre.} 2... Nf6 3. e3 {Apoia d4 e abre o bispo de f1.} 3... e6 4. Nf3 {Desenvolve e mira e5.} 4... b6 {As pretas preparam …Bb7 para reforçar o controle de e4.} 5. h3 {Lance útil de espera: abre a casa h2 para o bispo.} 5... Bb7 6. Nbd2 {O cavalo controla e4.} 6... Be7 7. c3 {De novo a pirâmide.} 7... O-O 8. Bd3 {O bispo pressiona f5 e disputa e4.} 8... Kh8 9. O-O {Plano: abrir a ala da dama com c4.} 9... Kg8 10. Rc1 {A torre se antecipa à abertura da coluna c.} 10... Kh8 11. c4 {Ganha espaço e controla d5.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "11"]
+[Variation "Punishing ...c5, d5 and ...Qxb2"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 Nf6 2. Bf4 c5 {Tentativa agressiva das pretas.} 3. d5 {Ganha espaço e tira c6 do cavalo preto.} 3... Qb6 {As pretas atacam b2.} 4. Nc3 {Desenvolve e deixa o peão de b2 ser capturado.} 4... Qxb2 {O peão envenenado.} 5. Bd2 {Defende o cavalo de c3. Segue Rb1, com ataque à dama.} 5... Qb6 6. e4 {Centro grande e desenvolvimento rápido, que valem mais que um peão.} 6... d6 7. f4 {Ganha ainda mais espaço. A dama preta está longe do jogo, e as brancas têm a iniciativa.} 7... Kd8 8. Nf3 {Plano: desenvolver depressa e romper no centro.} 8... Ke8 9. e5 {Ataca d6 e o cavalo de f6 com as pretas atrasadas.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "12"]
+[Variation "Black copies with ...Bf5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Bf5 {As pretas copiam a London, mas a ala da dama delas fica um pouco fraca.} 3. e3 {Apoia d4 e abre o bispo de f1.} 3... e6 4. c4 {Ataca d5 e prepara Qb3, contra b7 e d5.} 4... Bb4+ 5. Nc3 {Bloqueia com um lance de desenvolvimento.} 5... Nf6 6. Qb3 {Ataca o bispo de b4 e o peão de b7.} 6... Nc6 7. c5 {Ganha espaço e corta a volta do bispo de b4 para a ala do rei. A ideia é a3, seguido de b4.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "13"]
+[Variation "Trap: ...Qxb2 walks into Nxd5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 c5 3. e3 {Defende d4 e abre o bispo de f1.} 3... Qb6 {As pretas miram b2 de imediato.} 4. Nc3 {Desenvolve e entrega b2 de propósito.} 4... Qxb2 {A dama captura e deixa o centro sem defesa.} 5. Nxd5 {Captura em d5 e ameaça Nc7+, com garfo no rei e na torre.} 5... cxd4 6. Bb5+ {Xeque que atrapalha a defesa de c7.} 6... Nd7 7. Rb1 {Ataca a dama primeiro.} 7... Qxa2 8. Nc7+ {Garfo: o rei precisa se mover, e a torre de a8 cai.} 8... Kd8 9. Nf3 {Desenvolve sem pressa. Segue Nxa8, com vantagem decisiva.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "14"]
+[Variation "Englund Gambit: 1...e5?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 e5 {Englund Gambit: ruim na teoria, mas com uma armadilha famosa.} 2. dxe5 {Captura o peão.} 2... Nc6 3. Nf3 {Defende e5 e desenvolve.} 3... Qe7 {Ataca e5 de novo e prepara …Qb4+.} 4. Bf4 {Defende e5 com o bispo.} 4... Qb4+ {A armadilha: xeque com ataque a b2 e ao bispo de f4.} 5. Bd2 {Bloqueia o xeque.} 5... Qxb2 {As pretas capturam o peão.} 6. Nc3 {O lance certo. 6. Bc3 perde material por causa de …Bb4.} 6... Bb4 7. Rb1 {Ataca a dama.} 7... Qa3 8. Nd5 {O cavalo ataca b4 e c7. O material está igual, mas a dama preta está isolada em a3.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "15"]
+[Variation "Off-book: 5...Na6? after ...Qxb2"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 c5 3. e3 Qb6 4. Nc3 Qxb2 5. Nxd5 Na6 {Defende c7, mas deixa o cavalo de a6 vulnerável.} 6. Bxa6 {Captura o cavalo. Se o peão de b retomar, a ala da dama preta fica desfeita.} 6... cxd4 7. Rb1 {Ataca a dama.} 7... Qxa2 8. Bb5+ {Xeque, com Nc7+ a seguir. A posição preta desmorona.} *
+
+[Event "London System"]
+[Site "iCheckmate"]
+[Round "16"]
+[Variation "Off-book: 8...b6? defending b7"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 cxd4 6. exd4 Bf5 7. Ngf3 e6 8. Qb3 b6 {Tira o peão do ataque, mas o cavalo de c6 perde o apoio dele.} 9. Bb5 {Crava o cavalo.} 9... Rc8 10. Ne5 {Ataca c6 pela segunda vez.} 10... Qd6 11. Bxc6+ {Captura o cavalo com xeque. Se a torre retomar, Nxc6 ganha a qualidade.} *

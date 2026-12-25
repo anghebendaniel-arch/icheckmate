@@ -2,6 +2,7 @@
 // aberturas mínima (ou a dada), versão falsa e registro de erros em memória
 // (ou o dado).
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
@@ -27,6 +28,7 @@ final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
 /// [salvarArquivo]: a tela "Salvar" (o padrão volta sem salvar).
 /// [preferencias]: a velocidade do treino (o padrão é 1x, em memória).
 /// [motor]: o Stockfish (o padrão é um falso sem respostas).
+/// [assets]: os arquivos do app (o padrão são os de verdade).
 /// [registro]: o registro do Diagnóstico (o padrão é um novo, em memória).
 Future<BancoDoApp> abrirAppDeTeste(
   WidgetTester tester, {
@@ -38,20 +40,24 @@ Future<BancoDoApp> abrirAppDeTeste(
   SalvarArquivo? salvarArquivo,
   BancoDoApp? banco,
   MotorDeAnalise? motor,
+  AssetBundle? assets,
 }) async {
   banco ??= BancoDoApp(NativeDatabase.memory());
   await tester.pumpWidget(
-    ICheckmateApp(
-      carregarAberturas: () async => base ?? baseDeTeste,
-      banco: banco,
-      lerVersao:
-          lerVersao ??
-          () async => const VersaoDoApp(versao: '1.0.0', build: '1'),
-      escolherArquivo: escolherArquivo ?? () async => null,
-      salvarArquivo: salvarArquivo ?? (_, _) async => false,
-      registro: registro ?? RegistroDeErros.emMemoria(),
-      preferencias: preferencias ?? Preferencias.emMemoria(),
-      motor: motor ?? MotorFalso(),
+    DefaultAssetBundle(
+      bundle: assets ?? rootBundle,
+      child: ICheckmateApp(
+        carregarAberturas: () async => base ?? baseDeTeste,
+        banco: banco,
+        lerVersao:
+            lerVersao ??
+            () async => const VersaoDoApp(versao: '1.0.0', build: '1'),
+        escolherArquivo: escolherArquivo ?? () async => null,
+        salvarArquivo: salvarArquivo ?? (_, _) async => false,
+        registro: registro ?? RegistroDeErros.emMemoria(),
+        preferencias: preferencias ?? Preferencias.emMemoria(),
+        motor: motor ?? MotorFalso(),
+      ),
     ),
   );
   await tester.pumpAndSettle();

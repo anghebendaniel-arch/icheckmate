@@ -1,0 +1,143 @@
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "1"]
+[Variation "Tartakower main line"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 {Ocupa o centro.} 1... d5 2. c4 {Queen’s Gambit. Não é bem um gambito: se as pretas capturarem, o peão em geral volta.} 2... e6 {Queen’s Gambit Declined: as pretas seguram d5.} 3. Nc3 {Aumenta a pressão em d5.} 3... Nf6 4. Bg5 {Crava o cavalo que defende d5.} 4... Be7 {Desfaz a cravada.} 5. e3 {Abre a diagonal do bispo de casas claras.} 5... O-O 6. Nf3 {Desenvolve e controla e5.} 6... h6 {Obriga o bispo a decidir.} 7. Bh4 {Mantém o bispo na diagonal h4–d8.} 7... b6 {Tartakower: as pretas preparam …Bb7 para disputar a diagonal grande.} 8. cxd5 {Desfaz a tensão no momento certo.} 8... Nxd5 9. Bxe7 {Troca os bispos de casas escuras.} 9... Qxe7 10. Nxd5 {Simplifica a posição.} 10... exd5 11. Rc1 {A torre ocupa a coluna c e mira c7.} 11... Kh8 12. Bd3 {Plano: pressionar a ala da dama pela coluna c.} 12... Kg8 13. O-O {Rei em segurança.} 13... Kh8 14. Qa4 {Pressiona a7 e controla c6.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "2"]
+[Variation "Exchange variation: minority attack"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 {Exchange Variation: fixa a estrutura de peões das pretas.} 4... exd5 5. Bg5 {Crava o cavalo.} 5... c6 6. Qc2 {Impede …Bf5 e deixa passivo o bispo preto de casas claras.} 6... Be7 7. e3 {Lance firme, que apoia d4 e abre o bispo de f1.} 7... Nbd7 8. Bd3 {Desenvolve o bispo na diagonal b1–h7.} 8... O-O 9. Nge2 {Em e2, o cavalo deixa livres f3 e e4 para depois.} 9... Re8 10. O-O {O plano é o ataque de minoria: Rab1, b4 e b5, para criar um peão fraco em c6.} 10... Kf8 11. Rab1 {Plano: ataque de minoria. A torre apoia o avanço do peão de b.} 11... Kg8 12. b4 {Prepara b5.} 12... Kf8 13. b5 {Ataca c6. Se as pretas trocarem, sobra um peão fraco em c6 ou d5.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "3"]
+[Variation "Avoid the Elephant Trap"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 {Parece deixar d5 sem defesa, mas não deixa.} 5. cxd5 {Troca para definir o centro.} 5... exd5 6. e3 {Desenvolve com calma. Nxd5 perde uma peça: …Nxd5 e, se Bxd8, …Bb4+ recupera a dama.} 6... c6 7. Bd3 {Desenvolve o bispo.} 7... Be7 8. Qc2 {Impede …Bf5 e prepara o roque.} 8... O-O 9. Nge2 *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "4"]
+[Variation "Tarrasch Defence: 3...c5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 e6 3. Nc3 c5 {Tarrasch Defense: as pretas disputam o centro já e aceitam um peão isolado.} 4. cxd5 {Captura em d5 para fixar a estrutura.} 4... exd5 5. Nf3 {Desenvolve e controla d4 e e5.} 5... Nc6 6. g3 {Prepara o fianchetto: em g2, o bispo vai mirar o peão de d5.} 6... Nf6 7. Bg2 {O bispo ocupa a diagonal grande.} 7... Be7 8. O-O {Roca.} 8... O-O 9. Bg5 {Crava o cavalo que defende d5. Seguem Rc1 e dxc5. O peão isolado é um alvo duradouro.} 9... Kh8 10. Rc1 {Plano: jogar contra o peão isolado. A torre ocupa a coluna c.} 10... Kg8 11. dxc5 {Isola o peão de d5.} 11... Kh8 12. Nd4 {Bloqueia o peão isolado.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "5"]
+[Variation "Ragozin: 4...Bb4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 {Desenvolve primeiro o cavalo.} 4... Bb4 {Ragozin: crava o cavalo e mistura ideias da Queen’s Gambit Declined e da Nimzo-Indian.} 5. cxd5 {Define o centro, para que as pretas não capturem em c4 depois.} 5... exd5 6. Bg5 {Responde com outra cravada, agora no cavalo de f6.} 6... Nbd7 7. e3 {Apoia d4 e abre o bispo de f1.} 7... c5 8. Bd3 {Desenvolve o bispo para a ala do rei. Segue o roque, com posição saudável.} 8... Kf8 9. O-O {Plano: ocupar a coluna c com o rei seguro.} 9... Ke8 10. Rc1 {A torre pressiona c5 e apoia o cavalo de c3.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "6"]
+[Variation "Off-book: Exchange 4...Bb4?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 Bb4 {As pretas cravam em vez de retomar, mas o bispo de b4 está sem defesa.} 5. Qa4+ {Garfo: xeque e ataque ao bispo de b4.} 5... c6 6. Qxb4 {Ganha o bispo.} 6... a5 7. Qb3 {Põe a dama em segurança. As brancas têm uma peça a mais.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "7"]
+[Variation "Main line: win the pawn back"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 dxc4 {Queen’s Gambit Accepted: as pretas cedem o centro por ora.} 3. e3 {Abre a diagonal do bispo até c4 para recuperar o peão.} 3... Nf6 4. Bxc4 {O material fica igual, e as brancas têm bom centro.} 4... e6 5. Nf3 {Desenvolve e defende d4.} 5... c5 {As pretas atacam o centro.} 6. O-O {Roca antes que as linhas se abram.} 6... a6 {As pretas preparam …b5 contra o bispo.} 7. Bb3 {Recua antes, para que …b5 não ganhe tempo.} 7... b5 8. a4 {Ataca logo os peões pretos da ala da dama.} 8... b4 9. Nbd2 {O cavalo segue para c4 ou e4. As peças brancas estão ativas, e a ala da dama preta é um alvo.} 9... Kd7 10. Qe2 {Plano: preparar o avanço do centro. A dama apoia e4.} 10... Ke8 11. e4 {Ocupa o centro.} 11... Kd7 12. e5 {Afasta o cavalo de f6, defensor do rei.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "8"]
+[Variation "Trap: Black holds the pawn with ...b5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 dxc4 3. e3 b5 {As pretas tentam manter o peão, o que é arriscado.} 4. a4 {Ataca o peão que defende c4.} 4... c6 {As pretas defendem b5.} 5. axb5 {Abre a coluna a e prepara o ataque na diagonal grande.} 5... cxb5 6. Qf3 {A dama ataca a torre de a8 pela diagonal aberta, e as pretas perdem material.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "9"]
+[Variation "Slav main line"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 {Slav Defense: as pretas defendem d5 e mantêm livre o bispo de casas claras.} 3. Nf3 {Desenvolve sem se comprometer.} 3... Nf6 4. Nc3 {Aumenta a pressão em d5.} 4... dxc4 {As pretas capturam em c4 e planejam segurar o peão com …b5.} 5. a4 {Impede …b5. O peão volta com e3 e Bxc4.} 5... Bf5 6. e3 {Abre a diagonal do bispo.} 6... e6 7. Bxc4 {Recupera o peão.} 7... Bb4 8. O-O {Roca.} 8... O-O 9. Qe2 {Prepara e4, a principal ruptura no centro.} 9... Kh8 10. Rd1 {Plano: a ruptura e4. A torre apoia d4.} 10... Kg8 11. h3 {Tira g4 do bispo e do cavalo.} 11... Kh8 12. e4 {Ocupa o centro e ataca o bispo de f5.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "10"]
+[Variation "Albin Countergambit: avoid Lasker's trap"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 e5 {Albin Countergambit: as pretas dão um peão em troca de um peão avançado em d4.} 3. dxe5 {Captura o peão.} 3... d4 {O peão de d4 atrapalha o desenvolvimento das brancas.} 4. Nf3 {Desenvolve e mira d4. Evita 4. e3 Bb4+ 5. Bd2 dxe3 6. Bxb4 exf2+ 7. Ke2 fxg1=N+, a armadilha de Lasker.} 4... Nc6 5. g3 {Prepara o fianchetto: em g2, o bispo pressiona a diagonal grande.} 5... Be6 6. Nbd2 {Desenvolve. O cavalo pode ir a b3 para atacar d4.} 6... Qd7 7. Bg2 {As brancas mantêm o peão a mais e uma posição confortável.} 7... Kd8 8. O-O {Plano: atacar na ala da dama, com o bispo de g2 na diagonal grande.} 8... Ke8 9. a3 {Prepara b4.} 9... Kd8 10. b4 {Avança contra o cavalo de c6, que segura d4.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "11"]
+[Variation "Semi-Slav: 4...e6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 {Semi-Slav: formação muito sólida.} 5. e3 {Apoia d4 e abre o bispo.} 5... Nbd7 6. Qc2 {A dama mira e4 e h7 e prepara a ruptura e4.} 6... Bd6 7. Bd3 {Desenvolve o bispo para a ala do rei.} 7... O-O 8. O-O {Roca. O plano é e4, para abrir o centro com as peças bem colocadas.} 8... Kh8 9. Rd1 {Plano: abrir o centro com e4. A torre apoia d4.} 9... Kg8 10. e4 {Abre linhas para as peças bem colocadas.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "12"]
+[Variation "Slav: Black holds the pawn with ...b5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. e3 {Prepara Bxc4.} 5... b5 {As pretas tentam segurar o peão a mais.} 6. a4 {Ataca o peão de b5, apoio de c4.} 6... b4 7. Na2 {O cavalo sai do ataque. Pode voltar por c1 ou atacar b4 depois.} 7... e6 8. Bxc4 {Recupera o peão, com posição confortável e um alvo em b4.} 8... Kd7 9. O-O {Plano: terminar o desenvolvimento e abrir o centro.} 9... Ke8 10. Qe2 {Apoia e4.} 10... Kd7 11. Rd1 {A torre fica atrás do peão de d4.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "13"]
+[Variation "Chigorin Defence: 2...Nc6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 Nc6 {Chigorin Defense: incomum, com jogo ativo de peças.} 3. Nf3 {Desenvolve e defende d4.} 3... Bg4 {As pretas pressionam d4 e planejam …Bxf3.} 4. cxd5 {Abre a posição antes que as pretas estejam prontas.} 4... Bxf3 5. gxf3 {Retoma com o peão. O par de bispos ganha linhas abertas.} 5... Qxd5 6. e3 {Defende d4 e abre o bispo de f1.} 6... e5 7. Nc3 {Desenvolve com ataque à dama.} 7... Bb4 8. Bd2 {Desfaz a cravada. As brancas têm o par de bispos e um centro forte.} 8... Kd8 9. Bg2 {Plano: usar o par de bispos e o centro de peões.} 9... Ke8 10. O-O {Rei em segurança.} 10... Kd8 11. f4 {Ataca e5 e abre a diagonal do bispo de g2.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "14"]
+[Variation "Baltic Defence: 2...Bf5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 Bf5 {Baltic Defense: o bispo sai antes de …e6.} 3. cxd5 {Captura e deixa b7 como alvo.} 3... Bxb1 {As pretas entregam o bispo para não perder um peão.} 4. Qa4+ {Xeque antes de retomar em b1.} 4... c6 5. Rxb1 {Retoma a peça.} 5... Qxd5 6. Nf3 {Desenvolve. As brancas têm o par de bispos e vantagem no desenvolvimento.} 6... Kd8 7. e3 {Plano: atacar a dama enquanto as peças se desenvolvem. Abre a diagonal do bispo.} 7... Ke8 8. Bc4 {Ataca a dama de d5.} 8... Kd8 9. O-O {Completa o desenvolvimento.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "15"]
+[Variation "Off-book: Baltic 3...Qxd5?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 Bf5 3. cxd5 Qxd5 {Retomar com a dama permite Nc3 com ganho de tempo.} 4. Nc3 {Desenvolve com ataque à dama.} 4... Qd7 5. e4 {Ocupa o centro e ataca o bispo de f5.} 5... Bg6 6. Nf3 {Desenvolve. As brancas têm centro grande e vantagem no desenvolvimento.} 6... Kd8 7. Bc4 {Plano: apoiar a ruptura d5 com as peças desenvolvidas.} 7... Ke8 8. O-O {Rei em segurança.} 8... Kd8 9. Qe2 {Libera d1 para uma torre.} *
+
+[Event "Queen's Gambit"]
+[Site "iCheckmate"]
+[Round "16"]
+[Variation "Off-book: Chigorin 4...Nb4?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. d4 d5 2. c4 Nc6 3. Nf3 Bg4 4. cxd5 Nb4 {O cavalo mira c2, mas está sem defesa.} 5. Qa4+ {Garfo: xeque e ataque ao cavalo de b4.} 5... c6 6. Qxb4 {Ganha o cavalo.} 6... e5 7. Qxb7 {Captura mais um peão. As brancas têm uma peça a mais.} *

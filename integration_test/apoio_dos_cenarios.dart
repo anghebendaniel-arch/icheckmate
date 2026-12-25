@@ -464,18 +464,20 @@ Future<void> treinar(WidgetTester tester, String opcao) async {
   await esperar(tester, chave('treino-tabuleiro'));
 }
 
-/// Joga pelas pretas e espera [depois], um texto que só o próximo estado tem.
+/// Joga pelas pretas (ou, sem [pretasEmbaixo], pelas brancas) e espera
+/// [depois], um texto que só o próximo estado tem.
 Future<void> jogarNoTreino(
   WidgetTester tester,
   String uci,
-  String depois,
-) async {
+  String depois, {
+  bool pretasEmbaixo = true,
+}) async {
   await jogar(
     tester,
     uci.substring(0, 2),
     uci.substring(2, 4),
     tabuleiro: 'treino-tabuleiro',
-    pretasEmbaixo: true,
+    pretasEmbaixo: pretasEmbaixo,
   );
   await aparecer(tester, depois);
 }

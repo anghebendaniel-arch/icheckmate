@@ -36,4 +36,5 @@ Toda dependência de `dependencies` e de `dev_dependencies` do `pubspec.yaml` te
 | jni | 1.3.0 | BSD-3 (cabeçalho JNI do Android, Apache-2.0) | sim | ponte nativa usada pelo path_provider_android |
 | jni_flutter | 1.1.1 | BSD-3 | sim | plugin Android do jni (vem com o path_provider_android) |
 | Base de aberturas do Lichess (chess-openings @48a8c0e) | — | CC0 | sim | nome da abertura pela posição (`assets/aberturas/`, origem em `ORIGEM.md`) |
+| Repertórios prontos (mje07/openrep @10aa162) | — | CC BY-SA 4.0 | sim | textos e linhas dos cursos (`assets/repertorios/`, origem em `ORIGEM.md`; 2 dos 10 são do iCheckmate, com a mesma licença) (R05) |
 | Peças cburnett do ícone (lichess-org/lila @d956509) | — | GPLv2+ | sim | desenho das peças do ícone do app (POL-02) |

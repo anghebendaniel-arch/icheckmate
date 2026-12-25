@@ -1,0 +1,372 @@
+[
+ {
+  "id": "italian",
+  "ordem": 1,
+  "arquivo": "italian.pgn",
+  "nome": "Italian Game",
+  "cor": "brancas",
+  "nivel": "iniciante",
+  "lances": "1. e4 e5",
+  "frase": "Pressão em f7, roque cedo e um ataque lento e forte.",
+  "descricao": "Com 1. e4 e5 2. Nf3 Nc6 3. Bc4, o bispo mira f7, o ponto mais fraco das pretas, e as brancas montam um centro calmo com c3 e d3. É uma das aberturas mais antigas e continua muito jogada.",
+  "capa": {
+   "chave": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq -",
+   "ultimo_lance": "f1c4"
+  },
+  "capitulos": [
+   {
+    "titulo": "Giuoco Piano",
+    "texto": "3… Bc5: centro com c3 e d3 e a manobra do cavalo até g3."
+   },
+   {
+    "titulo": "Two Knights Defense",
+    "texto": "3… Nf6 4. Ng5, com Fried Liver, Lolli e Traxler."
+   },
+   {
+    "titulo": "Outras defesas e armadilhas",
+    "texto": "Hungarian, Semi-Italian, Blackburne Shilling e Legal’s Mate."
+   }
+  ],
+  "origem": "OpenRep",
+  "conferencia": {
+   "jogos": 24,
+   "posicoes": 323,
+   "lances_da_pessoa": 163,
+   "explicacoes": 220,
+   "planos": 15
+  }
+ },
+ {
+  "id": "queens-gambit",
+  "ordem": 2,
+  "arquivo": "queens-gambit.pgn",
+  "nome": "Queen's Gambit",
+  "cor": "brancas",
+  "nivel": "intermediario",
+  "lances": "1. d4 d5",
+  "frase": "Um peão oferecido em troca do domínio do centro.",
+  "descricao": "Com 1. d4 d5 2. c4, as brancas pressionam o centro pelo lado. Cada resposta das pretas leva a um plano claro: ataque de minoria, ruptura e4 ou jogo contra o peão isolado.",
+  "capa": {
+   "chave": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq -",
+   "ultimo_lance": "c2c4"
+  },
+  "capitulos": [
+   {
+    "titulo": "Queen’s Gambit Declined",
+    "texto": "2… e6: Tartakower, Exchange, Tarrasch e Ragozin."
+   },
+   {
+    "titulo": "Queen’s Gambit Accepted",
+    "texto": "2… dxc4: recuperar o peão e avançar no centro."
+   },
+   {
+    "titulo": "Slav, Albin e outras",
+    "texto": "Também Semi-Slav, Chigorin e Baltic."
+   }
+  ],
+  "origem": "OpenRep",
+  "conferencia": {
+   "jogos": 16,
+   "posicoes": 227,
+   "lances_da_pessoa": 116,
+   "explicacoes": 141,
+   "planos": 12
+  }
+ },
+ {
+  "id": "london",
+  "ordem": 3,
+  "arquivo": "london.pgn",
+  "nome": "London System",
+  "cor": "brancas",
+  "nivel": "iniciante",
+  "lances": "1. d4",
+  "frase": "Um esquema só contra quase tudo: sólido e com pouca teoria.",
+  "descricao": "A London é mais um esquema que uma linha: d4, Bf4, e3, c3, Nf3, Nbd2 e Bd3, contra quase qualquer resposta. Os planos se repetem de uma partida para outra.",
+  "capa": {
+   "chave": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq -",
+   "ultimo_lance": "c1f4"
+  },
+  "capitulos": [
+   {
+    "titulo": "Contra …d5",
+    "texto": "A pirâmide c3, d4 e e3 e o cavalo em e5."
+   },
+   {
+    "titulo": "Contra …g6",
+    "texto": "Jogo no centro e na ala da dama."
+   },
+   {
+    "titulo": "Respostas agudas e armadilhas",
+    "texto": "…c5, …Qb6, Dutch e Englund Gambit."
+   }
+  ],
+  "origem": "OpenRep",
+  "conferencia": {
+   "jogos": 16,
+   "posicoes": 252,
+   "lances_da_pessoa": 128,
+   "explicacoes": 160,
+   "planos": 11
+  }
+ },
+ {
+  "id": "vienna",
+  "ordem": 4,
+  "arquivo": "vienna.pgn",
+  "nome": "Vienna Game",
+  "cor": "brancas",
+  "nivel": "intermediario",
+  "lances": "1. e4 e5",
+  "frase": "Cavalo em c3 e depois f4: ataque direto e cheio de armadilhas.",
+  "descricao": "Com 1. e4 e5 2. Nc3, o peão de f fica livre para avançar. Contra 2… Nf6, o Vienna Gambit (3. f4) leva a ataques rápidos na ala do rei.",
+  "capa": {
+   "chave": "rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -",
+   "ultimo_lance": "b1c3"
+  },
+  "capitulos": [
+   {
+    "titulo": "Vienna Gambit",
+    "texto": "2… Nf6 3. f4: as três respostas das pretas."
+   },
+   {
+    "titulo": "Com Bc4",
+    "texto": "Linha mais calma e a Frankenstein-Dracula."
+   },
+   {
+    "titulo": "Outras respostas",
+    "texto": "2… Nc6, 2… Bc5 e 2… Bb4."
+   }
+  ],
+  "origem": "OpenRep",
+  "conferencia": {
+   "jogos": 13,
+   "posicoes": 163,
+   "lances_da_pessoa": 83,
+   "explicacoes": 105,
+   "planos": 8
+  }
+ },
+ {
+  "id": "najdorf",
+  "ordem": 5,
+  "arquivo": "najdorf.pgn",
+  "nome": "Sicilian Najdorf",
+  "cor": "pretas",
+  "nivel": "avancado",
+  "lances": "1. e4",
+  "frase": "A Sicilian mais jogada: contra-ataque na ala da dama.",
+  "descricao": "Com 1… c5 e 5… a6, as pretas controlam b5 e preparam …e5 e …b5. O curso cobre as principais respostas das brancas e as linhas mais comuns em clubes, como a Bowdler e a Alapin.",
+  "capa": {
+   "chave": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq -",
+   "ultimo_lance": "a7a6"
+  },
+  "capitulos": [
+   {
+    "titulo": "Najdorf",
+    "texto": "6. Be3, 6. Bg5, 6. Be2, 6. Bc4, 6. h3, 6. f4, 6. g3 e 6. Bd3."
+   },
+   {
+    "titulo": "Sem 3. d4",
+    "texto": "Moscow, 3. Bc4 e 3. c3."
+   },
+   {
+    "titulo": "Sem 2. Nf3",
+    "texto": "Alapin, Smith-Morra, Bowdler, Closed e Grand Prix."
+   }
+  ],
+  "origem": "iCheckmate",
+  "conferencia": {
+   "jogos": 20,
+   "posicoes": 373,
+   "lances_da_pessoa": 187,
+   "explicacoes": 203,
+   "planos": 20
+  }
+ },
+ {
+  "id": "french",
+  "ordem": 6,
+  "arquivo": "french.pgn",
+  "nome": "French Defense",
+  "cor": "pretas",
+  "nivel": "intermediario",
+  "lances": "1. e4",
+  "frase": "Centro sólido e ataque constante à base dos peões brancos.",
+  "descricao": "Com 1… e6 e 2… d5, as pretas deixam as brancas ganharem espaço e atacam a cadeia de peões com …c5 e …f6. Os planos são claros e se repetem.",
+  "capa": {
+   "chave": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq -",
+   "ultimo_lance": "d7d5"
+  },
+  "capitulos": [
+   {
+    "titulo": "Advance Variation",
+    "texto": "3. e5 c5: pressão em d4, com o Milner-Barry Gambit."
+   },
+   {
+    "titulo": "3. Nc3 e 3. Nd2",
+    "texto": "Classical, Steinitz e Tarrasch."
+   },
+   {
+    "titulo": "Exchange e outras",
+    "texto": "King’s Indian Attack, Wing Gambit e 2. Qe2."
+   }
+  ],
+  "origem": "iCheckmate",
+  "conferencia": {
+   "jogos": 22,
+   "posicoes": 418,
+   "lances_da_pessoa": 209,
+   "explicacoes": 226,
+   "planos": 22
+  }
+ },
+ {
+  "id": "scandinavian",
+  "ordem": 7,
+  "arquivo": "scandinavian.pgn",
+  "nome": "Scandinavian Defense",
+  "cor": "pretas",
+  "nivel": "iniciante",
+  "lances": "1. e4",
+  "frase": "1… d5: as pretas definem o rumo da partida no primeiro lance.",
+  "descricao": "Depois de 2. exd5 Qxd5 3. Nc3 Qa5, a dama fica segura, e as pretas montam …Nf6, …Bf5, …e6 e …c6: uma estrutura firme, com pouca teoria.",
+  "capa": {
+   "chave": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -",
+   "ultimo_lance": "d7d5"
+  },
+  "capitulos": [
+   {
+    "titulo": "Linha principal",
+    "texto": "3… Qa5 com …c6, …Bf5 e …e6."
+   },
+   {
+    "titulo": "Desvios das brancas",
+    "texto": "2. e5, 2. Nc3, 3. d4, 3. Nf3 e 4. b4."
+   },
+   {
+    "titulo": "Armadilhas",
+    "texto": "A dama em a5 controla a quinta fileira."
+   }
+  ],
+  "origem": "OpenRep",
+  "conferencia": {
+   "jogos": 13,
+   "posicoes": 180,
+   "lances_da_pessoa": 90,
+   "explicacoes": 105,
+   "planos": 9
+  }
+ },
+ {
+  "id": "caro-kann",
+  "ordem": 8,
+  "arquivo": "caro-kann.pgn",
+  "nome": "Caro-Kann Defense",
+  "cor": "pretas",
+  "nivel": "iniciante",
+  "lances": "1. e4",
+  "frase": "Sólida: bispo livre, peões saudáveis e bons finais.",
+  "descricao": "Com 1… c6 e 2… d5, as pretas montam um centro firme e deixam livre o bispo das casas claras. É famosa por ser sólida, mas também tem muito contra-ataque.",
+  "capa": {
+   "chave": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq -",
+   "ultimo_lance": "d7d5"
+  },
+  "capitulos": [
+   {
+    "titulo": "Advance Variation",
+    "texto": "3. e5: bispo em f5 antes de …e6 e, depois, …c5 contra d4."
+   },
+   {
+    "titulo": "Classical Variation",
+    "texto": "3. Nc3 dxe4 4. Nxe4 Bf5: uma posição sólida e fácil de montar."
+   },
+   {
+    "titulo": "Exchange, Panov e outras",
+    "texto": "Também Fantasy, Two Knights e Hillbilly Attack."
+   }
+  ],
+  "origem": "OpenRep",
+  "conferencia": {
+   "jogos": 14,
+   "posicoes": 240,
+   "lances_da_pessoa": 120,
+   "explicacoes": 138,
+   "planos": 11
+  }
+ },
+ {
+  "id": "kings-indian",
+  "ordem": 9,
+  "arquivo": "kings-indian.pgn",
+  "nome": "King's Indian Defense",
+  "cor": "pretas",
+  "nivel": "intermediario",
+  "lances": "1. d4",
+  "frase": "As brancas tomam o centro, e as pretas o atacam depois.",
+  "descricao": "Com 1… Nf6 e 2… g6, as pretas fazem o fianchetto, rocam e deixam as brancas montarem um centro grande. O contra-ataque vem com …e5 e …f5.",
+  "capa": {
+   "chave": "rnbqk2r/ppppppbp/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq -",
+   "ultimo_lance": "f8g7"
+  },
+  "capitulos": [
+   {
+    "titulo": "Classical Variation",
+    "texto": "Mar del Plata, Petrosian, Exchange e Averbakh."
+   },
+   {
+    "titulo": "Sämisch e Four Pawns",
+    "texto": "As tentativas mais agressivas das brancas."
+   },
+   {
+    "titulo": "Fianchetto, London e Trompowsky",
+    "texto": "Sistemas mais calmos."
+   }
+  ],
+  "origem": "OpenRep",
+  "conferencia": {
+   "jogos": 13,
+   "posicoes": 200,
+   "lances_da_pessoa": 100,
+   "explicacoes": 113,
+   "planos": 10
+  }
+ },
+ {
+  "id": "sicilian-dragon",
+  "ordem": 10,
+  "arquivo": "sicilian-dragon.pgn",
+  "nome": "Sicilian Dragon",
+  "cor": "pretas",
+  "nivel": "avancado",
+  "lances": "1. e4",
+  "frase": "Bispo na grande diagonal e ataques em lados opostos.",
+  "descricao": "Na Dragon, o bispo de g7 mira a ala da dama branca. As partidas costumam ser corridas entre dois ataques, em que cada tempo conta.",
+  "capa": {
+   "chave": "rnbqkb1r/pp2pp1p/3p1np1/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq -",
+   "ultimo_lance": "g7g6"
+  },
+  "capitulos": [
+   {
+    "titulo": "Yugoslav Attack",
+    "texto": "7. f3 e Qd2: ataques em lados opostos."
+   },
+   {
+    "titulo": "Classical, Levenfish e outras",
+    "texto": "Linhas mais calmas das brancas."
+   },
+   {
+    "titulo": "Sem 3. d4",
+    "texto": "Moscow, Alapin, Closed e Grand Prix."
+   }
+  ],
+  "origem": "OpenRep",
+  "conferencia": {
+   "jogos": 14,
+   "posicoes": 216,
+   "lances_da_pessoa": 108,
+   "explicacoes": 127,
+   "planos": 11
+  }
+ }
+]

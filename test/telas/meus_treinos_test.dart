@@ -79,11 +79,12 @@ void main() {
     expect(find.text('Nenhum repertório ainda'), findsOneWidget);
     expect(
       find.text(
-        'Toque em “Criar” para montar um repertório de brancas ou de pretas, '
-        'ou para importar um arquivo PGN.',
+        'Comece por um repertório pronto, com planos e explicações, ou toque '
+        'em “Criar” para montar o seu ou importar um arquivo PGN.',
       ),
       findsOneWidget,
     );
+    expect(find.text('Ver repertórios prontos'), findsOneWidget);
     expect(_chave('pesquisa'), findsNothing);
     await fecharApp(tester, banco);
   });

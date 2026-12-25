@@ -160,7 +160,7 @@ abstract class AppLocalizations {
   /// Texto da tela vazia de Meus treinos.
   ///
   /// In pt, this message translates to:
-  /// **'Toque em “Criar” para montar um repertório de brancas ou de pretas, ou para importar um arquivo PGN.'**
+  /// **'Comece por um repertório pronto, com planos e explicações, ou toque em “Criar” para montar o seu ou importar um arquivo PGN.'**
   String get toqueEmCriar;
 
   /// Meus treinos com repertórios, mas nenhum passa na pesquisa ou no filtro.
@@ -1986,6 +1986,198 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'O que você montou não será guardado.'**
   String get oQueMontouNaoSeraGuardado;
+
+  /// Botão da tela vazia de Meus treinos (R05).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver repertórios prontos'**
+  String get verRepertoriosProntos;
+
+  /// Item do menu do botão Criar e título da lista dos cursos (R05).
+  ///
+  /// In pt, this message translates to:
+  /// **'Repertórios prontos'**
+  String get repertoriosProntos;
+
+  /// 2ª linha do item "Repertórios prontos" do menu.
+  ///
+  /// In pt, this message translates to:
+  /// **'10 aberturas, com planos'**
+  String get menuProntosAjuda;
+
+  /// Alto da lista dos repertórios prontos; planos é o planosEmDestaque.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lances explicados e {planos} passo a passo, para saber o que fazer depois da abertura. O curso vira um repertório seu.'**
+  String apresentacaoDosProntos(String planos);
+
+  /// A palavra em destaque da apresentacaoDosProntos.
+  ///
+  /// In pt, this message translates to:
+  /// **'planos'**
+  String get planosEmDestaque;
+
+  /// Título de seção da lista dos repertórios prontos.
+  ///
+  /// In pt, this message translates to:
+  /// **'COM AS BRANCAS'**
+  String get comAsBrancas;
+
+  /// Título de seção da lista dos repertórios prontos.
+  ///
+  /// In pt, this message translates to:
+  /// **'COM AS PRETAS'**
+  String get comAsPretas;
+
+  /// Nível de um repertório pronto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciante'**
+  String get nivelIniciante;
+
+  /// Nível de um repertório pronto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Intermediário'**
+  String get nivelIntermediario;
+
+  /// Nível de um repertório pronto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avançado'**
+  String get nivelAvancado;
+
+  /// Quantos planos um repertório pronto tem.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{nenhum plano} =1{1 plano} other{{quantidade} planos}}'**
+  String contagemDePlanos(int quantidade);
+
+  /// Quantos lances de um repertório pronto têm comentário.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{nenhuma explicação} =1{1 explicação} other{{quantidade} explicações}}'**
+  String contagemDeExplicacoes(int quantidade);
+
+  /// Marca, na lista, do repertório pronto que a pessoa já tem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nos seus treinos'**
+  String get nosSeusTreinos;
+
+  /// Fim da lista dos repertórios prontos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oito cursos vêm do OpenRep, de mje07, traduzidos e adaptados. Os planos, a Najdorf e a French são do iCheckmate. Textos: CC BY-SA 4.0.'**
+  String get creditoDosProntos;
+
+  /// Tela do repertório pronto: a cor e os lances de onde ele parte.
+  ///
+  /// In pt, this message translates to:
+  /// **'Brancas, com {lances}'**
+  String brancasCom(String lances);
+
+  /// Tela do repertório pronto: a cor e os lances de onde ele parte.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pretas, contra {lances}'**
+  String pretasContra(String lances);
+
+  /// Título dos capítulos, na tela do repertório pronto.
+  ///
+  /// In pt, this message translates to:
+  /// **'O QUE TEM DENTRO'**
+  String get oQueTemDentro;
+
+  /// Botão da tela do repertório pronto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar aos meus treinos'**
+  String get adicionarAosMeusTreinos;
+
+  /// O botão de adicionar enquanto o repertório pronto é gravado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionando…'**
+  String get adicionando;
+
+  /// Tela do repertório pronto que a pessoa já tem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tem este repertório em Meus treinos.'**
+  String get voceJaTem;
+
+  /// Botão da tela do repertório pronto que a pessoa já tem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir o que já tenho'**
+  String get abrirOQueJaTenho;
+
+  /// Botão da tela do repertório pronto que a pessoa já tem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar outra cópia'**
+  String get adicionarOutraCopia;
+
+  /// Crédito embaixo do botão, na tela do repertório pronto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Curso do OpenRep, de mje07, traduzido e adaptado.'**
+  String get cursoDoOpenRep;
+
+  /// Crédito embaixo do botão, na tela do repertório pronto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Curso do iCheckmate.'**
+  String get cursoDoICheckmate;
+
+  /// 2ª linha do crédito, na tela do repertório pronto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Textos: CC BY-SA 4.0'**
+  String get licencaDosTextos;
+
+  /// Descrição gravada no repertório que veio de um curso do OpenRep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Do OpenRep (CC BY-SA 4.0), traduzido.'**
+  String get descricaoDoOpenRep;
+
+  /// Descrição gravada no repertório que veio de um curso do iCheckmate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Do iCheckmate (CC BY-SA 4.0).'**
+  String get descricaoDoICheckmate;
+
+  /// No lugar da lista, quando o catálogo não abre.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir os repertórios prontos.'**
+  String get erroAoAbrirProntos;
+
+  /// Diagnóstico: ação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao abrir os repertórios prontos'**
+  String get acaoAbrirProntos;
+
+  /// Diagnóstico: ação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao adicionar um repertório pronto'**
+  String get acaoAdicionarPronto;
+
+  /// Entrada da tela de licenças (R05).
+  ///
+  /// In pt, this message translates to:
+  /// **'Repertórios prontos (OpenRep, commit 10aa162)'**
+  String get prontosNome;
+
+  /// Texto da entrada na tela de licenças: 5 parágrafos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oito cursos vêm do OpenRep, de mje07: github.com/mje07/openrep\n\nLicença: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nO que mudou: textos traduzidos para o português do Brasil, com ajustes; planos acrescentados; linhas juntadas num repertório só; sem setas, testes e vídeos.\n\nA tradução, os planos e os cursos French Defense e Sicilian Najdorf, do iCheckmate, têm a mesma licença.\n\nO OpenRep não participa do iCheckmate nem o recomenda.'**
+  String get prontosLicenca;
 }
 
 class _AppLocalizationsDelegate

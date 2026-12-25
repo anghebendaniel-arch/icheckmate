@@ -33,6 +33,8 @@ enum AcaoDoApp {
   escolherCapa(AreaDoDiagnostico.repertorios),
   gravarComentario(AreaDoDiagnostico.repertorios),
   importarRepertorio(AreaDoDiagnostico.repertorios),
+  abrirProntos(AreaDoDiagnostico.repertorios),
+  adicionarPronto(AreaDoDiagnostico.repertorios),
   gravarTreino(AreaDoDiagnostico.repertorios),
   abrirTreinos(AreaDoDiagnostico.repertorios),
   copiarBanco(AreaDoDiagnostico.copia),

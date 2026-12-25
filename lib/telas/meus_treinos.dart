@@ -23,11 +23,12 @@ import 'importar_fluxo.dart';
 import 'menu_de_criar.dart';
 import 'meus_treinos_estados.dart';
 import 'meus_treinos_treinos.dart';
+import 'prontos_fluxo.dart';
 
 /// Meus treinos (R01): repertórios em cartões (capa e contagem desde a
-/// R02b), pesquisa, filtro por cor, criar, importar (P01b), editar, exportar
-/// (P04) e mover para a lixeira com DESFAZER. Tocar no cartão, criar ou importar abre o
-/// estudo. Pesquisa e filtro não são guardados.
+/// R02b), pesquisa, filtro por cor, criar, importar (P01b), repertórios prontos
+/// (R05), editar, exportar (P04) e mover para a lixeira com DESFAZER. Tocar no
+/// cartão, criar, importar ou adicionar um pronto abre o estudo. Pesquisa e filtro não são guardados.
 class TelaMeusTreinos extends StatefulWidget {
   const TelaMeusTreinos({
     super.key,
@@ -112,18 +113,32 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
     _avisar(SnackBar(content: Text(textos.naoFoiPossivelSalvar)));
   }
 
-  /// O menu do botão "Criar": repertório novo ou importar um PGN (P01b).
+  /// O menu do botão "Criar": repertório novo, um pronto (R05) ou importar um
+  /// PGN (P01b).
   Future<void> _abrirMenuDeCriar(BuildContext botao) async {
     final opcao = await mostrarMenuDeCriar(botao);
     if (!mounted) return;
     switch (opcao) {
       case OpcaoDeCriar.novoRepertorio:
         await _criar();
+      case OpcaoDeCriar.prontos:
+        await _abrirProntos();
       case OpcaoDeCriar.importarPgn:
         await _importar();
       case null:
     }
   }
+
+  /// A lista, o curso e o estudo que ele abre são uma tela aberta só: de dentro
+  /// da lista, [_abrirEstudo] não faria nada.
+  Future<void> _abrirProntos() => abrirPorCima(
+    () => abrirRepertoriosProntos(
+      context,
+      repertorios: widget.repertorios,
+      importacao: widget.importacao,
+      rotaDoEstudo: _rotaDoEstudo,
+    ),
+  );
 
   Future<void> _importar() async {
     final id = await importarArquivoPgn(
@@ -151,20 +166,19 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
     if (id != null && mounted) await _abrirEstudo(id);
   }
 
-  Future<void> _abrirEstudo(int id) => abrirPorCima(
-    () => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => TelaDoEstudo(
-          repertorioId: id,
-          repertorios: widget.repertorios,
-          arvores: widget.arvores,
-          treinos: widget.treinos,
-          salvarArquivo: widget.salvarArquivo,
-          preferencias: widget.preferencias,
-          motor: widget.motor,
-          carregarAberturas: widget.carregarAberturas,
-        ),
-      ),
+  Future<void> _abrirEstudo(int id) =>
+      abrirPorCima(() => Navigator.of(context).push(_rotaDoEstudo(id)));
+
+  Route<void> _rotaDoEstudo(int id) => MaterialPageRoute<void>(
+    builder: (_) => TelaDoEstudo(
+      repertorioId: id,
+      repertorios: widget.repertorios,
+      arvores: widget.arvores,
+      treinos: widget.treinos,
+      salvarArquivo: widget.salvarArquivo,
+      preferencias: widget.preferencias,
+      motor: widget.motor,
+      carregarAberturas: widget.carregarAberturas,
     ),
   );
 
@@ -253,7 +267,11 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
             }
             final todos = retrato.data;
             if (todos == null) return const SizedBox.shrink();
-            if (todos.isEmpty) return const SemRepertorios();
+            if (todos.isEmpty) {
+              return SemRepertorios(
+                aoVerProntos: () => unawaited(_abrirProntos()),
+              );
+            }
             return _lista(context, todos, resumos.data ?? const {});
           },
         ),

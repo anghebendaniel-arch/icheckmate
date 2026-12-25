@@ -83,7 +83,7 @@ void main() {
   });
 
   testWidgets('Configurações: Versão e Licenças com GPL-3, a base do '
-      'Lichess e as peças do ícone', (tester) async {
+      'Lichess, as peças do ícone e os repertórios prontos', (tester) async {
     registrarLicencas();
     final banco = await abrirAppDeTeste(
       tester,
@@ -144,6 +144,30 @@ void main() {
       find.textContaining('Peças do ícone do app (conjunto cburnett'),
       findsWidgets,
     );
+    // Os textos dos repertórios prontos (R05, CC BY-SA 4.0).
+    const prontos = 'Repertórios prontos (OpenRep, commit 10aa162)';
+    await tester.scrollUntilVisible(
+      find.text(prontos),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text(prontos));
+    await tester.pumpAndSettle();
+    for (final paragrafo in [
+      'Oito cursos vêm do OpenRep, de mje07: github.com/mje07/openrep',
+      'Licença: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional '
+          '(CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/',
+      'O que mudou: textos traduzidos para o português do Brasil, com ajustes; '
+          'planos acrescentados; linhas juntadas num repertório só; sem setas, '
+          'testes e vídeos.',
+      'A tradução, os planos e os cursos French Defense e Sicilian Najdorf, do '
+          'iCheckmate, têm a mesma licença.',
+      'O OpenRep não participa do iCheckmate nem o recomenda.',
+    ]) {
+      expect(find.text(paragrafo), findsOneWidget);
+    }
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

@@ -38,7 +38,15 @@ void cenariosDeImportar() {
     await abrirApp(tester);
     await tester.tap(chave('criar-repertorio'));
     await tester.pumpAndSettle();
+    // CT-125: 3 itens, com os prontos no meio (R05).
+    final itens = [
+      for (final item in ['novo-repertorio', 'prontos', 'importar-pgn'])
+        tester.getRect(chave('menu-$item')).top,
+    ];
+    expect(itens, [...itens]..sort());
     expect(find.text('Novo repertório'), findsOneWidget);
+    expect(find.text('Repertórios prontos'), findsOneWidget);
+    expect(find.text('10 aberturas, com planos'), findsOneWidget);
     expect(find.text('Importar arquivo PGN'), findsOneWidget);
     await capturar(tester, '29-menu-criar');
   });

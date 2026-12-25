@@ -1,0 +1,116 @@
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "1"]
+[Variation "Main line: 3...d5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 {Ocupa o centro e abre caminho para o bispo e a dama.} 1... e5 2. Nc3 {Desenvolve e defende e4, sem bloquear o peão de f.} 2... Nf6 3. f4 {Vienna Gambit: ataca e5 e prepara o avanço contra o cavalo de f6.} 3... d5 {A melhor resposta: as pretas reagem no centro.} 4. fxe5 {Captura o peão.} 4... Nxe4 {O cavalo preto ocupa o centro.} 5. Nf3 {Desenvolve e apoia e5. Segue d4, com centro grande.} 5... Be7 6. d4 {O peão de e5 aperta a ala do rei das pretas.} 6... O-O 7. Bd3 {Ataca o cavalo forte de e4.} 7... f5 {As pretas apoiam o cavalo.} 8. exf6 {Captura en passant e abre a coluna f para a torre.} 8... Bxf6 9. O-O {Roca na coluna f aberta. As peças brancas miram o rei.} 9... Kh8 10. Ne2 {Plano: firmar o centro e jogar na coluna f.} 10... Kg8 11. c3 {Apoia d4.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "2"]
+[Variation "Black takes: 3...exf4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 exf4 {As pretas aceitam o gambito.} 4. e5 {Ataca o cavalo, que não tem boas casas.} 4... Ng8 {O cavalo volta para a casa inicial.} 5. Nf3 {Desenvolve. O peão de f4 volta depois, e as pretas não têm nenhuma peça em jogo.} 5... d6 6. d4 {Forma um centro grande.} 6... dxe5 7. Qe2 {Crava o peão de e5 contra o rei e prepara a retomada.} 7... Be7 8. dxe5 {As brancas têm grande vantagem no desenvolvimento e atacam f4.} 8... Kf8 9. Bxf4 {Plano: recuperar o peão e usar a vantagem no desenvolvimento.} 9... Ke8 10. Rd1 {A torre ocupa a coluna d com ataque à dama.} 10... Kf8 11. Qe3 {A dama sai da frente do bispo de f1.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "3"]
+[Variation "Black plays 3...d6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 d6 {As pretas defendem e5 de forma passiva.} 4. Nf3 {Desenvolve e pressiona e5.} 4... Nc6 5. Bb5 {Crava o cavalo que defende e5.} 5... Bd7 6. d3 {Lance sólido. Seguem o roque e, no momento certo, fxe5, que abre a coluna f.} 6... exf4 7. Bxf4 {O bispo fica ativo em f4. Segue o roque, com a coluna f semiaberta.} 7... Ke7 8. O-O {Plano: pressão na coluna f. A torre já fica bem colocada.} 8... Ke8 9. Qd2 {Liga as torres.} 9... Ke7 10. Rae1 {Completa a centralização das peças.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "4"]
+[Variation "Off-book: 4...dxe4?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 dxe4 {O cavalo de f6 está atacado, e capturar com o peão não o salva.} 5. exf6 {Captura o cavalo.} 5... Qxf6 6. Qe2 {Ataca e4 e desenvolve a dama.} 6... Nc6 7. Nxe4 {Recupera o peão. As brancas têm uma peça a mais.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "5"]
+[Variation "Bc4 vs 2...Nc6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nc6 {As pretas desenvolvem de forma natural.} 3. Bc4 {Mira f7, como na Italian Game.} 3... Nf6 4. d3 {Apoia e4 e deixa f4 para depois.} 4... Bb4 {Crava o cavalo.} 5. Ne2 {Apoia o cavalo de c3 e mantém a opção de f4.} 5... d5 {As pretas rompem no centro.} 6. exd5 {Troca no centro.} 6... Nxd5 7. O-O {Roca. As peças estão bem colocadas, e f4 vem a seguir.} 7... Kf8 8. f4 {Plano: abrir a coluna f para a torre.} 8... Ke8 9. f5 {Fecha a diagonal do bispo de c8 e ganha espaço.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "6"]
+[Variation "Frankenstein-Dracula"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nf6 3. Bc4 {A linha com Bc4, mais calma que o gambito.} 3... Nxe4 {As pretas capturam o peão e contam com o garfo …d5.} 4. Qh5 {Ameaça mate em f7.} 4... Nd6 {Defende f7 e ataca o bispo.} 5. Bb3 {Mantém o bispo na diagonal a2–g8.} 5... Nc6 6. Nb5 {Ataca o cavalo de d6, que defende f7.} 6... g6 7. Qf3 {Volta a ameaçar f7.} 7... f5 8. Qd5 {Terceira ameaça em f7. As pretas acabam por entregar a torre de a8.} 8... Qe7 9. Nxc7+ {Garfo no rei e na torre.} 9... Kd8 10. Nxa8 {Ganha a torre. O cavalo pode ficar preso em a8, e a posição segue complicada.} 10... b6 11. d3 {Abre o bispo de c1. É a posição típica da Frankenstein-Dracula Variation.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "7"]
+[Variation "Off-book: 4...g6? against Qh5"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nf6 3. Bc4 Nxe4 4. Qh5 g6 {Evita o mate, mas deixa e5 sem defesa.} 5. Qxe5+ {Xeque, com ataque ao cavalo de e4 e à torre de h8.} 5... Qe7 6. Qxe7+ {Troca as damas.} 6... Bxe7 7. Nxe4 {Recupera o cavalo. As brancas têm uma peça a mais.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "8"]
+[Variation "2...Bc5: grab the bishop pair"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Bc5 {O bispo preto vai a c5 de imediato.} 3. Nf3 {Ataca e5.} 3... d6 4. Na4 {Ataca o bispo para ganhar o par de bispos.} 4... Bb6 5. Nxb6 {Troca o cavalo pelo bispo.} 5... axb6 6. d4 {As brancas têm o par de bispos e um centro forte, vantagem duradoura.} 6... Kf8 7. Bd3 {Plano: usar o par de bispos com o centro firme.} 7... Ke8 8. O-O {Rei em segurança.} 8... Kf8 9. Be3 {Os dois bispos apoiam o centro.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "9"]
+[Variation "2...Nc6 3.f4: Vienna Gambit vs Nc6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 {As pretas copiam o lance das brancas.} 4. d3 {Lance sólido, que prepara f4.} 4... Nf6 5. f4 {Avança o peão de f. Se as pretas capturarem, Bxf4 deixa a coluna f semiaberta.} 5... d6 6. Nf3 {Desenvolve e mantém a tensão. O roque só é possível depois de afastar o bispo de c5.} 6... Kf8 7. Na4 {Plano: trocar o bispo de c5, que impede o roque.} 7... Ke8 8. Nxc5 {Elimina o bispo.} 8... Kf8 9. O-O {Agora o roque é possível, com a torre na coluna f.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "10"]
+[Variation "Copycat: 4.Qg4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 {Ataca g7, que as pretas não defendem com o roque de forma satisfatória.} 4... g6 {A resposta mais segura: fecha a coluna g.} 5. Qg3 {A dama continua ativa e mira e5.} 5... d6 6. Nf3 {Desenvolve e pressiona e5.} 6... Nf6 7. d3 {Lance sólido. O avanço …g6 enfraqueceu as casas escuras em volta do rei preto.} 7... Kf8 8. Bg5 {Plano: explorar as casas escuras fracas. Crava o cavalo de f6.} 8... Ke8 9. Nd5 {Aumenta a pressão em f6.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "11"]
+[Variation "Copycat: 4...Qf6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 Qf6 {Defende g7, mas a dama vira alvo.} 5. Nd5 {Ataca a dama e ameaça Nxc7+.} 5... Qxf2+ {As pretas capturam em f2 com xeque em busca de complicações.} 6. Kd1 {Sai do xeque. O rei está seguro, e a dama preta, presa no campo branco.} 6... Kf8 {As pretas precisam evitar Qxg7.} 7. Nh3 {Ataca a dama de novo e controla g1.} 7... Qd4 8. d3 {A dama preta tem poucas casas. Seguem Rf1 e c3, com clara vantagem branca.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "12"]
+[Variation "Black pins with 2...Bb4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Bb4 {Cravada precoce, que busca a troca em c3.} 3. Nf3 {Desenvolve e ataca e5.} 3... d6 {As pretas defendem e5.} 4. d4 {Abre o centro enquanto o bispo preto está longe.} 4... exd4 5. Qxd4 {Retoma com a dama, que está segura: ainda não há cavalo preto em c6.} 5... Bxc3+ 6. Qxc3 {Retoma. As brancas têm o par de bispos, e a dama ocupa a diagonal grande.} 6... Nf6 7. b3 {Prepara Bb2, com o bispo apontado para o rei.} 7... Qe7 8. Bd3 {Defende e4 e desenvolve.} 8... Nc6 9. Bb2 {Os dois bispos miram a ala do rei. As brancas estão melhor.} 9... Kd8 10. O-O-O {Plano: abrir o centro contra o rei. A torre ocupa a coluna d.} 10... Ke8 11. Rhe1 {Todas as peças ficam em jogo e apoiam e5.} *
+
+[Event "Vienna Game"]
+[Site "iCheckmate"]
+[Round "13"]
+[Variation "Off-book: Copycat 5...Nd4?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 g6 5. Qg3 Nd4 {As pretas ameaçam …Nxc2+, mas deixam e5 sem defesa.} 6. Qxe5+ {Xeque, com ataque à torre de h8.} 6... Qe7 7. Qxh8 {Captura a torre.} 7... Kf8 8. Kd1 {Evita o garfo …Nxc2+. As brancas têm uma torre a mais.} *

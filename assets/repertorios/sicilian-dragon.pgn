@@ -1,0 +1,125 @@
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "1"]
+[Variation "9.Bc4: the main line"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 {Sicilian Defense: disputa d4 pelo flanco e cria uma posição desequilibrada.} 2. Nf3 d6 {Controla e5 e prepara …Nf6.} 3. d4 cxd4 {Troca um peão lateral por um peão central.} 4. Nxd4 Nf6 {Desenvolve com ataque a e4.} 5. Nc3 g6 {Dragon Variation: o bispo vai a g7, na diagonal grande.} 6. Be3 Bg7 {O bispo ocupa a diagonal grande.} 7. f3 {Yugoslav Attack: f3 apoia e4, impede …Ng4 e prepara g4 e h4.} 7... O-O {Roca, com o rei protegido pelo bispo de g7.} 8. Qd2 Nc6 {Desenvolve e pressiona d4.} 9. Bc4 {O bispo mira f7 e a diagonal do rei.} 9... Bd7 {Desenvolve e prepara …Rc8.} 10. O-O-O Rc8 {A torre ocupa a coluna c semiaberta, base do ataque preto.} 11. Bb3 Ne5 {O cavalo segue para c4, para trocar o bispo perigoso das brancas.} 12. Kb1 Nc4 {Ataca a dama e força a troca pelo bispo.} 13. Bxc4 Rxc4 {A torre fica ativa em c4. Seguem …b5–b4 e …Qa5, com o bispo apontado para b2.} 14. g4 b5 {Ataques em lados opostos: os peões da ala da dama avançam contra o rei branco.} 15. Ka1 b4 {Plano: abrir linhas contra o rei branco. Ataca o cavalo de c3.} 16. Kb1 Qa5 {A dama mira a2.} 17. Ka1 Rfc8 {As duas torres ficam na coluna c.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "2"]
+[Variation "9.O-O-O d5!"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. O-O-O {As brancas fazem o roque grande de imediato.} 9... d5 {A ruptura típica: contra o roque grande, …d5 abre linhas.} 10. exd5 Nxd5 {Retoma e centraliza o cavalo.} 11. Nxc6 bxc6 {A coluna b se abre para a torre.} 12. Bd4 e5 {Ganha espaço e ataca o bispo.} 13. Bc5 Be6 {Desenvolve e apoia o cavalo de d5, com boa atividade das peças.} 14. Kb1 Qc7 {Plano: usar as colunas b e d abertas. A dama deixa d8 para a torre.} 15. Kc1 Rfd8 {A torre ocupa a coluna d.} 16. Kb1 Rab8 {A outra torre mira b2.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "3"]
+[Variation "9.g4: trade on e6"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. g4 {As brancas começam o avanço dos peões.} 9... Be6 {Desenvolve e oferece a troca em e6.} 10. Nxe6 fxe6 {A torre ganha a coluna f semiaberta, e o peão de e6 controla d5.} 11. O-O-O Ne5 {O cavalo mira f3 e c4.} 12. Kb1 Rc8 {Plano: pressão na coluna c e na casa c4.} 13. Kc1 Qa5 {A dama mira a2 e c3.} 14. Kb1 Nc4 {Ataca a dama, b2 e o bispo de e3.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "4"]
+[Variation "Off-book: 9.Bh6? too early"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. Bh6 {As brancas se apressam em trocar o bispo, mas era o bispo de e3 que defendia d4.} 9... Bxh6 {Troca primeiro.} 10. Qxh6 Nxd4 {Captura o cavalo de d4.} 11. O-O-O Ne6 {O cavalo recua e defende g7. As pretas têm uma peça a mais.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "5"]
+[Variation "Classical: 6.Be2"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be2 {Classical Variation: as brancas rocam pequeno e jogam de forma posicional.} 6... Bg7 {O bispo ocupa a diagonal grande.} 7. O-O O-O {Roca.} 8. Be3 Nc6 {Desenvolve e mira d4.} 9. Nb3 Be6 {Desenvolve e disputa c4 e d5.} 10. f4 Qc8 {Prepara …Rd8 e …Bc4, para trocar o bispo de e2.} 11. Kh1 Rd8 {Plano: a ruptura …d5. A torre apoia o avanço.} 12. Kg1 d5 {Abre o centro para as peças pretas.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "6"]
+[Variation "Levenfish: 6.f4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. f4 {Levenfish Variation: as brancas ameaçam e5 contra o cavalo.} 6... Nbd7 {Controla e5 e dificulta o avanço.} 7. Nf3 Bg7 {O bispo ocupa a diagonal grande.} 8. Bd3 O-O {Roca.} 9. O-O Nc5 {Ataca o bispo de d3 e pressiona e4, com posição confortável.} 10. Kh1 b6 {Plano: pressionar e4 pela diagonal grande.} 11. Kg1 Bb7 {O bispo ataca e4.} 12. Kh1 Rc8 {A torre ocupa a coluna c semiaberta.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "7"]
+[Variation "Fianchetto: 6.g3"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. g3 {Formação calma e posicional.} 6... Nc6 {Desenvolve e ataca o cavalo de d4.} 7. Nde2 Bg7 {O bispo ocupa a diagonal grande.} 8. Bg2 O-O {Roca.} 9. O-O Rb8 {Prepara …b5 e …b4, para afastar o cavalo do centro.} 10. Kh1 b5 {Plano: avançar na ala da dama contra o cavalo de c3.} 11. Kg1 b4 {Afasta o cavalo do centro.} 12. Kh1 a5 {Apoia b4 e ganha mais espaço.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "8"]
+[Variation "6.Bc4 without f3"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Bc4 {O bispo mira f7.} 6... Bg7 {O bispo ocupa a diagonal grande.} 7. O-O O-O {Roca, com o rei protegido pelo fianchetto.} 8. Bb3 {Tira o bispo do alcance do golpe …Nxe4.} 8... Nc6 {Desenvolve e ataca o cavalo de d4.} 9. h3 Nxd4 {Troca o cavalo centralizado.} 10. Qxd4 Qa5 {A dama ocupa uma boa casa e mira c3 e a quinta fileira.} 11. Kh1 Be6 {Plano: oferecer a troca do bispo de b3 e usar a coluna c.} 12. Kg1 Rfc8 {A torre ocupa a coluna c semiaberta.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "9"]
+[Variation "3.Bb5+: the Moscow"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. Bb5+ {Moscow Variation: as brancas evitam a Open Sicilian.} 3... Bd7 {Bloqueia e oferece a troca.} 4. Bxd7+ Qxd7 {Retoma com a dama, para que o cavalo de b8 possa ir a c6.} 5. c4 {As brancas controlam d5 com os peões, como no Maróczy Bind.} 5... Nc6 {Desenvolve e controla d4.} 6. Nc3 g6 {Prepara o fianchetto do mesmo jeito.} 7. d4 cxd4 {Troca um peão lateral por um peão central.} 8. Nxd4 Bg7 {Pressiona o cavalo de d4 pela diagonal.} 9. Be3 Nf6 {Desenvolve e ataca e4.} 10. f3 O-O {Posição sólida. Seguem …a6 e …b5 ou …e6 e …d5.} 11. Kf1 a6 {Plano: a ruptura …b5 contra c4.} 12. Ke1 Rfc8 {A torre pressiona c4.} 13. Kf1 b5 {Ataca a cadeia branca e abre linhas.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "10"]
+[Variation "2.c3: the Alapin"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. c3 {Alapin Variation: as brancas preparam d4.} 2... Nf6 {Ataca e4 de imediato.} 3. e5 Nd5 {O cavalo fica centralizado e bem colocado.} 4. d4 cxd4 {Troca em d4 e abre a coluna c.} 5. Nf3 Nc6 {Pressiona d4.} 6. cxd4 d6 {Ataca e5.} 7. Bc4 Nb6 {Ataca o bispo.} 8. Bb5 dxe5 {Captura em e5 e abre o centro.} 9. Nxe5 Bd7 {Prepara a troca das peças ativas das brancas. A posição está igual.} 10. Kf1 e6 {Plano: completar o desenvolvimento e jogar contra d4.} 11. Ke1 Bd6 {Desenvolve com ataque a e5.} 12. Kf1 O-O {Rei em segurança.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "11"]
+[Variation "2.Nc3: Closed Sicilian"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nc3 {Closed Sicilian.} 2... Nc6 {Desenvolve e controla d4.} 3. g3 g6 {Responde com o mesmo fianchetto.} 4. Bg2 Bg7 {O bispo ocupa a diagonal grande.} 5. d3 d6 {Controla e5.} 6. f4 e6 {Prepara …Nge7, com o peão de f livre.} 7. Nf3 Nge7 {Em e7, o cavalo mantém a diagonal aberta e pode ir a f5.} 8. O-O O-O {Roca. Seguem …Rb8 e …b5 na ala da dama, enquanto as brancas buscam f5.} 9. Kh1 Rb8 {Plano: avançar na ala da dama. A torre apoia …b5.} 10. Kg1 b5 {Ganha espaço.} 11. Kh1 b4 {Afasta o cavalo de c3 e abre a diagonal do bispo de g7.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "12"]
+[Variation "Grand Prix Attack: 2.Nc3 and 3.f4"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nc3 Nc6 3. f4 {Grand Prix Attack: as brancas querem f5 e ataque na ala do rei.} 3... g6 {Prepara o fianchetto, como na Dragon.} 4. Nf3 Bg7 {O bispo mira a diagonal grande e e5.} 5. Bc4 e6 {Limita o bispo de c4 e dificulta f5.} 6. f5 Nge7 {Desenvolve e defende f5 e g6.} 7. fxe6 fxe6 {Retoma em direção ao centro. Os peões controlam d5 e f5.} 8. d3 d5 {Rompe no centro e ataca o bispo de c4.} 9. Kf1 a6 {Plano: ganhar espaço contra o bispo de c4.} 10. Ke1 b5 {Ataca o bispo.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "13"]
+[Variation "Off-book: Moscow 9.O-O?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 4. Bxd7+ Qxd7 5. c4 Nc6 6. Nc3 g6 7. d4 cxd4 8. Nxd4 Bg7 9. O-O {O roque deixa o cavalo de d4 atacado duas vezes e defendido uma.} 9... Bxd4 {Captura o cavalo.} 10. Nd5 {O cavalo vai ao centro em busca de compensação.} 10... Bg7 {O bispo volta para a diagonal grande.} 11. Be3 Nh6 {Desenvolve. As pretas têm uma peça a mais.} *
+
+[Event "Sicilian Dragon"]
+[Site "iCheckmate"]
+[Round "14"]
+[Variation "Off-book: Alapin 8.Ng5?"]
+[Annotator "OpenRep (mje07), traduzido e adaptado, com planos do iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. cxd4 d6 7. Bc4 Nb6 8. Ng5 {As brancas miram f7, mas o bispo de c4 está sem defesa.} 8... Nxc4 {Captura o bispo.} 9. Qf3 {Ameaça Qxf7#.} 9... N4xe5 {O cavalo captura em e5 e defende f7.} 10. dxe5 Nxe5 {As pretas têm bispo e dois peões por um cavalo, com vantagem decisiva.} *

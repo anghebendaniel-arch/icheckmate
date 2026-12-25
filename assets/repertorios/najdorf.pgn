@@ -1,0 +1,179 @@
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "1"]
+[Variation "English Attack: 6. Be3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 {Sicilian Defense: disputa d4 com um peão lateral.} 2. Nf3 d6 {Controla e5 e prepara …Nf6.} 3. d4 cxd4 {Troca um peão lateral por um peão central.} 4. Nxd4 Nf6 {Desenvolve com ataque a e4.} 5. Nc3 a6 {Najdorf Variation: controla b5 e prepara …e5 ou …b5.} 6. Be3 e5 {Ganha espaço e ataca o cavalo.} 7. Nb3 Be6 {Controla d5, a casa mais importante da posição.} 8. f3 Be7 {Desenvolve e prepara o roque.} 9. Qd2 O-O {Roca. As brancas vão rocar do outro lado.} 10. O-O-O Nbd7 {Apoia o cavalo de f6.} 11. g4 b5 {Começa o ataque contra o rei branco.} 12. g5 b4 {Responde ao ataque com outro ataque.} 13. Ne2 Ne8 {O cavalo recua e pode voltar por c7.} 14. f4 a5 {Apoia b4 e prepara …a4.} 15. Kb1 a4 {Plano: ataque de peões e manobra do cavalo de e8 até b5. Ataca o cavalo de b3.} 16. Kc1 Nc7 {O cavalo segue para b5.} 17. Kb1 Nb5 {Mira c3 e d4.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "2"]
+[Variation "6. Bg5"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 {A linha mais aguda contra a Najdorf.} 6... e6 {Evita os peões dobrados em f6.} 7. f4 Be7 {Desfaz a cravada.} 8. Qf3 Qc7 {Controla e5 e a coluna c.} 9. O-O-O Nbd7 {Apoia f6, para retomar com o cavalo.} 10. g4 b5 {Avança contra o rei branco.} 11. Bxf6 Nxf6 {Retoma com o cavalo e mantém a estrutura.} 12. g5 Nd7 {O cavalo segue para c5.} 13. Kb1 b4 {Plano: afastar o cavalo de c3 e pressionar e4.} 14. Kc1 Bb7 {O bispo ataca e4.} 15. Kb1 Nc5 {Mais uma peça contra e4.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "3"]
+[Variation "6. Be2 e 9. Be3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be2 {Linha calma, com roque pequeno.} 6... e5 {Ganha espaço no centro.} 7. Nb3 Be7 {Desenvolve e prepara o roque.} 8. O-O O-O {Roca.} 9. Be3 Be6 {Controla d5.} 10. Nd5 Nbd7 {Desenvolve e mantém a tensão em d5.} 11. Kh1 Bxd5 {Plano: trocar em d5 e jogar na coluna c.} 12. Kg1 Rc8 {A torre ocupa a coluna c.} 13. Kh1 Nc5 {O cavalo ocupa c5 e mira e4 e b3.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "4"]
+[Variation "6. Be2 e 9. Kh1"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be2 e5 7. Nb3 Be7 8. O-O O-O 9. Kh1 b6 {Prepara …Bb7, para pressionar e4.} 10. Be3 Bb7 {O bispo ataca e4.} 11. f3 b5 {Ganha espaço na ala da dama.} 12. Kg1 Nbd7 {Plano: pressão na coluna c e na casa c4.} 13. Kh1 Rc8 {A torre ocupa a coluna c.} 14. Kg1 Nb6 {O cavalo mira c4 e d5.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "5"]
+[Variation "6. Bc4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bc4 {O bispo mira f7.} 6... e6 {Limita o bispo de c4.} 7. Bb3 b5 {Ganha espaço e prepara …Bb7.} 8. O-O Be7 {Desenvolve e prepara o roque.} 9. Qf3 Qc7 {Defende a diagonal grande e controla a coluna c.} 10. Qg3 O-O {Roca. A dama branca mira g7.} 11. Bh6 Ne8 {Defende g7.} 12. Rad1 Bd7 {Completa o desenvolvimento e prepara …Nc6.} 13. Kh1 Nc6 {Plano: trocar o cavalo forte de d4.} 14. Kg1 Nxd4 {Elimina a peça central das brancas.} 15. Kh1 Bf6 {O bispo ativa a diagonal grande.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "6"]
+[Variation "6. h3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. h3 {Prepara g4.} 6... e5 {Ataca o cavalo e ganha espaço.} 7. Nde2 h5 {Impede g4.} 8. g3 Be7 {Desenvolve.} 9. Bg2 Nbd7 {Desenvolve e mira c5 e b6.} 10. O-O b5 {Ganha espaço na ala da dama.} 11. Kh1 Bb7 {Plano: pressionar e4 e a coluna c.} 12. Kg1 O-O {Rei em segurança.} 13. Kh1 Rc8 {A torre ocupa a coluna c.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "7"]
+[Variation "6. f4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. f4 {Prepara e5.} 6... e5 {Impede o avanço e ataca o cavalo.} 7. Nf3 Nbd7 {Defende e5.} 8. a4 Be7 {Desenvolve.} 9. Bd3 O-O {Roca.} 10. O-O Nc5 {O cavalo pressiona e4 e d3.} 11. Kh1 exf4 {Plano: abrir o centro e pressionar e4.} 12. Kg1 b6 {Prepara …Bb7.} 13. Kh1 Bb7 {O bispo ataca e4, com o cavalo de c5 e o de f6.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "8"]
+[Variation "6. g3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. g3 {Prepara o fianchetto.} 6... e5 {Ganha espaço no centro.} 7. Nde2 Be7 {Desenvolve.} 8. Bg2 O-O {Roca.} 9. O-O Nbd7 {Desenvolve e mira c5.} 10. a4 b6 {Prepara …Bb7 e controla c5.} 11. Kh1 Bb7 {Plano: três peças contra e4.} 12. Kg1 Rc8 {A torre ocupa a coluna c.} 13. Kh1 Nc5 {Completa a pressão em e4.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "9"]
+[Variation "6. Bd3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bd3 {Lance natural, mas o bispo fica passivo atrás de e4.} 6... e5 {Ataca o cavalo e ganha espaço.} 7. Nde2 Be7 {Desenvolve.} 8. O-O O-O {Roca.} 9. Ng3 Be6 {Controla d5.} 10. Kh1 b5 {Plano: ganhar espaço na ala da dama e usar a coluna c.} 11. Kg1 Nbd7 {O cavalo mira c5 e b6.} 12. Kh1 Rc8 {A torre ocupa a coluna c.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "10"]
+[Variation "4. Qxd4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Qxd4 {A dama ocupa o centro.} 4... Nc6 {Desenvolve com ataque à dama.} 5. Bb5 Bd7 {Desfaz a cravada.} 6. Bxc6 Bxc6 {Retoma e fica com o par de bispos.} 7. Nc3 Nf6 {Desenvolve e ataca e4.} 8. Bg5 e6 {Evita os peões dobrados.} 9. O-O-O Be7 {Desfaz a cravada e prepara o roque.} 10. Rhe1 O-O {Roca. O ataque das pretas vem pela ala da dama.} 11. Kb1 h6 {Plano: atacar o rei em c1. Primeiro, afasta o bispo de g5.} 12. Kc1 Qa5 {A dama mira a2 e c3.} 13. Kb1 b5 {Avança contra o rei branco.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "11"]
+[Variation "5. Bc4: o peão de e4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Bc4 {As brancas esquecem o peão de e4.} 5... Nxe4 {Captura o peão.} 6. Qh5 {Ameaça mate em f7.} 6... e6 {Fecha a diagonal do bispo e defende f7.} 7. Kd1 Nf6 {Plano: voltar com o cavalo e manter o peão a mais. Ataca a dama.} 8. Ke1 Be7 {Prepara o roque.} 9. Kd1 O-O {Rei em segurança.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "12"]
+[Variation "Moscow: 3. Bb5+"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. Bb5+ {Moscow Variation: as brancas evitam as linhas principais.} 3... Bd7 {Bloqueia e oferece a troca.} 4. Bxd7+ Qxd7 {Retoma com a dama e deixa c6 para o cavalo.} 5. O-O Nc6 {Desenvolve e controla d4.} 6. c3 Nf6 {Ataca e4.} 7. Re1 e6 {Prepara …d5.} 8. d4 cxd4 {Abre a coluna c.} 9. cxd4 d5 {Ocupa o centro antes que as brancas avancem d5.} 10. e5 Ne4 {O cavalo ocupa uma casa central forte.} 11. Kf1 Be7 {Plano: rocar e atacar e5 com …f6.} 12. Kg1 O-O {Rei em segurança, com a torre na coluna f.} 13. Kf1 f6 {Ataca o ponto forte das brancas.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "13"]
+[Variation "3. Bc4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. Bc4 {O bispo mira f7, mas …e6 vai limitá-lo.} 3... Nf6 {Desenvolve com ataque a e4.} 4. d3 Nc6 {Desenvolve e controla d4 e e5.} 5. c3 e6 {Limita o bispo de c4.} 6. O-O Be7 {Prepara o roque.} 7. Bb3 O-O {Roca.} 8. Re1 b5 {Ganha espaço na ala da dama.} 9. Kf1 Bb7 {Plano: ganhar espaço contra o bispo de b3.} 10. Kg1 a5 {Prepara …a4.} 11. Kf1 a4 {Ataca o bispo.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "14"]
+[Variation "3. c3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. c3 {Prepara d4.} 3... Nf6 {Ataca e4.} 4. Be2 g6 {Prepara o fianchetto. Se 4… Nxe4, 5. Qa4+ ganha o cavalo.} 5. O-O Bg7 {O bispo controla d4 e e5.} 6. Re1 O-O {Roca.} 7. Bf1 Nc6 {Desenvolve e controla d4.} 8. h3 e5 {Impede d4.} 9. d3 d5 {Ocupa o centro.} 10. Kh1 Re8 {Plano: firmar e5 e completar o desenvolvimento.} 11. Kg1 h6 {Tira g5 das peças brancas.} 12. Kh1 Be6 {Apoia d5.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "15"]
+[Variation "Alapin: 2. c3"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. c3 {Alapin Variation: as brancas preparam d4.} 2... Nf6 {Ataca e4 de imediato.} 3. e5 Nd5 {O cavalo ocupa o centro.} 4. d4 cxd4 {Troca e abre a coluna c.} 5. Nf3 Nc6 {Desenvolve e pressiona o centro.} 6. Bc4 Nb6 {Ataca o bispo.} 7. Bb3 d6 {Ataca o peão de e5.} 8. exd6 Qxd6 {Retoma e mantém d4 defendido.} 9. O-O Be6 {Oferece a troca do melhor bispo das brancas.} 10. Bxe6 Qxe6 {Retoma, com a dama bem colocada.} 11. Kh1 Rd8 {Plano: segurar d4 e desenvolver pela ala do rei. A torre apoia d4.} 12. Kg1 g6 {Prepara o fianchetto.} 13. Kh1 Bg7 {O bispo defende d4 pela diagonal grande.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "16"]
+[Variation "Smith-Morra Gambit"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. d4 cxd4 {Captura o peão.} 3. c3 Nf6 {Recusa o gambito e chega a uma posição da Alapin.} 4. e5 Nd5 {O cavalo ocupa o centro.} 5. cxd4 d6 {Ataca o peão de e5.} 6. Nf3 Nc6 {Pressiona o centro.} 7. Bc4 e6 {Apoia o cavalo de d5.} 8. O-O Be7 {Prepara o roque.} 9. Qe2 O-O {Roca.} 10. Kh1 dxe5 {Plano: trocar em e5 e controlar d5.} 11. Kg1 b6 {Prepara o fianchetto.} 12. Kh1 Bb7 {O bispo controla d5 e e4.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "17"]
+[Variation "Bowdler: 2. Bc4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Bc4 {Muito comum em clubes. O bispo vai virar alvo.} 2... e6 {Prepara …d5, contra o bispo.} 3. Nf3 d5 {Ocupa o centro e ataca o bispo.} 4. exd5 exd5 {Retoma com ganho de tempo.} 5. Bb5+ Nc6 {Desenvolve e bloqueia o xeque.} 6. O-O Bd6 {Desenvolve com o bispo apontado para h2.} 7. d4 cxd4 {Troca no centro.} 8. Nxd4 Ne7 {Desenvolve e apoia c6 e d5.} 9. Kh1 O-O {Plano: ataque às casas h2 e d4.} 10. Kg1 Be5 {Pressiona o cavalo de d4.} 11. Kh1 Qd6 {Dama e bispo miram h2.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "18"]
+[Variation "Closed Sicilian"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nc3 d6 {Controla e5.} 3. g3 Nc6 {Desenvolve e controla d4.} 4. Bg2 g6 {Prepara o fianchetto.} 5. d3 Bg7 {O bispo controla d4 e e5.} 6. Be3 Rb8 {Prepara …b5.} 7. Qd2 b5 {Ganha espaço na ala da dama.} 8. Nge2 b4 {Afasta o cavalo de c3.} 9. Nd1 Nd4 {O cavalo ocupa a casa central d4.} 10. Kf1 e6 {Plano: completar o desenvolvimento, com o cavalo de d4 forte.} 11. Ke1 Ne7 {Apoia f5 e d5.} 12. Kf1 O-O {Rei em segurança.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "19"]
+[Variation "Grand Prix: 5. Bc4"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nc3 d6 3. f4 {Grand Prix Attack: as brancas preparam f5 e o ataque ao rei.} 3... Nc6 {Desenvolve e controla d4.} 4. Nf3 g6 {Prepara o fianchetto e controla f5.} 5. Bc4 Bg7 {O bispo ocupa a diagonal grande.} 6. O-O e6 {Limita o bispo de c4 e dificulta f5.} 7. d3 Nge7 {Controla f5 e d5.} 8. Qe1 O-O {Roca.} 9. Kh1 a6 {Plano: ganhar espaço contra o bispo de c4.} 10. Kg1 b5 {Ataca o bispo.} 11. Kh1 Bb7 {O bispo apoia …d5.} *
+
+[Event "Sicilian Najdorf"]
+[Site "iCheckmate"]
+[Round "20"]
+[Variation "Grand Prix: 5. Bb5"]
+[Annotator "iCheckmate; CC BY-SA 4.0"]
+[Result "*"]
+
+1. e4 c5 2. Nc3 d6 3. f4 Nc6 4. Nf3 g6 5. Bb5 Bd7 {Desfaz a cravada.} 6. O-O Bg7 {Desenvolve o bispo.} 7. d3 a6 {Obriga o bispo a decidir.} 8. Bxc6 Bxc6 {Retoma e fica com o par de bispos.} 9. Kh1 e6 {Plano: desenvolver sem bloquear o bispo de g7.} 10. Kg1 Ne7 {Controla f5.} 11. Kh1 O-O {Rei em segurança.} *
