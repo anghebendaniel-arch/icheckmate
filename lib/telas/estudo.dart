@@ -5,6 +5,7 @@ import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
+import '../app/conferencias.dart';
 import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
@@ -26,6 +27,7 @@ import 'estudo_plano.dart';
 import 'estudo_ramos.dart';
 import 'estudo_treinar.dart';
 import 'estudo_vista.dart';
+import 'motor_controle.dart';
 import 'motor_na_tela.dart';
 
 /// O estudo do repertório (R02b, R03, A01), em tela cheia por cima da
@@ -33,8 +35,8 @@ import 'motor_na_tela.dart';
 /// lances guardados, 5 botões e o painel. Lance novo grava na hora, com
 /// DESFAZER. A linha atual segue a árvore que chega do banco: a cada árvore,
 /// é cortada antes do 1º lance que saiu. Com [linhaInicial] (aberto pela lista
-/// de lances para rever), começa nela e não mostra "Treinar" nem "Treinos
-/// anteriores".
+/// de lances para rever ou pela conferência), começa nela e não mostra
+/// "Treinar", "Treinos anteriores" nem "Conferir com o Stockfish".
 class TelaDoEstudo extends StatefulWidget {
   const TelaDoEstudo({
     super.key,
@@ -45,8 +47,10 @@ class TelaDoEstudo extends StatefulWidget {
     required this.salvarArquivo,
     required this.preferencias,
     required this.motor,
+    required this.conferencias,
     required this.carregarAberturas,
     this.linhaInicial,
+    this.comOMotorLigado = false,
   });
 
   final int repertorioId;
@@ -56,8 +60,12 @@ class TelaDoEstudo extends StatefulWidget {
   final SalvarArquivo salvarArquivo;
   final Preferencias preferencias;
   final MotorDeAnalise motor;
+  final Conferencias conferencias;
   final Future<BaseDeAberturas> Function() carregarAberturas;
   final LinhaDoEstudo? linhaInicial;
+
+  /// Aberto pela conferência (E06): ver [ControleDoMotor.jaLigado].
+  final bool comOMotorLigado;
 
   @override
   State<TelaDoEstudo> createState() => _EstadoDoEstudo();
@@ -75,6 +83,10 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
   MotorDeAnalise get motorDaTela => widget.motor;
   @override
   Preferencias get preferenciasDoMotor => widget.preferencias;
+  @override
+  ControleDoMotor criarControleDoMotor() => widget.comOMotorLigado
+      ? ControleDoMotor.jaLigado(motorDaTela, preferenciasDoMotor)
+      : super.criarControleDoMotor();
 
   StreamSubscription<List<Repertorio>>? _ativos;
   StreamSubscription<ArvoreDoRepertorio>? _observacao;
@@ -286,6 +298,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
           aoComentar: comentar,
           temTreinos: temTreinos,
           aoVerTreinos: () => unawaited(verTreinosAnteriores()),
+          aoConferir: () => unawaited(conferir()),
           aoUsarComoCapa: () {
             if (!ocupado) unawaited(usarComoCapa());
           },

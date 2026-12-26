@@ -18,7 +18,7 @@ import 'treino_folha.dart';
 import 'treinos_fluxo.dart';
 
 /// O "Treinar" do estudo (T01b, T02, T08): a folha com as opções e o treino. E
-/// "Treinos anteriores", no "⋮" (T18).
+/// "Treinos anteriores" (T18) e a conferência (E06), no "⋮".
 mixin TreinarDoEstudo on State<TelaDoEstudo> {
   /// A árvore na tela; nula enquanto não chega.
   ArvoreDoRepertorio? get arvore;
@@ -62,17 +62,26 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
     salvarArquivo: widget.salvarArquivo,
     preferencias: widget.preferencias,
     motor: widget.motor,
+    conferencias: widget.conferencias,
     carregarAberturas: widget.carregarAberturas,
   );
 
-  Future<void> verTreinosAnteriores() async {
+  Future<void> verTreinosAnteriores() =>
+      _abrirDoMenu((fluxo) => fluxo.abrirAnteriores());
+
+  /// "Conferir com o Stockfish" (E06).
+  Future<void> conferir() => _abrirDoMenu((fluxo) => fluxo.abrirConferencia());
+
+  Future<void> _abrirDoMenu(
+    Future<void> Function(FluxoDosTreinos) abrir,
+  ) async {
     final repertorio = this.repertorio;
     if (ocupado || _treinando || repertorio == null) return;
     _treinando = true;
     try {
-      // O DESFAZER do aviso valeria por cima da lista.
+      // O DESFAZER do aviso valeria por cima da outra tela.
       tirarAviso();
-      await _fluxo(repertorio).abrirAnteriores();
+      await abrir(_fluxo(repertorio));
     } finally {
       _treinando = false;
     }

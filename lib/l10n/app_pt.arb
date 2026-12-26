@@ -2177,5 +2177,344 @@
   "entendi": "Entendi",
   "@entendi": {
     "description": "Botão que fecha a explicação da Revisão do dia."
+  },
+  "conferirComOStockfish": "Conferir com o Stockfish",
+  "@conferirComOStockfish": {
+    "description": "Item do \"⋮\" do cartão e do estudo (E06)."
+  },
+  "conferirLances": "Conferir lances",
+  "@conferirLances": {
+    "description": "Título da tela que confere o repertório com o Stockfish (E06)."
+  },
+  "lancesSeus": "{quantidade, plural, =1{1 lance seu} other{{quantidade} lances seus}}",
+  "@lancesSeus": {
+    "description": "Quantos lances há a conferir, antes de começar (E06).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "conferirResumo": "O Stockfish compara cada um com o melhor lance da posição e lista os que perdem vantagem.",
+  "@conferirResumo": {
+    "description": "Embaixo de lancesSeus (E06)."
+  },
+  "conferirCercaDe": "Cerca de {minutos} minutos",
+  "@conferirCercaDe": {
+    "description": "Quanto a conferência demora; no mínimo 2 (E06).",
+    "placeholders": {
+      "minutos": {
+        "type": "int"
+      }
+    }
+  },
+  "conferirMenosDeUmMinuto": "Menos de 1 minuto",
+  "@conferirMenosDeUmMinuto": {
+    "description": "Quanto a conferência demora (E06)."
+  },
+  "conferirComATelaAberta": "Funciona com esta tela aberta. A tela não apaga durante a conferência.",
+  "@conferirComATelaAberta": {
+    "description": "Antes de começar a conferência (E06)."
+  },
+  "conferirDaParaParar": "Dá para parar e continuar depois, de onde parou.",
+  "@conferirDaParaParar": {
+    "description": "Antes de começar a conferência (E06)."
+  },
+  "conferirOQueNaoEntra": "Lances do adversário e passos de planos não entram.",
+  "@conferirOQueNaoEntra": {
+    "description": "Embaixo do quadro, antes de começar a conferência (E06)."
+  },
+  "conferirComecar": "Começar",
+  "@conferirComecar": {
+    "description": "Botão que começa a conferência (E06)."
+  },
+  "nenhumLanceSeuParaConferir": "Nenhum lance seu para conferir.",
+  "@nenhumLanceSeuParaConferir": {
+    "description": "Repertório só com lances do adversário ou de planos (E06)."
+  },
+  "conferidosDeTotal": "{conferidos} de {total} lances",
+  "@conferidosDeTotal": {
+    "description": "Durante a conferência (E06).",
+    "placeholders": {
+      "conferidos": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "faltamUnsMinutos": "Faltam uns {minutos} minutos",
+  "@faltamUnsMinutos": {
+    "description": "Durante a conferência; no mínimo 2 (E06).",
+    "placeholders": {
+      "minutos": {
+        "type": "int"
+      }
+    }
+  },
+  "faltaMenosDeUmMinuto": "Falta menos de 1 minuto",
+  "@faltaMenosDeUmMinuto": {
+    "description": "Durante a conferência (E06)."
+  },
+  "conferirParar": "Parar",
+  "@conferirParar": {
+    "description": "Botão que para a conferência (E06)."
+  },
+  "conferirContinuar": "Continuar",
+  "@conferirContinuar": {
+    "description": "Botão que continua a conferência (E06)."
+  },
+  "paradoEm": "Parado em {conferidos} de {total}",
+  "@paradoEm": {
+    "description": "Conferência parada antes de terminar (E06).",
+    "placeholders": {
+      "conferidos": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "conferirLancesNovos": "{quantidade, plural, =1{1 lance novo} other{{quantidade} lances novos}}",
+  "@conferirLancesNovos": {
+    "description": "Lances gravados depois da última conferência (E06).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "conferirOsNovos": "Conferir",
+  "@conferirOsNovos": {
+    "description": "Botão que confere só os lances novos (E06)."
+  },
+  "lancesPerdemVantagem": "{quantidade, plural, =0{Nenhum lance perde vantagem} =1{1 lance perde vantagem} other{{quantidade} lances perdem vantagem}}",
+  "@lancesPerdemVantagem": {
+    "description": "Tudo conferido (E06). Com 0, também no centro da tela vazia.",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "conferidosEm": "{quantidade, plural, =1{1 conferido} other{{quantidade} conferidos}} {quando}",
+  "@conferidosEm": {
+    "description": "Embaixo de lancesPerdemVantagem. quando: \"hoje, 11:52\" ou \"em 21/12\" (E06).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      },
+      "quando": {
+        "type": "String"
+      }
+    }
+  },
+  "lancesConferidosEm": "{quantidade, plural, =1{1 lance conferido} other{{quantidade} lances conferidos}} {quando}",
+  "@lancesConferidosEm": {
+    "description": "No centro da tela, sem nenhum lance que perde vantagem (E06).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      },
+      "quando": {
+        "type": "String"
+      }
+    }
+  },
+  "noDia": "em {data}",
+  "@noDia": {
+    "description": "A data de uma conferência de antes de ontem, no meio da frase (E06).",
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "errosGraves": "ERROS GRAVES ({quantidade})",
+  "@errosGraves": {
+    "description": "Título de grupo (E06).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "erros": "ERROS ({quantidade})",
+  "@erros": {
+    "description": "Título de grupo (E06).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "imprecisoes": "IMPRECISÕES ({quantidade})",
+  "@imprecisoes": {
+    "description": "Título de grupo (E06).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "mantidosPorVoce": "MANTIDOS POR VOCÊ ({quantidade})",
+  "@mantidosPorVoce": {
+    "description": "Título de grupo (E06).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "seloDoErroGrave": "??",
+  "@seloDoErroGrave": {
+    "description": "Sinal do xadrez para erro grave (E06)."
+  },
+  "seloDoErro": "?",
+  "@seloDoErro": {
+    "description": "Sinal do xadrez para erro (E06)."
+  },
+  "seloDaImprecisao": "?!",
+  "@seloDaImprecisao": {
+    "description": "Sinal do xadrez para imprecisão (E06)."
+  },
+  "erroGrave": "Erro grave",
+  "@erroGrave": {
+    "description": "Gravidade de um lance (E06)."
+  },
+  "erroDoLance": "Erro",
+  "@erroDoLance": {
+    "description": "Gravidade de um lance (E06)."
+  },
+  "imprecisao": "Imprecisão",
+  "@imprecisao": {
+    "description": "Gravidade de um lance (E06)."
+  },
+  "perdePeoes": "perde {peoes}",
+  "@perdePeoes": {
+    "description": "Quanto o lance perde, em peões, com ponto (E06).",
+    "placeholders": {
+      "peoes": {
+        "type": "String"
+      }
+    }
+  },
+  "levaMate": "leva mate",
+  "@levaMate": {
+    "description": "O adversário passa a ter mate (E06)."
+  },
+  "perdeOMate": "perde o mate",
+  "@perdeOMate": {
+    "description": "Só a pessoa tinha mate, e o lance o perde (E06)."
+  },
+  "perdaEMelhor": "{perda} · melhor: {melhor}",
+  "@perdaEMelhor": {
+    "description": "Embaixo do lance na lista. perda: \"perde 1.5\"; melhor: \"12… Nd7\" (E06).",
+    "placeholders": {
+      "perda": {
+        "type": "String"
+      },
+      "melhor": {
+        "type": "String"
+      }
+    }
+  },
+  "gravidadeEPerda": "{gravidade} · {perda}",
+  "@gravidadeEPerda": {
+    "description": "Na tela do lance: \"Erro · perde 1.5\" (E06).",
+    "placeholders": {
+      "gravidade": {
+        "type": "String"
+      },
+      "perda": {
+        "type": "String"
+      }
+    }
+  },
+  "posicaoNaLista": "{posicao} de {total}",
+  "@posicaoNaLista": {
+    "description": "Título da tela do lance: o lugar dele na lista (E06).",
+    "placeholders": {
+      "posicao": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "lanceAnteriorDaLista": "Lance anterior",
+  "@lanceAnteriorDaLista": {
+    "description": "Botão ‹ da tela do lance (E06)."
+  },
+  "proximoLanceDaLista": "Próximo lance",
+  "@proximoLanceDaLista": {
+    "description": "Botão › da tela do lance (E06)."
+  },
+  "oSeuLance": "o seu lance",
+  "@oSeuLance": {
+    "description": "Embaixo do lance da pessoa (E06)."
+  },
+  "oMelhorDoStockfish": "o melhor do Stockfish",
+  "@oMelhorDoStockfish": {
+    "description": "Embaixo do melhor lance (E06)."
+  },
+  "comoTrocarOLance": "No estudo, o + guarda o lance do Stockfish e a lixeira apaga o seu. “Manter” tira este lance da lista.",
+  "@comoTrocarOLance": {
+    "description": "Na tela do lance (E06)."
+  },
+  "manterOLance": "Manter",
+  "@manterOLance": {
+    "description": "Botão que tira o lance da lista (E06)."
+  },
+  "desfazerOManter": "Desfazer",
+  "@desfazerOManter": {
+    "description": "Botão que devolve um lance mantido ao grupo dele (E06)."
+  },
+  "abrirNoEstudo": "Abrir no estudo",
+  "@abrirNoEstudo": {
+    "description": "Botão da tela do lance (E06)."
+  },
+  "comoFuncionaAConferencia": "Como funciona a conferência",
+  "@comoFuncionaAConferencia": {
+    "description": "Título da explicação e dica do botão \"?\" (E06)."
+  },
+  "comoFuncionaAConferenciaTexto": "O Stockfish avalia a posição antes do seu lance e depois dele. A diferença é o que o lance perde, em peões: “perde 1.0” é como ficar com um peão a menos.",
+  "@comoFuncionaAConferenciaTexto": {
+    "description": "Explicação da conferência (E06)."
+  },
+  "imprecisaoTexto": "Perto de meio peão numa posição igual. Algumas são teoria conhecida: vale olhar, não precisa trocar.",
+  "@imprecisaoTexto": {
+    "description": "Explicação da conferência (E06)."
+  },
+  "erroTexto": "Perto de um peão numa posição igual.",
+  "@erroTexto": {
+    "description": "Explicação da conferência (E06)."
+  },
+  "erroGraveTexto": "Perto de um peão e meio ou mais.",
+  "@erroGraveTexto": {
+    "description": "Explicação da conferência (E06)."
+  },
+  "conferenciaComVantagem": "Com muita vantagem, a mesma perda pesa menos, porque muda pouco o resultado da partida. É a mesma régua da análise do Lichess.",
+  "@conferenciaComVantagem": {
+    "description": "Explicação da conferência (E06)."
+  },
+  "conferenciaNumGambito": "Num gambito, o Stockfish pode não gostar de um lance que você joga de propósito. Use “Manter”.",
+  "@conferenciaNumGambito": {
+    "description": "Explicação da conferência (E06)."
+  },
+  "acaoLerConferencia": "Ao ler a conferência do repertório",
+  "@acaoLerConferencia": {
+    "description": "Diagnóstico (E06)."
+  },
+  "acaoGravarConferencia": "Ao gravar a conferência do repertório",
+  "@acaoGravarConferencia": {
+    "description": "Diagnóstico (E06)."
+  },
+  "acaoManterTelaAcesa": "Ao manter a tela acesa",
+  "@acaoManterTelaAcesa": {
+    "description": "Diagnóstico (E06)."
   }
 }

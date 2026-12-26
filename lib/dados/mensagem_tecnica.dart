@@ -8,6 +8,7 @@ import 'dart:io' show FileSystemException;
 import 'package:drift/drift.dart';
 import 'package:sqlite3/common.dart';
 
+import '../dominio/erro_da_tela_acesa.dart';
 import '../dominio/erro_de_arquivo.dart';
 import '../dominio/erro_de_pagina.dart';
 import '../dominio/erro_do_motor.dart';
@@ -58,6 +59,8 @@ String mensagemTecnica(Object erro) {
     ErroDeArquivo(:final codigo) => codigo,
     // Falha ao abrir o navegador (POL-04): só o código curto.
     ErroDePagina(:final codigo) => codigo,
+    // Falha ao manter a tela acesa (E06): só o código curto.
+    ErroDaTelaAcesa(:final codigo) => codigo,
     // Falha do Stockfish (E01): o código curto e o tipo do erro de origem.
     ErroDoMotor() => '$original',
     // Tipo desconhecido: a mensagem pode trazer dados da pessoa.

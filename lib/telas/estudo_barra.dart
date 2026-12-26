@@ -9,8 +9,9 @@ import 'estudo_comentario.dart';
 /// linha, reticências), "Treinar" (T01b; [aoTreinar] nula, apagado; sem
 /// [comTreinar], fora da barra) e "⋮" com o item de
 /// comentar (P03), "Treinos anteriores" (T18; apagado sem [temTreinos], fora
-/// do menu sem [comTreinar]), "Usar esta posição como capa", "Editar nome e descrição" e
-/// "Exportar PGN" (P04); a capa e o exportar, apagados sem lances. Sem
+/// do menu sem [comTreinar]), "Conferir com o Stockfish" (E06; apagado sem
+/// lances, fora do menu sem [comTreinar]), "Usar esta posição como capa",
+/// "Editar nome e descrição" e "Exportar PGN" (P04); a capa e o exportar, apagados sem lances. Sem
 /// [repertorio] (carregando): só ←. [aComentar]: o último lance da linha; nulo, "Comentar
 /// o lance" apagado. Cada item do "⋮" leva a sua ação do momento em que o
 /// menu abriu: um lance que acaba de gravar com ele aberto não troca o lance
@@ -26,6 +27,7 @@ AppBar barraDoEstudo(
   required ValueChanged<LanceAComentar> aoComentar,
   required bool temTreinos,
   required VoidCallback aoVerTreinos,
+  required VoidCallback aoConferir,
   required VoidCallback aoUsarComoCapa,
   required VoidCallback aoEditar,
   required VoidCallback aoExportar,
@@ -89,6 +91,13 @@ AppBar barraDoEstudo(
                 value: aoVerTreinos,
                 enabled: temTreinos,
                 child: Text(textos.treinosAnteriores),
+              ),
+            if (comTreinar)
+              PopupMenuItem(
+                key: const Key('estudo-conferir'),
+                value: aoConferir,
+                enabled: temLances,
+                child: Text(textos.conferirComOStockfish),
               ),
             PopupMenuItem(
               key: const Key('estudo-capa'),

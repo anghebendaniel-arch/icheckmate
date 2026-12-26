@@ -1731,4 +1731,251 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get entendi => 'Entendi';
+
+  @override
+  String get conferirComOStockfish => 'Conferir com o Stockfish';
+
+  @override
+  String get conferirLances => 'Conferir lances';
+
+  @override
+  String lancesSeus(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances seus',
+      one: '1 lance seu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get conferirResumo =>
+      'O Stockfish compara cada um com o melhor lance da posição e lista os que perdem vantagem.';
+
+  @override
+  String conferirCercaDe(int minutos) {
+    return 'Cerca de $minutos minutos';
+  }
+
+  @override
+  String get conferirMenosDeUmMinuto => 'Menos de 1 minuto';
+
+  @override
+  String get conferirComATelaAberta =>
+      'Funciona com esta tela aberta. A tela não apaga durante a conferência.';
+
+  @override
+  String get conferirDaParaParar =>
+      'Dá para parar e continuar depois, de onde parou.';
+
+  @override
+  String get conferirOQueNaoEntra =>
+      'Lances do adversário e passos de planos não entram.';
+
+  @override
+  String get conferirComecar => 'Começar';
+
+  @override
+  String get nenhumLanceSeuParaConferir => 'Nenhum lance seu para conferir.';
+
+  @override
+  String conferidosDeTotal(int conferidos, int total) {
+    return '$conferidos de $total lances';
+  }
+
+  @override
+  String faltamUnsMinutos(int minutos) {
+    return 'Faltam uns $minutos minutos';
+  }
+
+  @override
+  String get faltaMenosDeUmMinuto => 'Falta menos de 1 minuto';
+
+  @override
+  String get conferirParar => 'Parar';
+
+  @override
+  String get conferirContinuar => 'Continuar';
+
+  @override
+  String paradoEm(int conferidos, int total) {
+    return 'Parado em $conferidos de $total';
+  }
+
+  @override
+  String conferirLancesNovos(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances novos',
+      one: '1 lance novo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get conferirOsNovos => 'Conferir';
+
+  @override
+  String lancesPerdemVantagem(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances perdem vantagem',
+      one: '1 lance perde vantagem',
+      zero: 'Nenhum lance perde vantagem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String conferidosEm(int quantidade, String quando) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade conferidos',
+      one: '1 conferido',
+    );
+    return '$_temp0 $quando';
+  }
+
+  @override
+  String lancesConferidosEm(int quantidade, String quando) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances conferidos',
+      one: '1 lance conferido',
+    );
+    return '$_temp0 $quando';
+  }
+
+  @override
+  String noDia(String data) {
+    return 'em $data';
+  }
+
+  @override
+  String errosGraves(int quantidade) {
+    return 'ERROS GRAVES ($quantidade)';
+  }
+
+  @override
+  String erros(int quantidade) {
+    return 'ERROS ($quantidade)';
+  }
+
+  @override
+  String imprecisoes(int quantidade) {
+    return 'IMPRECISÕES ($quantidade)';
+  }
+
+  @override
+  String mantidosPorVoce(int quantidade) {
+    return 'MANTIDOS POR VOCÊ ($quantidade)';
+  }
+
+  @override
+  String get seloDoErroGrave => '??';
+
+  @override
+  String get seloDoErro => '?';
+
+  @override
+  String get seloDaImprecisao => '?!';
+
+  @override
+  String get erroGrave => 'Erro grave';
+
+  @override
+  String get erroDoLance => 'Erro';
+
+  @override
+  String get imprecisao => 'Imprecisão';
+
+  @override
+  String perdePeoes(String peoes) {
+    return 'perde $peoes';
+  }
+
+  @override
+  String get levaMate => 'leva mate';
+
+  @override
+  String get perdeOMate => 'perde o mate';
+
+  @override
+  String perdaEMelhor(String perda, String melhor) {
+    return '$perda · melhor: $melhor';
+  }
+
+  @override
+  String gravidadeEPerda(String gravidade, String perda) {
+    return '$gravidade · $perda';
+  }
+
+  @override
+  String posicaoNaLista(int posicao, int total) {
+    return '$posicao de $total';
+  }
+
+  @override
+  String get lanceAnteriorDaLista => 'Lance anterior';
+
+  @override
+  String get proximoLanceDaLista => 'Próximo lance';
+
+  @override
+  String get oSeuLance => 'o seu lance';
+
+  @override
+  String get oMelhorDoStockfish => 'o melhor do Stockfish';
+
+  @override
+  String get comoTrocarOLance =>
+      'No estudo, o + guarda o lance do Stockfish e a lixeira apaga o seu. “Manter” tira este lance da lista.';
+
+  @override
+  String get manterOLance => 'Manter';
+
+  @override
+  String get desfazerOManter => 'Desfazer';
+
+  @override
+  String get abrirNoEstudo => 'Abrir no estudo';
+
+  @override
+  String get comoFuncionaAConferencia => 'Como funciona a conferência';
+
+  @override
+  String get comoFuncionaAConferenciaTexto =>
+      'O Stockfish avalia a posição antes do seu lance e depois dele. A diferença é o que o lance perde, em peões: “perde 1.0” é como ficar com um peão a menos.';
+
+  @override
+  String get imprecisaoTexto =>
+      'Perto de meio peão numa posição igual. Algumas são teoria conhecida: vale olhar, não precisa trocar.';
+
+  @override
+  String get erroTexto => 'Perto de um peão numa posição igual.';
+
+  @override
+  String get erroGraveTexto => 'Perto de um peão e meio ou mais.';
+
+  @override
+  String get conferenciaComVantagem =>
+      'Com muita vantagem, a mesma perda pesa menos, porque muda pouco o resultado da partida. É a mesma régua da análise do Lichess.';
+
+  @override
+  String get conferenciaNumGambito =>
+      'Num gambito, o Stockfish pode não gostar de um lance que você joga de propósito. Use “Manter”.';
+
+  @override
+  String get acaoLerConferencia => 'Ao ler a conferência do repertório';
+
+  @override
+  String get acaoGravarConferencia => 'Ao gravar a conferência do repertório';
+
+  @override
+  String get acaoManterTelaAcesa => 'Ao manter a tela acesa';
 }

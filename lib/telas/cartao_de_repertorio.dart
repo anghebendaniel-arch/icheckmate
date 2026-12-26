@@ -71,7 +71,8 @@ class BolinhaDaCor extends StatelessWidget {
 /// Cartão de Meus treinos: mini tabuleiro na capa, nome, descrição, linha da
 /// cor com a contagem, os treinos (T13) e o menu "⋮". Sem [resumo] (carregando
 /// ou com falha): posição inicial e só a cor. Sem [treinos] (carregando ou com
-/// falha): sem as linhas do treino, e "Treinos anteriores" apagado.
+/// falha): sem as linhas do treino, e "Treinos anteriores" apagado. "Conferir
+/// com o Stockfish" (E06), apagado sem posições ou sem [resumo].
 class CartaoDeRepertorio extends StatelessWidget {
   const CartaoDeRepertorio({
     super.key,
@@ -81,6 +82,7 @@ class CartaoDeRepertorio extends StatelessWidget {
     required this.agora,
     required this.aoTocar,
     required this.aoVerTreinos,
+    required this.aoConferir,
     required this.aoEditar,
     required this.aoExportar,
     required this.aoMoverParaALixeira,
@@ -92,6 +94,7 @@ class CartaoDeRepertorio extends StatelessWidget {
   final DateTime agora;
   final VoidCallback aoTocar;
   final VoidCallback aoVerTreinos;
+  final VoidCallback aoConferir;
   final VoidCallback aoEditar;
   final VoidCallback aoExportar;
   final VoidCallback aoMoverParaALixeira;
@@ -184,6 +187,7 @@ class CartaoDeRepertorio extends StatelessWidget {
                 icon: const Icon(Icons.more_vert),
                 onSelected: (opcao) => switch (opcao) {
                   _Opcao.treinos => aoVerTreinos(),
+                  _Opcao.conferir => aoConferir(),
                   _Opcao.editar => aoEditar(),
                   _Opcao.exportar => aoExportar(),
                   _Opcao.lixeira => aoMoverParaALixeira(),
@@ -194,6 +198,12 @@ class CartaoDeRepertorio extends StatelessWidget {
                     value: _Opcao.treinos,
                     enabled: (treinos?.treinos ?? 0) > 0,
                     child: Text(textos.treinosAnteriores),
+                  ),
+                  PopupMenuItem(
+                    key: Key('conferir-${r.id}'),
+                    value: _Opcao.conferir,
+                    enabled: (resumo?.totalDePosicoes ?? 0) > 0,
+                    child: Text(textos.conferirComOStockfish),
                   ),
                   PopupMenuItem(
                     value: _Opcao.editar,
@@ -218,4 +228,4 @@ class CartaoDeRepertorio extends StatelessWidget {
   }
 }
 
-enum _Opcao { treinos, editar, exportar, lixeira }
+enum _Opcao { treinos, conferir, editar, exportar, lixeira }

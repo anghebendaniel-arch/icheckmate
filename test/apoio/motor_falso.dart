@@ -3,8 +3,10 @@
 // verdade.
 import 'dart:async';
 
+import 'package:dartchess/dartchess.dart' show NormalMove;
 import 'package:flutter/foundation.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
+import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/erro_do_motor.dart';
 import 'package:icheckmate/dominio/saida_do_motor.dart';
 
@@ -14,19 +16,28 @@ typedef RespostaDoMotor = (int, String);
 /// Responde na hora, com números fixos ([respostas], pela chave da posição) e
 /// só as linhas pedidas. Posição sem resposta: o pedido fica aberto, sem
 /// resultado. Com [falhar], todo pedido falha. [segurar]: nada responde, e o
-/// teste manda por [mandar].
+/// teste manda por [mandar]. [responderTudo]: posição sem resposta vale 0, com o
+/// 1º lance legal. [segurarDesde]: a partir do 1º pedido dessa posição, nada
+/// responde até o [soltar].
 class MotorFalso implements MotorDeAnalise {
   MotorFalso({
-    this.respostas = const {},
+    Map<String, List<RespostaDoMotor>>? respostas,
     this.profundidade = 22,
     this.falhar = false,
     this.segurar = false,
-  });
+    this.responderTudo = false,
+    this.segurarDesde,
+  }) : respostas = {...?respostas};
 
   final Map<String, List<RespostaDoMotor>> respostas;
   final int profundidade;
   bool falhar;
   bool segurar;
+  final bool responderTudo;
+  String? segurarDesde;
+
+  /// O tempo pedido em cada um dos [pedidos], sem arredondar.
+  final List<Duration> tempos = [];
 
   /// Todos os pedidos, na ordem: a chave, as linhas e os segundos.
   final List<({String chave, int linhas, int segundos})> pedidos = [];
@@ -45,26 +56,54 @@ class MotorFalso implements MotorDeAnalise {
     saida = StreamController(
       onListen: () {
         pedidos.add((chave: chave, linhas: linhas, segundos: tempo.inSeconds));
+        tempos.add(tempo);
         abertos.add((chave, saida));
+        if (chave == segurarDesde) segurar = true;
         if (falhar) {
           saida.addError(const ErroDoMotor.naoAbriu(), StackTrace.current);
           unawaited(saida.close());
           return;
         }
-        final resposta = respostas[chave];
-        if (segurar || resposta == null) return;
-        saida.add(
-          ResultadoDoMotor(
-            chave: chave,
-            linhas: linhasFalsas(resposta.take(linhas), profundidade),
-            terminou: true,
-          ),
-        );
-        unawaited(saida.close());
+        if (!segurar) _responder(chave, saida, linhas);
       },
       onCancel: () => abertos.removeWhere((a) => identical(a.$2, saida)),
     );
     return saida.stream;
+  }
+
+  void _responder(
+    String chave,
+    StreamController<ResultadoDoMotor> saida,
+    int linhas,
+  ) {
+    final resposta =
+        respostas[chave] ??
+        (responderTudo ? [(0, _primeiroLance(chave))] : null);
+    if (resposta == null) return;
+    saida.add(
+      ResultadoDoMotor(
+        chave: chave,
+        linhas: linhasFalsas(resposta.take(linhas), profundidade),
+        terminou: true,
+      ),
+    );
+    unawaited(saida.close());
+  }
+
+  /// Responde aos que esperam, com uma linha, e aos próximos.
+  void soltar() {
+    segurar = false;
+    segurarDesde = null;
+    for (final (chave, saida) in [...abertos]) {
+      _responder(chave, saida, 1);
+    }
+  }
+
+  /// Acaba com os que esperam, sem resultado, como o [desligar] de verdade.
+  void interromper() {
+    for (final (_, saida) in [...abertos]) {
+      unawaited(saida.close());
+    }
   }
 
   /// Um resultado para quem escuta agora, na posição de [chave] (a pedida, se
@@ -88,6 +127,14 @@ class MotorFalso implements MotorDeAnalise {
 
   @override
   Future<void> desligar() async => vezesDesligado++;
+}
+
+String _primeiroLance(String chave) {
+  final MapEntry(key: de, value: casas) = posicaoDaChave(chave)
+      .legalMoves
+      .entries
+      .firstWhere((e) => e.value.isNotEmpty);
+  return NormalMove(from: de, to: casas.first!).uci;
 }
 
 List<LinhaDoMotor> linhasFalsas(

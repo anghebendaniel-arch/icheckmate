@@ -62,8 +62,8 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
   /// Uma tela aberta por vez (dois toques rápidos no cartão abrem uma só).
   bool _telaAberta = false;
 
-  /// Abre o estudo ou "Treinos anteriores": sai o DESFAZER da lixeira, que
-  /// valeria por cima, e na volta os treinos são relidos.
+  /// Abre o estudo, "Treinos anteriores" ou a conferência (E06): sai o DESFAZER
+  /// da lixeira, que valeria por cima, e na volta os treinos são relidos.
   Future<void> abrirPorCima(Future<void> Function() abrir) async {
     if (_telaAberta) return;
     _telaAberta = true;
@@ -79,6 +79,9 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
   Future<void> verTreinos(Repertorio r) =>
       abrirPorCima(_fluxo(r).abrirAnteriores);
 
+  Future<void> conferir(Repertorio r) =>
+      abrirPorCima(_fluxo(r).abrirConferencia);
+
   FluxoDosTreinos _fluxo(Repertorio r) => FluxoDosTreinos(
     context,
     repertorio: r,
@@ -88,6 +91,7 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
     salvarArquivo: widget.salvarArquivo,
     preferencias: widget.preferencias,
     motor: widget.motor,
+    conferencias: widget.conferencias,
     carregarAberturas: widget.carregarAberturas,
   );
 

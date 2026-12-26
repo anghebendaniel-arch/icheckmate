@@ -51,7 +51,7 @@ const _doExf6 = <RespostaDoMotor>[
 ];
 
 /// O texto da linha [i] do motor: a avaliação e os lances.
-String _linha(WidgetTester tester, int i) => [
+String linhaDoMotorNaTela(WidgetTester tester, int i) => [
   for (final texto in tester.widgetList<Text>(
     find.descendant(of: chave('motor-linha-$i'), matching: find.byType(Text)),
   ))
@@ -99,7 +99,7 @@ Future<(AppDoCenario, int)> _abrirItaliana(
 
 /// Espera [pronto] por até 60 s, com quadros mas sem pumpAndSettle: com o motor
 /// de verdade, os números não param.
-Future<void> _ate(
+Future<void> ate(
   WidgetTester tester,
   String oQue,
   bool Function() pronto,
@@ -135,11 +135,17 @@ void cenariosDoMotor() {
     await tocar(tester, 'motor');
     await esperar(tester, chave('motor-linha-2'));
     expect(
-      _linha(tester, 0),
+      linhaDoMotorNaTela(tester, 0),
       '+1.1 6. Nxf7  Kxf7 7. Qf3+ Ke6 8. Nc3 Nb4 9. O-O',
     );
-    expect(_linha(tester, 1), '+1.0 6. d4  Nxd4 7. c3 b5 8. Bd3 h6 9. Nxf7');
-    expect(_linha(tester, 2), '−0.1 6. d3  f6 7. Nc3 Bb4 8. Ne4 Be6 9. O-O');
+    expect(
+      linhaDoMotorNaTela(tester, 1),
+      '+1.0 6. d4  Nxd4 7. c3 b5 8. Bd3 h6 9. Nxf7',
+    );
+    expect(
+      linhaDoMotorNaTela(tester, 2),
+      '−0.1 6. d3  f6 7. Nc3 Bb4 8. Ne4 Be6 9. O-O',
+    );
     expect(chave('motor-linha-3'), findsNothing);
     expect(textoDe(tester, 'motor-andamento'), 'profundidade 22');
     expect(_setasDoMotor(tester, 'tabuleiro'), 1);
@@ -156,8 +162,8 @@ void cenariosDoMotor() {
     await tester.pumpAndSettle();
     await abrirTabuleiroLivre(tester);
     await esperar(tester, chave('motor-linha-4'));
-    expect(_linha(tester, 3), startsWith('−0.3 6. O-O'));
-    expect(_linha(tester, 4), startsWith('−0.7 6. Qf3'));
+    expect(linhaDoMotorNaTela(tester, 3), startsWith('−0.3 6. O-O'));
+    expect(linhaDoMotorNaTela(tester, 4), startsWith('−0.7 6. Qf3'));
     await capturar(tester, '73-livre-cinco-linhas');
   });
 
@@ -169,9 +175,9 @@ void cenariosDoMotor() {
     );
     await tocar(tester, 'motor');
     await esperar(tester, chave('motor-linha-2'));
-    expect(_linha(tester, 0), startsWith('+0.2 4. d3'));
-    expect(_linha(tester, 1), startsWith('+0.2 4. O-O'));
-    expect(_linha(tester, 2), startsWith('+0.1 4. c3'));
+    expect(linhaDoMotorNaTela(tester, 0), startsWith('+0.2 4. d3'));
+    expect(linhaDoMotorNaTela(tester, 1), startsWith('+0.2 4. O-O'));
+    expect(linhaDoMotorNaTela(tester, 2), startsWith('+0.1 4. c3'));
     expect(_marca(tester, 0), Icons.check);
     expect(_marca(tester, 1), Icons.add_circle_outline);
     expect(_marca(tester, 2), Icons.check);
@@ -246,9 +252,9 @@ void cenariosDoMotor() {
 
     await tocar(tester, 'motor');
     await esperar(tester, chave('motor-linha-2'));
-    expect(_linha(tester, 0), startsWith('+0.4 2… d5'));
-    expect(_linha(tester, 1), startsWith('+0.7 2… g6'));
-    expect(_linha(tester, 2), startsWith('+0.8 2… d6'));
+    expect(linhaDoMotorNaTela(tester, 0), startsWith('+0.4 2… d5'));
+    expect(linhaDoMotorNaTela(tester, 1), startsWith('+0.7 2… g6'));
+    expect(linhaDoMotorNaTela(tester, 2), startsWith('+0.8 2… d6'));
     expect(
       find.text(
         'Com o motor aberto, este lance conta como “com dica”. Qual é o seu '
@@ -271,7 +277,7 @@ void cenariosDoMotor() {
     await jogarNoTreino(tester, 'e7f6', 'Seguir');
     await tocar(tester, 'motor');
     await esperar(tester, chave('motor-linha-2'));
-    expect(_linha(tester, 0), startsWith('+0.2 6. c3'));
+    expect(linhaDoMotorNaTela(tester, 0), startsWith('+0.2 6. c3'));
     expect(find.text(comentarioDoExf6), findsOneWidget);
     placar('4', '1');
     await capturar(tester, '75-treino-motor-comentario-escuro');
@@ -296,7 +302,7 @@ void cenariosDoMotor() {
       abrir: ({required aoLer, required aoMorrer}) async {
         final processo = await abrirStockfish(aoLer: aoLer, aoMorrer: aoMorrer);
         abertos++;
-        return _ProcessoVigiado(processo, () => fechados++);
+        return ProcessoVigiado(processo, () => fechados++);
       },
     );
     bool calculou() =>
@@ -312,28 +318,28 @@ void cenariosDoMotor() {
       );
       await abrirTabuleiroLivre(tester);
       await tester.tap(chave('motor'));
-      await _ate(
+      await ate(
         tester,
         'a 1ª linha',
         () => chave('motor-linha-0').evaluate().isNotEmpty,
       );
-      await _ate(tester, 'o fim do cálculo', calculou);
+      await ate(tester, 'o fim do cálculo', calculou);
       expect(chave('motor-linha-2'), findsOneWidget);
 
       for (final casa in ['e2', 'e4']) {
         await tester.tapAt(centroDaCasa(tester, casa));
         await tester.pump();
       }
-      await _ate(tester, 'o lance', () => fichas(tester).length == 1);
+      await ate(tester, 'o lance', () => fichas(tester).length == 1);
       // As linhas novas podem já ter chegado: só elas começam por "1… ".
-      await _ate(
+      await ate(
         tester,
         'o fim do cálculo depois de 1. e4',
-        () => calculou() && _linha(tester, 0).contains(' 1… '),
+        () => calculou() && linhaDoMotorNaTela(tester, 0).contains(' 1… '),
       );
 
       await tester.tap(chave('motor'));
-      await _ate(tester, 'o motor fechado', () => fechados == 1);
+      await ate(tester, 'o motor fechado', () => fechados == 1);
       expect(chave('motor-barra'), findsNothing);
       expect(abertos, 1);
       expect(registro.erros, isEmpty);
@@ -345,8 +351,8 @@ void cenariosDoMotor() {
 }
 
 /// O processo de verdade, avisando quando termina de fechar.
-class _ProcessoVigiado implements ProcessoDoMotor {
-  _ProcessoVigiado(this._processo, this._aoFechar);
+class ProcessoVigiado implements ProcessoDoMotor {
+  ProcessoVigiado(this._processo, this._aoFechar);
 
   final ProcessoDoMotor _processo;
   final VoidCallback _aoFechar;

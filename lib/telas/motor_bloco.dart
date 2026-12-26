@@ -224,7 +224,7 @@ class _Linha extends StatelessWidget {
         child: Row(
           children: [
             const SizedBox(width: 14),
-            _Etiqueta(lance.avaliacao),
+            EtiquetaDaAvaliacao(lance.avaliacao),
             const SizedBox(width: 10),
             Expanded(
               child: Container(
@@ -298,8 +298,8 @@ class _Linha extends StatelessWidget {
 }
 
 /// "+0.2" em fundo branco ou "−0.1" em fundo escuro, nos dois temas.
-class _Etiqueta extends StatelessWidget {
-  const _Etiqueta(this.avaliacao);
+class EtiquetaDaAvaliacao extends StatelessWidget {
+  const EtiquetaDaAvaliacao(this.avaliacao, {super.key});
 
   final Avaliacao avaliacao;
 

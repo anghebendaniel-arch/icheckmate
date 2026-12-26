@@ -28,6 +28,14 @@ class ControleDoMotor extends ChangeNotifier {
     : _noTreino = false,
       _ligado = _preferencias.motorLigado;
 
+  /// O do estudo aberto pela conferência (E06): começa ligado, sem ler nem
+  /// gravar a escolha das outras telas, até a pessoa tocar no ícone. Ao fechar,
+  /// não desliga o motor: a conferência de baixo já voltou a pedir.
+  ControleDoMotor.jaLigado(this._motor, this._preferencias)
+    : _noTreino = false,
+      _semEscolha = true,
+      _ligado = true;
+
   /// O do treino (E01b): começa desligado, não lê nem grava a escolha das
   /// outras telas e mostra até [linhasDoMotorNoTreino] linhas. Fechado, só para
   /// o cálculo: a próxima pergunta não espera o motor abrir de novo.
@@ -41,6 +49,9 @@ class ControleDoMotor extends ChangeNotifier {
   final MotorDeAnalise _motor;
   final Preferencias _preferencias;
   final bool _noTreino;
+
+  /// [ControleDoMotor.jaLigado], antes do 1º toque no ícone.
+  bool _semEscolha = false;
 
   /// No treino: já ligou alguma vez.
   bool _foiAberto = false;
@@ -112,7 +123,7 @@ class ControleDoMotor extends ChangeNotifier {
     if (aVista == _aVista) return;
     _aVista = aVista;
     if (!aVista) return _parar();
-    if (!_noTreino) _ligado = _preferencias.motorLigado;
+    if (!_noTreino && !_semEscolha) _ligado = _preferencias.motorLigado;
     _recomecar();
   }
 
@@ -125,6 +136,7 @@ class ControleDoMotor extends ChangeNotifier {
 
   void ligarOuDesligar() {
     _ligado = !_ligado;
+    _semEscolha = false;
     if (_noTreino) {
       _foiAberto = true;
       return _recomecar();

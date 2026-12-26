@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/arquivos_do_aparelho.dart';
 import 'app/carregar_aberturas.dart';
+import 'app/conferencias.dart';
 import 'app/icheckmate_app.dart';
 import 'app/licencas.dart';
 import 'app/motor_de_analise.dart';
@@ -35,6 +36,7 @@ Future<void> main() async {
       registro: registro,
       preferencias: preferencias,
       motor: ServicoDoMotor(abrir: abrirStockfish),
+      conferencias: Conferencias.doAparelho(),
     ),
   );
 }

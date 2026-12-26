@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
+import '../app/conferencias.dart';
 import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../dados/repositorio_da_arvore.dart';
@@ -18,13 +19,15 @@ import '../dominio/rodada_do_treino.dart';
 import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino.dart';
 import '../dominio/treino_antigo.dart';
+import 'conferir_lances.dart';
 import 'estudo.dart';
 import 'treino.dart';
 import 'treino_antigo.dart';
 import 'treino_guardar.dart';
 import 'treinos_anteriores.dart';
 
-/// Abre as telas de treino de um [repertorio] e as liga ao banco (T06, T18):
+/// Abre as telas de treino de um [repertorio] e a conferência com o Stockfish
+/// (E06), e as liga ao banco (T06, T18):
 /// serve ao estudo e ao "⋮" do cartão. Cada uma vai por cima da que estiver
 /// na tela, e o Future termina na volta dela.
 class FluxoDosTreinos {
@@ -37,6 +40,7 @@ class FluxoDosTreinos {
     required this.salvarArquivo,
     required this.preferencias,
     required this.motor,
+    required this.conferencias,
     required this.carregarAberturas,
   }) : _navegador = Navigator.of(context);
 
@@ -49,6 +53,7 @@ class FluxoDosTreinos {
       salvarArquivo = outro.salvarArquivo,
       preferencias = outro.preferencias,
       motor = outro.motor,
+      conferencias = outro.conferencias,
       carregarAberturas = outro.carregarAberturas;
 
   final NavigatorState _navegador;
@@ -59,6 +64,7 @@ class FluxoDosTreinos {
   final SalvarArquivo salvarArquivo;
   final Preferencias preferencias;
   final MotorDeAnalise motor;
+  final Conferencias conferencias;
   final Future<BaseDeAberturas> Function() carregarAberturas;
 
   Future<void> _abrir(Widget tela) =>
@@ -176,8 +182,26 @@ class FluxoDosTreinos {
     ),
   );
 
-  /// O estudo na posição de [linha], sem "Treinar" nem "Treinos anteriores".
-  Future<void> _abrirEstudo(LinhaDoEstudo linha) => _abrir(
+  /// "Conferir lances" (E06). O estudo dela abre com o motor ligado.
+  Future<void> abrirConferencia() => _abrir(
+    TelaDeConferirLances(
+      repertorio: repertorio,
+      motor: motor,
+      preferencias: preferencias,
+      conferencias: conferencias,
+      agora: treinos.agora,
+      lerArvore: _lerArvore,
+      carregarAberturas: carregarAberturas,
+      abrirEstudo: (linha) => _abrirEstudo(linha, comOMotorLigado: true),
+    ),
+  );
+
+  /// O estudo na posição de [linha], sem "Treinar", "Treinos anteriores" nem
+  /// "Conferir com o Stockfish".
+  Future<void> _abrirEstudo(
+    LinhaDoEstudo linha, {
+    bool comOMotorLigado = false,
+  }) => _abrir(
     TelaDoEstudo(
       repertorioId: repertorio.id,
       repertorios: repertorios,
@@ -186,8 +210,10 @@ class FluxoDosTreinos {
       salvarArquivo: salvarArquivo,
       preferencias: preferencias,
       motor: motor,
+      conferencias: conferencias,
       carregarAberturas: carregarAberturas,
       linhaInicial: linha,
+      comOMotorLigado: comOMotorLigado,
     ),
   );
 }

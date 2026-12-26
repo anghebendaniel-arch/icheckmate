@@ -2400,6 +2400,348 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Entendi'**
   String get entendi;
+
+  /// Item do "⋮" do cartão e do estudo (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Conferir com o Stockfish'**
+  String get conferirComOStockfish;
+
+  /// Título da tela que confere o repertório com o Stockfish (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Conferir lances'**
+  String get conferirLances;
+
+  /// Quantos lances há a conferir, antes de começar (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 lance seu} other{{quantidade} lances seus}}'**
+  String lancesSeus(int quantidade);
+
+  /// Embaixo de lancesSeus (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'O Stockfish compara cada um com o melhor lance da posição e lista os que perdem vantagem.'**
+  String get conferirResumo;
+
+  /// Quanto a conferência demora; no mínimo 2 (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Cerca de {minutos} minutos'**
+  String conferirCercaDe(int minutos);
+
+  /// Quanto a conferência demora (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Menos de 1 minuto'**
+  String get conferirMenosDeUmMinuto;
+
+  /// Antes de começar a conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Funciona com esta tela aberta. A tela não apaga durante a conferência.'**
+  String get conferirComATelaAberta;
+
+  /// Antes de começar a conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Dá para parar e continuar depois, de onde parou.'**
+  String get conferirDaParaParar;
+
+  /// Embaixo do quadro, antes de começar a conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Lances do adversário e passos de planos não entram.'**
+  String get conferirOQueNaoEntra;
+
+  /// Botão que começa a conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar'**
+  String get conferirComecar;
+
+  /// Repertório só com lances do adversário ou de planos (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lance seu para conferir.'**
+  String get nenhumLanceSeuParaConferir;
+
+  /// Durante a conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'{conferidos} de {total} lances'**
+  String conferidosDeTotal(int conferidos, int total);
+
+  /// Durante a conferência; no mínimo 2 (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltam uns {minutos} minutos'**
+  String faltamUnsMinutos(int minutos);
+
+  /// Durante a conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta menos de 1 minuto'**
+  String get faltaMenosDeUmMinuto;
+
+  /// Botão que para a conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Parar'**
+  String get conferirParar;
+
+  /// Botão que continua a conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar'**
+  String get conferirContinuar;
+
+  /// Conferência parada antes de terminar (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Parado em {conferidos} de {total}'**
+  String paradoEm(int conferidos, int total);
+
+  /// Lances gravados depois da última conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 lance novo} other{{quantidade} lances novos}}'**
+  String conferirLancesNovos(int quantidade);
+
+  /// Botão que confere só os lances novos (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Conferir'**
+  String get conferirOsNovos;
+
+  /// Tudo conferido (E06). Com 0, também no centro da tela vazia.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Nenhum lance perde vantagem} =1{1 lance perde vantagem} other{{quantidade} lances perdem vantagem}}'**
+  String lancesPerdemVantagem(int quantidade);
+
+  /// Embaixo de lancesPerdemVantagem. quando: "hoje, 11:52" ou "em 21/12" (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 conferido} other{{quantidade} conferidos}} {quando}'**
+  String conferidosEm(int quantidade, String quando);
+
+  /// No centro da tela, sem nenhum lance que perde vantagem (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 lance conferido} other{{quantidade} lances conferidos}} {quando}'**
+  String lancesConferidosEm(int quantidade, String quando);
+
+  /// A data de uma conferência de antes de ontem, no meio da frase (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'em {data}'**
+  String noDia(String data);
+
+  /// Título de grupo (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'ERROS GRAVES ({quantidade})'**
+  String errosGraves(int quantidade);
+
+  /// Título de grupo (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'ERROS ({quantidade})'**
+  String erros(int quantidade);
+
+  /// Título de grupo (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'IMPRECISÕES ({quantidade})'**
+  String imprecisoes(int quantidade);
+
+  /// Título de grupo (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'MANTIDOS POR VOCÊ ({quantidade})'**
+  String mantidosPorVoce(int quantidade);
+
+  /// Sinal do xadrez para erro grave (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'??'**
+  String get seloDoErroGrave;
+
+  /// Sinal do xadrez para erro (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'?'**
+  String get seloDoErro;
+
+  /// Sinal do xadrez para imprecisão (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'?!'**
+  String get seloDaImprecisao;
+
+  /// Gravidade de um lance (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro grave'**
+  String get erroGrave;
+
+  /// Gravidade de um lance (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro'**
+  String get erroDoLance;
+
+  /// Gravidade de um lance (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Imprecisão'**
+  String get imprecisao;
+
+  /// Quanto o lance perde, em peões, com ponto (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'perde {peoes}'**
+  String perdePeoes(String peoes);
+
+  /// O adversário passa a ter mate (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'leva mate'**
+  String get levaMate;
+
+  /// Só a pessoa tinha mate, e o lance o perde (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'perde o mate'**
+  String get perdeOMate;
+
+  /// Embaixo do lance na lista. perda: "perde 1.5"; melhor: "12… Nd7" (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'{perda} · melhor: {melhor}'**
+  String perdaEMelhor(String perda, String melhor);
+
+  /// Na tela do lance: "Erro · perde 1.5" (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'{gravidade} · {perda}'**
+  String gravidadeEPerda(String gravidade, String perda);
+
+  /// Título da tela do lance: o lugar dele na lista (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'{posicao} de {total}'**
+  String posicaoNaLista(int posicao, int total);
+
+  /// Botão ‹ da tela do lance (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Lance anterior'**
+  String get lanceAnteriorDaLista;
+
+  /// Botão › da tela do lance (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo lance'**
+  String get proximoLanceDaLista;
+
+  /// Embaixo do lance da pessoa (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'o seu lance'**
+  String get oSeuLance;
+
+  /// Embaixo do melhor lance (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'o melhor do Stockfish'**
+  String get oMelhorDoStockfish;
+
+  /// Na tela do lance (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'No estudo, o + guarda o lance do Stockfish e a lixeira apaga o seu. “Manter” tira este lance da lista.'**
+  String get comoTrocarOLance;
+
+  /// Botão que tira o lance da lista (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter'**
+  String get manterOLance;
+
+  /// Botão que devolve um lance mantido ao grupo dele (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfazer'**
+  String get desfazerOManter;
+
+  /// Botão da tela do lance (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir no estudo'**
+  String get abrirNoEstudo;
+
+  /// Título da explicação e dica do botão "?" (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Como funciona a conferência'**
+  String get comoFuncionaAConferencia;
+
+  /// Explicação da conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'O Stockfish avalia a posição antes do seu lance e depois dele. A diferença é o que o lance perde, em peões: “perde 1.0” é como ficar com um peão a menos.'**
+  String get comoFuncionaAConferenciaTexto;
+
+  /// Explicação da conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Perto de meio peão numa posição igual. Algumas são teoria conhecida: vale olhar, não precisa trocar.'**
+  String get imprecisaoTexto;
+
+  /// Explicação da conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Perto de um peão numa posição igual.'**
+  String get erroTexto;
+
+  /// Explicação da conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Perto de um peão e meio ou mais.'**
+  String get erroGraveTexto;
+
+  /// Explicação da conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Com muita vantagem, a mesma perda pesa menos, porque muda pouco o resultado da partida. É a mesma régua da análise do Lichess.'**
+  String get conferenciaComVantagem;
+
+  /// Explicação da conferência (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Num gambito, o Stockfish pode não gostar de um lance que você joga de propósito. Use “Manter”.'**
+  String get conferenciaNumGambito;
+
+  /// Diagnóstico (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao ler a conferência do repertório'**
+  String get acaoLerConferencia;
+
+  /// Diagnóstico (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao gravar a conferência do repertório'**
+  String get acaoGravarConferencia;
+
+  /// Diagnóstico (E06).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao manter a tela acesa'**
+  String get acaoManterTelaAcesa;
 }
 
 class _AppLocalizationsDelegate

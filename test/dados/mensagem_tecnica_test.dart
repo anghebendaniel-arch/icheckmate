@@ -15,6 +15,7 @@ import 'package:icheckmate/dados/mensagem_tecnica.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/arvore.dart';
+import 'package:icheckmate/dominio/erro_da_tela_acesa.dart';
 import 'package:icheckmate/dominio/erro_de_arquivo.dart';
 import 'package:icheckmate/dominio/erro_de_pagina.dart';
 import 'package:icheckmate/dominio/erro_do_motor.dart';
@@ -220,6 +221,10 @@ void main() {
       mensagemTecnica(const ErroDePagina('sem_navegador')),
       'sem_navegador',
     );
+  });
+
+  test('ErroDaTelaAcesa: só o código (E06)', () {
+    expect(mensagemTecnica(const ErroDaTelaAcesa('nao_mudou')), 'nao_mudou');
   });
 }
 

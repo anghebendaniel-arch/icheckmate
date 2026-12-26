@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
+import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/pagina_no_navegador.dart';
@@ -30,6 +31,7 @@ final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
 /// [abrirPagina]: o navegador (o padrão não faz nada).
 /// [preferencias]: a velocidade do treino (o padrão é 1x, em memória).
 /// [motor]: o Stockfish (o padrão é um falso sem respostas).
+/// [conferencias]: as do Stockfish (o padrão são novas, em memória).
 /// [assets]: os arquivos do app (o padrão são os de verdade).
 /// [registro]: o registro do Diagnóstico (o padrão é um novo, em memória).
 Future<BancoDoApp> abrirAppDeTeste(
@@ -43,6 +45,7 @@ Future<BancoDoApp> abrirAppDeTeste(
   AbrirPagina? abrirPagina,
   BancoDoApp? banco,
   MotorDeAnalise? motor,
+  Conferencias? conferencias,
   AssetBundle? assets,
 }) async {
   banco ??= BancoDoApp(NativeDatabase.memory());
@@ -61,6 +64,7 @@ Future<BancoDoApp> abrirAppDeTeste(
         registro: registro ?? RegistroDeErros.emMemoria(),
         preferencias: preferencias ?? Preferencias.emMemoria(),
         motor: motor ?? MotorFalso(),
+        conferencias: conferencias ?? Conferencias.emMemoria(),
       ),
     ),
   );

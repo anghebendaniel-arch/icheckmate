@@ -10,12 +10,14 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
+import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/pagina_no_navegador.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/processo_do_stockfish.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
+import 'package:icheckmate/app/tela_acesa.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/conexao.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
@@ -50,6 +52,17 @@ void main() {
     expect(abrir, isNotNull);
     final canal = File('lib/app/pagina_no_navegador.dart').readAsStringSync();
     expect(canal, contains("MethodChannel('app.icheckmate/paginas')"));
+  });
+
+  test('o main.dart guarda as conferências no aparelho e mantém a tela dele '
+      'acesa (E06)', () {
+    expect(main, contains('conferencias: Conferencias.doAparelho(),'));
+    expect(
+      Conferencias.doAparelho().manterTelaAcesa,
+      manterTelaAcesaNoAparelho,
+    );
+    final canal = File('lib/app/tela_acesa.dart').readAsStringSync();
+    expect(canal, contains("MethodChannel('app.icheckmate/tela')"));
   });
 
   test('o main.dart usa o Stockfish do aparelho, um só (E01)', () {

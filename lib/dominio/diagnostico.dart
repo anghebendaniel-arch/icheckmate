@@ -47,6 +47,9 @@ enum AcaoDoApp {
   lerPreferencias(AreaDoDiagnostico.outros),
   gravarPreferencias(AreaDoDiagnostico.outros),
   abrirPolitica(AreaDoDiagnostico.outros),
+  lerConferencia(AreaDoDiagnostico.outros),
+  gravarConferencia(AreaDoDiagnostico.outros),
+  manterTelaAcesa(AreaDoDiagnostico.outros),
 
   /// Erro não previsto, que chegou ao capturador sem ação.
   usoDoApp(AreaDoDiagnostico.outros);

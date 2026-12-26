@@ -9,6 +9,7 @@ import '../dominio/aberturas.dart';
 import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
 import 'arquivos_do_aparelho.dart';
+import 'conferencias.dart';
 import 'motor_de_analise.dart';
 import 'pagina_no_navegador.dart';
 import 'preferencias.dart';
@@ -29,6 +30,7 @@ class ICheckmateApp extends StatefulWidget {
     required this.registro,
     required this.preferencias,
     required this.motor,
+    required this.conferencias,
   });
 
   /// Carrega a base de aberturas; no app, a dos assets
@@ -61,6 +63,10 @@ class ICheckmateApp extends StatefulWidget {
   /// O Stockfish (E01), um só para o app inteiro; no app, um [ServicoDoMotor]
   /// com o do aparelho (main.dart); nos testes, um falso. Quem cria, fecha.
   final MotorDeAnalise motor;
+
+  /// Os repertórios conferidos com o Stockfish e a tela acesa (E06); no app, os
+  /// do aparelho ([Conferencias.doAparelho]); nos testes, em memória.
+  final Conferencias conferencias;
 
   @override
   State<ICheckmateApp> createState() => _ICheckmateAppState();
@@ -104,6 +110,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
         registro: widget.registro,
         preferencias: widget.preferencias,
         motor: widget.motor,
+        conferencias: widget.conferencias,
       ),
     );
   }

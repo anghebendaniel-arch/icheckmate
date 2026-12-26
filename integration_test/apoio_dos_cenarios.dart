@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
+import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/licencas.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
@@ -166,10 +167,12 @@ typedef AppDoCenario = ({
 /// registro de erros em memória (ou [registro]) e um seletor de arquivos que
 /// volta sem escolher (ou [escolherArquivo]) e uma tela "Salvar" que volta sem
 /// salvar (ou [salvarArquivo]), um navegador que não abre (ou [abrirPagina]:
-/// o de verdade tiraria o app da frente), as preferências em memória, com o treino em 1x
-/// e o motor desligado (ou [preferencias]), e um Stockfish falso (ou [motor]:
-/// o pumpAndSettle não combina com números que mudam); devolve o banco e os
-/// repositórios para preparar dados. O app sai da tela e o banco fecha no fim do cenário.
+/// o de verdade tiraria o app da frente), as preferências em memória, com o
+/// treino em 1x e o motor desligado (ou [preferencias]), um Stockfish falso (ou
+/// [motor]: o pumpAndSettle não combina com números que mudam) e as conferências em
+/// memória, sem mexer na tela do aparelho (ou [conferencias]); devolve o banco
+/// e os repositórios para preparar dados. O app sai da tela e o banco fecha no
+/// fim do cenário.
 Future<AppDoCenario> abrirApp(
   WidgetTester tester, {
   BancoDoApp? banco,
@@ -179,6 +182,7 @@ Future<AppDoCenario> abrirApp(
   AbrirPagina? abrirPagina,
   Preferencias? preferencias,
   MotorDeAnalise? motor,
+  Conferencias? conferencias,
 }) async {
   registrarLicencas();
   _registrarLicencasDosPacotes();
@@ -198,6 +202,7 @@ Future<AppDoCenario> abrirApp(
       registro: registro ?? RegistroDeErros.emMemoria(),
       preferencias: preferencias ?? Preferencias.emMemoria(),
       motor: motor ?? MotorFalso(),
+      conferencias: conferencias ?? Conferencias.emMemoria(),
     ),
   );
   await tester.pumpAndSettle();

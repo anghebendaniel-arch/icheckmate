@@ -1,9 +1,10 @@
-// tempo-medido: 107 s
+// tempo-medido: 100 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
 import 'package:flutter_test/flutter_test.dart';
 
+import '../app/cursos_prontos_test.dart' as app_cursos_prontos;
 import '../app/preferencias_test.dart' as app_preferencias;
 import '../dados/gravar_passo_test.dart' as dados_gravar_passo;
 import '../dominio/arvore_test.dart' as dominio_arvore;
@@ -29,15 +30,19 @@ import '../telas/estudo_treinar_test.dart' as telas_estudo_treinar;
 import '../telas/importar_planos_test.dart' as telas_importar_planos;
 import '../telas/meus_treinos_test.dart' as telas_meus_treinos;
 import '../telas/motor_test.dart' as telas_motor;
+import '../telas/prontos_test.dart' as telas_prontos;
 import '../telas/revisao_no_fim_test.dart' as telas_revisao_no_fim;
 import '../telas/tabuleiro_livre_test.dart' as telas_tabuleiro_livre;
 import '../telas/tela_principal_test.dart' as telas_tela_principal;
 import '../telas/treino_escolher_test.dart' as telas_treino_escolher;
 import '../telas/treino_motor_test.dart' as telas_treino_motor;
-import '../telas/treino_test.dart' as telas_treino;
 import '../telas/treino_plano_test.dart' as telas_treino_plano;
-import '../telas/prontos_test.dart' as telas_prontos;
-import '../app/cursos_prontos_test.dart' as app_cursos_prontos;
+import '../telas/treino_test.dart' as telas_treino;
+import '../dominio/regua_da_perda_test.dart' as dominio_regua_da_perda;
+import '../dominio/lances_a_conferir_test.dart' as dominio_lances_a_conferir;
+import '../dominio/lances_conferidos_test.dart' as dominio_lances_conferidos;
+import '../app/conferencias_test.dart' as app_conferencias;
+import '../telas/conferir_controle_test.dart' as telas_conferir_controle;
 
 void main() {
   group('app/preferencias_test.dart', app_preferencias.main);
@@ -80,4 +85,9 @@ void main() {
   group('telas/treino_plano_test.dart', telas_treino_plano.main);
   group('telas/prontos_test.dart', telas_prontos.main);
   group('app/cursos_prontos_test.dart', app_cursos_prontos.main);
+  group('dominio/regua_da_perda_test.dart', dominio_regua_da_perda.main);
+  group('dominio/lances_a_conferir_test.dart', dominio_lances_a_conferir.main);
+  group('dominio/lances_conferidos_test.dart', dominio_lances_conferidos.main);
+  group('app/conferencias_test.dart', app_conferencias.main);
+  group('telas/conferir_controle_test.dart', telas_conferir_controle.main);
 }
