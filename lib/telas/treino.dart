@@ -27,11 +27,12 @@ import 'treino_fim.dart';
 import 'treino_grafico.dart';
 import 'treino_guardar.dart';
 import 'treino_lista.dart';
+import 'treino_revisao.dart';
 
 /// O treino (T01b, T03, T04, T12, T14, T15), em tela cheia por cima do estudo
 /// ou do treino antigo que se repete. O treino e o fim dele são a mesma rota;
 /// a lista de lances para rever, o estudo aberto por ela e um treino do
-/// gráfico vão por cima. Cada resposta é gravada na hora (T06), sem a tela
+/// gráfico vão por cima; a revisão de outro repertório (T07) entra no lugar. Cada resposta é gravada na hora (T06), sem a tela
 /// esperar.
 class TelaDoTreino extends StatefulWidget {
   const TelaDoTreino({
@@ -68,7 +69,7 @@ class TelaDoTreino extends StatefulWidget {
 }
 
 class _TelaDoTreinoState extends State<TelaDoTreino>
-    with GuardarOTreino, MotorNaTela {
+    with GuardarOTreino, RevisaoNoFim, MotorNaTela {
   @override
   MotorDeAnalise get motorDaTela => widget.motor;
   @override
@@ -91,8 +92,6 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
   final _base = ValueNotifier<BaseDeAberturas?>(null);
   bool _virado = false;
 
-  /// A lista está aberta, ou a árvore é relida para começar outra rodada.
-  bool _ocupado = false;
   bool _saiu = false;
 
   @override
@@ -155,18 +154,18 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
 
   /// Uma coluna do gráfico; a do treino que está na tela não faz nada.
   Future<void> _abrirAntigo(TreinoGuardado treino) async {
-    if (_ocupado || treino.id == gravador.treinoId) return;
-    _ocupado = true;
+    if (ocupado || treino.id == gravador.treinoId) return;
+    ocupado = true;
     await widget.treinos.abrirAntigo(treino);
     // O estudo aberto por lá pode ter mudado o repertório.
     if (mounted) await _relerArvore();
-    _ocupado = false;
+    ocupado = false;
     if (mounted) await relerHistorico();
   }
 
   Future<void> _verLista() async {
-    if (_ocupado) return;
-    _ocupado = true;
+    if (ocupado) return;
+    ocupado = true;
     final em = gravador.primeiraRespostaEm;
     final textos = AppLocalizations.of(context);
     final repetir = await Navigator.of(context).push<bool>(
@@ -186,7 +185,7 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
         ),
       ),
     );
-    _ocupado = false;
+    ocupado = false;
     if (mounted && (repetir ?? false)) await _repetir();
   }
 
@@ -228,10 +227,10 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
   Future<void> _comecarOutra(
     RodadaDoTreino? Function(ArvoreDoRepertorio) criar,
   ) async {
-    if (_ocupado) return;
-    _ocupado = true;
+    if (ocupado) return;
+    ocupado = true;
     await _relerArvore();
-    _ocupado = false;
+    ocupado = false;
     if (!mounted || _saiu) return;
     final nova = criar(_arvore.value);
     if (nova != null) controle.comecar(nova);
@@ -342,6 +341,8 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
               quantos: ramo.quantos,
               aoTocar: () => unawaited(_treinarORamo(ramo, base!)),
             ),
+      voltas: voltas(arvore),
+      proxima: opcaoDaProxima,
       aoVerLista: () => unawaited(_verLista()),
       aoRepetir: () => unawaited(_repetir()),
       aoConcluir: () => fecharRota<void>(context),

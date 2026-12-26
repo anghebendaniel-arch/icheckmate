@@ -19,6 +19,8 @@ class CorpoDoFim extends StatelessWidget {
     required this.aoRepetir,
     required this.aoConcluir,
     this.embaixoDoResumo = const [],
+    this.voltas,
+    this.proxima,
     this.grafico,
   });
 
@@ -38,6 +40,12 @@ class CorpoDoFim extends StatelessWidget {
 
   /// Os dias seguidos, a data do treino antigo ou o aviso de que não gravou.
   final List<Widget> embaixoDoResumo;
+
+  /// Quando os lances voltam, no fim da revisão, antes das opções (T07).
+  final Widget? voltas;
+
+  /// O próximo repertório da revisão (T07); nulo: sem a opção.
+  final ({String nome, int lances, VoidCallback aoTocar})? proxima;
 
   /// O gráfico dos últimos treinos, depois das opções (T17).
   final Widget? grafico;
@@ -75,6 +83,15 @@ class CorpoDoFim extends StatelessWidget {
           embaixo: textos.umToqueAbreNoEstudo,
           aoTocar: aoVerLista,
         ),
+      if (proxima case final proxima?)
+        _Opcao(
+          key: const Key('fim-proximo'),
+          icone: IconeDoTreino.revisao,
+          nome: textos.proximoRepertorio(proxima.nome),
+          umaLinha: true,
+          embaixo: textos.maisLancesNaRevisao(proxima.lances),
+          aoTocar: proxima.aoTocar,
+        ),
     ];
     return SafeArea(
       top: false,
@@ -88,6 +105,10 @@ class CorpoDoFim extends StatelessWidget {
                 const SizedBox(height: 18),
                 QuadrosDoFim(numeros: numeros),
                 const SizedBox(height: 10),
+                if (voltas case final voltas?) ...[
+                  voltas,
+                  const SizedBox(height: 10),
+                ],
                 for (final (i, opcao) in opcoes.indexed) ...[
                   if (i > 0) Divider(height: 1, color: cores.outlineVariant),
                   opcao,
@@ -226,12 +247,16 @@ class _Opcao extends StatelessWidget {
     required this.nome,
     required this.embaixo,
     required this.aoTocar,
+    this.umaLinha = false,
   });
 
   final IconeDoTreino icone;
   final String nome;
   final String embaixo;
   final VoidCallback aoTocar;
+
+  /// O [nome] corta, com reticências.
+  final bool umaLinha;
 
   @override
   Widget build(BuildContext context) {
@@ -250,6 +275,8 @@ class _Opcao extends StatelessWidget {
                 children: [
                   Text(
                     nome,
+                    maxLines: umaLinha ? 1 : null,
+                    overflow: umaLinha ? TextOverflow.ellipsis : null,
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w500,

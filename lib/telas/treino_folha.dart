@@ -3,24 +3,37 @@ import 'package:material_ui/material_ui.dart';
 import '../app/preferencias.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/proxima_linha.dart';
+import '../dominio/revisao_do_dia.dart';
 import '../dominio/tamanho_do_treino.dart';
 import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'icone_do_treino.dart';
+import 'revisao_ajuda.dart';
+import 'revisao_textos.dart';
 
 /// O que a folha "Treinar" oferece: uma sessão sem tamanho de cada opção, para
 /// os números. [daqui]: a que parte da posição do estudo; nula na posição
-/// inicial. [aRever] e [novos] (T08): nulas se a leitura dos treinos falhou.
+/// inicial. [revisao] (T07) e [novos] (T08): nulas se a leitura dos treinos
+/// falhou.
 typedef OpcoesDeTreinar = ({
   SessaoDeTreino tudo,
   SessaoDeTreino? daqui,
-  SessaoDeTreino? aRever,
+  OpcaoDaRevisao? revisao,
   SessaoDeTreino? novos,
 });
 
-/// A folha "Treinar" (T01b, T02, T08, T16, T20): devolve a opção escolhida, nula
+/// A "Revisão do dia" da folha: dos lances que a [sessao] pede, quantos são
+/// [comErro] ou ajuda na última vez; [quando]: os do repertório todo, para dizer
+/// quando voltam.
+typedef OpcaoDaRevisao = ({
+  SessaoDeTreino sessao,
+  int comErro,
+  RevisaoDoDia quando,
+});
+
+/// A folha "Treinar" (T01b, T02, T07, T08, T16, T20): devolve a opção escolhida, nula
 /// se a pessoa a fechou. O tamanho e a próxima linha ficam nas [preferencias].
 Future<TipoDeTreino?> mostrarFolhaDeTreinar(
   BuildContext context, {
@@ -46,7 +59,7 @@ class _Folha extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
-    final (:tudo, :daqui, :aRever, :novos) = opcoes;
+    final (:tudo, :daqui, :revisao, :novos) = opcoes;
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -65,6 +78,30 @@ class _Folha extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: _Opcao(
+                    key: const Key('treinar-revisao'),
+                    icone: IconeDoTreino.revisao,
+                    nome: textos.revisaoDoDia,
+                    embaixo: _embaixo(
+                      textos,
+                      revisao?.sessao,
+                      (total) => _osDoisGrupos(textos, total, revisao!.comErro),
+                      semNenhum: () => _nadaParaHoje(textos, revisao!.quando),
+                    ),
+                    tipo: TipoDeTreino.revisaoDoDia,
+                    sessao: revisao?.sessao,
+                  ),
+                ),
+                const BotaoDeAjudaDaRevisao(
+                  key: Key('treinar-revisao-ajuda'),
+                  lado: 48,
+                ),
+                const SizedBox(width: 6),
+              ],
             ),
             _Opcao(
               key: const Key('treinar-tudo'),
@@ -98,19 +135,6 @@ class _Folha extends StatelessWidget {
               sessao: daqui,
             ),
             _Opcao(
-              key: const Key('treinar-rever'),
-              icone: IconeDoTreino.rever,
-              nome: textos.treinarARever,
-              embaixo: _embaixo(
-                textos,
-                aRever,
-                textos.lancesErradosOuComAjuda,
-                semNenhum: textos.nadaParaRever,
-              ),
-              tipo: TipoDeTreino.aRever,
-              sessao: aRever,
-            ),
-            _Opcao(
               key: const Key('treinar-novos'),
               icone: IconeDoTreino.novos,
               nome: textos.treinarNovos,
@@ -118,7 +142,7 @@ class _Folha extends StatelessWidget {
                 textos,
                 novos,
                 textos.lancesAindaNaoTreinados,
-                semNenhum: textos.voceJaTreinouTodos,
+                semNenhum: () => textos.voceJaTreinouTodos,
               ),
               tipo: TipoDeTreino.novos,
               sessao: novos,
@@ -130,18 +154,35 @@ class _Folha extends StatelessWidget {
     );
   }
 
-  /// "A rever" e "Novos": quantos lances, ou por que a opção está apagada.
+  /// "Revisão do dia" e "Novos": quantos lances, ou por que a opção está apagada.
   String _embaixo(
     AppLocalizations textos,
     SessaoDeTreino? sessao,
     String Function(int) lances, {
-    required String semNenhum,
+    required String Function() semNenhum,
   }) => switch (sessao?.total) {
     _ when opcoes.tudo.total == 0 => textos.nenhumLanceSeuParaTreinar,
     null => textos.naoFoiPossivelAbrirOsTreinos,
-    0 => semNenhum,
+    0 => semNenhum(),
     final total => lances(total),
   };
+
+  /// "23 lances: 8 com erro ou ajuda e 15 para não esquecer".
+  String _osDoisGrupos(AppLocalizations textos, int total, int comErro) =>
+      switch (total - comErro) {
+        0 => textos.lancesComErroOuAjuda(total),
+        _ when comErro == 0 => textos.lancesParaNaoEsquecer(total),
+        final outros => textos.lancesDosDoisGrupos(
+          textos.contagemDeLances(total),
+          comErro,
+          outros,
+        ),
+      };
+
+  String _nadaParaHoje(AppLocalizations textos, RevisaoDoDia quando) =>
+      quando.voltam == 0
+      ? textos.treineParaARevisaoComecar
+      : textos.nadaParaRevisarHoje(lancesQueVoltam(textos, quando));
 
   String _ultimoLance(LinhaDoEstudo linha) =>
       lanceNumerado(linha.lances.length - 1, linha.lances.last.san);

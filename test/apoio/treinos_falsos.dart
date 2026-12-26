@@ -3,7 +3,10 @@
 import 'dart:async';
 
 import 'package:icheckmate/dominio/gravador_do_treino.dart';
+import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/revisao_do_dia.dart';
 import 'package:icheckmate/dominio/rodada_do_treino.dart';
+import 'package:icheckmate/dominio/situacao_dos_lances.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
 import 'package:icheckmate/dominio/treino_antigo.dart';
@@ -63,6 +66,15 @@ class TreinosFalsos {
   Object? erroAoLer;
   int leituras = 0;
 
+  /// O que o fim da revisão lê (T07).
+  SituacaoDosLances situacao = const SituacaoDosLances({});
+  ParaRevisar? proxima;
+  Object? erroNaRevisao;
+  int leiturasDaRevisao = 0;
+
+  /// O que acontece no toque em "Próximo".
+  Future<bool> Function(Repertorio) abrirProxima = (_) async => false;
+
   TreinosDaTela get daTela => TreinosDaTela(
     agora: () => agora,
     comecar: (rodada) {
@@ -79,5 +91,16 @@ class TreinosFalsos {
       abertos.add(treino);
       return (_aberto = Completer<void>()).future;
     },
+    lerSituacao: () async {
+      leiturasDaRevisao++;
+      if (erroNaRevisao case final erro?) throw erro;
+      return situacao;
+    },
+    lerProxima: () async {
+      leiturasDaRevisao++;
+      if (erroNaRevisao case final erro?) throw erro;
+      return proxima;
+    },
+    abrirProxima: (r) => abrirProxima(r),
   );
 }

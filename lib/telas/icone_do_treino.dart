@@ -12,10 +12,12 @@ enum IconeDoTreino {
   continuar,
   lista,
 
-  /// "A rever", "Novos" (T08) e o ramo mais fraco (T19).
-  rever,
+  /// "Novos" (T08) e o ramo mais fraco (T19).
   novos,
   alvo,
+
+  /// A Revisão do dia (T07).
+  revisao,
 
   /// Os dias seguidos (T17): sem o círculo dos outros.
   fogo;

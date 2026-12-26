@@ -28,7 +28,8 @@ import 'prontos_fluxo.dart';
 /// Meus treinos (R01): repertórios em cartões (capa e contagem desde a
 /// R02b), pesquisa, filtro por cor, criar, importar (P01b), repertórios prontos
 /// (R05), editar, exportar (P04) e mover para a lixeira com DESFAZER. Tocar no
-/// cartão, criar, importar ou adicionar um pronto abre o estudo. Pesquisa e filtro não são guardados.
+/// cartão, criar, importar ou adicionar um pronto abre o estudo; a faixa da
+/// Revisão do dia (T07) abre o treino. Pesquisa e filtro não são guardados.
 class TelaMeusTreinos extends StatefulWidget {
   const TelaMeusTreinos({
     super.key,
@@ -290,6 +291,10 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
       cor: _filtro,
       pesquisa: _pesquisa.text,
     );
+    final semBusca =
+        _filtro == FiltroDeCor.todos && _pesquisa.text.trim().isEmpty;
+    final faixa = semBusca ? faixaDaRevisao(todos) : null;
+    final antes = faixa == null ? 0 : 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -321,10 +326,11 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
               ? TextoNoCentro(textos.nenhumRepertorioEncontrado)
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 16),
-                  itemCount: achados.length,
+                  itemCount: achados.length + antes,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, i) {
-                    final r = achados[i];
+                    if (faixa != null && i == 0) return faixa;
+                    final r = achados[i - antes];
                     return CartaoDeRepertorio(
                       key: ValueKey(r.id),
                       repertorio: r,

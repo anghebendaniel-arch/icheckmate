@@ -140,6 +140,7 @@ class _Linha extends StatelessWidget {
 
   String _tipo(AppLocalizations textos) => switch (treino.tipo) {
     TipoDeTreino.aRever => textos.treinarARever,
+    TipoDeTreino.revisaoDoDia => textos.revisaoDoDia,
     TipoDeTreino.novos => textos.treinarNovos,
     TipoDeTreino.ramoMaisFraco => textos.ramoDoTreino(treino.desde ?? ''),
     TipoDeTreino.repertorioInteiro ||

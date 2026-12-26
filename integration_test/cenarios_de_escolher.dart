@@ -1,15 +1,14 @@
-// Cenários da T08 (com T11, T16 e T19): a folha com "A rever", "Novos" e o
-// tamanho, o fim pelo tamanho com "Continuar" e o ramo mais fraco (capturas 60
+// Cenários da T08 (com T11, T16 e T19): a folha com a "Revisão do dia" (T07),
+// "Novos" e o tamanho, o fim pelo tamanho com "Continuar" e o ramo mais fraco (capturas 60
 // a 63). Chamados pelo main() de cenarios_test.dart.
 // O repertório tem 26 lances das pretas em 4 linhas, sem bifurcação do
-// adversário: o sorteio da sessão não muda nada. Ele e o treino de ontem entram
+// adversário: o sorteio da sessão não muda nada. Ele e os treinos dele entram
 // no banco ANTES de abrir o app, como em cenarios_dos_treinos.dart. Nada é
 // digitado. Depois de cada lance, espere o texto que só o próximo estado tem.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dados/banco.dart';
-import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +20,7 @@ import 'apoio_dos_cenarios.dart';
 const _nome = 'Defesas contra e4';
 
 /// Abre o app e o estudo do repertório, na posição inicial. [treinado]: com o
-/// treino de ontem, às 21:10: tamanho 20, 21 lances, 3 a rever.
+/// [gravarHistoricoDasDefesas].
 Future<void> _abrirEstudo(
   WidgetTester tester, {
   bool treinado = false,
@@ -37,16 +36,11 @@ Future<void> _abrirEstudo(
     defesasContraE4,
   );
   if (treinado) {
-    final hoje = DateTime.now();
-    final ontem = DateTime(hoje.year, hoje.month, hoje.day - 1, 21, 10);
-    await jogarEGravar(
-      RepositorioDeTreinos(banco, agora: () => ontem),
+    await gravarHistoricoDasDefesas(
+      banco,
       id,
       await app.arvores.observarArvore(id).first,
-      CorDoRepertorio.pretas,
-      tamanho: 20,
-      errados: {'3… cxd4': 'g8f6', '3… Bf5': 'c6c5'},
-      comDica: {'5… Nd7'},
+      DateTime.now(),
     );
   }
   await abrirApp(tester, banco: banco, preferencias: preferencias);
@@ -55,7 +49,7 @@ Future<void> _abrirEstudo(
   await esperar(tester, find.text('1. e4')); // a árvore chegou
 }
 
-/// O 1º treino gravado tem o id 1.
+/// O treino mais antigo tem o id 1.
 void _conferirLinha(WidgetTester tester, int id, List<String> textos) {
   final linha = textoDe(tester, 'treino-antigo-$id');
   for (final texto in textos) {
@@ -67,11 +61,14 @@ void cenariosDeEscolher() {
   testWidgets('60-treinar-folha-completa a 62-treinos-anteriores-tipos', (
     tester,
   ) async {
-    // CT-085, CT-086, CT-087 e CT-090.
+    // CT-085, CT-086, CT-087, CT-090 e CT-137.
     await _abrirEstudo(tester, treinado: true);
     await tocar(tester, 'treinar');
     await esperar(tester, find.text('4 linhas · 26 lances seus'));
-    expect(find.text('3 lances errados ou com ajuda'), findsOneWidget);
+    expect(
+      find.text('8 lances: 3 com erro ou ajuda e 5 para não esquecer'),
+      findsOneWidget,
+    );
     expect(find.text('5 lances que você ainda não treinou'), findsOneWidget);
     expect(
       find.descendant(
@@ -82,22 +79,35 @@ void cenariosDeEscolher() {
     );
     await capturarComIcones(tester, '60-treinar-folha-completa');
 
-    await tocar(tester, 'treinar-rever');
-    await aparecer(tester, 'As brancas jogaram 3. d4.');
+    await tocar(tester, 'treinar-revisao');
+    // O 1… c6 também está na revisão: a pergunta é a da 1ª posição.
+    await aparecer(tester, 'As brancas jogaram 1. e4.');
     expect(textoDe(tester, 'treino-linha'), 'Linha 1 de 2');
-    expect(textoDe(tester, 'treino-faltam'), 'faltam 3 lances');
-    await capturar(tester, '61-a-rever');
-    await jogarNoTreino(tester, 'c5d4', 'Linha completa.');
+    expect(textoDe(tester, 'treino-faltam'), 'faltam 8 lances');
+    await capturar(tester, '61-revisao');
+    for (final (uci, depois) in const [
+      ('c7c6', 'As brancas jogaram 2. d4.'),
+      ('d7d5', 'As brancas jogaram 3. e5.'),
+      ('c8f5', 'As brancas jogaram 4. Nf3.'),
+      ('e7e6', 'As brancas jogaram 5. Be2.'),
+      ('b8d7', 'As brancas jogaram 6. O-O.'),
+      ('g8e7', 'As brancas jogaram 7. Nbd2.'),
+      ('h7h6', 'Linha completa.'),
+    ]) {
+      await jogarNoTreino(tester, uci, depois);
+    }
     await tocar(tester, 'treino-seguir');
-    await aparecer(tester, 'As brancas jogaram 3. e5.');
-    await jogarNoTreino(tester, 'c8f5', 'As brancas jogaram 5. Be2.');
-    await jogarNoTreino(tester, 'b8d7', 'Perfeito!');
-    expect(textoDe(tester, 'fim-resumo'), '2 linhas · 3 lances seus');
+    await aparecer(tester, 'As brancas jogaram 3. d4.');
+    await jogarNoTreino(tester, 'c5d4', 'Perfeito!');
+    expect(textoDe(tester, 'fim-resumo'), '2 linhas · 8 lances seus');
     await tocar(tester, 'fim-concluir');
     await esperarSumir(tester, chave('fim-concluir'));
 
     await tocar(tester, 'treinar');
-    await esperar(tester, find.text('Nada para rever.'));
+    await esperar(
+      tester,
+      find.text('Nada para revisar hoje. 3 lances voltam amanhã.'),
+    );
     await tocar(tester, 'treinar-novos');
     await aparecer(tester, 'As brancas jogaram 1. e4.');
     expect(textoDe(tester, 'treino-faltam'), 'faltam 5 lances');
@@ -107,9 +117,15 @@ void cenariosDeEscolher() {
     await tocar(tester, 'estudo-menu');
     await esperar(tester, chave('estudo-treinos'));
     await tocar(tester, 'estudo-treinos');
-    await esperar(tester, chave('treino-antigo-2'));
-    _conferirLinha(tester, 2, ['100%', 'A rever', '3 lances', '0 a rever']);
-    _conferirLinha(tester, 1, [
+    await esperar(tester, chave('treino-antigo-3'));
+    _conferirLinha(tester, 3, [
+      '100%',
+      'Revisão do dia',
+      '8 lances',
+      '0 a rever',
+    ]);
+    _conferirLinha(tester, 1, ['100%', 'Repertório inteiro', '14 lances']);
+    _conferirLinha(tester, 2, [
       '85%',
       'Ontem, 21:10',
       'Repertório inteiro',

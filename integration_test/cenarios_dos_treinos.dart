@@ -71,7 +71,9 @@ void cenariosDosTreinos() {
     expect(textoDe(tester, 'cartao-treinos-$caro'), '2 treinos · último ontem');
     expect(textoDe(tester, 'cartao-certos-$caro'), '6 certos · 2 a rever');
     expect(find.text('Ainda não treinado'), findsOneWidget);
-    await capturar(tester, '55-cartao-com-treinos');
+    expect(textoDe(tester, 'cartao-revisao-$caro'), '6 na revisão do dia');
+    expect(find.text('6 lances em 1 repertório'), findsOneWidget);
+    await capturarComIcones(tester, '55-cartao-com-treinos');
 
     await tocar(tester, 'menu-$caro');
     await esperar(tester, chave('treinos-$caro'));

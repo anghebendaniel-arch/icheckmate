@@ -38,8 +38,8 @@ void cenariosDoTreino() {
     await tocar(tester, 'treinar');
     await esperar(tester, find.text('2 linhas · 8 lances seus'));
     expect(find.text('De 5. Nxf6+ · 2 linhas · 4 lances'), findsOneWidget);
-    // Sem nenhum treino (T08): nada a rever, e tudo é novo.
-    expect(find.text('Nada para rever.'), findsOneWidget);
+    // Sem nenhum treino (T08): sem revisão, e tudo é novo.
+    expect(find.text('Treine uma vez para a revisão começar.'), findsOneWidget);
     expect(find.text('8 lances que você ainda não treinou'), findsOneWidget);
     await capturarComIcones(tester, '45-treinar-folha');
 

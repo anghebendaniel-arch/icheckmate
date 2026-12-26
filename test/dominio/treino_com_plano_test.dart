@@ -64,7 +64,7 @@ void main() {
     ]);
   });
 
-  test('"A rever" que começa no meio de um plano: o app joga os outros', () {
+  test('a revisão que começa no meio de um plano: o app joga os outros', () {
     final alvo = plano.lances.singleWhere((l) => l.san == 'Re8').id;
     final s = SessaoDeTreino(plano, _pretas, alvos: {alvo});
     expect((s.total, s.totalDeLinhas), (1, 1));

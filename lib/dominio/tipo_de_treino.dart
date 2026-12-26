@@ -12,7 +12,8 @@ enum TipoDeTreino {
   /// os certos e a rever do cartão e para os dias seguidos.
   repeticao,
 
-  /// Os lances cuja última resposta não foi certa (T08).
+  /// Os lances cuja última resposta não foi certa (T08). Só nos treinos já
+  /// gravados: desde a T07, nenhum treino novo o usa.
   aRever,
 
   /// Os lances nunca respondidos (T08).
@@ -20,4 +21,7 @@ enum TipoDeTreino {
 
   /// Todos os lances da variante com mais lances para rever num treino (T19).
   ramoMaisFraco,
+
+  /// Os lances que a repetição espaçada pede hoje (T07).
+  revisaoDoDia,
 }

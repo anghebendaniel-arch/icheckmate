@@ -1183,23 +1183,11 @@ abstract class AppLocalizations {
   /// **'Nenhum lance seu para treinar.'**
   String get nenhumLanceSeuParaTreinar;
 
-  /// Folha "Treinar" e "Treinos anteriores": os lances cuja última resposta não foi certa (T08).
+  /// "Treinos anteriores": o tipo dos treinos de antes da T07 só com os lances cuja última resposta não foi certa.
   ///
   /// In pt, this message translates to:
   /// **'A rever'**
   String get treinarARever;
-
-  /// Embaixo de "A rever", na folha "Treinar".
-  ///
-  /// In pt, this message translates to:
-  /// **'{quantidade, plural, =0{{quantidade} lances errados ou com ajuda} =1{1 lance errado ou com ajuda} other{{quantidade} lances errados ou com ajuda}}'**
-  String lancesErradosOuComAjuda(int quantidade);
-
-  /// "A rever" apagada, na folha "Treinar".
-  ///
-  /// In pt, this message translates to:
-  /// **'Nada para rever.'**
-  String get nadaParaRever;
 
   /// Folha "Treinar" e "Treinos anteriores": os lances nunca respondidos (T08).
   ///
@@ -2202,6 +2190,216 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Oito cursos vêm do OpenRep, de mje07: github.com/mje07/openrep\n\nLicença: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nO que mudou: textos traduzidos para o português do Brasil, com ajustes; planos acrescentados; linhas juntadas num repertório só; sem setas, testes e vídeos.\n\nA tradução, os planos e os cursos French Defense e Sicilian Najdorf, do iCheckmate, têm a mesma licença.\n\nO OpenRep não participa do iCheckmate nem o recomenda.'**
   String get prontosLicenca;
+
+  /// Faixa de Meus treinos, 1ª opção da folha "Treinar" e tipo em "Treinos anteriores" (T07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Revisão do dia'**
+  String get revisaoDoDia;
+
+  /// Faixa de Meus treinos sem nenhum lance para hoje (T07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Revisão em dia'**
+  String get revisaoEmDia;
+
+  /// Na faixa da revisão (T07).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} repertórios} =1{1 repertório} other{{quantidade} repertórios}}'**
+  String contagemDeRepertorios(int quantidade);
+
+  /// Faixa da revisão: "31 lances em 2 repertórios", de contagemDeLances e contagemDeRepertorios.
+  ///
+  /// In pt, this message translates to:
+  /// **'{lances} em {repertorios}'**
+  String lancesEmRepertorios(String lances, String repertorios);
+
+  /// Faixa da revisão em dia e opção apagada da folha "Treinar" (T07).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} lances voltam amanhã} =1{1 lance volta amanhã} other{{quantidade} lances voltam amanhã}}'**
+  String lancesVoltamAmanha(int quantidade);
+
+  /// Como lancesVoltamAmanha, com 2 dias ou mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} lances voltam em {dias} dias} =1{1 lance volta em {dias} dias} other{{quantidade} lances voltam em {dias} dias}}'**
+  String lancesVoltamEmDias(int quantidade, int dias);
+
+  /// No cartão do repertório sem lances na revisão de hoje (T07).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} voltam amanhã} =1{1 volta amanhã} other{{quantidade} voltam amanhã}}'**
+  String voltamAmanha(int quantidade);
+
+  /// Como voltamAmanha, com 2 dias ou mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} voltam em {dias} dias} =1{1 volta em {dias} dias} other{{quantidade} voltam em {dias} dias}}'**
+  String voltamEmDias(int quantidade, int dias);
+
+  /// No cartão do repertório (T07).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade} na revisão do dia'**
+  String naRevisaoDoDia(int quantidade);
+
+  /// Embaixo de "Revisão do dia", na folha "Treinar", só com este grupo.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} lances com erro ou ajuda} =1{1 lance com erro ou ajuda} other{{quantidade} lances com erro ou ajuda}}'**
+  String lancesComErroOuAjuda(int quantidade);
+
+  /// Embaixo de "Revisão do dia", na folha "Treinar", só com este grupo.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} lances para não esquecer} =1{1 lance para não esquecer} other{{quantidade} lances para não esquecer}}'**
+  String lancesParaNaoEsquecer(int quantidade);
+
+  /// Embaixo de "Revisão do dia", na folha "Treinar"; lances vem de contagemDeLances.
+  ///
+  /// In pt, this message translates to:
+  /// **'{lances}: {comErro} com erro ou ajuda e {outros} para não esquecer'**
+  String lancesDosDoisGrupos(String lances, int comErro, int outros);
+
+  /// "Revisão do dia" apagada, na folha "Treinar"; voltam vem de lancesVoltamAmanha ou lancesVoltamEmDias.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada para revisar hoje. {voltam}.'**
+  String nadaParaRevisarHoje(String voltam);
+
+  /// "Revisão do dia" apagada, na folha "Treinar", sem nenhuma resposta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treine uma vez para a revisão começar.'**
+  String get treineParaARevisaoComecar;
+
+  /// Título do quadro no fim da Revisão do dia (T07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando estes lances voltam'**
+  String get quandoEstesLancesVoltam;
+
+  /// Coluna do quadro do fim da revisão.
+  ///
+  /// In pt, this message translates to:
+  /// **'hoje'**
+  String get voltaHoje;
+
+  /// Coluna do quadro do fim da revisão.
+  ///
+  /// In pt, this message translates to:
+  /// **'amanhã'**
+  String get voltaAmanha;
+
+  /// Coluna do quadro do fim da revisão, com 2 dias ou mais.
+  ///
+  /// In pt, this message translates to:
+  /// **'em {dias} dias'**
+  String voltaEmDias(int dias);
+
+  /// Última coluna do quadro do fim da revisão, quando ela junta as de depois (é a 5ª: sempre 4 dias ou mais).
+  ///
+  /// In pt, this message translates to:
+  /// **'em {dias} dias ou mais'**
+  String voltaEmDiasOuMais(int dias);
+
+  /// Leitura de tela de uma coluna do quadro do fim da revisão: "5 lances: em 3 dias".
+  ///
+  /// In pt, this message translates to:
+  /// **'{lances}: {quando}'**
+  String colunaDaVolta(String lances, String quando);
+
+  /// Opção do fim da revisão: o próximo repertório (T07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo: {nome}'**
+  String proximoRepertorio(String nome);
+
+  /// Embaixo de proximoRepertorio.
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Mais {quantidade} lances na revisão do dia} =1{Mais 1 lance na revisão do dia} other{Mais {quantidade} lances na revisão do dia}}'**
+  String maisLancesNaRevisao(int quantidade);
+
+  /// Título da explicação e dica do botão "?" (T07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Como funciona a Revisão do dia'**
+  String get comoFuncionaARevisao;
+
+  /// Explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em vez de repetir tudo de uma vez, você revê cada lance em dias espaçados. Quanto mais você acerta, mais ele demora a voltar.'**
+  String get comoFuncionaResumo;
+
+  /// Embaixo das 7 barras da explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'dias até o lance voltar, a cada acerto'**
+  String get diasAteOLanceVoltar;
+
+  /// Explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acertou'**
+  String get revisaoAcertou;
+
+  /// Explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'O lance sobe um degrau e volta mais tarde.'**
+  String get revisaoAcertouTexto;
+
+  /// Explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Errou ou pediu ajuda'**
+  String get revisaoErrou;
+
+  /// Explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fica na revisão até você acertar e volta ao 1º degrau.'**
+  String get revisaoErrouTexto;
+
+  /// Explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lances novos'**
+  String get revisaoLancesNovos;
+
+  /// Explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entram na revisão depois do primeiro treino.'**
+  String get revisaoLancesNovosTexto;
+
+  /// Explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que diz a ciência'**
+  String get oQueDizACiencia;
+
+  /// Explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'O método se chama repetição espaçada. Centenas de experimentos mostram que espalhar o estudo em vários dias ajuda a lembrar por mais tempo. Os intervalos acima são uma escolha do app.'**
+  String get oQueDizACienciaTexto;
+
+  /// Explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fontes: Cepeda e outros, 2006; Dunlosky e outros, 2013.'**
+  String get fontesDaCiencia;
+
+  /// Botão que fecha a explicação da Revisão do dia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get entendi;
 }
 
 class _AppLocalizationsDelegate

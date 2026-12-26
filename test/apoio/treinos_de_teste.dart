@@ -1,6 +1,7 @@
 // Grava treinos prontos pelo RepositorioDeTreinos, como a tela do treino:
 // para os testes e para os cenários do emulador (sem toques).
 import 'package:dartchess/dartchess.dart';
+import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/gravador_do_treino.dart';
@@ -104,6 +105,33 @@ Future<RodadaDoTreino> jogarEGravar(
         );
     }
   }
+}
+
+/// O histórico das "Defesas contra e4" (26 lances) nos cenários da T07, visto
+/// de [hoje]: há 4 dias, 2 linhas certas (14 lances); ontem às 21:10, 3 linhas
+/// (21 lances), com 2 erros e 1 dica. Dá 8 na revisão, 3 delas a rever, e 5
+/// novos.
+Future<void> gravarHistoricoDasDefesas(
+  BancoDoApp banco,
+  int repertorioId,
+  ArvoreDoRepertorio arvore,
+  DateTime hoje,
+) async {
+  RepositorioDeTreinos ha(int dias) => RepositorioDeTreinos(
+    banco,
+    agora: () => DateTime(hoje.year, hoje.month, hoje.day - dias, 21, 10),
+  );
+  const cor = CorDoRepertorio.pretas;
+  await jogarEGravar(ha(4), repertorioId, arvore, cor, tamanho: 14);
+  await jogarEGravar(
+    ha(1),
+    repertorioId,
+    arvore,
+    cor,
+    tamanho: 20,
+    errados: {'3… cxd4': 'g8f6', '3… Bf5': 'c6c5'},
+    comDica: {'5… Nd7'},
+  );
 }
 
 LanceTreinado resposta(

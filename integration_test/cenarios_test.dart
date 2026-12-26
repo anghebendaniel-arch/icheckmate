@@ -7,9 +7,9 @@
 // neste arquivo (ou em cenarios_de_importar.dart, cenarios_de_exportar.dart,
 // cenarios_de_colar.dart, cenarios_do_treino.dart, cenarios_dos_treinos.dart,
 // cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart,
-// cenarios_de_montar.dart e cenarios_dos_prontos.dart, chamados pelo main()
-// daqui), com o nome da captura começando pelo número seguinte (87-…). Texto
-// só pela função digitar.
+// cenarios_de_montar.dart, cenarios_dos_prontos.dart e
+// cenarios_da_revisao.dart, chamados pelo main() daqui), com o nome da captura
+// começando pelo número seguinte (92-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -39,6 +39,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../test/apoio/treinos_de_teste.dart';
 import 'apoio_dos_cenarios.dart';
+import 'cenarios_da_revisao.dart';
 import 'cenarios_de_colar.dart';
 import 'cenarios_de_escolher.dart';
 import 'cenarios_de_exportar.dart';
@@ -733,6 +734,9 @@ void main() {
 
   // R05: os repertórios prontos (cenarios_dos_prontos.dart).
   cenariosDosProntos();
+
+  // T07: 87 a 91.
+  cenariosDaRevisao();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

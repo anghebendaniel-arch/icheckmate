@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 25/12/2026 por POL-04. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 26/12/2026 por T07. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -26,18 +26,22 @@ Banco na versão 4 desde a T06: depois de instalar o APK atual, um anterior não
 | T01b+T02+T03+T04+T12+T14+T15 | 8a6d650 | Tela do treino | ok 24/12 | CT-076 |
 | T06+T13+T17+T18 | de45161 | Treinos guardados | ok 24/12 | CT-083, CT-084 |
 | T08+T11+T16+T19+T06b | 0ad4cc0 | Escolher o que treinar | ok 24/12 | CT-091, CT-092 |
-| R08a+T16b | 936d84d | Plano numa posição | ok 24/12 | nada |
 | R08b+T20+R08c+T16c | bf3a1a2 | Planos no PGN e próxima linha | ok 24/12 | CT-102 |
 | E01+E02+E05 | 530ef11 | Stockfish no Tabuleiro livre e no estudo | ok 25/12 | CT-111, CT-112 |
 | E01b+E02b+E03 | f3faf64 | Motor no treino e Montar posição | ok 25/12 | CT-118, CT-119 |
 | R05 | db54a67 | Repertórios prontos | ok 25/12 | adicionar um curso e treinar um plano |
 | TEC-05 | 29873db | APK menor (36,3 MB no celular) | ok 25/12 | CT-128 |
-| POL-04 | (commit desta sprint; ver git log) | Política de privacidade publicada e item em Configurações | pendente | CT-130 |
+| POL-04 | c14a3bc | Política de privacidade publicada e item em Configurações | ok 25/12 | CT-130 |
+| T07 | (commit desta sprint; ver git log) | Revisão do dia (repetição espaçada) | pendente | CT-138 |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
 | --- | --- | --- | --- | --- |
-Depois: correções da rodada de testes no celular (adiada pelo Daniel em 25/12, por falta de tempo; o roteiro de fumaça está pronto desde 25/12, claude/fumaca-teste-25-12.md, no Project do chat, e roda com o APK da TEC-05: falta o Daniel ter tempo); V2 e V3 no doc de escopo.
+| 1 | E06 | Conferir o repertório com o Stockfish | a definir, com mockup antes | |
+| 2 | R09 | Montar o repertório com a ajuda da máquina | a definir, com mockup antes | |
+| 3 | C02+C03 | Partidas online e onde saiu do repertório | a definir, com mockup antes | |
+| 4 | A02+R04 | Explorador do Lichess, buraco e poda | a definir, com mockup antes | |
+Depois: correções da rodada de testes no celular (adiada pelo Daniel em 25/12, por falta de tempo; o roteiro de fumaça está pronto desde 25/12, claude/fumaca-teste-25-12.md, no Project do chat, e roda com o APK da T07: falta o Daniel ter tempo); V2 e V3 no doc de escopo.
 
 ## Decisões do Daniel (18/12, briefing em https://claude.ai/artifact/S28L5mLGLJjJH5djz9UQnM)
 - D1: código aberto, GPL-3, repositório público (Stockfish e os pacotes de xadrez do Lichess são GPL-3).
@@ -49,16 +53,12 @@ Depois: correções da rodada de testes no celular (adiada pelo Daniel em 25/12,
 - Arquivos reais do Chess Prep ficam no Project do chat (privados); o repositório tem amostras sintéticas.
 - Flutter 3.50.3 no Actions, igual à sessão do Code (18/12): sem versão diferente entre a sessão e o build.
 - 19/12: nome de repertório pode repetir; lance novo grava na hora, com Desfazer; sem principal/alternativo (a ordem de gravação fica só para o PGN; a T05 saiu do escopo); nome da abertura em 2 linhas acima do tabuleiro; Descrição no repertório; tela inicial "Meus treinos" com mini tabuleiro; barra de baixo Meus treinos · Tabuleiro livre · Configurações; Tabuleiro livre (A03) com análise do Stockfish no Bloco 4; Lixeira de 30 dias (R06) em Configurações; mockup do Bloco 1 aprovado (claude/mockup-R01.html, no Project do chat).
-- 20/12: manter o backup automático do Android (o banco vai para a conta Google da pessoa); a política de privacidade cita isso. · estudo dividido em R02a (banco e regras da árvore, sem tela) e R02b (tela do estudo); lista de lances do estudo com o título "LANCES GUARDADOS" nas duas vezes; lance que repete posição anterior não é gravado e mostra aviso; apagar ramo pede confirmação e depois mostra DESFAZER por 5 s.
-- 21/12: no estudo, o DESFAZER do lance novo volta à posição de onde ele saiu só se a linha atual ainda passa por ele; se a pessoa já andou, fica onde está.
+- 20/12: manter o backup automático do Android (o banco vai para a conta Google da pessoa); a política de privacidade cita isso. · estudo dividido em R02a (banco e regras da árvore, sem tela) e R02b (tela do estudo); lista de lances do estudo com o título "LANCES GUARDADOS" nas duas vezes; lance que repete posição anterior não é gravado e mostra aviso; apagar ramo pede confirmação e depois mostra DESFAZER por 5 s. · 21/12: no estudo, o DESFAZER do lance novo volta à posição de onde ele saiu só se a linha atual ainda passa por ele; se a pessoa já andou, fica onde está.
 - 22/12: sem limite de mudanças de regra por semana; o chat avalia se cada sugestão é viável antes. · modelo do projeto: Opus 5.6 no chat e no Code; a P01a rodou no 5.5 e a P03 é a 1ª sprint medida no 5.6 (comparação no post-mortem). · correção de revisão ou de conferência vai sempre junto com a próxima sprint, para economizar sessões e execuções; só vai sozinha se bloquear a instalação ou perder dados, ou se as duas mudarem o esquema ou a migração do banco.
 - 23/12: exportar e importar por um canal próprio do Android (Salvar e Abrir do sistema), sem o file_selector; "Exportar PGN" no estudo e no cartão; a janela pergunta se inclui os comentários; mockup aprovado (claude/mockup-P04-P01c.html, no Project do chat). · contra falhas do emulador: texto dos cenários só pela função `digitar`, com teste de guarda; o prompt lista o que cada cenário novo usa do Android de verdade. · mockup do treino aprovado (claude/mockup-T01.html, no Project do chat), com ícones próprios; T15 a T19 entram no Bloco 3, e a T08 e a T11 vêm da V2; a próxima linha do treino sai da bifurcação que falta, não da posição inicial. O “Continuar” do treino interrompido entra na T01b; o do treino por tamanho fica na T16. 24/12: a repetição não conta como treino (número, gráfico e lista), mas vale para os certos do cartão e os dias seguidos, que somam todos os repertórios.
-- 24/12: mockup da R08 aprovado (claude/mockup-R08.html, no Project do chat): o adversário espera e a pessoa joga os passos; o treino cobra cada passo; "Continuar" volta depois do ramo mais fraco.
-- 24/12: mockup da T20 aprovado (claude/mockup-T20.html, no Project do chat): a próxima linha sai da bifurcação (de fábrica) ou do começo, uma escolha para todos os repertórios; o app joga os lances repetidos.
-- 24/12: mockup do Bloco 4 aprovado (claude/mockup-E01.html, no Project do chat): barra em pé; no estudo, + grava com DESFAZER; tempo e linhas em Configurações; no treino, abrir o motor antes de responder conta como "com dica" e ele se fecha na pergunta seguinte, com até 3 linhas; em Montar posição, voltar com mudança pergunta antes de descartar, e posição com peças demais para o Stockfish abre assim mesmo.
-- 25/12: mockup da R05 aprovado (claude/mockup-R05.html, no Project do chat): 10 cursos, 8 do OpenRep traduzidos e 2 nossos (French e Najdorf), por ordem de popularidade; planos em todos os cursos, um dos diferenciais do app; "já tenho" pelo nome e pela cor, sem mudar o banco.
-- 25/12: ESTADO enxuto, e prompt que mexe em build ou pacote de fora só sai depois que o chat lê a fonte na versão exata (post-mortem de 23 a 25/12).
-- 25/12: política de privacidade e item em Configurações aprovados (POL-04); contato ican.app.contato@gmail.com, o mesmo do iCan; página no GitHub Pages deste repositório.
+- 24/12: mockup da R08 aprovado (claude/mockup-R08.html, no Project do chat): o adversário espera e a pessoa joga os passos; o treino cobra cada passo; "Continuar" volta depois do ramo mais fraco. · mockup da T20 aprovado (claude/mockup-T20.html, no Project do chat): a próxima linha sai da bifurcação (de fábrica) ou do começo, uma escolha para todos os repertórios; o app joga os lances repetidos. · mockup do Bloco 4 aprovado (claude/mockup-E01.html, no Project do chat): barra em pé; no estudo, + grava com DESFAZER; tempo e linhas em Configurações; no treino, abrir o motor antes de responder conta como "com dica" e ele se fecha na pergunta seguinte, com até 3 linhas; em Montar posição, voltar com mudança pergunta antes de descartar, e posição com peças demais para o Stockfish abre assim mesmo.
+- 25/12: mockup da R05 aprovado (claude/mockup-R05.html, no Project do chat): 10 cursos, 8 do OpenRep traduzidos e 2 nossos (French e Najdorf), por ordem de popularidade; planos em todos os cursos, um dos diferenciais do app; "já tenho" pelo nome e pela cor, sem mudar o banco. · ESTADO enxuto, e prompt que mexe em build ou pacote de fora só sai depois que o chat lê a fonte na versão exata (post-mortem de 23 a 25/12). · política de privacidade e item em Configurações aprovados (POL-04); contato ican.app.contato@gmail.com, o mesmo do iCan; página no GitHub Pages deste repositório. · sem lançamento por enquanto, só uso pessoal, sem pressa (POL-03 e TEC-04 paradas); fila da V2: T07, E06, R09 (pedida em 26/12), C02+C03, A02+R04; R06 para bem mais para a frente. GitHub Pages ligado, com a página da política no ar. O explorador do Lichess (A02) exige login.
+- 26/12: mockup da T07 aprovado (claude/mockup-T07.html, no Project do chat): 'Revisão do dia' no lugar de 'A rever'; lances novos só em 'Novos'.
 
 ## Pendências fora do código (loja, política, GitHub)
 - [ ] Antes do 1º envio à Play: nome conferido na Play; imagem do ícone pronta em docs/loja/icone-play-512.png (POL-02).

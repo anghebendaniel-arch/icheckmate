@@ -6,6 +6,7 @@ import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/ramo_mais_fraco.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/revisao_do_dia.dart';
 import 'package:icheckmate/dominio/rodada_do_treino.dart';
 import 'package:icheckmate/dominio/situacao_dos_lances.dart';
 import 'package:icheckmate/dominio/tamanho_do_treino.dart';
@@ -137,10 +138,10 @@ void main() {
       'respondido', () {
     final ids = [for (final l in arvore.lances) l.id];
     final situacao = SituacaoDosLances({
-      ids[1]: ResultadoDoLance.certo,
-      ids[3]: ResultadoDoLance.errado,
-      ids[5]: ResultadoDoLance.comDica,
-      ids[7]: ResultadoDoLance.resposta,
+      ids[1]: const PrazoDoLance(0, 1),
+      ids[3]: const PrazoDoLance.semDegrau(),
+      ids[5]: const PrazoDoLance.semDegrau(),
+      ids[7]: const PrazoDoLance.semDegrau(),
     });
     expect(situacao.aRever, {ids[3], ids[5], ids[7]});
     final novos = SessaoDeTreino(

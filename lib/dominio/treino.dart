@@ -150,6 +150,9 @@ class SessaoDeTreino {
   /// pedir.
   int get pendentes => _pendentes?.quantos ?? 0;
 
+  /// Os ids dos que ainda faltam a partir do começo, como em [pendentes].
+  Set<int> get idsPendentes => _pendentes?.ids ?? const {};
+
   /// No fim, os ids dos lances que o [tamanho] deixou para outro treino.
   Set<int> get paraDepois =>
       vez is FimDoTreino ? _pendentes?.ids ?? const {} : const {};

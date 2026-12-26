@@ -792,21 +792,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get treinarARever => 'A rever';
 
   @override
-  String lancesErradosOuComAjuda(int quantidade) {
-    String _temp0 = intl.Intl.pluralLogic(
-      quantidade,
-      locale: localeName,
-      other: '$quantidade lances errados ou com ajuda',
-      one: '1 lance errado ou com ajuda',
-      zero: '$quantidade lances errados ou com ajuda',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get nadaParaRever => 'Nada para rever.';
-
-  @override
   String get treinarNovos => 'Novos';
 
   @override
@@ -1546,4 +1531,204 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get prontosLicenca =>
       'Oito cursos vêm do OpenRep, de mje07: github.com/mje07/openrep\n\nLicença: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nO que mudou: textos traduzidos para o português do Brasil, com ajustes; planos acrescentados; linhas juntadas num repertório só; sem setas, testes e vídeos.\n\nA tradução, os planos e os cursos French Defense e Sicilian Najdorf, do iCheckmate, têm a mesma licença.\n\nO OpenRep não participa do iCheckmate nem o recomenda.';
+
+  @override
+  String get revisaoDoDia => 'Revisão do dia';
+
+  @override
+  String get revisaoEmDia => 'Revisão em dia';
+
+  @override
+  String contagemDeRepertorios(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade repertórios',
+      one: '1 repertório',
+      zero: '$quantidade repertórios',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lancesEmRepertorios(String lances, String repertorios) {
+    return '$lances em $repertorios';
+  }
+
+  @override
+  String lancesVoltamAmanha(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances voltam amanhã',
+      one: '1 lance volta amanhã',
+      zero: '$quantidade lances voltam amanhã',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lancesVoltamEmDias(int quantidade, int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances voltam em $dias dias',
+      one: '1 lance volta em $dias dias',
+      zero: '$quantidade lances voltam em $dias dias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voltamAmanha(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade voltam amanhã',
+      one: '1 volta amanhã',
+      zero: '$quantidade voltam amanhã',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voltamEmDias(int quantidade, int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade voltam em $dias dias',
+      one: '1 volta em $dias dias',
+      zero: '$quantidade voltam em $dias dias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String naRevisaoDoDia(int quantidade) {
+    return '$quantidade na revisão do dia';
+  }
+
+  @override
+  String lancesComErroOuAjuda(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances com erro ou ajuda',
+      one: '1 lance com erro ou ajuda',
+      zero: '$quantidade lances com erro ou ajuda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lancesParaNaoEsquecer(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances para não esquecer',
+      one: '1 lance para não esquecer',
+      zero: '$quantidade lances para não esquecer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lancesDosDoisGrupos(String lances, int comErro, int outros) {
+    return '$lances: $comErro com erro ou ajuda e $outros para não esquecer';
+  }
+
+  @override
+  String nadaParaRevisarHoje(String voltam) {
+    return 'Nada para revisar hoje. $voltam.';
+  }
+
+  @override
+  String get treineParaARevisaoComecar =>
+      'Treine uma vez para a revisão começar.';
+
+  @override
+  String get quandoEstesLancesVoltam => 'Quando estes lances voltam';
+
+  @override
+  String get voltaHoje => 'hoje';
+
+  @override
+  String get voltaAmanha => 'amanhã';
+
+  @override
+  String voltaEmDias(int dias) {
+    return 'em $dias dias';
+  }
+
+  @override
+  String voltaEmDiasOuMais(int dias) {
+    return 'em $dias dias ou mais';
+  }
+
+  @override
+  String colunaDaVolta(String lances, String quando) {
+    return '$lances: $quando';
+  }
+
+  @override
+  String proximoRepertorio(String nome) {
+    return 'Próximo: $nome';
+  }
+
+  @override
+  String maisLancesNaRevisao(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Mais $quantidade lances na revisão do dia',
+      one: 'Mais 1 lance na revisão do dia',
+      zero: 'Mais $quantidade lances na revisão do dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get comoFuncionaARevisao => 'Como funciona a Revisão do dia';
+
+  @override
+  String get comoFuncionaResumo =>
+      'Em vez de repetir tudo de uma vez, você revê cada lance em dias espaçados. Quanto mais você acerta, mais ele demora a voltar.';
+
+  @override
+  String get diasAteOLanceVoltar => 'dias até o lance voltar, a cada acerto';
+
+  @override
+  String get revisaoAcertou => 'Acertou';
+
+  @override
+  String get revisaoAcertouTexto =>
+      'O lance sobe um degrau e volta mais tarde.';
+
+  @override
+  String get revisaoErrou => 'Errou ou pediu ajuda';
+
+  @override
+  String get revisaoErrouTexto =>
+      'Fica na revisão até você acertar e volta ao 1º degrau.';
+
+  @override
+  String get revisaoLancesNovos => 'Lances novos';
+
+  @override
+  String get revisaoLancesNovosTexto =>
+      'Entram na revisão depois do primeiro treino.';
+
+  @override
+  String get oQueDizACiencia => 'O que diz a ciência';
+
+  @override
+  String get oQueDizACienciaTexto =>
+      'O método se chama repetição espaçada. Centenas de experimentos mostram que espalhar o estudo em vários dias ajuda a lembrar por mais tempo. Os intervalos acima são uma escolha do app.';
+
+  @override
+  String get fontesDaCiencia =>
+      'Fontes: Cepeda e outros, 2006; Dunlosky e outros, 2013.';
+
+  @override
+  String get entendi => 'Entendi';
 }

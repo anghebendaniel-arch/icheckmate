@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../dominio/datas_do_treino.dart';
 import '../dominio/gravador_do_treino.dart';
 import '../dominio/linha_do_estudo.dart';
+import '../dominio/revisao_do_dia.dart';
 import '../dominio/situacao_dos_lances.dart';
 import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino.dart';
@@ -18,6 +19,7 @@ class ResumoDosTreinos {
     this.seus = 0,
     this.certos = 0,
     this.aRever = 0,
+    this.prazos = const {},
   });
 
   /// Quantos treinos, sem as repetições, e a 1ª resposta do último.
@@ -29,6 +31,9 @@ class ResumoDosTreinos {
   final int seus;
   final int certos;
   final int aRever;
+
+  /// Quando voltam à revisão (T07) os lances já respondidos.
+  final PrazosJuntos prazos;
 }
 
 /// Leitura e gravação dos treinos (T06). Gravar não muda o atualizado_em do
@@ -131,6 +136,23 @@ class RepositorioDeTreinos {
                 .get())
           l.read<int>('repertorio_id'): l,
       };
+      final prazos = <int, Map<int, PrazoDoLance>>{};
+      _contarPrazos(
+        await _banco
+            .customSelect(
+              'SELECT l.repertorio_id, u.lance_id, u.resultado, u.treino_id, '
+              't.ultima_resposta_em FROM respostas u '
+              'JOIN treinos t ON t.id = u.treino_id '
+              'JOIN lances l ON l.id = u.lance_id '
+              'JOIN repertorios r ON r.id = l.repertorio_id '
+              'JOIN posicoes p ON p.id = l.de_posicao_id '
+              "WHERE p.chave LIKE CASE r.cor WHEN 'brancas' "
+              "THEN '% w %' ELSE '% b %' END "
+              'ORDER BY u.id',
+            )
+            .get(),
+        (l) => prazos[l.read<int>('repertorio_id')] ??= {},
+      );
       return {
         for (final id in {...treinos.keys, ...lances.keys})
           id: ResumoDosTreinos(
@@ -140,31 +162,55 @@ class RepositorioDeTreinos {
             // SUM sem nenhuma resposta dá NULL.
             certos: lances[id]?.readNullable<int>('certos') ?? 0,
             aRever: lances[id]?.readNullable<int>('a_rever') ?? 0,
+            prazos: SituacaoDosLances(prazos[id] ?? const {}).prazosJuntos,
           ),
       };
     });
   }
 
-  /// A última resposta de cada lance do repertório já respondido (T08), também
-  /// a das repetições: a mesma regra do cartão. O lance apagado fica de fora, e
-  /// volta com o DESFAZER.
+  /// Quando volta à revisão cada lance do repertório já respondido (T07), pelas
+  /// respostas dele, também as das repetições: a mesma regra do cartão. O lance
+  /// apagado fica de fora, e volta com o DESFAZER.
   Future<SituacaoDosLances> lerSituacao(int repertorioId) async {
     await _fila;
-    final linhas = await _banco
-        .customSelect(
-          'SELECT l.id, u.resultado FROM lances l '
-          'JOIN respostas u ON u.id = '
-          '(SELECT MAX(id) FROM respostas WHERE lance_id = l.id) '
-          'WHERE l.repertorio_id = ?',
-          variables: [Variable.withInt(repertorioId)],
-        )
-        .get();
-    return SituacaoDosLances({
-      for (final l in linhas)
-        l.read<int>('id'): ResultadoDoLance.values.byName(
-          l.read<String>('resultado'),
+    final prazos = <int, PrazoDoLance>{};
+    _contarPrazos(
+      await _banco
+          .customSelect(
+            'SELECT u.lance_id, u.resultado, u.treino_id, '
+            't.ultima_resposta_em FROM lances l '
+            'JOIN respostas u ON u.lance_id = l.id '
+            'JOIN treinos t ON t.id = u.treino_id '
+            'WHERE l.repertorio_id = ? ORDER BY u.id',
+            variables: [Variable.withInt(repertorioId)],
+          )
+          .get(),
+      (_) => prazos,
+    );
+    return SituacaoDosLances(prazos);
+  }
+
+  /// Passa pelas [respostas], na ordem em que foram dadas, e deixa em [onde] o
+  /// prazo de cada lance. O dia de uma resposta é o da última do treino dela:
+  /// com o da 1ª, um treino que passa da meia-noite deixaria na revisão um
+  /// lance que acabou de ser acertado.
+  static void _contarPrazos(
+    List<QueryRow> respostas,
+    Map<int, PrazoDoLance> Function(QueryRow) onde,
+  ) {
+    final certo = ResultadoDoLance.certo.name;
+    final dias = <int, int>{};
+    for (final l in respostas) {
+      final lance = l.read<int>('lance_id');
+      final prazos = onde(l);
+      prazos[lance] = PrazoDoLance.depoisDe(
+        prazos[lance],
+        certo: l.read<String>('resultado') == certo,
+        dia: dias[l.read<int>('treino_id')] ??= numeroDoDia(
+          l.read<DateTime>('ultima_resposta_em'),
         ),
-    });
+      );
+    }
   }
 
   /// O repertório tem algum treino em "Treinos anteriores".

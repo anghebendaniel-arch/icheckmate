@@ -5,7 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../app/relatar_erro.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/gravador_do_treino.dart';
+import '../dominio/repertorio.dart';
+import '../dominio/revisao_do_dia.dart';
 import '../dominio/rodada_do_treino.dart';
+import '../dominio/situacao_dos_lances.dart';
+import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino.dart';
 import '../dominio/treino_antigo.dart';
 import 'treino.dart';
@@ -19,6 +23,9 @@ class TreinosDaTela {
     required this.comecar,
     required this.lerHistorico,
     required this.abrirAntigo,
+    required this.lerSituacao,
+    required this.lerProxima,
+    required this.abrirProxima,
   });
 
   /// O relógio da gravação.
@@ -32,6 +39,16 @@ class TreinosDaTela {
 
   /// Abre um treino do gráfico por cima e termina na volta.
   final Future<void> Function(TreinoGuardado) abrirAntigo;
+
+  /// Quando volta cada lance do repertório, para o fim da revisão (T07).
+  final Future<SituacaoDosLances> Function() lerSituacao;
+
+  /// O próximo repertório com lances na revisão de hoje; nulo se não há.
+  final Future<ParaRevisar?> Function() lerProxima;
+
+  /// Põe a revisão de outro repertório no lugar desta tela. Falso se nada
+  /// abriu: ele ficou sem lances a pedir, ou a pessoa já saiu daqui.
+  final Future<bool> Function(Repertorio) abrirProxima;
 }
 
 /// A gravação das respostas (T06) e o que o fim mostra do banco (T17).
@@ -47,6 +64,10 @@ mixin GuardarOTreino on State<TelaDoTreino> {
 
   /// O que o fim mostra do banco; nulo até chegar, ou se a leitura falhou.
   HistoricoDoFim? historico;
+
+  /// Só nos fins da revisão e do que saiu dela (T07); nulos como o [historico].
+  SituacaoDosLances? situacao;
+  ParaRevisar? proxima;
   bool naoGuardado = false;
 
   /// Muda a cada fim aberto: a leitura de um fim anterior não vale.
@@ -76,6 +97,8 @@ mixin GuardarOTreino on State<TelaDoTreino> {
   Future<void> lerHistorico() async {
     final este = ++_fimAberto;
     historico = null;
+    situacao = null;
+    proxima = null;
     naoGuardado = false;
     final gravador = this.gravador;
     await _esperarGravacao(gravador.gravarOQueFalta());
@@ -86,16 +109,36 @@ mixin GuardarOTreino on State<TelaDoTreino> {
 
   /// Também na volta de um treino do gráfico, que pode ter levado a um novo; a
   /// gravação dele pode ter levado junto o que faltava deste (T16b).
+  /// Tudo aparece de uma vez, e a falha de uma leitura não derruba as outras.
   Future<void> relerHistorico() async {
     final este = _fimAberto;
+    final rodada = controle.rodada;
+    final (historico, situacao, proxima) = await (
+      _ler(widget.treinos.lerHistorico),
+      _ler(
+        rodada.tipo == TipoDeTreino.revisaoDoDia
+            ? widget.treinos.lerSituacao
+            : null,
+      ),
+      _ler(rodada.saiuDaRevisao ? widget.treinos.lerProxima : null),
+    ).wait;
+    if (!mounted || este != _fimAberto) return;
+    setState(() {
+      // Relido com falha, o gráfico que já estava na tela fica.
+      this.historico = historico ?? this.historico;
+      this.situacao = situacao;
+      this.proxima = proxima;
+      naoGuardado = gravador.faltaGravar;
+    });
+  }
+
+  /// Nulo sem o que [ler], ou com falha.
+  Future<T?> _ler<T extends Object>(Future<T?> Function()? ler) async {
     try {
-      final lido = await widget.treinos.lerHistorico();
-      if (!mounted || este != _fimAberto) return;
-      setState(() => historico = lido);
+      return await ler?.call();
     } catch (erro, pilha) {
       relatarErro(erro, pilha, AcaoDoApp.abrirTreinos);
+      return null;
     }
-    if (!mounted || este != _fimAberto) return;
-    setState(() => naoGuardado = gravador.faltaGravar);
   }
 }

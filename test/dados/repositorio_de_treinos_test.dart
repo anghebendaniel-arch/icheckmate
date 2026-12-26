@@ -10,9 +10,11 @@ import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/arvore.dart';
+import 'package:icheckmate/dominio/datas_do_treino.dart';
 import 'package:icheckmate/dominio/gravador_do_treino.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/revisao_do_dia.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
 
@@ -439,10 +441,10 @@ void main() {
     );
   });
 
-  test('situação: a última resposta de cada lance, também a da repetição, só '
+  test('situação: pelas respostas de cada lance, também a da repetição, só '
       'deste repertório e do que ainda está na árvore', () async {
     int id(String san) => resposta(arvore, san).lance.id;
-    expect((await treinos.lerSituacao(rep)).ultimas, isEmpty);
+    expect((await treinos.lerSituacao(rep)).prazos, isEmpty);
     await gravarTreino(
       treinos,
       rep,
@@ -456,11 +458,12 @@ void main() {
     final outro = await criar('Índia', CorDoRepertorio.pretas, ['d4 Nf6']);
     await gravarTreino(treinos, outro, await lerArvore(outro), 'Nf6');
     final situacao = await treinos.lerSituacao(rep);
-    expect(situacao.ultimas, {
-      id('c6'): ResultadoDoLance.certo,
-      id('d5'): ResultadoDoLance.errado,
-      id('dxe4'): ResultadoDoLance.certo,
-      id('exf6'): ResultadoDoLance.resposta,
+    final amanha = PrazoDoLance(0, numeroDoDia(relogio) + 1);
+    expect(situacao.prazos, {
+      id('c6'): amanha,
+      id('d5'): const PrazoDoLance.semDegrau(),
+      id('dxe4'): amanha,
+      id('exf6'): const PrazoDoLance.semDegrau(),
     });
     expect(situacao.aRever, {id('d5'), id('exf6')});
     expect((await cartao()).$4, 2, reason: 'o mesmo número do cartão');

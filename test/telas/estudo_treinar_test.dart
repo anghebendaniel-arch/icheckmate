@@ -131,7 +131,7 @@ void main() {
     for (final opcao in [
       'treinar-tudo',
       'treinar-daqui',
-      'treinar-rever',
+      'treinar-revisao',
       'treinar-novos',
     ]) {
       expect(_embaixo(tester, opcao), 'Nenhum lance seu para treinar.');
@@ -148,16 +148,16 @@ void main() {
   });
 
   testWidgets(
-    '"A rever" e "Novos" com os totais e o tamanho 50; "A rever" joga '
-    'até a 1ª pergunta e, acertando tudo, fica apagada; o tamanho e a '
+    'a revisão, com os dois grupos, e "Novos" com os totais e o tamanho 50; a '
+    'revisão joga e, acertando tudo, fica apagada; o tamanho e a '
     'velocidade ficam guardados',
     (tester) async {
       final (banco, preferencias) = await _abrirTreinado(tester);
       await tocar(tester, 'treinar');
       expect(_embaixo(tester, 'treinar-tudo'), '2 linhas · 8 lances seus');
       expect(
-        _embaixo(tester, 'treinar-rever'),
-        '2 lances errados ou com ajuda',
+        _embaixo(tester, 'treinar-revisao'),
+        '4 lances: 2 com erro ou ajuda e 2 para não esquecer',
       );
       expect(
         _embaixo(tester, 'treinar-novos'),
@@ -172,23 +172,34 @@ void main() {
       await tocar(tester, 'treinar');
       expect(_marcados(tester), ['20']);
 
-      // Dois toques abrem um treino só. O 1… c6 e o 2… d5 são os a rever.
-      await tester.tap(chave('treinar-rever'));
-      await tester.tap(chave('treinar-rever'), warnIfMissed: false);
+      // Dois toques abrem um treino só.
+      await tester.tap(chave('treinar-revisao'));
+      await tester.tap(chave('treinar-revisao'), warnIfMissed: false);
       await esperar(tester);
       expect(find.byType(TelaDoTreino), findsOneWidget);
-      expect(texto(tester, 'treino-faltam'), 'faltam 2 lances');
+      expect(texto(tester, 'treino-faltam'), 'faltam 4 lances');
       await tester.pump(const Duration(milliseconds: 600));
-      await jogar(tester, 'c7c6');
-      await tester.pump(const Duration(milliseconds: 600));
-      await jogar(tester, 'd7d5');
-      await tester.pump(const Duration(milliseconds: 600));
+      for (final uci in ['c7c6', 'd7d5', 'd5e4', 'g8f6']) {
+        await jogar(tester, uci);
+        await tester.pump(const Duration(milliseconds: 600));
+      }
       await esperar(tester);
       expect(texto(tester, 'fim-titulo'), 'Perfeito!');
       await tocar(tester, 'fim-concluir');
       await tocar(tester, 'treinar');
-      expect(_embaixo(tester, 'treinar-rever'), 'Nada para rever.');
-      await tocar(tester, 'treinar-rever'); // apagada
+      expect(
+        _embaixo(tester, 'treinar-revisao'),
+        'Nada para revisar hoje. 2 lances voltam amanhã.',
+      );
+      await tocar(tester, 'treinar-revisao'); // apagada
+      expect(chave('folha-titulo'), findsOneWidget);
+      // O "?" não: ele abre a explicação, uma só com dois toques.
+      await tester.tap(chave('treinar-revisao-ajuda'));
+      await tester.tap(chave('treinar-revisao-ajuda'), warnIfMissed: false);
+      await esperar(tester);
+      await tester.ensureVisible(chave('revisao-entendi'));
+      await tocar(tester, 'revisao-entendi');
+      expect(chave('revisao-entendi'), findsNothing);
       expect(chave('folha-titulo'), findsOneWidget);
 
       // "Novos": o app joga até o 5. Nxf6+, sem pedir os 4 já respondidos.
@@ -208,7 +219,7 @@ void main() {
       await tester.tap(find.byKey(const Key('menu-1')));
       await esperar(tester);
       await tocar(tester, 'treinos-1');
-      expect(find.text('A rever'), findsOneWidget);
+      expect(find.text('Revisão do dia'), findsOneWidget);
       expect(find.text('Repertório inteiro'), findsOneWidget);
       await fecharApp(tester, banco);
     },
@@ -220,7 +231,7 @@ void main() {
     addTearDown(() => FlutterError.onError = tratador);
     final (banco, _) = await _abrirTreinado(tester, tudoCerto: true);
     await tocar(tester, 'treinar');
-    expect(_embaixo(tester, 'treinar-rever'), 'Nada para rever.');
+    expect(_embaixo(tester, 'treinar-revisao'), '8 lances para não esquecer');
     expect(
       _embaixo(tester, 'treinar-novos'),
       'Você já treinou todos os seus lances.',
@@ -234,7 +245,7 @@ void main() {
       () => banco.customStatement('ALTER TABLE respostas RENAME TO fora'),
     );
     await tocar(tester, 'treinar');
-    for (final opcao in ['treinar-rever', 'treinar-novos']) {
+    for (final opcao in ['treinar-revisao', 'treinar-novos']) {
       expect(_embaixo(tester, opcao), 'Não foi possível abrir os treinos.');
       await tocar(tester, opcao);
     }

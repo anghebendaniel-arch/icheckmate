@@ -44,6 +44,15 @@ int diasSeguidos(Iterable<DateTime> momentos, DateTime agora) {
   return seguidos;
 }
 
+/// O dia de [quando] no calendário do aparelho, como um número: a diferença de
+/// dois é quantos dias há entre eles, também com o horário de verão no meio
+/// (T07). Em UTC, todo dia tem 24 horas.
+int numeroDoDia(DateTime quando) {
+  final q = quando.toLocal();
+  return DateTime.utc(q.year, q.month, q.day).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay;
+}
+
 DateTime _dia(DateTime quando) {
   final q = quando.toLocal();
   return DateTime(q.year, q.month, q.day);

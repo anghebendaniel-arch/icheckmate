@@ -6,7 +6,11 @@ import '../app/relatar_erro.dart';
 import '../dados/repositorio_de_treinos.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/repertorio.dart';
+import '../dominio/revisao_do_dia.dart';
+import '../dominio/rodada_do_treino.dart';
+import '../l10n/app_localizations.dart';
 import 'meus_treinos.dart';
+import 'revisao_faixa.dart';
 import 'treinos_fluxo.dart';
 
 /// Os treinos nos cartões (T13) e o que abre por cima deles.
@@ -20,8 +24,8 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
   /// Só a última leitura pedida vale.
   int _leituraDosTreinos = 0;
 
-  /// Na volta ao app em outro dia, o "último hoje" vira "ontem" (T06b): basta
-  /// redesenhar, o banco não mudou.
+  /// Na volta ao app em outro dia, o "último hoje" vira "ontem" (T06b), e a
+  /// revisão é a do dia (T07): basta redesenhar, o banco não mudou.
   late final AppLifecycleListener _volta;
 
   @override
@@ -72,17 +76,62 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
     if (mounted) await _lerTreinos();
   }
 
-  Future<void> verTreinos(Repertorio r) => abrirPorCima(
-    FluxoDosTreinos(
-      context,
-      repertorio: r,
-      repertorios: widget.repertorios,
-      arvores: widget.arvores,
-      treinos: widget.treinos,
-      salvarArquivo: widget.salvarArquivo,
-      preferencias: widget.preferencias,
-      motor: widget.motor,
-      carregarAberturas: widget.carregarAberturas,
-    ).abrirAnteriores,
+  Future<void> verTreinos(Repertorio r) =>
+      abrirPorCima(_fluxo(r).abrirAnteriores);
+
+  FluxoDosTreinos _fluxo(Repertorio r) => FluxoDosTreinos(
+    context,
+    repertorio: r,
+    repertorios: widget.repertorios,
+    arvores: widget.arvores,
+    treinos: widget.treinos,
+    salvarArquivo: widget.salvarArquivo,
+    preferencias: widget.preferencias,
+    motor: widget.motor,
+    carregarAberturas: widget.carregarAberturas,
   );
+
+  /// A faixa "Revisão do dia" (T07), que soma os repertórios [ativos]: os
+  /// resumos trazem também os da lixeira. Nula sem nenhum lance já respondido
+  /// ou sem a leitura.
+  Widget? faixaDaRevisao(List<Repertorio> ativos) {
+    final resumos = treinosDosCartoes;
+    if (resumos == null) return null;
+    final agora = widget.treinos.agora();
+    RevisaoDoDia de(Iterable<int> ids) =>
+        RevisaoDoDia.de([for (final id in ids) ?resumos[id]?.prazos], agora);
+    int lancesDe(int id) => de([id]).lances;
+    final revisao = de(ativos.map((r) => r.id));
+    if (revisao.semRespostas) return null;
+    return FaixaDaRevisao(
+      revisao: revisao,
+      repertorios: ativos.where((r) => lancesDe(r.id) > 0).length,
+      aoTreinar: () {
+        if (maisParaRevisar(ativos, lancesDe) case final mais?) {
+          unawaited(_treinarRevisao(mais.repertorio));
+        }
+      },
+    );
+  }
+
+  /// Sem lance a pedir, porque o repertório mudou, nada abre. Nos dois casos os
+  /// cartões são relidos.
+  Future<void> _treinarRevisao(Repertorio r) => abrirPorCima(() async {
+    final fluxo = _fluxo(r);
+    final RodadaDoTreino? rodada;
+    try {
+      rodada = await fluxo.montarRevisao();
+    } catch (erro, pilha) {
+      relatarErro(erro, pilha, AcaoDoApp.abrirTreinos);
+      if (!mounted) return;
+      final falhou = AppLocalizations.of(context).naoFoiPossivelAbrirOsTreinos;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(falhou)));
+      return;
+    }
+    // Um menu ou a explicação pode ter aberto durante a leitura.
+    if (rodada == null || !mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    await fluxo.abrirTreino(rodada);
+  });
 }

@@ -8,6 +8,7 @@ import '../dominio/arvore.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
+import '../dominio/revisao_do_dia.dart';
 import '../dominio/rodada_do_treino.dart';
 import '../dominio/situacao_dos_lances.dart';
 import '../dominio/tipo_de_treino.dart';
@@ -77,7 +78,7 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
     }
   }
 
-  /// Nula se a leitura falhou: a folha abre sem "A rever" e "Novos".
+  /// Nula se a leitura falhou: a folha abre sem a revisão e "Novos".
   Future<SituacaoDosLances?> _lerSituacao() async {
     try {
       return await widget.treinos.lerSituacao(widget.repertorioId);
@@ -105,6 +106,7 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
       // O mesmo sorteio nas duas sessões de uma opção: as linhas do treino são
       // as que a folha contou.
       final sorteio = Random().nextInt(1 << 32);
+      final agora = widget.treinos.agora();
       SessaoDeTreino sessaoDe(TipoDeTreino tipo, {int? tamanho}) =>
           SessaoDeTreino(
             arvore,
@@ -113,13 +115,22 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
                 ? linha
                 : LinhaDoEstudo.inicial,
             alvos: switch (tipo) {
-              TipoDeTreino.aRever => situacao?.aRever,
+              TipoDeTreino.revisaoDoDia => situacao?.naRevisao(agora),
               TipoDeTreino.novos => situacao?.novos(arvore),
               _ => null,
             },
             tamanho: tamanho,
             sorteio: Random(sorteio),
           );
+      OpcaoDaRevisao revisaoDe(SituacaoDosLances situacao) {
+        final sessao = sessaoDe(TipoDeTreino.revisaoDoDia);
+        return (
+          sessao: sessao,
+          comErro: situacao.aRever.intersection(sessao.idsPendentes).length,
+          quando: RevisaoDoDia.de([situacao.prazosJuntos], agora),
+        );
+      }
+
       final tipo = await mostrarFolhaDeTreinar(
         context,
         opcoes: (
@@ -127,7 +138,7 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
           daqui: linha.naInicial
               ? null
               : sessaoDe(TipoDeTreino.daquiParaAFrente),
-          aRever: situacao == null ? null : sessaoDe(TipoDeTreino.aRever),
+          revisao: situacao == null ? null : revisaoDe(situacao),
           novos: situacao == null ? null : sessaoDe(TipoDeTreino.novos),
         ),
         preferencias: widget.preferencias,

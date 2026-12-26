@@ -368,7 +368,14 @@ void main() {
       ),
     );
     await esperar(tester);
-    expect(chave('cartao-certos-$id'), findsOneWidget);
+    // A faixa da revisão fica acima do cartão (T07).
+    await tester.scrollUntilVisible(
+      chave('cartao-certos-$id'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(chave('menu-$id'));
+    await tester.pumpAndSettle();
     await tocar(tester, 'menu-$id');
     await tocar(tester, 'treinos-$id');
     expect(tester.getRect(chave('depois-do-nome')).right, lessThan(360));

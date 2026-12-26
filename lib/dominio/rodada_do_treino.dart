@@ -41,6 +41,10 @@ class RodadaDoTreino extends TreinoFeito {
   final String? rotulo;
   final RodadaDoTreino? anterior;
 
+  /// É a Revisão do dia, ou saiu do fim de uma (T07).
+  bool get saiuDaRevisao =>
+      tipo == TipoDeTreino.revisaoDoDia || (anterior?.saiuDaRevisao ?? false);
+
   /// De onde a sessão partiu.
   final LinhaDoEstudo comeco;
 

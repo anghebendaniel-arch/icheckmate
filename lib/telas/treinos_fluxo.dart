@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
@@ -10,7 +13,10 @@ import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
+import '../dominio/revisao_do_dia.dart';
 import '../dominio/rodada_do_treino.dart';
+import '../dominio/tipo_de_treino.dart';
+import '../dominio/treino.dart';
 import '../dominio/treino_antigo.dart';
 import 'estudo.dart';
 import 'treino.dart';
@@ -34,6 +40,17 @@ class FluxoDosTreinos {
     required this.carregarAberturas,
   }) : _navegador = Navigator.of(context);
 
+  /// O mesmo caminho, para [repertorio].
+  FluxoDosTreinos._do(this.repertorio, FluxoDosTreinos outro)
+    : _navegador = outro._navegador,
+      repertorios = outro.repertorios,
+      arvores = outro.arvores,
+      treinos = outro.treinos,
+      salvarArquivo = outro.salvarArquivo,
+      preferencias = outro.preferencias,
+      motor = outro.motor,
+      carregarAberturas = outro.carregarAberturas;
+
   final NavigatorState _navegador;
   final Repertorio repertorio;
   final RepositorioDeRepertorios repertorios;
@@ -50,28 +67,91 @@ class FluxoDosTreinos {
   Future<ArvoreDoRepertorio> _lerArvore() =>
       arvores.observarArvore(repertorio.id).first;
 
-  Future<void> abrirTreino(RodadaDoTreino rodada) => _abrir(
-    TelaDoTreino(
-      repertorio: repertorio,
-      rodada: rodada,
-      treinos: TreinosDaTela(
-        agora: treinos.agora,
-        comecar: (rodada) => treinos.comecar(
-          repertorio.id,
-          tipo: rodada.tipo,
-          comeco: rodada.comeco,
-          rotulo: rodada.rotulo,
+  /// Termina quando a pessoa volta para onde o treino foi aberto: se a revisão
+  /// de outro repertório entrou no lugar dele (T07), na volta da última.
+  Future<void> abrirTreino(RodadaDoTreino rodada) {
+    final volta = Completer<void>();
+    _porTreino(rodada, volta, _navegador.push);
+    return volta.future;
+  }
+
+  /// O Future de uma rota trocada termina na hora da troca: quem termina a
+  /// [volta] é só a rota que não foi trocada.
+  void _porTreino(
+    RodadaDoTreino rodada,
+    Completer<void> volta,
+    Future<void> Function(Route<void>) abrir,
+  ) {
+    var trocado = false;
+    late final Route<void> rota;
+
+    Future<bool> abrirProxima(Repertorio outro) async {
+      final fluxo = FluxoDosTreinos._do(outro, this);
+      final proxima = await fluxo.montarRevisao();
+      // A pessoa pode ter saído do fim durante a leitura.
+      if (proxima == null || !rota.isCurrent) return false;
+      trocado = true;
+      fluxo._porTreino(proxima, volta, _navegador.pushReplacement<void, void>);
+      return true;
+    }
+
+    rota = MaterialPageRoute<void>(
+      builder: (_) => TelaDoTreino(
+        repertorio: repertorio,
+        rodada: rodada,
+        treinos: TreinosDaTela(
+          agora: treinos.agora,
+          comecar: (rodada) => treinos.comecar(
+            repertorio.id,
+            tipo: rodada.tipo,
+            comeco: rodada.comeco,
+            rotulo: rodada.rotulo,
+          ),
+          lerHistorico: () => treinos.lerHistorico(repertorio.id),
+          abrirAntigo: abrirAntigo,
+          lerSituacao: () => treinos.lerSituacao(repertorio.id),
+          lerProxima: _lerProxima,
+          abrirProxima: abrirProxima,
         ),
-        lerHistorico: () => treinos.lerHistorico(repertorio.id),
-        abrirAntigo: abrirAntigo,
+        preferencias: preferencias,
+        motor: motor,
+        carregarAberturas: carregarAberturas,
+        lerArvore: _lerArvore,
+        abrirEstudo: _abrirEstudo,
       ),
-      preferencias: preferencias,
-      motor: motor,
-      carregarAberturas: carregarAberturas,
-      lerArvore: _lerArvore,
-      abrirEstudo: _abrirEstudo,
-    ),
-  );
+    );
+    unawaited(
+      abrir(rota).then((_) {
+        if (!trocado) volta.complete();
+      }),
+    );
+  }
+
+  /// A Revisão do dia do [repertorio], da posição inicial e com o tamanho
+  /// guardado, com a árvore e as respostas de agora; nula sem lance a pedir.
+  Future<RodadaDoTreino?> montarRevisao() async {
+    final situacao = await treinos.lerSituacao(repertorio.id);
+    final sessao = SessaoDeTreino(
+      await _lerArvore(),
+      repertorio.cor,
+      alvos: situacao.naRevisao(treinos.agora()),
+      tamanho: preferencias.tamanho.lances,
+      sorteio: Random(),
+    );
+    return sessao.total == 0
+        ? null
+        : RodadaDoTreino(sessao, tipo: TipoDeTreino.revisaoDoDia);
+  }
+
+  Future<ParaRevisar?> _lerProxima() async {
+    final resumos = await treinos.lerResumos();
+    final agora = treinos.agora();
+    return maisParaRevisar(
+      await repertorios.observarAtivos().first,
+      (id) => RevisaoDoDia.de([?resumos[id]?.prazos], agora).lances,
+      menosO: repertorio.id,
+    );
+  }
 
   Future<void> abrirAnteriores() => _abrir(
     TelaDeTreinosAnteriores(

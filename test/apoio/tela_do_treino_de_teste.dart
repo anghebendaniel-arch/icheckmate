@@ -49,6 +49,7 @@ class TreinoDeTeste {
     String? familia,
     bool escuro = false,
     int? lances,
+    TipoDeTreino? tipo,
     BaseDeAberturas? base,
   }) async {
     final aberturas = base ?? baseDeTeste;
@@ -90,9 +91,11 @@ class TreinoDeTeste {
                         comeco: comeco,
                         tamanho: lances,
                       ),
-                      tipo: comeco.naInicial
-                          ? TipoDeTreino.repertorioInteiro
-                          : TipoDeTreino.daquiParaAFrente,
+                      tipo:
+                          tipo ??
+                          (comeco.naInicial
+                              ? TipoDeTreino.repertorioInteiro
+                              : TipoDeTreino.daquiParaAFrente),
                     ),
                     treinos: treinos.daTela,
                     preferencias: preferencias,

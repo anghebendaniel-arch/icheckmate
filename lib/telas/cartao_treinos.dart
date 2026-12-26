@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/repositorio_de_treinos.dart';
+import '../dominio/revisao_do_dia.dart';
 import '../l10n/app_localizations.dart';
 import 'icone_do_treino.dart';
+import 'revisao_textos.dart';
 import 'treino_datas.dart';
 
 /// Os treinos no cartão do repertório (T13): "10 treinos · último hoje", a
-/// barra e "53 certos · 11 a rever". Sem nenhum treino, "Ainda não treinado";
+/// barra, "53 certos · 11 a rever" e quantos estão na revisão do dia ou quando
+/// os próximos voltam (T07). Sem nenhum treino, "Ainda não treinado";
 /// sem nenhuma resposta que ainda esteja na árvore, só a 1ª linha.
 class TreinosDoCartao extends StatelessWidget {
   const TreinosDoCartao({
@@ -52,9 +55,41 @@ class TreinosDoCartao extends StatelessWidget {
               key: Key('cartao-certos-$repertorioId'),
               style: TextStyle(fontSize: 11.5, color: cores.onSurfaceVariant),
             ),
+            const SizedBox(height: 3),
+            _revisao(textos, cores),
           ],
         ],
       ),
+    );
+  }
+
+  Widget _revisao(AppLocalizations textos, ColorScheme cores) {
+    final revisao = RevisaoDoDia.de([treinos.prazos], agora);
+    final chave = Key('cartao-revisao-$repertorioId');
+    if (revisao.semRespostas) return const SizedBox.shrink();
+    if (revisao.lances == 0) {
+      return Text(
+        quantosVoltam(textos, revisao),
+        key: chave,
+        style: TextStyle(fontSize: 11.5, color: cores.onSurfaceVariant),
+      );
+    }
+    return Row(
+      children: [
+        Icon(Icons.schedule, size: 13, color: cores.primary),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            textos.naRevisaoDoDia(revisao.lances),
+            key: chave,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: cores.primary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
