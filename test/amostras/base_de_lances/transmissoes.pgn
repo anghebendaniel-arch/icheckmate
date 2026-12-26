@@ -1,0 +1,151 @@
+[Event "Rodada 1: pessoa_a - pessoa_b"]
+[Site "https://lichess.org/broadcast/-/-/amostra1"]
+[Date "2026.11.01"]
+[Round "1.1"]
+[White "Pessoa A"]
+[Black "Pessoa B"]
+[Result "1-0"]
+[WhiteElo "2200"]
+[BlackElo "2200"]
+[ECO "D02"]
+[BroadcastName "Torneio de amostra"]
+
+1. d4 { [%clk 1:30:00] } 1... d5 { Um comentário livre,
+em várias linhas, com [colchetes] e até uma linha que parece cabeçalho:
+[White "ninguém"]
+
+[Event "ainda dentro do comentário"]
+Fim (por enquanto). } 2. Bf4 { [%clk 1:29:00] } 2... Nf6
+3. Nf3 Bf5 ( 3... e6 4. e3 { outra [linha] } ( 4. c4 c5 ) 4... Bd6 ) 4. e3!? Nc6 5. Bd3 $6
+Bxd3 6. Qxd3 e6
+7. O-O Bd6 8. Bxd6 Qxd6 1-0
+
+[Event "Rodada 1: pessoa_a - pessoa_b"]
+[Site "https://lichess.org/broadcast/-/-/amostra1"]
+[Date "2026.11.01"]
+[Round "1.1"]
+[White "Pessoa A"]
+[Black "Pessoa B"]
+[Result "1-0"]
+[WhiteElo "2500"]
+[BlackElo "2650"]
+[Variant "Standard"]
+[ECO "D02"]
+[BroadcastName "Torneio de amostra"]
+
+1. d4 d5 2. Bf4 Nf6 3. Nf3 Bf5 4. e3 Nc6 5. Bd3 Bxd3 6. Qxd3 e6 7. O-O Bd6 8. Bxd6 Qxd6 9. Nbd2 O-O-O 1-0
+
+[Event "Rodada 1: pessoa_a - pessoa_b"]
+[Site "https://lichess.org/broadcast/-/-/amostra1"]
+[Date "2026.11.01"]
+[Round "1.1"]
+[White "Pessoa A"]
+[Black "Pessoa B"]
+[Result "1-0"]
+[WhiteElo "2500"]
+[BlackElo "2650"]
+[Variant "Chess960"]
+[FEN "bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN w GEge - 0 1"]
+[SetUp "1"]
+[ECO "D02"]
+[BroadcastName "Torneio de amostra"]
+
+1. d4 d5 2. Bf4 Nf6 3. Nf3 Bf5 4. e3 Nc6 5. Bd3 Bxd3 6. Qxd3 e6 7. O-O Bd6 8. Bxd6 Qxd6 9. Nbd2 O-O-O 1-0
+
+[Event "Rodada 1: pessoa_a - pessoa_b"]
+[Site "https://lichess.org/broadcast/-/-/amostra1"]
+[Date "2026.11.01"]
+[Round "1.1"]
+[White "Pessoa A"]
+[Black "Pessoa B"]
+[Result "1-0"]
+[WhiteElo "2500"]
+[BlackElo "2650"]
+[FEN "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1"]
+[ECO "D02"]
+[BroadcastName "Torneio de amostra"]
+
+1. e4 Kd7 1-0
+
+[Event "Rodada 1: pessoa_a - pessoa_b"]
+[Site "https://lichess.org/broadcast/-/-/amostra1"]
+[Date "2026.11.01"]
+[Round "1.1"]
+[White "Pessoa A"]
+[Black "Pessoa B"]
+[Result "1-0"]
+[WhiteElo "2500"]
+[BlackElo "2199"]
+[ECO "D02"]
+[BroadcastName "Torneio de amostra"]
+
+1. d4 d5 2. Bf4 Nf6 3. Nf3 Bf5 4. e3 Nc6 5. Bd3 Bxd3 6. Qxd3 e6 7. O-O Bd6 8. Bxd6 Qxd6 9. Nbd2 O-O-O 1-0
+
+[Event "Rodada 1: pessoa_a - pessoa_b"]
+[Site "https://lichess.org/broadcast/-/-/amostra1"]
+[Date "2026.11.01"]
+[Round "1.1"]
+[White "Pessoa A"]
+[Black "Pessoa B"]
+[Result "1-0"]
+[WhiteElo "2500"]
+[ECO "D02"]
+[BroadcastName "Torneio de amostra"]
+
+1. d4 d5 2. Bf4 Nf6 3. Nf3 Bf5 4. e3 Nc6 5. Bd3 Bxd3 6. Qxd3 e6 7. O-O Bd6 8. Bxd6 Qxd6 9. Nbd2 O-O-O 1-0
+
+[Event "Rodada 1: pessoa_a - pessoa_b"]
+[Site "https://lichess.org/broadcast/-/-/amostra1"]
+[Date "2026.11.01"]
+[Round "1.1"]
+[White "Pessoa A"]
+[Black "Pessoa B"]
+[Result "1-0"]
+[WhiteElo "2500"]
+[BlackElo "2500"]
+[ECO "D02"]
+[BroadcastName "Torneio de amostra"]
+
+1. d4 d5 2. c4 1-0
+
+[Event "Rodada 1: pessoa_a - pessoa_b"]
+[Site "https://lichess.org/broadcast/-/-/amostra1"]
+[Date "2026.11.01"]
+[Round "1.1"]
+[White "Pessoa A"]
+[Black "Pessoa B"]
+[Result "1-0"]
+[WhiteElo "2500"]
+[BlackElo "2500"]
+[ECO "D02"]
+[BroadcastName "Torneio de amostra"]
+
+*
+
+[Event "Rodada 1: pessoa_a - pessoa_b"]
+[Site "https://lichess.org/broadcast/-/-/amostra1"]
+[Date "2026.11.01"]
+[Round "1.1"]
+[White "Pessoa A"]
+[Black "Pessoa B"]
+[Result "1-0"]
+[WhiteElo "2500"]
+[BlackElo "2500"]
+[ECO "D02"]
+[BroadcastName "Torneio de amostra"]
+
+
+
+[Event "Rodada 1: pessoa_a - pessoa_b"]
+[Site "https://lichess.org/broadcast/-/-/amostra1"]
+[Date "2026.11.01"]
+[Round "1.1"]
+[White "Pessoa A"]
+[Black "Pessoa B"]
+[Result "1-0"]
+[WhiteElo "2400"]
+[BlackElo "2400"]
+[ECO "D02"]
+[BroadcastName "Torneio de amostra"]
+
+1. d4 Nf6 2. Bf4 d5 3. Nf3 Bf5 4. e3 Nc6 5. Bd3 Bxd3 6. Qxd3 e6 7. O-O Bd6 8. Bxd6 Qxd6 9. Nbd2 O-O-O *

@@ -23,16 +23,16 @@ adb exec-out screencap -p > capturas/01-apk-aberto.png
 echo "Captura 01-apk-aberto.png salva."
 
 # 2. Os cenários de tela (integration_test/cenarios_test.dart); o driver
-# grava as capturas em capturas/<nome>.png. Se travar, para em 15 min (e mata
-# o processo 30 s depois, se o SIGTERM não bastar); as capturas já salvas
-# saem pelos passos seguintes do job, que rodam sempre.
+# grava as capturas em capturas/<nome>.png, todas no fim. Se travar, para em
+# 20 min (e mata o processo 30 s depois, se o SIGTERM não bastar); aí só a
+# captura 01 sai pelos passos seguintes do job, que rodam sempre.
 codigo=0
-timeout --kill-after=30s 15m flutter drive \
+timeout --kill-after=30s 20m flutter drive \
   --driver=test_driver/integration_test.dart \
   --target=integration_test/cenarios_test.dart || codigo=$?
 # 124: parou com o SIGTERM; 137: precisou do SIGKILL do --kill-after.
 if [ "$codigo" -eq 124 ] || [ "$codigo" -eq 137 ]; then
-  echo "::error::O flutter drive passou de 15 min sem terminar."
+  echo "::error::O flutter drive passou de 20 min sem terminar."
 fi
 if [ "$codigo" -ne 0 ]; then
   exit "$codigo"

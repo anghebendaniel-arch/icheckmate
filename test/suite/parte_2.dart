@@ -43,6 +43,11 @@ import '../dominio/lances_a_conferir_test.dart' as dominio_lances_a_conferir;
 import '../dominio/lances_conferidos_test.dart' as dominio_lances_conferidos;
 import '../app/conferencias_test.dart' as app_conferencias;
 import '../telas/conferir_controle_test.dart' as telas_conferir_controle;
+import '../dominio/base_de_lances_test.dart' as dominio_base_de_lances;
+import '../ferramentas/contagem_test.dart' as ferramentas_contagem;
+import '../ferramentas/base_de_lances_test.dart' as ferramentas_base_de_lances;
+import '../ferramentas/entradas_da_base_test.dart'
+    as ferramentas_entradas_da_base;
 
 void main() {
   group('app/preferencias_test.dart', app_preferencias.main);
@@ -90,4 +95,14 @@ void main() {
   group('dominio/lances_conferidos_test.dart', dominio_lances_conferidos.main);
   group('app/conferencias_test.dart', app_conferencias.main);
   group('telas/conferir_controle_test.dart', telas_conferir_controle.main);
+  group('dominio/base_de_lances_test.dart', dominio_base_de_lances.main);
+  group('ferramentas/contagem_test.dart', ferramentas_contagem.main);
+  group(
+    'ferramentas/base_de_lances_test.dart',
+    ferramentas_base_de_lances.main,
+  );
+  group(
+    'ferramentas/entradas_da_base_test.dart',
+    ferramentas_entradas_da_base.main,
+  );
 }

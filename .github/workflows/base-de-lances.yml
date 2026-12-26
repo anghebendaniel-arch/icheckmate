@@ -1,0 +1,71 @@
+# Base de lances (R09a): conta as partidas do Lichess por posição e publica o
+# resultado no branch base-de-lances (os dois .bin, relatorio.md e ORIGEM.md).
+# Só por botão: o Daniel dispara e o chat confere o relatório. O roteiro fica
+# em ferramentas/base_de_lances/rodar.sh.
+name: Base de lances
+
+on:
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: Mês das partidas (AAAA-MM)
+        required: true
+        default: '2026-11'
+      partidas_por_faixa:
+        description: Partidas em cada faixa de rating (1000 a 10000000; ensaio, 50000)
+        required: true
+        default: '5000000'
+      corte:
+        description: Entra a posição de 1 em cada tantas partidas (1000 a 300000)
+        required: true
+        default: '100000'
+
+# Uma por vez; a que está rodando não é cancelada.
+concurrency:
+  group: base-de-lances
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  gerar:
+    runs-on: ubuntu-24.04
+    # Até 200 min são de leitura (rodar.sh); o resto é folga.
+    timeout-minutes: 340
+    permissions:
+      # Para publicar no branch base-de-lances.
+      contents: write
+    # As entradas só chegam ao shell como variáveis, nunca dentro do run.
+    env:
+      MES: ${{ inputs.mes }}
+      PARTIDAS_POR_FAIXA: ${{ inputs.partidas_por_faixa }}
+      CORTE: ${{ inputs.corte }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Conferir as entradas
+        run: bash ferramentas/base_de_lances/conferir_entradas.sh
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # A mesma versão do android.yml.
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Baixar, contar e montar a base
+        run: bash ferramentas/base_de_lances/rodar.sh "$RUNNER_TEMP/base"
+
+      - name: Pôr o relatório no resumo da execução
+        run: cat "$RUNNER_TEMP/base/publicar/relatorio.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar no branch base-de-lances
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash ferramentas/base_de_lances/publicar.sh "$RUNNER_TEMP/base/publicar" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "Base de lances de ${MES} (${GITHUB_SHA::7})"

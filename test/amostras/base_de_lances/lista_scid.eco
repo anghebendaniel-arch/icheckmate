@@ -1,0 +1,9 @@
+# Lista pequena no formato do scid.eco, escrita para os testes.
+# Linha que começa com # é comentário, mesmo com "aspas" e 1.e4 *
+A40a "Dama: 1.d4"
+  1.d4 *
+D00a "Londres: \"amostra\""
+  1.d4 d5 2.Bf4 Nf6
+  3.Nf3 Bf5 4.e3 *
+
+B00a "Peão do rei" 1.e4 *

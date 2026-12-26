@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 26/12/2026 por E06. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 26/12/2026 por R09a. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -33,22 +33,21 @@ Banco na versão 4 desde a T06: depois de instalar o APK atual, um anterior não
 | TEC-05 | 29873db | APK menor (36,3 MB no celular) | ok 25/12 | CT-128 |
 | POL-04 | c14a3bc | Política de privacidade publicada e item em Configurações | ok 25/12 | CT-130 |
 | T07 | 5dccbb1 | Revisão do dia (repetição espaçada) | ok 26/12 | CT-138 |
-| E06 | (commit desta sprint; ver git log) | Conferir o repertório com o Stockfish | pendente | CT-146 |
+| E06 | 4c5dee1 | Conferir o repertório com o Stockfish | ok 26/12 | CT-146 |
+| R09a | (commit desta sprint; ver git log) | Base de lances, sem tela | igual ao de antes | nada; falta gerar a base (workflow "Base de lances") e conferir o relatório |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
 | --- | --- | --- | --- | --- |
-| 1 | R09 | Montar o repertório com a ajuda da máquina | a definir, com mockup antes | |
-| 2 | C02+C03 | Partidas online e onde saiu do repertório | a definir, com mockup antes | |
-| 3 | A02+R04 | Explorador do Lichess, buraco e poda | a definir, com mockup antes | |
-Depois: correções da rodada de testes no celular (adiada pelo Daniel em 25/12, por falta de tempo; o roteiro de fumaça está pronto desde 25/12, claude/fumaca-teste-25-12.md, no Project do chat, e roda com o APK da T07: falta o Daniel ter tempo); V2 e V3 no doc de escopo.
+| 1 | R09b | Telas de montar o repertório (mockup aprovado) | a definir | |
+| 2 | C02+C03 | Avaliação das aberturas pelas partidas online e onde saiu do repertório | a definir, com mockup antes | |
+| 3 | R10, T21 e R11, uma sprint cada | Descobrir a abertura; táticas da abertura; tela inicial com quadrados | a definir | |
+| 4 | A02+R04 | Explorador do Lichess, buraco e poda | a definir, com mockup antes | |
+Depois: correções da rodada de testes no celular (adiada pelo Daniel em 25/12, por falta de tempo; o roteiro de fumaça está pronto desde 25/12, claude/fumaca-teste-25-12.md, no Project do chat, e roda com o APK da E06, não o da T07: falta o Daniel ter tempo); V2 e V3 no doc de escopo.
 
 ## Decisões do Daniel (18/12, briefing em https://claude.ai/artifact/S28L5mLGLJjJH5djz9UQnM)
-- D1: código aberto, GPL-3, repositório público (Stockfish e os pacotes de xadrez do Lichess são GPL-3).
-- D2: bancada de teste = emulador Android no Actions com capturas (dartchess e chessground não rodam na web).
-- D3: MVP de 4 blocos; o resto em V2 e V3.
-- D4: uso próprio primeiro; Play depois do MVP, na conta "Angheben Apps".
-- D5: nome iCheckmate; pacote `app.icheckmate`, confirmado em 18/12 (não muda depois do 1º envio à Play).
+- D1: código aberto, GPL-3, repositório público (Stockfish e os pacotes de xadrez do Lichess são GPL-3). · D2: bancada de teste = emulador Android no Actions com capturas (dartchess e chessground não rodam na web).
+- D3: MVP de 4 blocos; o resto em V2 e V3. · D4: uso próprio primeiro; Play depois do MVP, na conta "Angheben Apps". · D5: nome iCheckmate; pacote `app.icheckmate`, confirmado em 18/12 (não muda depois do 1º envio à Play).
 - Siglas dos módulos dos IDs (18/12): R repertório, A aberturas, P PGN, T treino, E engine (Stockfish), C contas e nuvem, TEC técnica, POL política e loja, B bug, REV revisão independente.
 - Arquivos reais do Chess Prep ficam no Project do chat (privados); o repositório tem amostras sintéticas.
 - Flutter 3.50.3 no Actions, igual à sessão do Code (18/12): sem versão diferente entre a sessão e o build.
@@ -58,10 +57,11 @@ Depois: correções da rodada de testes no celular (adiada pelo Daniel em 25/12,
 - 23/12: exportar e importar por um canal próprio do Android (Salvar e Abrir do sistema), sem o file_selector; "Exportar PGN" no estudo e no cartão; a janela pergunta se inclui os comentários; mockup aprovado (claude/mockup-P04-P01c.html, no Project do chat). · contra falhas do emulador: texto dos cenários só pela função `digitar`, com teste de guarda; o prompt lista o que cada cenário novo usa do Android de verdade. · mockup do treino aprovado (claude/mockup-T01.html, no Project do chat), com ícones próprios; T15 a T19 entram no Bloco 3, e a T08 e a T11 vêm da V2; a próxima linha do treino sai da bifurcação que falta, não da posição inicial. O “Continuar” do treino interrompido entra na T01b; o do treino por tamanho fica na T16. 24/12: a repetição não conta como treino (número, gráfico e lista), mas vale para os certos do cartão e os dias seguidos, que somam todos os repertórios.
 - 24/12: mockup da R08 aprovado (claude/mockup-R08.html, no Project do chat): o adversário espera e a pessoa joga os passos; o treino cobra cada passo; "Continuar" volta depois do ramo mais fraco. · mockup da T20 aprovado (claude/mockup-T20.html, no Project do chat): a próxima linha sai da bifurcação (de fábrica) ou do começo, uma escolha para todos os repertórios; o app joga os lances repetidos. · mockup do Bloco 4 aprovado (claude/mockup-E01.html, no Project do chat): barra em pé; no estudo, + grava com DESFAZER; tempo e linhas em Configurações; no treino, abrir o motor antes de responder conta como "com dica" e ele se fecha na pergunta seguinte, com até 3 linhas; em Montar posição, voltar com mudança pergunta antes de descartar, e posição com peças demais para o Stockfish abre assim mesmo.
 - 25/12: mockup da R05 aprovado (claude/mockup-R05.html, no Project do chat): 10 cursos, 8 do OpenRep traduzidos e 2 nossos (French e Najdorf), por ordem de popularidade; planos em todos os cursos, um dos diferenciais do app; "já tenho" pelo nome e pela cor, sem mudar o banco. · ESTADO enxuto, e prompt que mexe em build ou pacote de fora só sai depois que o chat lê a fonte na versão exata (post-mortem de 23 a 25/12). · política de privacidade e item em Configurações aprovados (POL-04); contato ican.app.contato@gmail.com, o mesmo do iCan; página no GitHub Pages deste repositório. · sem lançamento por enquanto, só uso pessoal, sem pressa (POL-03 e TEC-04 paradas); fila da V2: T07, E06, R09 (pedida em 26/12), C02+C03, A02+R04; R06 para bem mais para a frente. GitHub Pages ligado, com a página da política no ar. O explorador do Lichess (A02) exige login.
-- 26/12: mockup da T07 aprovado (claude/mockup-T07.html, no Project do chat): 'Revisão do dia' no lugar de 'A rever'; lances novos só em 'Novos'. · mockup da E06 aprovado (claude/mockup-E06.html, no Project do chat): 0,2 s por posição e 3 s nos suspeitos; régua do Lichess; as imprecisões aparecem sempre; sem botão de trocar. · R09: o adversário joga os lances mais jogados; a origem deles e a ordem das sugestões ficam para a sprint.
+- 26/12: mockup da T07 aprovado (claude/mockup-T07.html, no Project do chat): 'Revisão do dia' no lugar de 'A rever'; lances novos só em 'Novos'. · mockup da E06 aprovado (claude/mockup-E06.html, no Project do chat): 0,2 s por posição e 3 s nos suspeitos; régua do Lichess; as imprecisões aparecem sempre; sem botão de trocar. · R09: o adversário joga os lances mais jogados; a origem deles e a ordem das sugestões ficam para a sprint. · mockup da R09 aprovado (claude/mockup-R09.html, rascunho 4, no Project do chat): sem pergunta de tamanho, montagem em etapas, do mais comum ao mais raro; rating dos adversários perguntado só na 1ª vez; estilo da abertura (sólida, equilibrada, agressiva) escrito à mão. · a teoria segue o conceito de "Livro" da Revisão do Chess.com e acaba no primeiro lance fora dela, da pessoa ou do adversário; base própria, nada copiado de lá. · limite dos cenários do emulador: 20 min. · R10, R11 e T21 entraram na V2; as provas de mates e de finais ficam na V3 (T10 e T09).
 
 ## Pendências fora do código (loja, política, GitHub)
 - [ ] Antes do 1º envio à Play: nome conferido na Play; imagem do ícone pronta em docs/loja/icone-play-512.png (POL-02).
+- [ ] Antes do prompt da C02: conferir as regras da API pública do Chess.com.
 - [ ] TEC-04: conferir que o pacote da loja sai sem permissão de internet, como a política diz.
 - [ ] Restaurar a cópia de antes da migração (icheckmate-antes-da-migracao.sqlite): sem tela; hoje só manual (R02a).
 - [ ] Flutter da sessão do Code (3.50.4) diferente do Actions (3.50.3), visto em 22/12 (TEC-03): o Actions continua no 3.50.3 e vale o resultado dele; mudar só em sprint própria.
@@ -70,7 +70,7 @@ Depois: correções da rodada de testes no celular (adiada pelo Daniel em 25/12,
 - (nada)
 
 ## Ideias sem ID (passam pelo critério de entrada antes de virar sprint)
-- Tela inicial com quadrados de temas, 2 por linha (mates, aberturas, finais, estrutura de peões); reavaliar depois do MVP em uso: hoje não passa no critério de entrada (ninguém além do Daniel pediu e muda a tarefa principal).
+- (nada)
 
 ## Em stand by
 - R06 · Lixeira de 30 dias: em espera por decisão do Daniel (22/12); rascunho 1 do mockup no Project do chat (claude/mockup-R06-rascunho.html), não aprovado.

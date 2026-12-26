@@ -245,6 +245,11 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - O Stockfish falhou: a conferência para, com "Tentar de novo", e o que já foi conferido fica. Falha ao guardar ou ao manter a tela acesa vai ao Diagnóstico, e ela segue.
 - Os resultados ficam em `conferencias/<id>.json`, na pasta de suporte (no backup automático do Android); arquivo ausente, corrompido ou de outra versão: começa do zero. Ao sair, o motor é desligado, a não ser que a escolha guardada seja ligado.
 
+## Teoria (R09a; ainda não aparece em tela)
+- Uma posição é teoria se está na lista de aberturas do Scid (qualquer posição do caminho de uma linha dela) ou se aparece em 1 de cada 28.000 partidas de mestres ou mais. A posição inicial é teoria. A lista do Lichess dá os nomes, mas não conta aqui.
+- A teoria de uma linha vai do 1º lance até o último antes do primeiro que sai dela, da pessoa ou do adversário. Se a linha volta depois a uma posição conhecida, isso não conta.
+- É o mesmo conceito do "Livro" da Revisão do Chess.com, com base própria.
+
 ## Configurações
 - Seção "Stockfish", a primeira: "Tempo de análise" por posição (5, 15 ou 30 s; de fábrica, 15) e "Linhas" (1 a 5; de fábrica, 3; no treino, até 3). Vale na hora: a tela com o motor ligado analisa de novo ao voltar (E05).
 - Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).

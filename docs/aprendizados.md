@@ -37,6 +37,7 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - Fixe no Actions a versão do SDK do último build verde, não "a versão desta sessão".
 - O hook de início pode desfazer arquivos travados que o SDK da sessão altera ao instalar dependências; se a sprint muda as dependências de propósito, instale de novo e mande o arquivo de travas novo no commit.
 - Workflow alterado: valide o YAML antes do commit (`python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" <arquivo>`).
+- (R09a) `curl | zstd | ferramenta` que para no meio: o código de saída dos dois primeiros muda com o SIGPIPE (vistos: 23, 141 e 70). Decida pelo que a ferramenta diz, e exija 0 nos três só no fim do arquivo.
 - Commit só em `docs/**`, `*.md` ou `.claude/**` não deve rodar o Actions (`paths-ignore`): poupa minutos da conta.
 - (iCheckmate, TEC-02) A sessão do Code e o Actions usavam a mesma versão do Flutter (3.50.3); em 22/12 a sessão veio com a 3.50.4: vale o resultado do Actions. Só o que precisa do Android SDK (APK, Gradle, Stockfish nativo) fica para o Actions provar.
 - O chat não baixa artefato do Actions (o download vai para um servidor que a rede dele não alcança): o que ele precisa conferir vai para um branch ou para a pré-release (TEC-02b).

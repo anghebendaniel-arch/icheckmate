@@ -15,6 +15,7 @@ on:
       - '.claude/**'
       - 'site/**'
       - '.github/workflows/site.yml'
+      - '.github/workflows/base-de-lances.yml'
   workflow_dispatch:
 
 # Dois envios seguidos ao main: o build antigo é cancelado.
