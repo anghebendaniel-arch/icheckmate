@@ -48,7 +48,9 @@ enum TipoDaPerda {
 }
 
 /// O tipo da perda e os peões ("1.5"); com mate no meio, sem número.
-({TipoDaPerda tipo, String peoes}) perdaNaTela(
+typedef PerdaNaTela = ({TipoDaPerda tipo, String peoes});
+
+PerdaNaTela perdaNaTela(
   Avaliacao antes,
   Avaliacao depois, {
   required Side lado,

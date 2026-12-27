@@ -30,6 +30,10 @@ class RepositorioDaArvore {
     _banco.lances,
   }, () async => _arvoreDe(await _lerLinhas(repertorioId)));
 
+  /// A árvore de agora, também de dentro de uma transação (R09b).
+  Future<ArvoreDoRepertorio> lerArvore(int repertorioId) =>
+      _banco.transaction(() async => _arvoreDe(await _lerLinhas(repertorioId)));
+
   /// Para cada repertório ativo, o total de posições e a capa.
   Stream<Map<int, ResumoDaArvore>> observarResumos() => _observar({
     _banco.repertorios,

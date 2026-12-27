@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/arquivos_do_aparelho.dart';
 import 'app/carregar_aberturas.dart';
+import 'app/carregar_base_de_lances.dart';
 import 'app/conferencias.dart';
 import 'app/icheckmate_app.dart';
 import 'app/licencas.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
   runApp(
     ICheckmateApp(
       carregarAberturas: carregarAberturasDosAssets,
+      carregarBaseDeLances: carregarBaseDeLancesDosAssets,
       banco: abrirBancoDoAparelho(),
       lerVersao: lerVersaoDoAparelho,
       escolherArquivo: escolherArquivoDoAparelho,

@@ -31,6 +31,7 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - (T01b) Tela com esperas próprias (Timer): o `pumpAndSettle` volta antes delas. No teste, monte só a tela e ande com `pump(tempo)`; no cenário, espere o texto que só o próximo estado tem.
 - (T01b) Medida de tela pequena: carregue a Roboto do SDK (bin/cache/artifacts/material_fonts) por `FontLoader`, com outro nome de família, para não mudar os outros testes do processo.
 - (T01b) Ensaio de cenário: `LiveTestWidgetsFlutterBinding()` no lugar do binding do integration_test e a foto por `matchesGoldenFile`; os canais do path_provider e do package_info trocados.
+- Cenário que toca num botão ligado só depois da conferência do motor: espere o botão acender; e `textoDe` devolve vazio num `Text.rich` com a própria chave: leia o `textSpan` (R09b).
 
 ## Build, SDK e Actions
 - A versão do SDK só muda em sprint própria, longe de release, com o build do Actions como prova: a sessão do Code não tem tudo o que o build tem (no iCan, a sessão não tinha Android SDK e a versão nova pedia Gradle mais novo, o que só apareceu no Actions).

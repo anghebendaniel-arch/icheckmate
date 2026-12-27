@@ -7,11 +7,13 @@ import '../app/pagina_no_navegador.dart';
 import '../app/preferencias.dart';
 import '../app/registro_de_erros.dart';
 import '../app/versao.dart';
+import '../dados/gravacao_da_montagem.dart';
 import '../dados/importacao_de_repertorio.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
 import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
+import '../dominio/base_de_lances.dart';
 import '../l10n/app_localizations.dart';
 import 'configuracoes.dart';
 import 'meus_treinos.dart';
@@ -27,10 +29,12 @@ class TelaPrincipal extends StatefulWidget {
     required this.arvores,
     required this.treinos,
     required this.importacao,
+    required this.gravacaoDaMontagem,
     required this.escolherArquivo,
     required this.salvarArquivo,
     required this.abrirPagina,
     required this.carregarAberturas,
+    required this.carregarBaseDeLances,
     required this.lerVersao,
     required this.registro,
     required this.preferencias,
@@ -42,10 +46,12 @@ class TelaPrincipal extends StatefulWidget {
   final RepositorioDaArvore arvores;
   final RepositorioDeTreinos treinos;
   final ImportacaoDeRepertorio importacao;
+  final GravacaoDaMontagem gravacaoDaMontagem;
   final EscolherArquivo escolherArquivo;
   final SalvarArquivo salvarArquivo;
   final AbrirPagina abrirPagina;
   final Future<BaseDeAberturas> Function() carregarAberturas;
+  final Future<BaseDeLances> Function() carregarBaseDeLances;
   final LeitorDeVersao lerVersao;
   final RegistroDeErros registro;
   final Preferencias preferencias;
@@ -79,12 +85,14 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               arvores: widget.arvores,
               treinos: widget.treinos,
               importacao: widget.importacao,
+              gravacaoDaMontagem: widget.gravacaoDaMontagem,
               escolherArquivo: widget.escolherArquivo,
               salvarArquivo: widget.salvarArquivo,
               preferencias: widget.preferencias,
               motor: widget.motor,
               conferencias: widget.conferencias,
               carregarAberturas: widget.carregarAberturas,
+              carregarBaseDeLances: widget.carregarBaseDeLances,
             ),
             TelaTabuleiroLivre(
               carregarAberturas: widget.carregarAberturas,

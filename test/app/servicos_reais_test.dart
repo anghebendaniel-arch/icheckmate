@@ -10,6 +10,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
+import 'package:icheckmate/app/carregar_base_de_lances.dart';
 import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/pagina_no_navegador.dart';
@@ -63,6 +64,21 @@ void main() {
     );
     final canal = File('lib/app/tela_acesa.dart').readAsStringSync();
     expect(canal, contains("MethodChannel('app.icheckmate/tela')"));
+  });
+
+  test('o main.dart usa a base de lances de verdade, a dos assets '
+      '(R09b)', () async {
+    expect(
+      main,
+      contains('carregarBaseDeLances: carregarBaseDeLancesDosAssets,'),
+    );
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final base = await carregarBaseDeLancesDosAssets();
+    expect(base.posicoes, 185340);
+    // Só o arquivo vai no APK, sem o ORIGEM.md.
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec, contains('- $arquivoDaBaseDeLances\n'));
+    expect(pubspec, isNot(contains('- assets/lances/\n')));
   });
 
   test('o main.dart usa o Stockfish do aparelho, um só (E01)', () {

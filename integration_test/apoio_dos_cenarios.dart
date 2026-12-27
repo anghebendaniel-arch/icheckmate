@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
+import 'package:icheckmate/app/carregar_base_de_lances.dart';
 import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/licencas.dart';
@@ -194,6 +195,7 @@ Future<AppDoCenario> abrirApp(
   await tester.pumpWidget(
     ICheckmateApp(
       carregarAberturas: carregarAberturasDosAssets,
+      carregarBaseDeLances: carregarBaseDeLancesDosAssets,
       banco: bancoDoCenario,
       lerVersao: lerVersaoDoAparelho,
       escolherArquivo: escolherArquivo ?? () async => null,

@@ -2516,5 +2516,456 @@
   "acaoManterTelaAcesa": "Ao manter a tela acesa",
   "@acaoManterTelaAcesa": {
     "description": "Diagnóstico (E06)."
+  },
+  "montarComAjuda": "Montar com ajuda",
+  "@montarComAjuda": {
+    "description": "Item do menu Criar, seção de Configurações e título da tela do rating (R09b)."
+  },
+  "menuMontarAjuda": "O app sugere os lances",
+  "@menuMontarAjuda": {
+    "description": "Embaixo do item do menu Criar (R09b)."
+  },
+  "escolhaAAbertura": "Escolha a abertura",
+  "@escolhaAAbertura": {
+    "description": "Título da lista de aberturas da montagem (R09b)."
+  },
+  "jogoDeBrancas": "Jogo de brancas",
+  "@jogoDeBrancas": {
+    "description": "Botão da lista de aberturas (R09b)."
+  },
+  "jogoDePretas": "Jogo de pretas",
+  "@jogoDePretas": {
+    "description": "Botão da lista de aberturas (R09b)."
+  },
+  "buscarAbertura": "Nome da abertura",
+  "@buscarAbertura": {
+    "description": "Dica da busca da lista de aberturas (R09b)."
+  },
+  "nenhumaAberturaComEsseNome": "Nenhuma abertura com esse nome.",
+  "@nenhumaAberturaComEsseNome": {
+    "description": "Busca sem resultado (R09b)."
+  },
+  "naoFoiPossivelAbrirABaseDeLances": "Não foi possível abrir a base de lances.",
+  "@naoFoiPossivelAbrirABaseDeLances": {
+    "description": "No lugar da lista de aberturas (R09b)."
+  },
+  "maisJogadasComE4": "MAIS JOGADAS COM 1. e4",
+  "@maisJogadasComE4": {
+    "description": "Seção da lista de aberturas (R09b)."
+  },
+  "maisJogadasComD4": "MAIS JOGADAS COM 1. d4",
+  "@maisJogadasComD4": {
+    "description": "Seção da lista de aberturas (R09b)."
+  },
+  "outrasAberturas": "OUTRAS",
+  "@outrasAberturas": {
+    "description": "Seção da lista de aberturas (R09b)."
+  },
+  "maisJogadasContraE4": "MAIS JOGADAS CONTRA 1. e4",
+  "@maisJogadasContraE4": {
+    "description": "Seção da lista de aberturas (R09b)."
+  },
+  "maisJogadasContraD4": "MAIS JOGADAS CONTRA 1. d4",
+  "@maisJogadasContraD4": {
+    "description": "Seção da lista de aberturas (R09b)."
+  },
+  "estiloSolida": "Sólida",
+  "@estiloSolida": {
+    "description": "Estilo da abertura (R09b)."
+  },
+  "estiloEquilibrada": "Equilibrada",
+  "@estiloEquilibrada": {
+    "description": "Estilo da abertura (R09b)."
+  },
+  "estiloAgressiva": "Agressiva",
+  "@estiloAgressiva": {
+    "description": "Estilo da abertura (R09b)."
+  },
+  "lancesEParte": "{lances} · {parte}",
+  "@lancesEParte": {
+    "description": "Embaixo do nome: \"1. e4 c6 · 9%\" (R09b).",
+    "placeholders": {
+      "lances": {
+        "type": "String"
+      },
+      "parte": {
+        "type": "String"
+      }
+    }
+  },
+  "porCento": "{quanto}%",
+  "@porCento": {
+    "description": "Parte das partidas, sem casas (R09b).",
+    "placeholders": {
+      "quanto": {
+        "type": "int"
+      }
+    }
+  },
+  "menosDeUmPorCento": "<1%",
+  "@menosDeUmPorCento": {
+    "description": "Parte das partidas menor que 1% (R09b)."
+  },
+  "brancasComALinha": "Brancas, com {lances}",
+  "@brancasComALinha": {
+    "description": "Na tela do rating (R09b).",
+    "placeholders": {
+      "lances": {
+        "type": "String"
+      }
+    }
+  },
+  "pretasComALinha": "Pretas, com {lances}",
+  "@pretasComALinha": {
+    "description": "Na tela do rating: \"Pretas, com 1. e4 c6\" (R09b).",
+    "placeholders": {
+      "lances": {
+        "type": "String"
+      }
+    }
+  },
+  "qualORating": "Qual é o rating dos seus adversários?",
+  "@qualORating": {
+    "description": "Pergunta da 1ª vez (R09b)."
+  },
+  "ratingExplicacao": "No Lichess. É ele que decide quais respostas do adversário aparecem.",
+  "@ratingExplicacao": {
+    "description": "Embaixo da pergunta do rating (R09b)."
+  },
+  "ratingFicaGuardado": "Fica guardado. Para mudar depois: Configurações.",
+  "@ratingFicaGuardado": {
+    "description": "Embaixo das faixas de rating (R09b)."
+  },
+  "ratingAte1400": "até 1400",
+  "@ratingAte1400": {
+    "description": "Faixa de rating (R09b)."
+  },
+  "ratingDe1400": "1400–1700",
+  "@ratingDe1400": {
+    "description": "Faixa de rating (R09b)."
+  },
+  "ratingDe1700": "1700–2000",
+  "@ratingDe1700": {
+    "description": "Faixa de rating (R09b)."
+  },
+  "ratingDe2000": "2000+",
+  "@ratingDe2000": {
+    "description": "Faixa de rating (R09b)."
+  },
+  "ratingDosAdversarios": "Rating dos adversários",
+  "@ratingDosAdversarios": {
+    "description": "Item e janela de Configurações (R09b)."
+  },
+  "ratingNoLichess": "{faixa}, no Lichess",
+  "@ratingNoLichess": {
+    "description": "Embaixo do item de Configurações (R09b).",
+    "placeholders": {
+      "faixa": {
+        "type": "String"
+      }
+    }
+  },
+  "aindaNaoEscolhido": "Ainda não escolhido",
+  "@aindaNaoEscolhido": {
+    "description": "Embaixo do item de Configurações, sem escolha (R09b)."
+  },
+  "sairDaMontagem": "Sair da montagem",
+  "@sairDaMontagem": {
+    "description": "Dica do X (R09b)."
+  },
+  "lancesSeusGuardados": "{quantidade, plural, =0{Nenhum lance guardado} =1{1 lance seu guardado} other{{quantidade} lances seus guardados}}",
+  "@lancesSeusGuardados": {
+    "description": "Em cima da barra da montagem (R09b).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "etapaEUns": "etapa {etapa} · uns {total}",
+  "@etapaEUns": {
+    "description": "À direita, em cima da barra da montagem (R09b).",
+    "placeholders": {
+      "etapa": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "asBrancasJogaram": "As brancas jogaram {lance} ({parte} das partidas). Escolha a sua resposta ou jogue outra no tabuleiro.",
+  "@asBrancasJogaram": {
+    "description": "A pergunta da montagem; o lance sai em negrito (R09b).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      },
+      "parte": {
+        "type": "String"
+      }
+    }
+  },
+  "asPretasJogaram": "As pretas jogaram {lance} ({parte} das partidas). Escolha a sua resposta ou jogue outra no tabuleiro.",
+  "@asPretasJogaram": {
+    "description": "A pergunta da montagem; o lance sai em negrito (R09b).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      },
+      "parte": {
+        "type": "String"
+      }
+    }
+  },
+  "semOStockfishAgora": "Sem o Stockfish agora: as sugestões não foram conferidas.",
+  "@semOStockfishAgora": {
+    "description": "Na montagem, com o motor em falha (R09b)."
+  },
+  "avaliacaoPendente": "…",
+  "@avaliacaoPendente": {
+    "description": "No lugar da avaliação que não chegou (R09b)."
+  },
+  "aindaConferindo": "Ainda conferindo",
+  "@aindaConferindo": {
+    "description": "Leitor de tela: a avaliação não chegou (R09b)."
+  },
+  "segueNaVariante": "segue na {variante}",
+  "@segueNaVariante": {
+    "description": "Embaixo do lance que não muda de variante (R09b).",
+    "placeholders": {
+      "variante": {
+        "type": "String"
+      }
+    }
+  },
+  "guardarOLance": "Guardar {lance}",
+  "@guardarOLance": {
+    "description": "Dica do \"+\" (R09b).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "lanceJaGuardado": "{lance} já está guardado. Toque para seguir.",
+  "@lanceJaGuardado": {
+    "description": "Dica do ✓ (R09b).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "legendaTeoria": "Teoria",
+  "@legendaTeoria": {
+    "description": "Legenda do livrinho (R09b)."
+  },
+  "legendaMaisJogado": "Mais jogado",
+  "@legendaMaisJogado": {
+    "description": "Legenda das pessoas (R09b)."
+  },
+  "legendaMaquina": "Máquina",
+  "@legendaMaquina": {
+    "description": "Legenda do chip (R09b)."
+  },
+  "maisSugestoes": "Mais {quantas}",
+  "@maisSugestoes": {
+    "description": "Abre as outras sugestões (R09b).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      }
+    }
+  },
+  "voltarAPergunta": "Voltar",
+  "@voltarAPergunta": {
+    "description": "Rodapé da montagem: a pergunta anterior (R09b)."
+  },
+  "pularEste": "Pular este",
+  "@pularEste": {
+    "description": "Rodapé da montagem (R09b)."
+  },
+  "pararAqui": "Parar aqui",
+  "@pararAqui": {
+    "description": "Rodapé da montagem: abre o estudo (R09b)."
+  },
+  "oSeuLanceEAParte": "o seu lance · {parte}",
+  "@oSeuLanceEAParte": {
+    "description": "Embaixo do lance ruim (R09b).",
+    "placeholders": {
+      "parte": {
+        "type": "String"
+      }
+    }
+  },
+  "teoriaEOMaisJogado": "teoria e o mais jogado · {parte}",
+  "@teoriaEOMaisJogado": {
+    "description": "Embaixo da 1ª sugestão, no lance ruim (R09b).",
+    "placeholders": {
+      "parte": {
+        "type": "String"
+      }
+    }
+  },
+  "teoriaEAParte": "teoria · {parte}",
+  "@teoriaEAParte": {
+    "description": "Embaixo da 1ª sugestão, no lance ruim (R09b).",
+    "placeholders": {
+      "parte": {
+        "type": "String"
+      }
+    }
+  },
+  "oMaisJogadoEAParte": "o mais jogado · {parte}",
+  "@oMaisJogadoEAParte": {
+    "description": "Embaixo da 1ª sugestão, no lance ruim (R09b).",
+    "placeholders": {
+      "parte": {
+        "type": "String"
+      }
+    }
+  },
+  "oMelhorDoStockfishEAParte": "o melhor do Stockfish · {parte}",
+  "@oMelhorDoStockfishEAParte": {
+    "description": "Embaixo da 1ª sugestão, no lance ruim (R09b).",
+    "placeholders": {
+      "parte": {
+        "type": "String"
+      }
+    }
+  },
+  "nadaFoiGravado": "Nada foi gravado ainda.",
+  "@nadaFoiGravado": {
+    "description": "No aviso do lance ruim (R09b)."
+  },
+  "guardarMesmoAssim": "Guardar mesmo assim",
+  "@guardarMesmoAssim": {
+    "description": "Botão do aviso do lance ruim (R09b)."
+  },
+  "escolherOutro": "Escolher outro",
+  "@escolherOutro": {
+    "description": "Botão do aviso do lance ruim (R09b)."
+  },
+  "voceJaGuardou": "Você já guardou {lance}",
+  "@voceJaGuardou": {
+    "description": "Título da janela da troca (R09b).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "querGuardarTambem": "Quer guardar {lance} também ou trocar?",
+  "@querGuardarTambem": {
+    "description": "Janela da troca (R09b).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "trocarApaga": "{quantidade, plural, =0{Trocar apaga {lance}.} =1{Trocar apaga {lance} e o lance seu que vem depois dele.} other{Trocar apaga {lance} e os {quantidade} lances seus que vêm depois dele.}}",
+  "@trocarApaga": {
+    "description": "Janela da troca (R09b).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      },
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "guardarOsDois": "Guardar os dois",
+  "@guardarOsDois": {
+    "description": "Botão da janela da troca (R09b)."
+  },
+  "trocarPor": "Trocar por {lance}",
+  "@trocarPor": {
+    "description": "Botão da janela da troca (R09b).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "etapaPronta": "Etapa {etapa} pronta",
+  "@etapaPronta": {
+    "description": "Título do fim da etapa (R09b).",
+    "placeholders": {
+      "etapa": {
+        "type": "int"
+      }
+    }
+  },
+  "oQueAEtapaCobre": "Você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa}.",
+  "@oQueAEtapaCobre": {
+    "description": "No fim da etapa (R09b).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      },
+      "faixa": {
+        "type": "String"
+      }
+    }
+  },
+  "adversariosAte1400": "até 1400",
+  "@adversariosAte1400": {
+    "description": "Fim da frase do fim da etapa (R09b)."
+  },
+  "adversariosDe1400": "de 1400 a 1700",
+  "@adversariosDe1400": {
+    "description": "Fim da frase do fim da etapa (R09b)."
+  },
+  "adversariosDe1700": "de 1700 a 2000",
+  "@adversariosDe1700": {
+    "description": "Fim da frase do fim da etapa (R09b)."
+  },
+  "adversariosDe2000": "de 2000 ou mais",
+  "@adversariosDe2000": {
+    "description": "Fim da frase do fim da etapa (R09b)."
+  },
+  "pulados": "{quantidade, plural, =0{{quantidade} pulados} =1{1 pulado} other{{quantidade} pulados}}",
+  "@pulados": {
+    "description": "No fim da etapa (R09b).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "treinarAgora": "Treinar agora",
+  "@treinarAgora": {
+    "description": "Botão do fim da etapa (R09b)."
+  },
+  "continuarNaEtapa": "{quantidade, plural, =0{Continuar: etapa {etapa}} =1{Continuar: etapa {etapa}, 1 lance} other{Continuar: etapa {etapa}, uns {quantidade} lances}}",
+  "@continuarNaEtapa": {
+    "description": "Botão do fim da etapa (R09b).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      },
+      "etapa": {
+        "type": "int"
+      }
+    }
+  },
+  "verNoEstudo": "Ver no estudo",
+  "@verNoEstudo": {
+    "description": "Botão do fim da etapa (R09b)."
+  },
+  "acaoAbrirBaseDeLances": "Ao abrir a base de lances",
+  "@acaoAbrirBaseDeLances": {
+    "description": "Diagnóstico (R09b)."
+  },
+  "baseDeLancesNome": "Base de lances",
+  "@baseDeLancesNome": {
+    "description": "Entrada na tela de licenças (R09b)."
+  },
+  "baseDeLancesLicenca": "Partidas do Lichess, de database.lichess.org: domínio público (CC0 1.0).\n\nTransmissões de torneios do Lichess, de database.lichess.org: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nLista de aberturas do Scid (scid.eco): GPL, sem número de versão. Copyright (C) 1999-2003 Shane Hudson.\n\nO que mudou: as partidas foram contadas, e a base guarda só as posições, os lances e quantas vezes eles aparecem.\n\nO Lichess e o Scid não participam do iCheckmate nem o recomendam.",
+  "@baseDeLancesLicenca": {
+    "description": "Texto da entrada na tela de licenças: 5 parágrafos (R09b)."
   }
 }

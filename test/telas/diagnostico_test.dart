@@ -67,6 +67,9 @@ String _subtitulo(WidgetTester tester) => tester
 void main() {
   testWidgets('Configurações: seção Ajuda acima de Sobre, e o subtítulo muda '
       'sozinho com 0, 1 e 2 erros', (tester) async {
+    // As seções de cima ocupam a tela padrão dos testes.
+    tester.view.physicalSize = const Size(2400, 3000);
+    addTearDown(tester.view.reset);
     final registro = _registro();
     final banco = await abrirAppDeTeste(tester, registro: registro);
     await _abrirConfiguracoes(tester);

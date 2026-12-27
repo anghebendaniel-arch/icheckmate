@@ -58,6 +58,9 @@ flutter:
     - assets/aberturas/c.tsv
     - assets/aberturas/d.tsv
     - assets/aberturas/e.tsv
+    # Base de lances (R09a: Lichess CC0 e CC BY-SA 4.0, Scid GPL); origem em
+    # assets/lances/ORIGEM.md, que não vai no APK.
+    - assets/lances/base_de_lances.bin
     # Repertórios prontos (OpenRep e iCheckmate, CC BY-SA 4.0); origem em
     # assets/repertorios/ORIGEM.md.
     - assets/repertorios/

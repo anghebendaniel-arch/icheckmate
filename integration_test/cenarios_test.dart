@@ -7,9 +7,9 @@
 // neste arquivo (ou em cenarios_de_importar.dart, cenarios_de_exportar.dart,
 // cenarios_de_colar.dart, cenarios_do_treino.dart, cenarios_dos_treinos.dart,
 // cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart,
-// cenarios_de_montar.dart, cenarios_dos_prontos.dart, cenarios_da_revisao.dart
-// e cenarios_de_conferir.dart, chamados pelo main() daqui), com o nome da
-// captura começando pelo número seguinte (99-…). Texto só pela função digitar.
+// cenarios_de_montar.dart, cenarios_dos_prontos.dart, cenarios_da_revisao.dart,
+// cenarios_de_conferir.dart e cenarios_da_montagem.dart, chamados pelo main()
+// daqui), com o nome da captura começando pelo número seguinte (107-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -39,6 +39,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../test/apoio/treinos_de_teste.dart';
 import 'apoio_dos_cenarios.dart';
+import 'cenarios_da_montagem.dart';
 import 'cenarios_da_revisao.dart';
 import 'cenarios_de_colar.dart';
 import 'cenarios_de_conferir.dart';
@@ -739,6 +740,9 @@ void main() {
   // T07: 87 a 91.
   cenariosDaRevisao();
   cenariosDeConferir();
+
+  // "Montar com ajuda" (R09b).
+  cenariosDaMontagem();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

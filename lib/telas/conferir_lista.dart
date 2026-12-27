@@ -160,7 +160,7 @@ class _Item extends StatelessWidget {
                   ),
                   Text(
                     textos.perdaEMelhor(
-                      textoDaPerda(textos, item),
+                      textoDaPerda(textos, item.naTela),
                       item.melhor.numerado,
                     ),
                     style: TextStyle(

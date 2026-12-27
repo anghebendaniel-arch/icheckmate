@@ -15,7 +15,9 @@ import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
+import 'package:icheckmate/dominio/base_de_lances.dart';
 
+import 'lances_de_teste.dart';
 import 'motor_falso.dart';
 
 /// Base mínima: só o 1. e4 tem nome.
@@ -23,9 +25,15 @@ final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
   "B00\tKing's Pawn Game\t1. e4",
 ]);
 
+/// A base de lances mínima: só o 1. e4 c6 2. d4.
+final BaseDeLances baseDeLancesDeTeste = baseDeLancesPequena(const {
+  'e4 c6': {'d4': 1000},
+});
+
 /// Abre o app num banco em memória novo (ou em [banco]) e devolve o banco. No fim do teste,
 /// [fecharApp].
 /// [base]: outra base de aberturas (o estudo usa a real, lida do disco).
+/// [baseDeLances]: a de "Montar com ajuda" (o padrão é a mínima).
 /// [escolherArquivo]: o seletor da importação (o padrão volta sem escolher).
 /// [salvarArquivo]: a tela "Salvar" (o padrão volta sem salvar).
 /// [abrirPagina]: o navegador (o padrão não faz nada).
@@ -47,6 +55,7 @@ Future<BancoDoApp> abrirAppDeTeste(
   MotorDeAnalise? motor,
   Conferencias? conferencias,
   AssetBundle? assets,
+  Future<BaseDeLances> Function()? baseDeLances,
 }) async {
   banco ??= BancoDoApp(NativeDatabase.memory());
   await tester.pumpWidget(
@@ -54,6 +63,7 @@ Future<BancoDoApp> abrirAppDeTeste(
       bundle: assets ?? rootBundle,
       child: ICheckmateApp(
         carregarAberturas: () async => base ?? baseDeTeste,
+        carregarBaseDeLances: baseDeLances ?? () async => baseDeLancesDeTeste,
         banco: banco,
         lerVersao:
             lerVersao ??

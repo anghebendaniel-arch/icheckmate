@@ -350,6 +350,14 @@ class ArvoreDoRepertorio {
     );
   }
 
+  /// Um lance novo da posição de chave [deChave] para a de [paraChave] faria a
+  /// árvore andar em círculo ([TipoDeJogada.repete]).
+  bool fechaCirculo(String deChave, String paraChave) {
+    final de = _porChave[deChave];
+    final para = _porChave[paraChave];
+    return de != null && para != null && _alcancaveis(para.id).contains(de.id);
+  }
+
   /// O que acontece ao jogar [lance] na posição de chave [deChave] (que pode
   /// ainda não estar na árvore, como a inicial de um repertório vazio). O
   /// roque vale com o rei na casa final (e1g1) ou na torre (e1h1).
@@ -380,11 +388,10 @@ class ArvoreDoRepertorio {
         }
       }
     }
-    final para = _porChave[chaveDeDestino];
-    final repete =
-        de != null && para != null && _alcancaveis(para.id).contains(de.id);
     return Jogada._(
-      repete ? TipoDeJogada.repete : TipoDeJogada.novo,
+      fechaCirculo(deChave, chaveDeDestino)
+          ? TipoDeJogada.repete
+          : TipoDeJogada.novo,
       uci: uci,
       san: san,
       chaveDeDestino: chaveDeDestino,

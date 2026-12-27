@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/banco.dart';
+import '../dados/gravacao_da_montagem.dart';
 import '../dados/importacao_de_repertorio.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
 import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
+import '../dominio/base_de_lances.dart';
 import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
 import 'arquivos_do_aparelho.dart';
@@ -22,6 +24,7 @@ class ICheckmateApp extends StatefulWidget {
   const ICheckmateApp({
     super.key,
     required this.carregarAberturas,
+    required this.carregarBaseDeLances,
     required this.banco,
     required this.lerVersao,
     required this.escolherArquivo,
@@ -36,6 +39,10 @@ class ICheckmateApp extends StatefulWidget {
   /// Carrega a base de aberturas; no app, a dos assets
   /// ([carregarAberturasDosAssets]).
   final Future<BaseDeAberturas> Function() carregarAberturas;
+
+  /// A base de lances de "Montar com ajuda" (R09b); no app, a dos assets
+  /// ([carregarBaseDeLancesDosAssets]).
+  final Future<BaseDeLances> Function() carregarBaseDeLances;
 
   /// Banco do aparelho (main.dart) ou em memória (testes). Quem cria, fecha.
   final BancoDoApp banco;
@@ -82,11 +89,27 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
     widget.banco,
   );
 
+  late final GravacaoDaMontagem _montagem = GravacaoDaMontagem(widget.banco);
+
   /// A base é carregada uma vez só e dividida entre o Tabuleiro livre e o
   /// estudo (R02b).
   Future<BaseDeAberturas>? _base;
   Future<BaseDeAberturas> _carregarAberturas() =>
       _base ??= widget.carregarAberturas();
+
+  /// Na 1ª vez que alguém abre "Montar com ajuda". Falhou: a próxima vez tenta
+  /// de novo.
+  Future<BaseDeLances>? _lances;
+  Future<BaseDeLances> _carregarBaseDeLances() =>
+      _lances ??= _tentarBaseDeLances();
+  Future<BaseDeLances> _tentarBaseDeLances() async {
+    try {
+      return await widget.carregarBaseDeLances();
+    } catch (_) {
+      _lances = null;
+      rethrow;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,10 +125,12 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
         arvores: _arvores,
         treinos: _treinos,
         importacao: _importacao,
+        gravacaoDaMontagem: _montagem,
         escolherArquivo: widget.escolherArquivo,
         salvarArquivo: widget.salvarArquivo,
         abrirPagina: widget.abrirPagina,
         carregarAberturas: _carregarAberturas,
+        carregarBaseDeLances: _carregarBaseDeLances,
         lerVersao: widget.lerVersao,
         registro: widget.registro,
         preferencias: widget.preferencias,

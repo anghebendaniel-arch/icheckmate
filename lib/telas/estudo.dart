@@ -51,6 +51,7 @@ class TelaDoEstudo extends StatefulWidget {
     required this.carregarAberturas,
     this.linhaInicial,
     this.comOMotorLigado = false,
+    this.treinarAoAbrir = false,
   });
 
   final int repertorioId;
@@ -66,6 +67,9 @@ class TelaDoEstudo extends StatefulWidget {
 
   /// Aberto pela conferência (E06): ver [ControleDoMotor.jaLigado].
   final bool comOMotorLigado;
+
+  /// Abre com a folha "Treinar" por cima ("Treinar agora", R09b).
+  final bool treinarAoAbrir;
 
   @override
   State<TelaDoEstudo> createState() => _EstadoDoEstudo();
@@ -125,6 +129,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
             .firstOrNull;
         if (_repertorio?.cor != antes) _recalcular();
       });
+      treinarSePedido();
     }, onError: falhaAoAbrir);
     _observacao = widget.arvores
         .observarArvore(widget.repertorioId)
@@ -183,6 +188,7 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
     });
     concluirPendente();
     atualizarTabuleiro(animar: inicial == null);
+    treinarSePedido();
   }
 
   void _recalcular() {

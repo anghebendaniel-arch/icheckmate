@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dartchess/dartchess.dart' show Move;
 import 'package:flutter/widgets.dart';
 
 import '../app/conferencias.dart';
@@ -11,10 +10,8 @@ import '../dominio/arvore.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/lances_a_conferir.dart';
 import '../dominio/lances_conferidos.dart';
-import '../dominio/posicao_no_motor.dart';
-import '../dominio/regua_da_perda.dart';
 import '../dominio/repertorio.dart';
-import '../dominio/saida_do_motor.dart';
+import 'avaliar_lance.dart';
 
 /// O que segura uma conferência que a pessoa mandou calcular. Somam: na volta
 /// do segundo plano com o estudo por cima, ela continua parada.
@@ -85,12 +82,11 @@ class ControleDaConferencia extends ChangeNotifier {
 
   /// Só o último cálculo começado vale; nulo, nenhum em curso.
   Object? _calculo;
-  StreamSubscription<ResultadoDoMotor>? _busca;
-
-  /// As buscas da posição de onde sai o lance de agora, pelo tempo: ela pode
-  /// ter outros lances guardados, que vêm logo depois.
-  String? _origem;
-  final Map<Duration, LinhaDoMotor> _daOrigem = {};
+  late final AvaliadorDeLances _avaliador = AvaliadorDeLances(
+    motor,
+    curto: tempoCurto,
+    longo: tempoLongo,
+  );
 
   final Stopwatch _gasto = Stopwatch();
   int _conferidosNaRodada = 0;
@@ -209,8 +205,7 @@ class ControleDaConferencia extends ChangeNotifier {
   void _interromper() {
     _calculo = null;
     _gasto.stop();
-    unawaited(_busca?.cancel());
-    _busca = null;
+    _avaliador.interromper();
   }
 
   Future<void> _calcular(Object este) async {
@@ -221,7 +216,7 @@ class ControleDaConferencia extends ChangeNotifier {
           _terminar();
           return _atualizar();
         }
-        final avaliado = await _avaliar(lance.chave);
+        final avaliado = await _avaliador.avaliar(lance.chave);
         if (!identical(este, _calculo)) return;
         // O motor foi desligado no meio: este lance, de novo.
         if (avaliado == null) continue;
@@ -247,85 +242,6 @@ class ControleDaConferencia extends ChangeNotifier {
     _ligada = false;
     _porGravar = true;
     _gravar();
-  }
-
-  /// A perda de [lance], nula se ele não aparece na lista; tudo nulo se uma
-  /// busca foi interrompida.
-  Future<({PerdaDoLance? perda})?> _avaliar(ChaveDoLance lance) async {
-    const semPerda = (perda: null);
-    if (posicaoNoMotor(lance.origem).situacao != SituacaoNoMotor.analisa) {
-      return semPerda;
-    }
-    final jogado = normalizarLance(
-      posicaoDaChave(lance.origem),
-      Move.parse(lance.uci)!,
-    );
-    if (jogado == null) return semPerda;
-    final depois = posicaoNoMotor(jogado.chaveDeDestino).situacao;
-    if (depois == SituacaoNoMotor.xequeMate ||
-        depois == SituacaoNoMotor.naoAceita) {
-      return semPerda;
-    }
-    for (final tempo in const [tempoCurto, tempoLongo]) {
-      final antes = await _buscarAOrigem(lance.origem, tempo);
-      if (antes == null) return null;
-      if (_ehOLance(antes, lance)) return semPerda;
-      final Avaliacao? avaliacao;
-      if (depois == SituacaoNoMotor.empate) {
-        avaliacao = const Avaliacao.centipeoes(0);
-      } else {
-        avaliacao = (await _buscar(jogado.chaveDeDestino, tempo))?.avaliacao;
-      }
-      if (avaliacao == null) return null;
-      final perda = PerdaDoLance(
-        antes: antes.avaliacao,
-        depois: avaliacao,
-        linha: antes.lances,
-      );
-      if (tempo == tempoLongo) return (perda: perda);
-      if (perda.pontos(lance) < corteDaSuspeita) return semPerda;
-    }
-    return semPerda;
-  }
-
-  /// O melhor lance do motor é o da pessoa.
-  bool _ehOLance(LinhaDoMotor linha, ChaveDoLance lance) {
-    final melhor = Move.parse(linha.lances.first);
-    return melhor != null &&
-        normalizarLance(posicaoDaChave(lance.origem), melhor)?.uci == lance.uci;
-  }
-
-  Future<LinhaDoMotor?> _buscarAOrigem(String chave, Duration tempo) async {
-    if (chave != _origem) {
-      _origem = chave;
-      _daOrigem.clear();
-    }
-    if (_daOrigem[tempo] case final linha?) return linha;
-    final linha = await _buscar(chave, tempo);
-    if (linha != null && chave == _origem) _daOrigem[tempo] = linha;
-    return linha;
-  }
-
-  /// O resultado final; nulo se a busca acabou sem ele. Cancelada, não volta: o
-  /// cálculo que a pediu já não vale.
-  Future<LinhaDoMotor?> _buscar(String chave, Duration tempo) {
-    final fim = Completer<LinhaDoMotor?>();
-    _busca = motor
-        .analisar(chave, linhas: 1, tempo: tempo)
-        .listen(
-          (resultado) {
-            if (resultado.terminou && !fim.isCompleted) {
-              fim.complete(resultado.linhas.first);
-            }
-          },
-          onError: (Object erro, StackTrace pilha) {
-            if (!fim.isCompleted) fim.completeError(erro, pilha);
-          },
-          onDone: () {
-            if (!fim.isCompleted) fim.complete(null);
-          },
-        );
-    return fim.future;
   }
 
   void _refazerRetrato() => _retrato = RetratoDaConferencia.dosLances(

@@ -14,7 +14,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 
 ## Meus treinos
 - Sem repertórios fora da lixeira: tabuleiro inicial pequeno e apagado, "Nenhum repertório ainda", o convite para começar por um repertório pronto ou tocar em "Criar", para montar um ou importar um arquivo PGN, e o botão "Ver repertórios prontos"; sem pesquisa nem filtro. Se não couber (deitado, fonte grande), rola (R01, P01b, R05).
-- "＋ Criar" abre um menu logo abaixo do botão: "Novo repertório", "Repertórios prontos" (R05, ver "Repertórios prontos") e "Importar arquivo PGN" (P01b, ver "Importação de PGN").
+- "＋ Criar" abre um menu logo abaixo do botão: "Novo repertório", "Montar com ajuda" (R09b, ver "Montar com ajuda"), "Repertórios prontos" (R05, ver "Repertórios prontos") e "Importar arquivo PGN" (P01b, ver "Importação de PGN").
 - "Novo repertório": Nome (até 60, uma linha), Descrição (opcional, até 200, aceita quebra de linha) e Brancas | Pretas, que começa em Brancas (R01).
 - Nome e descrição perdem os espaços das pontas; nome vazio ou só com espaços desliga "Criar" e "Salvar"; nome repetido é permitido; descrição vazia vira '' (R01).
 - "Criar" e "Salvar" desligam enquanto gravam; dois toques, mesmo antes do próximo quadro, gravam uma vez e fecham só o diálogo (P03c). "Cancelar", tocar fora ou o "voltar" não gravam; durante a gravação ficam desligados e o diálogo não fecha (R01, R01c).
@@ -245,17 +245,38 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - O Stockfish falhou: a conferência para, com "Tentar de novo", e o que já foi conferido fica. Falha ao guardar ou ao manter a tela acesa vai ao Diagnóstico, e ela segue.
 - Os resultados ficam em `conferencias/<id>.json`, na pasta de suporte (no backup automático do Android); arquivo ausente, corrompido ou de outra versão: começa do zero. Ao sair, o motor é desligado, a não ser que a escolha guardada seja ligado.
 
-## Teoria (R09a; ainda não aparece em tela)
+## Montar com ajuda (R09b)
+- "＋ Criar" → "Montar com ajuda". O app joga as respostas que os adversários mais jogam e sugere lances de gente, conferidos pelo Stockfish. Desenho em docs/mockups/R09.md. A base de lances abre na primeira vez; falhou: "Não foi possível abrir a base de lances.", o erro vai ao Diagnóstico, em Aberturas, e a próxima abertura tenta de novo.
+- A lista de aberturas é fixa, com o estilo de cada uma (o da linha principal). Em cada seção, da que tem mais partidas na faixa para a que tem menos; a porcentagem é a do último lance da linha. Sem faixa escolhida, vale a de 1400 a 1699. Começa em brancas e, depois, no último lado escolhido desde que o app abriu. A busca não liga para acento nem maiúscula.
+- O rating dos adversários é perguntado só na primeira vez (vem marcado 1400–1700) e gravado em "Começar". Muda em Configurações.
+- Chance de uma posição: na vez do adversário, a parte de cada resposta multiplica; na vez da pessoa, não muda. Etapa 1: 1 em 20 ou mais; 2: 1 em 50; 3: 1 em 100. Pergunta é a posição da vez da pessoa, dentro da etapa, sem lance dela no repertório; onde já há lances, a conta segue por todos.
+- A próxima pergunta é a de maior chance entre as que vêm depois do lance guardado; sem nenhuma, a de maior chance entre todas; empate, ordem do UCI. A mesma posição por dois caminhos conta uma vez, com a chance maior. Menos de 20 partidas na faixa, mate, empate ou lance que repete encerram o ramo.
+- "uns N": os lances já guardados mais os que faltam na etapa, se ela aceitar sempre a primeira sugestão. Os da linha da abertura e os pulados não contam.
+- Sugestões: lances de teoria (com a linha inteira na teoria) e lances com 5% ou mais. Primeiro a teoria, depois os outros, cada grupo do mais jogado para o menos. À vista, até 4; o mais jogado sempre aparece; teoria com menos de 1% fica no "Mais N"; no máximo 8.
+- Ícones: livrinho, teoria; pessoas, o mais jogado; chip, o melhor do Stockfish. O chip aparece quando as linhas à vista acabam de ser conferidas, e o "Mais N" não o muda de lugar. Se o melhor do Stockfish não está à vista, entra por último.
+- A conferência usa a régua da E06, com 0,2 s e, com perda de 2,5 pontos ou mais, 1 s. O "+" acende quando o lance foi conferido. Lance com perda de 5 pontos ou mais sai da lista, salvo se já foi guardado; se saírem todos, fica o do Stockfish.
+- O Stockfish falhou: "Sem o Stockfish agora: as sugestões não foram conferidas.", sem avaliação nem chip e com os "+" acesos; lance jogado no tabuleiro é gravado sem conferência. O erro vai ao Diagnóstico.
+- "+" ou o lance no tabuleiro grava e segue. Lance de fora da lista é conferido antes: com perda de 5 pontos ou mais, nada é gravado até "Guardar mesmo assim". Enquanto ele espera, "Voltar", "Pular este", "Parar aqui" e o X valem. Lance que repete posição mostra o aviso e não é gravado.
+- O repertório nasce com o primeiro lance guardado, com o nome da abertura (nome repetido vale). Sair antes não cria nada. Cada resposta grava de uma vez os lances do adversário no caminho, o da pessoa e as respostas do adversário dentro da etapa que caem numa posição já respondida: ou tudo, ou nada.
+- "Voltar" mostra a pergunta anterior desta sessão, com ✓ no lance guardado. Escolher outro abre "Você já guardou …": "Guardar os dois" segue pelo novo; "Trocar por …" grava o novo e apaga o ramo do antigo, sem tirar a continuação que serve aos dois. Com dois já guardados, a janela fala do último, e só ele é trocado.
+- "Pular este" vale até sair da tela. O X e o voltar do Android vão para Meus treinos; "Parar aqui", para o estudo (sem nada guardado, para Meus treinos). O que foi guardado fica.
+- Fim da etapa: "Treinar agora" abre o estudo com a folha "Treinar"; "Continuar" vai para a próxima etapa e some depois da 3 ou se ela não acrescenta nada. Quem pulou tudo não vê "Treinar agora" nem "Ver no estudo".
+- Em segundo plano a busca para, e a conferência da posição recomeça na volta. Ao sair, o motor desliga, salvo se a pessoa o deixou ligado.
+- Tela baixa ou letra grande: o tabuleiro diminui e as sugestões rolam. Deitado, elas ficam ao lado do tabuleiro.
+
+## Teoria (R09a, R09b)
+- Aparece no livrinho das sugestões de "Montar com ajuda".
 - Uma posição é teoria se está na lista de aberturas do Scid (qualquer posição do caminho de uma linha dela) ou se aparece em 1 de cada 28.000 partidas de mestres ou mais. A posição inicial é teoria. A lista do Lichess dá os nomes, mas não conta aqui.
 - A teoria de uma linha vai do 1º lance até o último antes do primeiro que sai dela, da pessoa ou do adversário. Se a linha volta depois a uma posição conhecida, isso não conta.
 - É o mesmo conceito do "Livro" da Revisão do Chess.com, com base própria.
 
 ## Configurações
 - Seção "Stockfish", a primeira: "Tempo de análise" por posição (5, 15 ou 30 s; de fábrica, 15) e "Linhas" (1 a 5; de fábrica, 3; no treino, até 3). Vale na hora: a tela com o motor ligado analisa de novo ao voltar (E05).
+- Seção "Montar com ajuda", depois de "Stockfish": "Rating dos adversários", com a faixa embaixo ("1400–1700, no Lichess"; sem escolha, "Ainda não escolhido"); abre uma janela com as quatro faixas (R09b).
 - Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).
 - Seção "Sobre" com "Política de privacidade" (POL-04), "Licenças" e "Versão" (POL-01), nesta ordem.
 - "Política de privacidade" ("Seus dados ficam no seu aparelho") abre https://anghebendaniel-arch.github.io/icheckmate/privacidade.html no navegador do aparelho; o voltar do Android devolve o app como ele estava. Dois toques seguidos abrem uma página só. Não abriu: "Não foi possível abrir a página.", e o erro vai ao Diagnóstico, em Outros; se a tela já saiu, só o erro. Sem internet, quem avisa é o navegador (POL-04).
-- "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01), as peças cburnett do ícone (GPLv2+) (POL-02) e os textos dos repertórios prontos (CC BY-SA 4.0) (R05).
+- "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01), as peças cburnett do ícone (GPLv2+) (POL-02) os textos dos repertórios prontos (CC BY-SA 4.0) (R05) e a base de lances (partidas do Lichess, CC0; transmissões do Lichess, CC BY-SA 4.0; lista do Scid, GPL) (R09b).
 - "Versão" mostra "<versão> (build <número>)" lida do app instalado; sem leitura, fica sem subtítulo e o erro vai ao Diagnóstico, em Outros (POL-01, TEC-03).
 
 ## Diagnóstico (TEC-03)
@@ -268,6 +289,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Ação da política: "Ao abrir a política de privacidade", em Outros. A mensagem é só um código (`endereco_recusado`, `sem_navegador`, `nao_abriu`) (POL-04).
 - Ações dos repertórios prontos: "Ao abrir os repertórios prontos" e "Ao adicionar um repertório pronto", em Repertórios (R05).
 - Ações dos treinos: "Ao gravar um treino" e "Ao abrir os treinos", em Repertórios (T06).
+- Ação da base de lances: "Ao abrir a base de lances", em Aberturas (R09b).
 - Ação do motor: "Ao analisar uma posição", em Stockfish. A mensagem é só um código (`motor_nao_abriu`, `motor_morreu`, `motor_nao_recebeu`, `motor_nao_respondeu`, `motor_sem_linhas`, `motor_posicao_recusada`), nunca a posição (E01).
 - Ações da conferência: "Ao ler a conferência do repertório", "Ao gravar a conferência do repertório" e "Ao manter a tela acesa", em Outros; a da tela acesa só leva um código (`sem_valor`, `nao_mudou`), e a falha do motor nela é "Ao analisar uma posição" (E06).
 - Ações das preferências: "Ao ler as preferências" e "Ao guardar uma preferência", em Outros. A velocidade, o tamanho e a próxima linha do treino e as escolhas do motor (ligado, tempo e linhas) ficam no `preferencias.json`, na pasta de suporte (no backup automático do Android); ausente, corrompido ou com valor desconhecido, valem 1x, 50, "Da bifurcação", motor desligado, 15 s e 3 linhas; se não der para guardar, a escolha vale até fechar o app (T03, T16, T20, E05).

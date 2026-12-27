@@ -8,11 +8,13 @@ import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dados/erros_do_banco.dart';
+import '../dados/gravacao_da_montagem.dart';
 import '../dados/importacao_de_repertorio.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
 import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
+import '../dominio/base_de_lances.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
@@ -27,8 +29,8 @@ import 'meus_treinos_treinos.dart';
 import 'prontos_fluxo.dart';
 
 /// Meus treinos (R01): repertórios em cartões (capa e contagem desde a
-/// R02b), pesquisa, filtro por cor, criar, importar (P01b), repertórios prontos
-/// (R05), editar, exportar (P04) e mover para a lixeira com DESFAZER. Tocar no
+/// R02b), pesquisa, filtro por cor, criar, montar com ajuda (R09b), importar
+/// (P01b), repertórios prontos (R05), editar, exportar (P04) e mover para a lixeira com DESFAZER. Tocar no
 /// cartão, criar, importar ou adicionar um pronto abre o estudo; a faixa da
 /// Revisão do dia (T07) abre o treino. Pesquisa e filtro não são guardados.
 class TelaMeusTreinos extends StatefulWidget {
@@ -38,24 +40,28 @@ class TelaMeusTreinos extends StatefulWidget {
     required this.arvores,
     required this.treinos,
     required this.importacao,
+    required this.gravacaoDaMontagem,
     required this.escolherArquivo,
     required this.salvarArquivo,
     required this.preferencias,
     required this.motor,
     required this.conferencias,
     required this.carregarAberturas,
+    required this.carregarBaseDeLances,
   });
 
   final RepositorioDeRepertorios repertorios;
   final RepositorioDaArvore arvores;
   final RepositorioDeTreinos treinos;
   final ImportacaoDeRepertorio importacao;
+  final GravacaoDaMontagem gravacaoDaMontagem;
   final EscolherArquivo escolherArquivo;
   final SalvarArquivo salvarArquivo;
   final Preferencias preferencias;
   final MotorDeAnalise motor;
   final Conferencias conferencias;
   final Future<BaseDeAberturas> Function() carregarAberturas;
+  final Future<BaseDeLances> Function() carregarBaseDeLances;
 
   @override
   State<TelaMeusTreinos> createState() => _TelaMeusTreinosState();
@@ -117,14 +123,15 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
     _avisar(SnackBar(content: Text(textos.naoFoiPossivelSalvar)));
   }
 
-  /// O menu do botão "Criar": repertório novo, um pronto (R05) ou importar um
-  /// PGN (P01b).
+  /// O menu do botão "Criar".
   Future<void> _abrirMenuDeCriar(BuildContext botao) async {
     final opcao = await mostrarMenuDeCriar(botao);
     if (!mounted) return;
     switch (opcao) {
       case OpcaoDeCriar.novoRepertorio:
         await _criar();
+      case OpcaoDeCriar.montarComAjuda:
+        await montarComAjuda();
       case OpcaoDeCriar.prontos:
         await _abrirProntos();
       case OpcaoDeCriar.importarPgn:
@@ -140,7 +147,7 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
       context,
       repertorios: widget.repertorios,
       importacao: widget.importacao,
-      rotaDoEstudo: _rotaDoEstudo,
+      rotaDoEstudo: rotaDoEstudo,
     ),
   );
 
@@ -171,21 +178,24 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
   }
 
   Future<void> _abrirEstudo(int id) =>
-      abrirPorCima(() => Navigator.of(context).push(_rotaDoEstudo(id)));
+      abrirPorCima(() => Navigator.of(context).push(rotaDoEstudo(id)));
 
-  Route<void> _rotaDoEstudo(int id) => MaterialPageRoute<void>(
-    builder: (_) => TelaDoEstudo(
-      repertorioId: id,
-      repertorios: widget.repertorios,
-      arvores: widget.arvores,
-      treinos: widget.treinos,
-      salvarArquivo: widget.salvarArquivo,
-      preferencias: widget.preferencias,
-      motor: widget.motor,
-      conferencias: widget.conferencias,
-      carregarAberturas: widget.carregarAberturas,
-    ),
-  );
+  @override
+  Route<void> rotaDoEstudo(int id, {bool treinar = false}) =>
+      MaterialPageRoute<void>(
+        builder: (_) => TelaDoEstudo(
+          repertorioId: id,
+          treinarAoAbrir: treinar,
+          repertorios: widget.repertorios,
+          arvores: widget.arvores,
+          treinos: widget.treinos,
+          salvarArquivo: widget.salvarArquivo,
+          preferencias: widget.preferencias,
+          motor: widget.motor,
+          conferencias: widget.conferencias,
+          carregarAberturas: widget.carregarAberturas,
+        ),
+      );
 
   Future<void> _editar(Repertorio r) => mostrarDialogoDeRepertorio(
     context,

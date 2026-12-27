@@ -124,12 +124,12 @@ class BlocoDoMotor extends StatelessWidget {
 }
 
 /// Quanto [tamanho] cresce com a fonte do sistema, pelo texto da etiqueta.
-double _comAFonte(BuildContext context, double tamanho) =>
+double comAFonte(BuildContext context, double tamanho) =>
     tamanho * MediaQuery.textScalerOf(context).scale(12.5) / 12.5;
 
 /// 30 dp; com a fonte grande, a etiqueta e 4 dp.
 double _alturaDaLinha(BuildContext context) =>
-    math.max(30, _comAFonte(context, 20) + 4);
+    math.max(30, comAFonte(context, 20) + 4);
 
 /// O alto do bloco com o cabeçalho e [linhas] linhas.
 double alturaDoBlocoDoMotor(BuildContext context, int linhas) =>
@@ -307,8 +307,8 @@ class EtiquetaDaAvaliacao extends StatelessWidget {
   Widget build(BuildContext context) {
     final pretas = avaliacao.dasPretas;
     return Container(
-      constraints: BoxConstraints(minWidth: _comAFonte(context, 42)),
-      height: _comAFonte(context, 20),
+      constraints: BoxConstraints(minWidth: comAFonte(context, 42)),
+      height: comAFonte(context, 20),
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 3),
       decoration: BoxDecoration(

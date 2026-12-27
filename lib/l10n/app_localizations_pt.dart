@@ -1978,4 +1978,315 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get acaoManterTelaAcesa => 'Ao manter a tela acesa';
+
+  @override
+  String get montarComAjuda => 'Montar com ajuda';
+
+  @override
+  String get menuMontarAjuda => 'O app sugere os lances';
+
+  @override
+  String get escolhaAAbertura => 'Escolha a abertura';
+
+  @override
+  String get jogoDeBrancas => 'Jogo de brancas';
+
+  @override
+  String get jogoDePretas => 'Jogo de pretas';
+
+  @override
+  String get buscarAbertura => 'Nome da abertura';
+
+  @override
+  String get nenhumaAberturaComEsseNome => 'Nenhuma abertura com esse nome.';
+
+  @override
+  String get naoFoiPossivelAbrirABaseDeLances =>
+      'Não foi possível abrir a base de lances.';
+
+  @override
+  String get maisJogadasComE4 => 'MAIS JOGADAS COM 1. e4';
+
+  @override
+  String get maisJogadasComD4 => 'MAIS JOGADAS COM 1. d4';
+
+  @override
+  String get outrasAberturas => 'OUTRAS';
+
+  @override
+  String get maisJogadasContraE4 => 'MAIS JOGADAS CONTRA 1. e4';
+
+  @override
+  String get maisJogadasContraD4 => 'MAIS JOGADAS CONTRA 1. d4';
+
+  @override
+  String get estiloSolida => 'Sólida';
+
+  @override
+  String get estiloEquilibrada => 'Equilibrada';
+
+  @override
+  String get estiloAgressiva => 'Agressiva';
+
+  @override
+  String lancesEParte(String lances, String parte) {
+    return '$lances · $parte';
+  }
+
+  @override
+  String porCento(int quanto) {
+    return '$quanto%';
+  }
+
+  @override
+  String get menosDeUmPorCento => '<1%';
+
+  @override
+  String brancasComALinha(String lances) {
+    return 'Brancas, com $lances';
+  }
+
+  @override
+  String pretasComALinha(String lances) {
+    return 'Pretas, com $lances';
+  }
+
+  @override
+  String get qualORating => 'Qual é o rating dos seus adversários?';
+
+  @override
+  String get ratingExplicacao =>
+      'No Lichess. É ele que decide quais respostas do adversário aparecem.';
+
+  @override
+  String get ratingFicaGuardado =>
+      'Fica guardado. Para mudar depois: Configurações.';
+
+  @override
+  String get ratingAte1400 => 'até 1400';
+
+  @override
+  String get ratingDe1400 => '1400–1700';
+
+  @override
+  String get ratingDe1700 => '1700–2000';
+
+  @override
+  String get ratingDe2000 => '2000+';
+
+  @override
+  String get ratingDosAdversarios => 'Rating dos adversários';
+
+  @override
+  String ratingNoLichess(String faixa) {
+    return '$faixa, no Lichess';
+  }
+
+  @override
+  String get aindaNaoEscolhido => 'Ainda não escolhido';
+
+  @override
+  String get sairDaMontagem => 'Sair da montagem';
+
+  @override
+  String lancesSeusGuardados(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances seus guardados',
+      one: '1 lance seu guardado',
+      zero: 'Nenhum lance guardado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String etapaEUns(int etapa, int total) {
+    return 'etapa $etapa · uns $total';
+  }
+
+  @override
+  String asBrancasJogaram(String lance, String parte) {
+    return 'As brancas jogaram $lance ($parte das partidas). Escolha a sua resposta ou jogue outra no tabuleiro.';
+  }
+
+  @override
+  String asPretasJogaram(String lance, String parte) {
+    return 'As pretas jogaram $lance ($parte das partidas). Escolha a sua resposta ou jogue outra no tabuleiro.';
+  }
+
+  @override
+  String get semOStockfishAgora =>
+      'Sem o Stockfish agora: as sugestões não foram conferidas.';
+
+  @override
+  String get avaliacaoPendente => '…';
+
+  @override
+  String get aindaConferindo => 'Ainda conferindo';
+
+  @override
+  String segueNaVariante(String variante) {
+    return 'segue na $variante';
+  }
+
+  @override
+  String guardarOLance(String lance) {
+    return 'Guardar $lance';
+  }
+
+  @override
+  String lanceJaGuardado(String lance) {
+    return '$lance já está guardado. Toque para seguir.';
+  }
+
+  @override
+  String get legendaTeoria => 'Teoria';
+
+  @override
+  String get legendaMaisJogado => 'Mais jogado';
+
+  @override
+  String get legendaMaquina => 'Máquina';
+
+  @override
+  String maisSugestoes(int quantas) {
+    return 'Mais $quantas';
+  }
+
+  @override
+  String get voltarAPergunta => 'Voltar';
+
+  @override
+  String get pularEste => 'Pular este';
+
+  @override
+  String get pararAqui => 'Parar aqui';
+
+  @override
+  String oSeuLanceEAParte(String parte) {
+    return 'o seu lance · $parte';
+  }
+
+  @override
+  String teoriaEOMaisJogado(String parte) {
+    return 'teoria e o mais jogado · $parte';
+  }
+
+  @override
+  String teoriaEAParte(String parte) {
+    return 'teoria · $parte';
+  }
+
+  @override
+  String oMaisJogadoEAParte(String parte) {
+    return 'o mais jogado · $parte';
+  }
+
+  @override
+  String oMelhorDoStockfishEAParte(String parte) {
+    return 'o melhor do Stockfish · $parte';
+  }
+
+  @override
+  String get nadaFoiGravado => 'Nada foi gravado ainda.';
+
+  @override
+  String get guardarMesmoAssim => 'Guardar mesmo assim';
+
+  @override
+  String get escolherOutro => 'Escolher outro';
+
+  @override
+  String voceJaGuardou(String lance) {
+    return 'Você já guardou $lance';
+  }
+
+  @override
+  String querGuardarTambem(String lance) {
+    return 'Quer guardar $lance também ou trocar?';
+  }
+
+  @override
+  String trocarApaga(int quantidade, String lance) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other:
+          'Trocar apaga $lance e os $quantidade lances seus que vêm depois dele.',
+      one: 'Trocar apaga $lance e o lance seu que vem depois dele.',
+      zero: 'Trocar apaga $lance.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guardarOsDois => 'Guardar os dois';
+
+  @override
+  String trocarPor(String lance) {
+    return 'Trocar por $lance';
+  }
+
+  @override
+  String etapaPronta(int etapa) {
+    return 'Etapa $etapa pronta';
+  }
+
+  @override
+  String oQueAEtapaCobre(int quantas, String faixa) {
+    return 'Você já tem resposta para o que aparece em 1 de cada $quantas partidas ou mais, entre adversários $faixa.';
+  }
+
+  @override
+  String get adversariosAte1400 => 'até 1400';
+
+  @override
+  String get adversariosDe1400 => 'de 1400 a 1700';
+
+  @override
+  String get adversariosDe1700 => 'de 1700 a 2000';
+
+  @override
+  String get adversariosDe2000 => 'de 2000 ou mais';
+
+  @override
+  String pulados(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade pulados',
+      one: '1 pulado',
+      zero: '$quantidade pulados',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get treinarAgora => 'Treinar agora';
+
+  @override
+  String continuarNaEtapa(int quantidade, int etapa) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Continuar: etapa $etapa, uns $quantidade lances',
+      one: 'Continuar: etapa $etapa, 1 lance',
+      zero: 'Continuar: etapa $etapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get verNoEstudo => 'Ver no estudo';
+
+  @override
+  String get acaoAbrirBaseDeLances => 'Ao abrir a base de lances';
+
+  @override
+  String get baseDeLancesNome => 'Base de lances';
+
+  @override
+  String get baseDeLancesLicenca =>
+      'Partidas do Lichess, de database.lichess.org: domínio público (CC0 1.0).\n\nTransmissões de torneios do Lichess, de database.lichess.org: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nLista de aberturas do Scid (scid.eco): GPL, sem número de versão. Copyright (C) 1999-2003 Shane Hudson.\n\nO que mudou: as partidas foram contadas, e a base guarda só as posições, os lances e quantas vezes eles aparecem.\n\nO Lichess e o Scid não participam do iCheckmate nem o recomendam.';
 }

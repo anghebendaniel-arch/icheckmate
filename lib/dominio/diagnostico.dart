@@ -39,6 +39,7 @@ enum AcaoDoApp {
   abrirTreinos(AreaDoDiagnostico.repertorios),
   copiarBanco(AreaDoDiagnostico.copia),
   carregarAberturas(AreaDoDiagnostico.aberturas),
+  abrirBaseDeLances(AreaDoDiagnostico.aberturas),
   analisarPosicao(AreaDoDiagnostico.stockfish),
   abrirArquivo(AreaDoDiagnostico.outros),
   exportarPgn(AreaDoDiagnostico.outros),

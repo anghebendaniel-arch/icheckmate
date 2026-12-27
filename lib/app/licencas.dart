@@ -7,8 +7,9 @@ bool _registradas = false;
 
 /// Põe na tela de licenças o que não vem de pacote: a base de aberturas do
 /// Lichess (CC0; origem em assets/aberturas/ORIGEM.md), as peças cburnett
-/// do ícone (GPLv2+; ferramentas/icone/pecas/ORIGEM.md) e os textos dos
-/// repertórios prontos (CC BY-SA 4.0; assets/repertorios/ORIGEM.md). Chamada
+/// do ícone (GPLv2+; ferramentas/icone/pecas/ORIGEM.md), os textos dos
+/// repertórios prontos (CC BY-SA 4.0; assets/repertorios/ORIGEM.md) e a base de
+/// lances (CC0, CC BY-SA 4.0 e GPL; assets/lances/ORIGEM.md). Chamada
 /// pelo main() e pelos cenários do emulador (o flutter drive não chama o
 /// main); só registra na 1ª vez.
 void registrarLicencas() {
@@ -32,6 +33,13 @@ void registrarLicencas() {
   LicenseRegistry.addLicense(
     () => Stream.value(
       LicenseEntryWithLineBreaks([textos.prontosNome], textos.prontosLicenca),
+    ),
+  );
+  LicenseRegistry.addLicense(
+    () => Stream.value(
+      LicenseEntryWithLineBreaks([
+        textos.baseDeLancesNome,
+      ], textos.baseDeLancesLicenca),
     ),
   );
 }

@@ -2742,6 +2742,456 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ao manter a tela acesa'**
   String get acaoManterTelaAcesa;
+
+  /// Item do menu Criar, seção de Configurações e título da tela do rating (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Montar com ajuda'**
+  String get montarComAjuda;
+
+  /// Embaixo do item do menu Criar (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'O app sugere os lances'**
+  String get menuMontarAjuda;
+
+  /// Título da lista de aberturas da montagem (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha a abertura'**
+  String get escolhaAAbertura;
+
+  /// Botão da lista de aberturas (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogo de brancas'**
+  String get jogoDeBrancas;
+
+  /// Botão da lista de aberturas (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogo de pretas'**
+  String get jogoDePretas;
+
+  /// Dica da busca da lista de aberturas (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da abertura'**
+  String get buscarAbertura;
+
+  /// Busca sem resultado (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma abertura com esse nome.'**
+  String get nenhumaAberturaComEsseNome;
+
+  /// No lugar da lista de aberturas (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir a base de lances.'**
+  String get naoFoiPossivelAbrirABaseDeLances;
+
+  /// Seção da lista de aberturas (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'MAIS JOGADAS COM 1. e4'**
+  String get maisJogadasComE4;
+
+  /// Seção da lista de aberturas (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'MAIS JOGADAS COM 1. d4'**
+  String get maisJogadasComD4;
+
+  /// Seção da lista de aberturas (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'OUTRAS'**
+  String get outrasAberturas;
+
+  /// Seção da lista de aberturas (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'MAIS JOGADAS CONTRA 1. e4'**
+  String get maisJogadasContraE4;
+
+  /// Seção da lista de aberturas (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'MAIS JOGADAS CONTRA 1. d4'**
+  String get maisJogadasContraD4;
+
+  /// Estilo da abertura (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sólida'**
+  String get estiloSolida;
+
+  /// Estilo da abertura (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Equilibrada'**
+  String get estiloEquilibrada;
+
+  /// Estilo da abertura (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Agressiva'**
+  String get estiloAgressiva;
+
+  /// Embaixo do nome: "1. e4 c6 · 9%" (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{lances} · {parte}'**
+  String lancesEParte(String lances, String parte);
+
+  /// Parte das partidas, sem casas (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quanto}%'**
+  String porCento(int quanto);
+
+  /// Parte das partidas menor que 1% (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'<1%'**
+  String get menosDeUmPorCento;
+
+  /// Na tela do rating (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Brancas, com {lances}'**
+  String brancasComALinha(String lances);
+
+  /// Na tela do rating: "Pretas, com 1. e4 c6" (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Pretas, com {lances}'**
+  String pretasComALinha(String lances);
+
+  /// Pergunta da 1ª vez (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual é o rating dos seus adversários?'**
+  String get qualORating;
+
+  /// Embaixo da pergunta do rating (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'No Lichess. É ele que decide quais respostas do adversário aparecem.'**
+  String get ratingExplicacao;
+
+  /// Embaixo das faixas de rating (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Fica guardado. Para mudar depois: Configurações.'**
+  String get ratingFicaGuardado;
+
+  /// Faixa de rating (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'até 1400'**
+  String get ratingAte1400;
+
+  /// Faixa de rating (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'1400–1700'**
+  String get ratingDe1400;
+
+  /// Faixa de rating (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'1700–2000'**
+  String get ratingDe1700;
+
+  /// Faixa de rating (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'2000+'**
+  String get ratingDe2000;
+
+  /// Item e janela de Configurações (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Rating dos adversários'**
+  String get ratingDosAdversarios;
+
+  /// Embaixo do item de Configurações (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{faixa}, no Lichess'**
+  String ratingNoLichess(String faixa);
+
+  /// Embaixo do item de Configurações, sem escolha (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não escolhido'**
+  String get aindaNaoEscolhido;
+
+  /// Dica do X (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da montagem'**
+  String get sairDaMontagem;
+
+  /// Em cima da barra da montagem (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Nenhum lance guardado} =1{1 lance seu guardado} other{{quantidade} lances seus guardados}}'**
+  String lancesSeusGuardados(int quantidade);
+
+  /// À direita, em cima da barra da montagem (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'etapa {etapa} · uns {total}'**
+  String etapaEUns(int etapa, int total);
+
+  /// A pergunta da montagem; o lance sai em negrito (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'As brancas jogaram {lance} ({parte} das partidas). Escolha a sua resposta ou jogue outra no tabuleiro.'**
+  String asBrancasJogaram(String lance, String parte);
+
+  /// A pergunta da montagem; o lance sai em negrito (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'As pretas jogaram {lance} ({parte} das partidas). Escolha a sua resposta ou jogue outra no tabuleiro.'**
+  String asPretasJogaram(String lance, String parte);
+
+  /// Na montagem, com o motor em falha (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem o Stockfish agora: as sugestões não foram conferidas.'**
+  String get semOStockfishAgora;
+
+  /// No lugar da avaliação que não chegou (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'…'**
+  String get avaliacaoPendente;
+
+  /// Leitor de tela: a avaliação não chegou (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda conferindo'**
+  String get aindaConferindo;
+
+  /// Embaixo do lance que não muda de variante (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'segue na {variante}'**
+  String segueNaVariante(String variante);
+
+  /// Dica do "+" (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardar {lance}'**
+  String guardarOLance(String lance);
+
+  /// Dica do ✓ (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{lance} já está guardado. Toque para seguir.'**
+  String lanceJaGuardado(String lance);
+
+  /// Legenda do livrinho (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Teoria'**
+  String get legendaTeoria;
+
+  /// Legenda das pessoas (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais jogado'**
+  String get legendaMaisJogado;
+
+  /// Legenda do chip (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Máquina'**
+  String get legendaMaquina;
+
+  /// Abre as outras sugestões (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais {quantas}'**
+  String maisSugestoes(int quantas);
+
+  /// Rodapé da montagem: a pergunta anterior (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get voltarAPergunta;
+
+  /// Rodapé da montagem (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular este'**
+  String get pularEste;
+
+  /// Rodapé da montagem: abre o estudo (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Parar aqui'**
+  String get pararAqui;
+
+  /// Embaixo do lance ruim (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'o seu lance · {parte}'**
+  String oSeuLanceEAParte(String parte);
+
+  /// Embaixo da 1ª sugestão, no lance ruim (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'teoria e o mais jogado · {parte}'**
+  String teoriaEOMaisJogado(String parte);
+
+  /// Embaixo da 1ª sugestão, no lance ruim (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'teoria · {parte}'**
+  String teoriaEAParte(String parte);
+
+  /// Embaixo da 1ª sugestão, no lance ruim (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'o mais jogado · {parte}'**
+  String oMaisJogadoEAParte(String parte);
+
+  /// Embaixo da 1ª sugestão, no lance ruim (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'o melhor do Stockfish · {parte}'**
+  String oMelhorDoStockfishEAParte(String parte);
+
+  /// No aviso do lance ruim (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada foi gravado ainda.'**
+  String get nadaFoiGravado;
+
+  /// Botão do aviso do lance ruim (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardar mesmo assim'**
+  String get guardarMesmoAssim;
+
+  /// Botão do aviso do lance ruim (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher outro'**
+  String get escolherOutro;
+
+  /// Título da janela da troca (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já guardou {lance}'**
+  String voceJaGuardou(String lance);
+
+  /// Janela da troca (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Quer guardar {lance} também ou trocar?'**
+  String querGuardarTambem(String lance);
+
+  /// Janela da troca (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Trocar apaga {lance}.} =1{Trocar apaga {lance} e o lance seu que vem depois dele.} other{Trocar apaga {lance} e os {quantidade} lances seus que vêm depois dele.}}'**
+  String trocarApaga(int quantidade, String lance);
+
+  /// Botão da janela da troca (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardar os dois'**
+  String get guardarOsDois;
+
+  /// Botão da janela da troca (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar por {lance}'**
+  String trocarPor(String lance);
+
+  /// Título do fim da etapa (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Etapa {etapa} pronta'**
+  String etapaPronta(int etapa);
+
+  /// No fim da etapa (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa}.'**
+  String oQueAEtapaCobre(int quantas, String faixa);
+
+  /// Fim da frase do fim da etapa (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'até 1400'**
+  String get adversariosAte1400;
+
+  /// Fim da frase do fim da etapa (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'de 1400 a 1700'**
+  String get adversariosDe1400;
+
+  /// Fim da frase do fim da etapa (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'de 1700 a 2000'**
+  String get adversariosDe1700;
+
+  /// Fim da frase do fim da etapa (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'de 2000 ou mais'**
+  String get adversariosDe2000;
+
+  /// No fim da etapa (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} pulados} =1{1 pulado} other{{quantidade} pulados}}'**
+  String pulados(int quantidade);
+
+  /// Botão do fim da etapa (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinar agora'**
+  String get treinarAgora;
+
+  /// Botão do fim da etapa (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Continuar: etapa {etapa}} =1{Continuar: etapa {etapa}, 1 lance} other{Continuar: etapa {etapa}, uns {quantidade} lances}}'**
+  String continuarNaEtapa(int quantidade, int etapa);
+
+  /// Botão do fim da etapa (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver no estudo'**
+  String get verNoEstudo;
+
+  /// Diagnóstico (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao abrir a base de lances'**
+  String get acaoAbrirBaseDeLances;
+
+  /// Entrada na tela de licenças (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Base de lances'**
+  String get baseDeLancesNome;
+
+  /// Texto da entrada na tela de licenças: 5 parágrafos (R09b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Partidas do Lichess, de database.lichess.org: domínio público (CC0 1.0).\n\nTransmissões de torneios do Lichess, de database.lichess.org: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nLista de aberturas do Scid (scid.eco): GPL, sem número de versão. Copyright (C) 1999-2003 Shane Hudson.\n\nO que mudou: as partidas foram contadas, e a base guarda só as posições, os lances e quantas vezes eles aparecem.\n\nO Lichess e o Scid não participam do iCheckmate nem o recomendam.'**
+  String get baseDeLancesLicenca;
 }
 
 class _AppLocalizationsDelegate

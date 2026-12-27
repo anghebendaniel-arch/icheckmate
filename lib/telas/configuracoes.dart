@@ -7,11 +7,12 @@ import '../app/relatar_erro.dart';
 import '../app/versao.dart';
 import '../dominio/diagnostico.dart';
 import '../l10n/app_localizations.dart';
+import 'configuracoes_montagem.dart';
 import 'configuracoes_motor.dart';
 import 'diagnostico.dart';
 
-/// Configurações (POL-01): seções "Stockfish" (E05), "Ajuda", com o
-/// Diagnóstico (TEC-03), e "Sobre", com Política de privacidade (POL-04),
+/// Configurações (POL-01): seções "Stockfish" (E05), "Montar com ajuda"
+/// (R09b), "Ajuda", com o Diagnóstico (TEC-03), e "Sobre", com Política de privacidade (POL-04),
 /// Licenças e Versão.
 class TelaConfiguracoes extends StatefulWidget {
   const TelaConfiguracoes({
@@ -87,6 +88,8 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
         children: [
           TituloDaSecao(textos.stockfish),
           ConfiguracoesDoMotor(preferencias: widget.preferencias),
+          TituloDaSecao(textos.montarComAjuda),
+          ConfiguracoesDaMontagem(preferencias: widget.preferencias),
           TituloDaSecao(textos.ajuda),
           ListenableBuilder(
             listenable: widget.registro,

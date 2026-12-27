@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../dominio/lances_conferidos.dart';
 import '../dominio/regua_da_perda.dart';
 import '../l10n/app_localizations.dart';
 
@@ -34,8 +33,8 @@ String nomeDaGravidade(AppLocalizations textos, Gravidade gravidade) =>
     };
 
 /// "perde 1.5", "leva mate" ou "perde o mate".
-String textoDaPerda(AppLocalizations textos, LanceQuePerde item) {
-  final (:tipo, :peoes) = item.naTela;
+String textoDaPerda(AppLocalizations textos, PerdaNaTela perda) {
+  final (:tipo, :peoes) = perda;
   return switch (tipo) {
     TipoDaPerda.peoes => textos.perdePeoes(peoes),
     TipoDaPerda.levaMate => textos.levaMate,
@@ -86,3 +85,75 @@ class SeloDaGravidade extends StatelessWidget {
     );
   }
 }
+
+/// "Imprecisão · perde 1.0", com as cores da gravidade (E06, R09b).
+class SeloDaPerda extends StatelessWidget {
+  const SeloDaPerda(this.gravidade, this.perda, {super.key});
+
+  final Gravidade gravidade;
+  final PerdaNaTela perda;
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    final cores = coresDaGravidade(context, gravidade);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: cores.fundo,
+        borderRadius: const BorderRadius.all(Radius.circular(8)),
+      ),
+      child: Text(
+        textos.gravidadeEPerda(
+          nomeDaGravidade(textos, gravidade),
+          textoDaPerda(textos, perda),
+        ),
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: cores.texto,
+        ),
+      ),
+    );
+  }
+}
+
+/// Um lance do tabuleiro: a caixa da avaliação, um traço da cor da seta e o que
+/// vem à direita.
+class LinhaComTraco extends StatelessWidget {
+  const LinhaComTraco({
+    super.key,
+    required this.caixa,
+    required this.cor,
+    required this.child,
+  });
+
+  final Widget caixa;
+  final Color cor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+    child: Row(
+      children: [
+        caixa,
+        const SizedBox(width: 10),
+        Container(width: 4, height: 36, color: cor.withValues(alpha: 1)),
+        const SizedBox(width: 10),
+        Expanded(child: child),
+      ],
+    ),
+  );
+}
+
+TextStyle letraPequena(BuildContext context) => TextStyle(
+  fontSize: 12.5,
+  color: Theme.of(context).colorScheme.onSurfaceVariant,
+);
+
+TextStyle letraDoLance(BuildContext context) => TextStyle(
+  fontSize: 14.5,
+  fontWeight: FontWeight.w600,
+  color: Theme.of(context).colorScheme.onSurface,
+);

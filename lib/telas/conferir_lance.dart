@@ -11,7 +11,6 @@ import '../dominio/lances_a_conferir.dart';
 import '../dominio/lances_conferidos.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
-import '../dominio/saida_do_motor.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'conferir_controle.dart';
@@ -177,7 +176,7 @@ class _TelaDoLanceQuePerdeState extends State<TelaDoLanceQuePerde> {
                       padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
                       child: Text(
                         textos.comoTrocarOLance,
-                        style: _pequeno(context),
+                        style: letraPequena(context),
                       ),
                     ),
                   ],
@@ -247,44 +246,6 @@ class _TelaDoLanceQuePerdeState extends State<TelaDoLanceQuePerde> {
 Widget _divisoria(BuildContext context) =>
     Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant);
 
-TextStyle _pequeno(BuildContext context) => TextStyle(
-  fontSize: 12.5,
-  color: Theme.of(context).colorScheme.onSurfaceVariant,
-);
-
-TextStyle _doLance(BuildContext context) => TextStyle(
-  fontSize: 14.5,
-  fontWeight: FontWeight.w600,
-  color: Theme.of(context).colorScheme.onSurface,
-);
-
-/// A avaliação, um traço da cor da seta e o que vem à direita.
-class _Linha extends StatelessWidget {
-  const _Linha({
-    required this.avaliacao,
-    required this.cor,
-    required this.child,
-  });
-
-  final Avaliacao avaliacao;
-  final Color cor;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-    child: Row(
-      children: [
-        EtiquetaDaAvaliacao(avaliacao),
-        const SizedBox(width: 10),
-        Container(width: 4, height: 36, color: cor.withValues(alpha: 1)),
-        const SizedBox(width: 10),
-        Expanded(child: child),
-      ],
-    ),
-  );
-}
-
 class _OSeuLance extends StatelessWidget {
   const _OSeuLance(this.item);
 
@@ -293,9 +254,8 @@ class _OSeuLance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
-    final cores = coresDaGravidade(context, item.gravidade);
-    return _Linha(
-      avaliacao: item.perda.depois,
+    return LinhaComTraco(
+      caixa: EtiquetaDaAvaliacao(item.perda.depois),
       cor: corDaSetaDoQuePerde,
       // Com a fonte grande, a etiqueta da perda desce.
       child: Wrap(
@@ -307,28 +267,11 @@ class _OSeuLance extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(item.lance.numerado, style: _doLance(context)),
-              Text(textos.oSeuLance, style: _pequeno(context)),
+              Text(item.lance.numerado, style: letraDoLance(context)),
+              Text(textos.oSeuLance, style: letraPequena(context)),
             ],
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: cores.fundo,
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
-            ),
-            child: Text(
-              textos.gravidadeEPerda(
-                nomeDaGravidade(textos, item.gravidade),
-                textoDaPerda(textos, item),
-              ),
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: cores.texto,
-              ),
-            ),
-          ),
+          SeloDaPerda(item.gravidade, item.naTela),
         ],
       ),
     );
@@ -343,8 +286,8 @@ class _OMelhor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
-    return _Linha(
-      avaliacao: item.perda.antes,
+    return LinhaComTraco(
+      caixa: EtiquetaDaAvaliacao(item.perda.antes),
       cor: corDaSetaDoMotor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -352,7 +295,7 @@ class _OMelhor extends StatelessWidget {
           Text.rich(
             TextSpan(
               text: item.melhor.numerado,
-              style: _doLance(context),
+              style: letraDoLance(context),
               children: [
                 if (item.melhor.continuacao.isNotEmpty)
                   TextSpan(
@@ -370,7 +313,7 @@ class _OMelhor extends StatelessWidget {
           ),
           Text(
             AppLocalizations.of(context).oMelhorDoStockfish,
-            style: _pequeno(context),
+            style: letraPequena(context),
           ),
         ],
       ),

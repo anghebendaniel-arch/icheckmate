@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 
-/// O que o menu do botão "Criar" de Meus treinos oferece (P01b, R05), na ordem
+/// O que o menu do botão "Criar" de Meus treinos oferece (P01b, R05, R09b), na ordem
 /// dele.
-enum OpcaoDeCriar { novoRepertorio, prontos, importarPgn }
+enum OpcaoDeCriar { novoRepertorio, montarComAjuda, prontos, importarPgn }
 
 /// Abre o menu logo abaixo do botão de contexto [botao]; nulo se a pessoa o
 /// fechou sem escolher.
@@ -31,6 +31,16 @@ Future<OpcaoDeCriar?> mostrarMenuDeCriar(BuildContext botao) {
         value: OpcaoDeCriar.novoRepertorio,
         height: 56,
         child: _Item(icone: Icons.edit_note, texto: textos.novoRepertorio),
+      ),
+      PopupMenuItem(
+        key: const Key('menu-montar-com-ajuda'),
+        value: OpcaoDeCriar.montarComAjuda,
+        height: 56,
+        child: _Item(
+          icone: Icons.auto_fix_high,
+          texto: textos.montarComAjuda,
+          ajuda: textos.menuMontarAjuda,
+        ),
       ),
       PopupMenuItem(
         key: const Key('menu-prontos'),

@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../dominio/base_de_lances.dart' show FaixaDeRating;
 import '../dominio/diagnostico.dart';
 import '../dominio/escolhas_do_motor.dart';
 import '../dominio/proxima_linha.dart';
+import '../dominio/rating_dos_adversarios.dart';
 import '../dominio/tamanho_do_treino.dart';
 import '../dominio/velocidade_do_treino.dart';
 import 'relatar_erro.dart';
@@ -22,12 +25,14 @@ const _chaveDaProxima = 'proxima_linha_do_treino';
 const _chaveDoMotorLigado = 'motor_ligado';
 const _chaveDoTempoDoMotor = 'motor_tempo';
 const _chaveDasLinhasDoMotor = 'motor_linhas';
+const _chaveDoRating = 'rating_dos_adversarios';
 
 /// O que a pessoa escolheu e o app guarda (T03: a velocidade do treino; T16: o
 /// tamanho dele; T20: de onde sai a próxima linha; E01 e E05: o Stockfish ligado,
-/// o tempo e as linhas dele), num JSON pequeno. Ausente, corrompido ou com valor desconhecido: o padrão. Falha ao ler ou gravar vai
-/// ao Diagnóstico e nunca impede o app de abrir nem o treino: a escolha vale
-/// até fechar o app.
+/// o tempo e as linhas dele; R09b: o rating dos adversários), num JSON pequeno.
+/// Ausente, corrompido ou com valor desconhecido: o padrão. Falha ao ler ou
+/// gravar vai ao Diagnóstico e nunca impede o app de abrir nem o treino: a
+/// escolha vale até fechar o app.
 class Preferencias {
   Preferencias._(this._arquivo, Map<Object?, Object?> dados)
     : _velocidade = VelocidadeDoTreino.doTexto(dados[_chaveDaVelocidade]),
@@ -35,7 +40,8 @@ class Preferencias {
       _proximaLinha = ProximaLinha.doTexto(dados[_chaveDaProxima]),
       _motorLigado = dados[_chaveDoMotorLigado] == true,
       _tempoDoMotor = TempoDeAnalise.doValor(dados[_chaveDoTempoDoMotor]),
-      _linhasDoMotor = linhasDoMotorDoValor(dados[_chaveDasLinhasDoMotor]);
+      _linhasDoMotor = linhasDoMotorDoValor(dados[_chaveDasLinhasDoMotor]),
+      _rating = ValueNotifier(faixaDoTexto(dados[_chaveDoRating]));
 
   /// Sem arquivo (testes e cenários).
   Preferencias.emMemoria() : this._(null, const {});
@@ -101,6 +107,19 @@ class Preferencias {
     unawaited(_gravar());
   }
 
+  final ValueNotifier<FaixaDeRating?> _rating;
+
+  /// Avisa Configurações, que continua montada por baixo da montagem.
+  ValueListenable<FaixaDeRating?> get aoMudarORating => _rating;
+
+  /// Nulo enquanto a pessoa não escolheu, em "Montar com ajuda" (R09b).
+  FaixaDeRating? get ratingDosAdversarios => _rating.value;
+  set ratingDosAdversarios(FaixaDeRating? novo) {
+    if (novo == _rating.value) return;
+    _rating.value = novo;
+    unawaited(_gravar());
+  }
+
   /// Vazio se o texto está corrompido: cada escolha fica com o padrão dela.
   static Map<Object?, Object?> _doJson(String texto) {
     try {
@@ -143,6 +162,7 @@ class Preferencias {
           _chaveDoMotorLigado: _motorLigado,
           _chaveDoTempoDoMotor: _tempoDoMotor.segundos,
           _chaveDasLinhasDoMotor: _linhasDoMotor,
+          _chaveDoRating: ?_rating.value?.texto,
         });
         try {
           final temporario = File('${arquivo.path}.tmp');

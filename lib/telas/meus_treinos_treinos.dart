@@ -10,6 +10,7 @@ import '../dominio/revisao_do_dia.dart';
 import '../dominio/rodada_do_treino.dart';
 import '../l10n/app_localizations.dart';
 import 'meus_treinos.dart';
+import 'montagem_fluxo.dart';
 import 'revisao_faixa.dart';
 import 'treinos_fluxo.dart';
 
@@ -75,6 +76,19 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
     }
     if (mounted) await _lerTreinos();
   }
+
+  Route<void> rotaDoEstudo(int id, {bool treinar = false});
+
+  /// "Montar com ajuda" (R09b): lembra o lado da última vez.
+  late final FluxoDaMontagem _montagem = FluxoDaMontagem(
+    carregarBaseDeLances: widget.carregarBaseDeLances,
+    carregarAberturas: widget.carregarAberturas,
+    gravacao: widget.gravacaoDaMontagem,
+    motor: widget.motor,
+    preferencias: widget.preferencias,
+    rotaDoEstudo: rotaDoEstudo,
+  );
+  Future<void> montarComAjuda() => abrirPorCima(() => _montagem.abrir(context));
 
   Future<void> verTreinos(Repertorio r) =>
       abrirPorCima(_fluxo(r).abrirAnteriores);

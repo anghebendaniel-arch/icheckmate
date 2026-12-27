@@ -48,6 +48,15 @@ import '../ferramentas/contagem_test.dart' as ferramentas_contagem;
 import '../ferramentas/base_de_lances_test.dart' as ferramentas_base_de_lances;
 import '../ferramentas/entradas_da_base_test.dart'
     as ferramentas_entradas_da_base;
+import '../dados/gravacao_da_montagem_test.dart' as dados_gravacao_da_montagem;
+import '../dominio/base_do_app_test.dart' as dominio_base_do_app;
+import '../dominio/montagem_do_repertorio_test.dart'
+    as dominio_montagem_do_repertorio;
+import '../dominio/sugestoes_da_montagem_test.dart'
+    as dominio_sugestoes_da_montagem;
+import '../telas/montagem_controle_test.dart' as telas_montagem_controle;
+import '../telas/montagem_test.dart' as telas_montagem;
+import '../dominio/variante_do_lance_test.dart' as dominio_variante_do_lance;
 
 void main() {
   group('app/preferencias_test.dart', app_preferencias.main);
@@ -105,4 +114,20 @@ void main() {
     'ferramentas/entradas_da_base_test.dart',
     ferramentas_entradas_da_base.main,
   );
+  group(
+    'dados/gravacao_da_montagem_test.dart',
+    dados_gravacao_da_montagem.main,
+  );
+  group('dominio/base_do_app_test.dart', dominio_base_do_app.main);
+  group(
+    'dominio/montagem_do_repertorio_test.dart',
+    dominio_montagem_do_repertorio.main,
+  );
+  group(
+    'dominio/sugestoes_da_montagem_test.dart',
+    dominio_sugestoes_da_montagem.main,
+  );
+  group('telas/montagem_controle_test.dart', telas_montagem_controle.main);
+  group('telas/montagem_test.dart', telas_montagem.main);
+  group('dominio/variante_do_lance_test.dart', dominio_variante_do_lance.main);
 }

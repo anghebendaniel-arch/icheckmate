@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
+import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/escolhas_do_motor.dart';
 import 'package:icheckmate/dominio/proxima_linha.dart';
@@ -158,6 +159,30 @@ void main() {
     expect(
       (lidas.motorLigado, lidas.tempoDoMotor, lidas.linhasDoMotor),
       (true, TempoDeAnalise.trinta, 5),
+    );
+    expect(registro.erros, isEmpty);
+  });
+
+  test('o rating dos adversários (R09b): sem escolha ou desconhecido, nulo; '
+      'gravado, avisa e volta igual', () async {
+    for (final texto in ['', '{"rating_dos_adversarios":"1500"}']) {
+      arquivo.writeAsStringSync(texto);
+      final p = await Preferencias.abrir(arquivo);
+      expect(p.ratingDosAdversarios, isNull, reason: texto);
+    }
+    final preferencias = await Preferencias.abrir(arquivo);
+    var avisos = 0;
+    preferencias.aoMudarORating.addListener(() => avisos++);
+    preferencias.ratingDosAdversarios = FaixaDeRating.de1700a1999;
+    await preferencias.gravado;
+    expect(avisos, 1);
+    expect(
+      jsonDecode(arquivo.readAsStringSync()),
+      containsPair('rating_dos_adversarios', '1700-2000'),
+    );
+    expect(
+      (await Preferencias.abrir(arquivo)).ratingDosAdversarios,
+      FaixaDeRating.de1700a1999,
     );
     expect(registro.erros, isEmpty);
   });

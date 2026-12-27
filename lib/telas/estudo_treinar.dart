@@ -97,6 +97,17 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
     }
   }
 
+  bool _jaPediu = false;
+
+  /// [TelaDoEstudo.treinarAoAbrir]: uma vez só, com a árvore e o repertório. Se
+  /// outra tela já está por cima, a pessoa abre a folha no botão.
+  void treinarSePedido() {
+    if (!widget.treinarAoAbrir || _jaPediu) return;
+    if (arvore == null || repertorio == null) return;
+    _jaPediu = true;
+    unawaited(treinar());
+  }
+
   Future<void> treinar() async {
     if (ocupado || _treinando || arvore == null || repertorio == null) return;
     _treinando = true;

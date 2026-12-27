@@ -175,7 +175,7 @@ class LanceQuePerde {
 
   ChaveDoLance get chave => lance.chave;
 
-  ({TipoDaPerda tipo, String peoes}) get naTela =>
+  PerdaNaTela get naTela =>
       perdaNaTela(perda.antes, perda.depois, lado: ladoDoLance(chave));
 }
 

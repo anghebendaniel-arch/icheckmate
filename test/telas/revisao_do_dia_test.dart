@@ -8,6 +8,7 @@ import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
+import 'package:icheckmate/dados/gravacao_da_montagem.dart';
 import 'package:icheckmate/dados/importacao_de_repertorio.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
@@ -78,12 +79,14 @@ class _Mesa {
           arvores: arvores,
           treinos: treinos,
           importacao: ImportacaoDeRepertorio(banco),
+          gravacaoDaMontagem: GravacaoDaMontagem(banco),
           escolherArquivo: () async => null,
           salvarArquivo: (_, _) async => false,
           preferencias: Preferencias.emMemoria(),
           motor: MotorFalso(),
           conferencias: Conferencias.emMemoria(),
           carregarAberturas: () async => baseDeTeste,
+          carregarBaseDeLances: () async => baseDeLancesDeTeste,
         ),
       ),
     );
