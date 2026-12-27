@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../app/preferencias.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
+import '../dominio/consulta_da_base.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/plano.dart';
 import '../dominio/proxima_linha.dart';
@@ -14,9 +15,11 @@ import '../dominio/repertorio.dart';
 import '../dominio/rodada_do_treino.dart';
 import '../dominio/treino.dart';
 import '../dominio/velocidade_do_treino.dart';
+import 'avaliacoes_do_treino.dart';
 import 'estudo_vista.dart';
 import 'motor_controle.dart';
 import 'treino_ajuda.dart';
+import 'treino_lance_errado.dart';
 import 'treino_mensagem.dart';
 import 'treino_rever.dart';
 
@@ -42,16 +45,19 @@ enum FaseDoTreino {
 /// guarda o que a tela mostra e faz as esperas. Uma espera por vez
 /// ([_espera]): marcar outra, sair, abrir o fim ou o [dispose] cancelam a que
 /// está em curso. Só a folga da "Dica" ([comecarFolga]) corre ao lado dela.
-class ControleDoTreino extends ChangeNotifier with ReverALinha, AjudaNoTreino {
+class ControleDoTreino extends ChangeNotifier
+    with ReverALinha, AjudaNoTreino, LanceErradoNoTreino {
   /// [aoResponder]: a cada resposta, já na sessão; [aoAbrirOFim]: sempre que
   /// o fim abre, também na volta a um fim anterior.
   ControleDoTreino(
     this._rodada,
     this.preferencias,
-    this.motor, {
+    this.motor,
+    this.avaliacoes, {
     required this.aoResponder,
     required this.aoAbrirOFim,
   }) {
+    motor.aoPedir = avaliacoes.refazer;
     _decidir(pausa: true);
   }
 
@@ -59,9 +65,12 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha, AjudaNoTreino {
   final Preferencias preferencias;
   @override
   final ControleDoMotor motor;
+  @override
+  final AvaliacoesDoTreino avaliacoes;
   final ValueChanged<LanceTreinado> aoResponder;
   final VoidCallback aoAbrirOFim;
   RodadaDoTreino _rodada;
+  @override
   RodadaDoTreino get rodada => _rodada;
   @override
   SessaoDeTreino get sessao => _rodada.sessao;
@@ -157,23 +166,19 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha, AjudaNoTreino {
   }
 
   void aoMover(Move lance, {bool? viaDragAndDrop}) {
-    if (_fase != FaseDoTreino.suaVez || revendo) return;
+    if (_fase != FaseDoTreino.suaVez || revendo || fora != null) return;
     final antes = sessao.linha;
     String numerado(String san) => lanceNumerado(antes.lances.length, san);
     switch (_rodada.responder(lance)) {
       case LanceIlegal():
         _devolverAPeca();
-      case ForaDoRepertorio(:final san):
+      case ForaDoRepertorio():
         // A sessão só diz o SAN: a casa sai do lance já normalizado (no
         // roque, a final do rei).
-        final arvore = sessao.arvore;
-        final jogada = arvore.oQueAconteceAoJogar(
-          antes.chaveAtual(arvore),
-          lance,
+        errar(
+          lanceDaMontagem(antes.chaveAtual(sessao.arvore), lance)!,
+          arrastada: viaDragAndDrop ?? false,
         );
-        marca = (casa: Move.parse(jogada.uci!)!.to, certo: false);
-        mensagem = NaoEstaNoRepertorio(numerado(san));
-        _devolverAPeca();
       case JaTreinado(:final lance):
         marca = null;
         mensagem = TambemEsta(numerado(lance.san));
@@ -263,6 +268,7 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha, AjudaNoTreino {
 
   /// Nenhuma espera continua (ao sair da tela).
   void parar() {
+    recolherAPeca();
     pararEspera();
     pararFolga();
     esquecerORever();
@@ -298,11 +304,12 @@ class ControleDoTreino extends ChangeNotifier with ReverALinha, AjudaNoTreino {
   }
 
   GameData _dados() {
-    final ultimo = ultimoLanceJogado(linhaMostrada.lances);
+    final fora = this.fora;
+    final ultimo = fora?.uci ?? ultimoLanceJogado(linhaMostrada.lances)?.uci;
     return dadosDoTabuleiro(
-      _chave,
-      ultimo == null ? null : Move.parse(ultimo.uci),
-      aceita: _fase == FaseDoTreino.suaVez && !revendo,
+      fora?.destino ?? _chave,
+      ultimo == null ? null : Move.parse(ultimo),
+      aceita: _fase == FaseDoTreino.suaVez && !revendo && fora == null,
       lado: sessao.cor == CorDoRepertorio.brancas
           ? PlayerSide.white
           : PlayerSide.black,

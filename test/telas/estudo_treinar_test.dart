@@ -346,6 +346,7 @@ void main() {
     final bd6 = await idDe(tester, banco, 'Bd6');
     final exf6 = await idDe(tester, banco, 'exf6');
     await tocar(tester, 'rever-$bd6');
+    await tocar(tester, 'posicao-estudo');
     expect(chave('treinar'), findsNothing);
     expect(chave('ficha-10'), findsOneWidget);
     expect(chave('ficha-11'), findsNothing);

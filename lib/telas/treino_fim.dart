@@ -18,6 +18,7 @@ class CorpoDoFim extends StatelessWidget {
     required this.aoVerLista,
     required this.aoRepetir,
     required this.aoConcluir,
+    this.marcados = 0,
     this.embaixoDoResumo = const [],
     this.voltas,
     this.proxima,
@@ -26,6 +27,9 @@ class CorpoDoFim extends StatelessWidget {
 
   final NumerosDoFim numeros;
   final int paraRever;
+
+  /// Quantos deles a pessoa marcou com "Rever no fim" (T22).
+  final int marcados;
 
   /// Quantos lances faltam no treino que "Continuar" segue, e se ele é o do
   /// repertório inteiro que acabou pelo tamanho (T16). Nulo: sem "Continuar",
@@ -80,7 +84,10 @@ class CorpoDoFim extends StatelessWidget {
           key: const Key('fim-lista'),
           icone: IconeDoTreino.lista,
           nome: textos.verLancesParaRever(paraRever),
-          embaixo: textos.umToqueAbreNoEstudo,
+          embaixo: marcados > 0
+              ? textos.marcadosPorVoce(marcados)
+              : textos.umToqueAbreAPosicao,
+          corDeBaixo: marcados > 0 ? corDeCertos(context) : null,
           aoTocar: aoVerLista,
         ),
       if (proxima case final proxima?)
@@ -248,6 +255,7 @@ class _Opcao extends StatelessWidget {
     required this.embaixo,
     required this.aoTocar,
     this.umaLinha = false,
+    this.corDeBaixo,
   });
 
   final IconeDoTreino icone;
@@ -257,6 +265,9 @@ class _Opcao extends StatelessWidget {
 
   /// O [nome] corta, com reticências.
   final bool umaLinha;
+
+  /// A de [embaixo]; nula, a de sempre.
+  final Color? corDeBaixo;
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +298,7 @@ class _Opcao extends StatelessWidget {
                     embaixo,
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: cores.onSurfaceVariant,
+                      color: corDeBaixo ?? cores.onSurfaceVariant,
                     ),
                   ),
                 ],

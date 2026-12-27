@@ -15,6 +15,18 @@ import '../dominio/saida_do_motor.dart';
 /// suspeito.
 typedef LanceAvaliado = ({Avaliacao? avaliacao, PerdaDoLance? perda});
 
+/// Os tempos da montagem (R09b) e do treino (T22): 0,2 s por posição; os lances
+/// suspeitos, de novo com 1 s.
+const tempoCurto = Duration(milliseconds: 200);
+const tempoLongo = Duration(seconds: 1);
+
+/// Nula se a perda é menor que a de uma imprecisão.
+Gravidade? gravidadeDe(ChaveDoLance lance, LanceAvaliado r) =>
+    switch (r.perda) {
+      null => null,
+      final perda => Gravidade.de(perda.pontos(lance)),
+    };
+
 /// Confere lances com o Stockfish (E06, R09b), uma busca por vez: a posição de
 /// antes e a de depois, por [curto]; com perda de [corteDaSuspeita] ou mais, as
 /// duas de novo, por [longo]. Só vale o resultado final de cada busca.
@@ -26,6 +38,10 @@ class AvaliadorDeLances {
   final Duration longo;
 
   StreamSubscription<ResultadoDoMotor>? _busca;
+
+  /// Já pediu alguma busca ao motor.
+  bool get usouOMotor => _usouOMotor;
+  bool _usouOMotor = false;
 
   /// As buscas da posição de onde sai o lance de agora, pelo tempo: ela pode
   /// ter outros lances, que vêm logo depois.
@@ -105,6 +121,7 @@ class AvaliadorDeLances {
   /// O resultado final; nulo se a busca acabou sem ele.
   Future<LinhaDoMotor?> _buscar(String chave, Duration tempo) {
     final fim = Completer<LinhaDoMotor?>();
+    _usouOMotor = true;
     _busca = _motor
         .analisar(chave, linhas: 1, tempo: tempo)
         .listen(

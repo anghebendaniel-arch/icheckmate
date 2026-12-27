@@ -66,6 +66,7 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
     motor: widget.motor,
     conferencias: widget.conferencias,
     carregarAberturas: widget.carregarAberturas,
+    montarDaqui: widget.montarDaqui,
   );
 
   Future<void> verTreinosAnteriores() =>

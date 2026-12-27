@@ -3,24 +3,26 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
 import '../dominio/diagnostico.dart';
-import '../dominio/linha_do_estudo.dart';
 import '../dominio/ramo_mais_fraco.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/rodada_do_treino.dart';
 import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino_antigo.dart';
 import '../l10n/app_localizations.dart';
+import 'avaliacoes_do_treino.dart';
 import 'campos_do_repertorio.dart';
 import 'cartao_de_repertorio.dart';
 import 'meus_treinos_estados.dart';
 import 'treino_datas.dart';
 import 'treino_fim.dart';
 import 'treino_lista.dart';
+import 'treino_para_rever.dart';
 
 /// O fim de um treino guardado (T18): os números dele, a lista para rever e
 /// "Repetir os N" e o ramo mais fraco (T19), com a árvore de agora. Abre na hora; o corpo espera a
@@ -34,8 +36,9 @@ class TelaDoTreinoAntigo extends StatefulWidget {
     required this.lerRespostas,
     required this.lerArvore,
     required this.carregarAberturas,
-    required this.abrirEstudo,
+    required this.acoes,
     required this.preferencias,
+    required this.motor,
     required this.treinar,
   });
 
@@ -48,8 +51,11 @@ class TelaDoTreinoAntigo extends StatefulWidget {
 
   final Preferencias preferencias;
 
-  /// Os dois terminam na volta.
-  final Future<void> Function(LinhaDoEstudo) abrirEstudo;
+  /// Avalia os lances da lista (T22).
+  final MotorDeAnalise motor;
+  final AcoesParaRever acoes;
+
+  /// Termina na volta.
   final Future<void> Function(RodadaDoTreino) treinar;
 
   @override
@@ -58,6 +64,7 @@ class TelaDoTreinoAntigo extends StatefulWidget {
 
 class _TelaDoTreinoAntigoState extends State<TelaDoTreinoAntigo> {
   final _base = ValueNotifier<BaseDeAberturas?>(null);
+  late final AvaliacoesDoTreino _avaliacoes;
 
   /// Os dois nulos até a leitura chegar.
   TreinoAntigo? _treino;
@@ -70,6 +77,7 @@ class _TelaDoTreinoAntigoState extends State<TelaDoTreinoAntigo> {
   @override
   void initState() {
     super.initState();
+    _avaliacoes = AvaliacoesDoTreino(widget.motor, widget.preferencias);
     unawaited(_ler());
     widget.carregarAberturas().then(
       (base) {
@@ -84,6 +92,7 @@ class _TelaDoTreinoAntigoState extends State<TelaDoTreinoAntigo> {
 
   @override
   void dispose() {
+    _avaliacoes.dispose();
     _arvore?.dispose();
     _base.dispose();
     super.dispose();
@@ -123,23 +132,21 @@ class _TelaDoTreinoAntigoState extends State<TelaDoTreinoAntigo> {
       widget.agora(),
       noMeio: true,
     );
-    final repetir = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => TelaDeRever(
-          repertorio: widget.repertorio,
-          treino: treino,
-          data: data,
-          arvore: _arvore!,
-          base: _base,
-          abrirNoEstudo: (linha) async {
-            await widget.abrirEstudo(linha);
-            await _relerArvore();
-          },
-        ),
+    final repetir = await mostrarLancesParaRever(
+      context,
+      ListaParaRever(
+        repertorio: widget.repertorio,
+        treino: treino,
+        arvore: _arvore!,
+        base: _base,
+        avaliacoes: _avaliacoes,
+        acoes: widget.acoes,
+        relerArvore: _relerArvore,
       ),
+      data: data,
     );
     _ocupado = false;
-    if (mounted && (repetir ?? false)) await _repetir(treino);
+    if (mounted && repetir) await _repetir(treino);
   }
 
   Future<void> _repetir(TreinoAntigo treino) => _treinar(

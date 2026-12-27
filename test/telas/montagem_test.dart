@@ -204,10 +204,7 @@ void main() {
     expect(_barra(tester), greaterThan(0));
     // O 3… c5 muda a variante; o 3… Bf5 segue na de agora, e não diz nada.
     expect(find.text('Advance Variation'), findsOneWidget, reason: 'no alto');
-    expect(
-      find.text('Advance Variation, Botvinnik-Carls Defense'),
-      findsOneWidget,
-    );
+    expect(find.text('Botvinnik-Carls Defense'), findsOneWidget);
 
     // Até o fim, sempre a 1ª sugestão; uma, pulada.
     await tocar(tester, 'montagem-pular');

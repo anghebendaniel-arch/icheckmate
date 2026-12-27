@@ -1318,9 +1318,86 @@
       }
     }
   },
-  "umToqueAbreNoEstudo": "Um toque abre o lance no estudo",
-  "@umToqueAbreNoEstudo": {
-    "description": "Embaixo de \"Ver os N lances para rever\"."
+  "umToqueAbreAPosicao": "Um toque abre a posição",
+  "@umToqueAbreAPosicao": {
+    "description": "Embaixo de \"Ver os N lances para rever\" (T22)."
+  },
+  "marcadosPorVoce": "{quantidade, plural, =0{{quantidade} marcados por você} =1{{quantidade} marcado por você} other{{quantidade} marcados por você}}",
+  "@marcadosPorVoce": {
+    "description": "Embaixo de \"Ver os N lances para rever\", com lances marcados (T22).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "tambemEBom": "Também é bom",
+  "@tambemEBom": {
+    "description": "Selo do lance fora do repertório que não perde vantagem (T22)."
+  },
+  "reverNoFim": "Rever no fim",
+  "@reverNoFim": {
+    "description": "Botão do aviso do lance fora do repertório (T22)."
+  },
+  "marcado": "Marcado",
+  "@marcado": {
+    "description": "O botão \"Rever no fim\" depois do toque (T22)."
+  },
+  "tituloDosMarcados": "MARCADOS POR VOCÊ ({quantidade})",
+  "@tituloDosMarcados": {
+    "description": "Título na lista de lances para rever (T22).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "tituloDosOutros": "OUTROS ({quantidade})",
+  "@tituloDosOutros": {
+    "description": "Título na lista de lances para rever (T22).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "oDoSeuRepertorio": "o do seu repertório",
+  "@oDoSeuRepertorio": {
+    "description": "Depois do lance guardado, na posição para rever (T22)."
+  },
+  "oQueVoceJogou": "o que você jogou",
+  "@oQueVoceJogou": {
+    "description": "Depois do lance da pessoa, na posição para rever (T22)."
+  },
+  "agoraTambemNoSeuRepertorio": "agora também no seu repertório",
+  "@agoraTambemNoSeuRepertorio": {
+    "description": "Depois do lance da pessoa já guardado, na posição para rever (T22)."
+  },
+  "jaGuardado": "✓ Guardado",
+  "@jaGuardado": {
+    "description": "Selo do lance da pessoa já guardado (T22)."
+  },
+  "guardarTambem": "Guardar {lance} também",
+  "@guardarTambem": {
+    "description": "Botão da posição para rever (T22).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "lanceFoiGuardado": "{lance} guardado.",
+  "@lanceFoiGuardado": {
+    "description": "Aviso com DESFAZER, na posição para rever (T22).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "voltarAoTreino": "Voltar ao treino",
+  "@voltarAoTreino": {
+    "description": "Botão do fim da etapa, na montagem aberta pelo treino (T22)."
   },
   "concluir": "Concluir",
   "@concluir": {

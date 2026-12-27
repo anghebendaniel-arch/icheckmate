@@ -8,6 +8,7 @@ import 'dart:math';
 import 'package:dartchess/dartchess.dart';
 
 import 'arvore.dart';
+import 'consulta_da_base.dart';
 import 'linha_do_estudo.dart';
 import 'repertorio.dart';
 import 'tipo_de_treino.dart';
@@ -54,6 +55,30 @@ class RodadaDoTreino extends TreinoFeito {
   /// respondeu (T16b): um treino de antes também não os pede mais.
   final _descontados = <int>{};
 
+  /// O "Rever no fim" (T22) da pergunta aberta: o último lance marcado nela.
+  LanceDaMontagem? get marcaAberta => _marcaAberta;
+  LanceDaMontagem? _marcaAberta;
+
+  /// Os das perguntas já respondidas, pelo id do lance que as respondeu.
+  final _marcas = <int, LanceDaMontagem>{};
+
+  /// Marca [lance] na pergunta aberta, no lugar do que já estivesse marcado; se
+  /// é ele, desmarca.
+  void marcarOuDesmarcar(LanceDaMontagem lance) =>
+      _marcaAberta = _marcaAberta == lance ? null : lance;
+
+  @override
+  LanceDaMontagem? marcaDe(int lanceId) => _marcas[lanceId];
+
+  /// Em pausa, segue em [nova]; a marca some com a pergunta dela.
+  void _seguirNa(SessaoDeTreino nova) {
+    _sessao = nova;
+    if (nova.vez is! SuaVez ||
+        nova.linha.chaveAtual(nova.arvore) != _marcaAberta?.origem) {
+      _marcaAberta = null;
+    }
+  }
+
   @override
   CorDoRepertorio get cor => sessao.cor;
 
@@ -67,6 +92,10 @@ class RodadaDoTreino extends TreinoFeito {
       _respostas.add(
         RespostaNaLinha(retorno.resposta, sessao.linha, sessao.arvore),
       );
+      if (_marcaAberta case final marca?) {
+        _marcas[retorno.resposta.lance.id] = marca;
+        _marcaAberta = null;
+      }
     }
     return retorno;
   }
@@ -98,7 +127,7 @@ class RodadaDoTreino extends TreinoFeito {
   void seguirEm(ArvoreDoRepertorio arvore, {Random? sorteio}) {
     for (RodadaDoTreino? r = this; r != null; r = r.anterior) {
       if (!r.numeros.interrompido) continue;
-      r._sessao = r._sessao.seguindoEm(arvore, sorteio: sorteio);
+      r._seguirNa(r._sessao.seguindoEm(arvore, sorteio: sorteio));
     }
   }
 
@@ -149,7 +178,7 @@ class RodadaDoTreino extends TreinoFeito {
     if (continuar == null) return null;
     final (:oque, :sessao, :respondidos) = continuar;
     final treino = oque.treino
-      .._sessao = sessao
+      .._seguirNa(sessao)
       .._descontados.addAll(respondidos);
     if (!oque.outroTreino) return treino;
     return treino.outroTreino(

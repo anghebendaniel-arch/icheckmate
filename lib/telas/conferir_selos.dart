@@ -96,39 +96,48 @@ class SeloDaPerda extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
-    final cores = coresDaGravidade(context, gravidade);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: cores.fundo,
-        borderRadius: const BorderRadius.all(Radius.circular(8)),
+    return SeloDeTexto(
+      textos.gravidadeEPerda(
+        nomeDaGravidade(textos, gravidade),
+        textoDaPerda(textos, perda),
       ),
-      child: Text(
-        textos.gravidadeEPerda(
-          nomeDaGravidade(textos, gravidade),
-          textoDaPerda(textos, perda),
-        ),
-        style: TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w600,
-          color: cores.texto,
-        ),
-      ),
+      cores: coresDaGravidade(context, gravidade),
     );
   }
 }
 
-/// Um lance do tabuleiro: a caixa da avaliação, um traço da cor da seta e o que
-/// vem à direita.
+const letraDoSelo = TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600);
+const respiroDoSelo = EdgeInsets.symmetric(horizontal: 10, vertical: 4);
+
+/// O desenho do [SeloDaPerda], com outro texto e outras cores (T22).
+class SeloDeTexto extends StatelessWidget {
+  const SeloDeTexto(this.texto, {super.key, required this.cores});
+
+  final String texto;
+  final ({Color texto, Color fundo}) cores;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: respiroDoSelo,
+    decoration: BoxDecoration(
+      color: cores.fundo,
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
+    ),
+    child: Text(texto, style: letraDoSelo.copyWith(color: cores.texto)),
+  );
+}
+
+/// Um lance do tabuleiro: a caixa da avaliação, se há, um traço da cor da seta e
+/// o que vem à direita.
 class LinhaComTraco extends StatelessWidget {
   const LinhaComTraco({
     super.key,
-    required this.caixa,
+    this.caixa,
     required this.cor,
     required this.child,
   });
 
-  final Widget caixa;
+  final Widget? caixa;
   final Color cor;
   final Widget child;
 
@@ -137,8 +146,7 @@ class LinhaComTraco extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
     child: Row(
       children: [
-        caixa,
-        const SizedBox(width: 10),
+        if (caixa case final caixa?) ...[caixa, const SizedBox(width: 10)],
         Container(width: 4, height: 36, color: cor.withValues(alpha: 1)),
         const SizedBox(width: 10),
         Expanded(child: child),

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../dominio/arvore.dart';
 import '../dominio/linha_do_estudo.dart';
+import 'avaliacoes_do_treino.dart';
 import 'estudo_vista.dart';
 import 'motor_controle.dart';
 import 'treino_controle.dart';
@@ -23,7 +24,18 @@ mixin AjudaNoTreino on ChangeNotifier, ReverALinha {
   /// seguinte.
   ControleDoMotor get motor;
 
-  MensagemDoTreino mensagem = const SemMensagem();
+  AvaliacoesDoTreino get avaliacoes;
+
+  /// O lance errado é avaliado enquanto a mensagem dele está na tela (T22).
+  MensagemDoTreino get mensagem => _mensagem;
+  MensagemDoTreino _mensagem = const SemMensagem();
+  set mensagem(MensagemDoTreino mensagem) {
+    _mensagem = mensagem;
+    avaliacoes.pedir([
+      if (mensagem case NaoEstaNoRepertorio(:final avaliado?))
+        (origem: avaliado.origem, uci: avaliado.uci),
+    ]);
+  }
 
   /// O comentário do lance que a pessoa acabou de acertar (T14).
   String? comentario;
@@ -68,6 +80,7 @@ mixin AjudaNoTreino on ChangeNotifier, ReverALinha {
   /// O 1º toque dá a dica; o 2º, a resposta. A pessoa ainda joga o lance.
   void pedirAjuda() {
     if (!podePedirAjuda || _naFolga) return;
+    recolherAPeca();
     final LanceDaArvore lance;
     if (_ajuda == AjudaDoTreino.nenhuma) {
       lance = sessao.dica();
@@ -89,6 +102,7 @@ mixin AjudaNoTreino on ChangeNotifier, ReverALinha {
   /// ele falhe; depois de responder, não conta nada.
   void ligarOuDesligarOMotor() {
     if (!motor.disponivel || _naFolga) return;
+    recolherAPeca();
     if (!motor.ligado && fase == FaseDoTreino.suaVez && sessao.abrirOMotor()) {
       mensagem = const ComOMotorAberto();
     }

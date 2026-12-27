@@ -22,6 +22,9 @@ mixin ReverALinha {
   void pararEspera();
   void mostrar({bool animar = true});
 
+  /// O lance errado sai do tabuleiro na hora (T22).
+  void recolherAPeca();
+
   VelocidadeDoTreino get velocidade => preferencias.velocidade;
 
   /// De onde sai a próxima linha (T20). Nulo fora do fim da linha, ou se ela já
@@ -69,6 +72,7 @@ mixin ReverALinha {
   void reverOuParar() {
     if (!podeRever) return;
     if (revendo) return _pararDeRever();
+    recolherAPeca();
     tabuleiro.pendingPromotion = null;
     _comecarDe(0);
   }

@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import 'medida_do_texto.dart';
 import 'motor_bloco.dart';
 import 'motor_painel.dart';
+import 'treino_aviso.dart';
 
 /// O texto das mensagens do treino.
 const tamanhoDaMensagem = 14.5;
@@ -27,6 +28,9 @@ const antesDoBotaoDaMensagem = 12.0;
 const alturaDoBotaoDeMudar = 36.0;
 const embaixoDoBotaoDeMudar = 6.0;
 
+/// Embaixo da avaliação do lance errado (T22).
+const embaixoDaAvaliacao = 6.0;
+
 /// O lance mais comprido que se espera no fim de uma linha.
 const _lanceComprido = '10… Nbxd7+';
 
@@ -41,7 +45,7 @@ double alturaDoPainelComMotor(BuildContext context, int linhas) =>
     _folga;
 
 /// O motor fechado: o ícone e a mensagem maior, a do fim da linha com "Mudar
-/// para o começo".
+/// para o começo" ou a do lance errado com a avaliação (T22).
 double alturaDoPainelSemMotor(BuildContext context, double largura) {
   final textos = AppLocalizations.of(context);
   final botao = medirTexto(
@@ -83,13 +87,40 @@ double alturaDoPainelSemMotor(BuildContext context, double largura) {
             ).height,
           )
           .reduce(math.max);
-  return fimDoIconeDoPainel(context) +
+  final doFimDaLinha =
       respiroDaMensagem.cima +
       math.max(kMinInteractiveDimension, texto) +
       respiroDaMensagem.baixoComBotao +
       alturaDoBotaoDeMudar +
-      embaixoDoBotaoDeMudar +
+      embaixoDoBotaoDeMudar;
+  return fimDoIconeDoPainel(context) +
+      math.max(doFimDaLinha, _alturaDoAviso(context, largura)) +
       _folga;
+}
+
+/// O lance errado, com a avaliação embaixo.
+double _alturaDoAviso(BuildContext context, double largura) {
+  final textos = AppLocalizations.of(context);
+  final dentro = math.max(0.0, largura - 2 * ladosDaMensagem);
+  final texto = medirTexto(
+    context,
+    TextSpan(
+      style: const TextStyle(fontSize: tamanhoDaMensagem),
+      children: [
+        TextSpan(
+          text: textos.naoEstaNesteRepertorio(_lanceComprido),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        TextSpan(text: ' ${textos.tenteDeNovo}'),
+      ],
+    ),
+    largura: dentro,
+  ).height;
+  return respiroDaMensagem.cima +
+      texto +
+      respiroDaMensagem.baixo +
+      alturaDaLinhaDoAviso(context, dentro) +
+      embaixoDaAvaliacao;
 }
 
 /// Para o arredondamento das linhas de texto.

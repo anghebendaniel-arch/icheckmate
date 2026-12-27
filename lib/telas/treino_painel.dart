@@ -9,6 +9,7 @@ import 'fichas_da_linha.dart';
 import 'motor_bloco.dart';
 import 'motor_painel.dart';
 import 'treino_altura.dart';
+import 'treino_aviso.dart';
 import 'treino_controle.dart';
 import 'treino_mensagem.dart';
 
@@ -236,6 +237,23 @@ class _Mensagem extends StatelessWidget {
         ],
       ),
     );
+    if (controle.mensagem case NaoEstaNoRepertorio(:final avaliado?)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          mensagem,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ladosDaMensagem,
+              0,
+              ladosDaMensagem,
+              embaixoDaAvaliacao,
+            ),
+            child: LinhaDoAviso(controle: controle, avaliado: avaliado),
+          ),
+        ],
+      );
+    }
     if (proxima == null) return mensagem;
     final paraOComeco = proxima == ProximaLinha.bifurcacao;
     return Column(

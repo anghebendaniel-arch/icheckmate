@@ -9,13 +9,13 @@ import '../app/relatar_erro.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
 import '../dominio/diagnostico.dart';
-import '../dominio/linha_do_estudo.dart';
 import '../dominio/ramo_mais_fraco.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/rodada_do_treino.dart';
 import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino_antigo.dart';
 import '../l10n/app_localizations.dart';
+import 'avaliacoes_do_treino.dart';
 import 'campos_do_repertorio.dart';
 import 'cartao_de_repertorio.dart';
 import 'motor_controle.dart';
@@ -27,6 +27,7 @@ import 'treino_fim.dart';
 import 'treino_grafico.dart';
 import 'treino_guardar.dart';
 import 'treino_lista.dart';
+import 'treino_para_rever.dart';
 import 'treino_revisao.dart';
 
 /// O treino (T01b, T03, T04, T12, T14, T15), em tela cheia por cima do estudo
@@ -44,7 +45,7 @@ class TelaDoTreino extends StatefulWidget {
     required this.motor,
     required this.carregarAberturas,
     required this.lerArvore,
-    required this.abrirEstudo,
+    required this.acoes,
   });
 
   final Repertorio repertorio;
@@ -60,9 +61,8 @@ class TelaDoTreino extends StatefulWidget {
   /// pela lista.
   final Future<ArvoreDoRepertorio> Function() lerArvore;
 
-  /// Abre o estudo na posição da linha e termina na volta. Vem de quem abriu
-  /// o treino, para este arquivo não importar o estudo.
-  final Future<void> Function(LinhaDoEstudo) abrirEstudo;
+  /// Vêm de quem abriu o treino, para este arquivo não importar o estudo.
+  final AcoesParaRever acoes;
 
   @override
   State<TelaDoTreino> createState() => _TelaDoTreinoState();
@@ -78,11 +78,17 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
   ControleDoMotor criarControleDoMotor() =>
       ControleDoMotor.doTreino(motorDaTela, preferenciasDoMotor);
 
+  late final AvaliacoesDoTreino _avaliacoes = AvaliacoesDoTreino(
+    widget.motor,
+    widget.preferencias,
+  );
+
   @override
   late final ControleDoTreino controle = ControleDoTreino(
     widget.rodada,
     widget.preferencias,
     motor,
+    _avaliacoes,
     aoResponder: gravar,
     aoAbrirOFim: () => unawaited(lerHistorico()),
   );
@@ -113,6 +119,7 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
   @override
   void dispose() {
     controle.dispose();
+    _avaliacoes.dispose();
     _arvore.dispose();
     _base.dispose();
     super.dispose();
@@ -168,25 +175,23 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
     ocupado = true;
     final em = gravador.primeiraRespostaEm;
     final textos = AppLocalizations.of(context);
-    final repetir = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => TelaDeRever(
-          repertorio: widget.repertorio,
-          treino: controle.rodada,
-          data: em == null
-              ? null
-              : dataDoTreino(textos, em, widget.treinos.agora(), noMeio: true),
-          arvore: _arvore,
-          base: _base,
-          abrirNoEstudo: (linha) async {
-            await widget.abrirEstudo(linha);
-            await _relerArvore();
-          },
-        ),
+    final repetir = await mostrarLancesParaRever(
+      context,
+      ListaParaRever(
+        repertorio: widget.repertorio,
+        treino: controle.rodada,
+        arvore: _arvore,
+        base: _base,
+        avaliacoes: _avaliacoes,
+        acoes: widget.acoes,
+        relerArvore: _relerArvore,
       ),
+      data: em == null
+          ? null
+          : dataDoTreino(textos, em, widget.treinos.agora(), noMeio: true),
     );
     ocupado = false;
-    if (mounted && (repetir ?? false)) await _repetir();
+    if (mounted && repetir) await _repetir();
   }
 
   /// "Repetir os N".
@@ -314,6 +319,9 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
     return CorpoDoFim(
       numeros: rodada.numeros,
       paraRever: paraRever.length,
+      marcados: paraRever
+          .where((r) => rodada.marcaDe(r.resposta.lance.id) != null)
+          .length,
       embaixoDoResumo: [
         if (naoGuardado) const AvisoDeNaoGuardado(),
         if (historico != null && historico.diasSeguidos >= 2)

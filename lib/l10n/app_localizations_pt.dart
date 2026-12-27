@@ -1043,7 +1043,63 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get umToqueAbreNoEstudo => 'Um toque abre o lance no estudo';
+  String get umToqueAbreAPosicao => 'Um toque abre a posição';
+
+  @override
+  String marcadosPorVoce(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade marcados por você',
+      one: '$quantidade marcado por você',
+      zero: '$quantidade marcados por você',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tambemEBom => 'Também é bom';
+
+  @override
+  String get reverNoFim => 'Rever no fim';
+
+  @override
+  String get marcado => 'Marcado';
+
+  @override
+  String tituloDosMarcados(int quantidade) {
+    return 'MARCADOS POR VOCÊ ($quantidade)';
+  }
+
+  @override
+  String tituloDosOutros(int quantidade) {
+    return 'OUTROS ($quantidade)';
+  }
+
+  @override
+  String get oDoSeuRepertorio => 'o do seu repertório';
+
+  @override
+  String get oQueVoceJogou => 'o que você jogou';
+
+  @override
+  String get agoraTambemNoSeuRepertorio => 'agora também no seu repertório';
+
+  @override
+  String get jaGuardado => '✓ Guardado';
+
+  @override
+  String guardarTambem(String lance) {
+    return 'Guardar $lance também';
+  }
+
+  @override
+  String lanceFoiGuardado(String lance) {
+    return '$lance guardado.';
+  }
+
+  @override
+  String get voltarAoTreino => 'Voltar ao treino';
 
   @override
   String get concluir => 'Concluir';

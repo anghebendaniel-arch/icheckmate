@@ -20,9 +20,15 @@ import 'montagem_outra_posicao.dart';
 import 'montagem_rating.dart';
 import 'montagem_tela.dart';
 
-/// Continua um repertório que já existe a partir do estudo dele. Termina quando
-/// a pessoa está de volta ao estudo; `true`: para abrir a folha "Treinar".
-typedef MontarDaqui = Future<bool> Function(BuildContext, ComecoDaMontagem);
+/// Continua um repertório que já existe por cima da tela do contexto: o estudo
+/// dele ou, com [doTreino] (T22), a posição de um lance para rever. Termina
+/// quando a pessoa está de volta a ela; `true`: para abrir a folha "Treinar",
+/// que só existe no estudo.
+typedef MontarDaqui = Future<bool> Function(
+  BuildContext,
+  ComecoDaMontagem, {
+  bool doTreino,
+});
 
 class FluxoDaMontagem {
   FluxoDaMontagem({
@@ -82,7 +88,11 @@ class FluxoDaMontagem {
   }
 
   /// Ver [MontarDaqui].
-  Future<bool> daqui(BuildContext context, ComecoDaMontagem comeco) async {
+  Future<bool> daqui(
+    BuildContext context,
+    ComecoDaMontagem comeco, {
+    bool doTreino = false,
+  }) async {
     final caminho = _Caminho(context);
     var comTreino = false;
     _oQueFalta(
@@ -92,6 +102,7 @@ class FluxoDaMontagem {
         comTreino = treinar;
         caminho.voltar();
       },
+      doTreino: doTreino,
     );
     await caminho.fim;
     return comTreino;
@@ -101,6 +112,7 @@ class FluxoDaMontagem {
     _Caminho caminho,
     ComecoDaMontagem comeco, {
     AbrirEstudo? aoAbrirEstudo,
+    bool doTreino = false,
   }) => _comRating(
     caminho,
     comeco,
@@ -109,8 +121,13 @@ class FluxoDaMontagem {
         comeco: comeco,
         faixa: _faixa,
         carregarBase: carregarBaseDeLances,
-        aoComecar: (base) =>
-            _montar(caminho, comeco, base, aoAbrirEstudo: aoAbrirEstudo),
+        aoComecar: (base) => _montar(
+          caminho,
+          comeco,
+          base,
+          aoAbrirEstudo: aoAbrirEstudo,
+          doTreino: doTreino,
+        ),
       ),
     ),
   );
@@ -138,6 +155,7 @@ class FluxoDaMontagem {
     ComecoDaMontagem comeco,
     BaseDeLances base, {
     AbrirEstudo? aoAbrirEstudo,
+    bool doTreino = false,
   }) => caminho.noLugar(
     TelaDaMontagem(
       comeco: comeco,
@@ -147,6 +165,7 @@ class FluxoDaMontagem {
       motor: motor,
       preferencias: preferencias,
       carregarAberturas: carregarAberturas,
+      doTreino: doTreino,
       aoAbrirEstudo:
           aoAbrirEstudo ??
           (id, {required treinar}) =>

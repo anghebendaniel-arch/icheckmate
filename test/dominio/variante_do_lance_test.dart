@@ -12,6 +12,8 @@ final _base = BaseDeAberturas.deTsv(const [
   "B00\tKing's Pawn Game\t1. e4",
   'B10\tCaro-Kann Defense\t1. e4 c6',
   'B12\tCaro-Kann Defense: Advance Variation\t1. e4 c6 2. d4 d5 3. e5',
+  'B12\tCaro-Kann Defense: Advance Variation, Botvinnik-Carls Defense\t'
+      '1. e4 c6 2. d4 d5 3. e5 c5',
   'B01\tScandinavian Defense\t1. e4 d5',
 ]);
 
@@ -33,6 +35,13 @@ void main() {
 
   test('outra variante da mesma abertura: só a ramificação', () {
     expect(_de('e4 c6 d4 d5', 'e5'), (nome: 'Advance Variation', segue: false));
+  });
+
+  test('a ramificação de agora mais alguma coisa: só o que vem depois', () {
+    expect(_de('e4 c6 d4 d5 e5', 'c5'), (
+      nome: 'Botvinnik-Carls Defense',
+      segue: false,
+    ));
   });
 
   test('a mesma variante: segue nela; sem variante, nada', () {

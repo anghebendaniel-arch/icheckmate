@@ -199,6 +199,7 @@ void main() {
     expect(find.text('você jogou 6… Be7'), findsOneWidget);
     final nf6 = await idDe(tester, banco, 'Nf6');
     await tocar(tester, 'rever-$nf6');
+    await tocar(tester, 'posicao-estudo');
     expect(chave('ficha-6'), findsOneWidget);
     expect(chave('ficha-7'), findsNothing);
     await tocar(tester, 'estudo-menu');

@@ -12,6 +12,7 @@ import 'package:icheckmate/dominio/leitor_de_pgn.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
+import 'package:icheckmate/telas/treino_posicao.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/arvore_do_pgn.dart';
@@ -55,9 +56,10 @@ void main() {
     final antes = t.pecas;
     await t.jogar('c8f5');
     expect(t.mensagem, '4… Bf5 não está neste repertório. Tente de novo.');
-    expect(t.pecas, antes);
     expect(t.tabuleiro.annotations.keys, [Square.f5]);
     expect(t.tabuleiro.annotations.values.single.symbol, '✗');
+    await t.esperarAPeca();
+    expect(t.pecas, antes);
     expect(t.placar, 'Linha 1 de 2 | 3 | 1 | faltam 5 lances');
 
     // A dica tira o ✗, marca a peça; o 2º toque mostra a seta e apaga o botão.
@@ -132,12 +134,19 @@ void main() {
     expect(find.text('com dica'), findsOneWidget);
     expect(find.text('viu a resposta'), findsOneWidget);
     // Só o 1. e4 está na base de teste: sem ramificação, a família.
-    expect(find.text("4… Nf6  King's Pawn Game"), findsOneWidget);
-    // Dois toques abrem um estudo só, na linha da pergunta.
+    expect(find.text('4… Nf6'), findsOneWidget);
+    expect(find.text("King's Pawn Game"), findsNWidgets(3));
+    // Dois toques abrem uma posição só, e nela um estudo só, na linha da
+    // pergunta.
     final volta = Completer<void>();
     t.noEstudo = () => volta.future;
     await tester.tap(itens.first);
-    await tester.tap(itens.first);
+    await tester.tap(itens.first, warnIfMissed: false);
+    await t.passar(500);
+    await t.passar(500);
+    expect(find.byType(TelaDaPosicaoParaRever), findsOneWidget);
+    await tester.tap(chave('posicao-estudo'));
+    await tester.tap(chave('posicao-estudo'));
     await t.passar(100);
     expect(t.estudosAbertos, hasLength(1));
     expect(t.estudosAbertos.single.lances.last.san, 'Nxe4');
@@ -379,8 +388,9 @@ void main() {
     await t.passar(200);
     await t.jogarTodos(['c7c6']);
     await t.tocar('treino-dica');
+    final antes = t.pecas;
     await t.jogar('e7e6');
-    final (antes, dizia) = (t.pecas, t.mensagem);
+    final dizia = t.mensagem;
 
     await t.tocar('treino-rever-linha');
     expect(t.pecas, 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR');
@@ -408,7 +418,7 @@ void main() {
     expect((t.pecas, t.mensagem), (antes, dizia));
     expect(t.quemMove, PlayerSide.black);
     expect(t.tabuleiro.shapes.single, isA<Circle>());
-    expect(t.tabuleiro.annotations.keys, [Square.e6]);
+    expect(t.tabuleiro.annotations, isEmpty, reason: 'o ✗ saiu com a peça');
 
     await t.tocar('treino-rever-linha');
     await t.passar(500);
@@ -509,11 +519,11 @@ void main() {
     expect(t.fim, numeros);
     await t.tocarEEsperar('fim-lista');
     expect(find.text('Repetir os 2'), findsOneWidget);
-    Finder item(String san) =>
-        chave('rever-${arvore.lances.singleWhere((l) => l.san == san).id}');
+    int id(String san) => arvore.lances.singleWhere((l) => l.san == san).id;
+    Finder item(String san) => chave('rever-${id(san)}');
     t.noEstudo = () => t.arvore = semOLance(t.arvore, 'd5');
-    await tester.tap(item('d5'));
-    await t.passar(100);
+    await t.abrirNoEstudo(id('d5'));
+    // O lance saiu: a posição fecha sozinha.
     expect(item('d5'), findsNothing);
     expect(find.text('Repetir o lance'), findsOneWidget);
 
@@ -522,17 +532,16 @@ void main() {
     final doTeste = FlutterError.onError;
     FlutterError.onError = relatados.add;
     t.erroAoReler = StateError('disco');
-    await tester.tap(item('c6'));
-    await t.passar(100);
+    await t.abrirNoEstudo(id('c6'));
     FlutterError.onError = doTeste;
     expect('${relatados.single.context}', contains('abrirRepertorio'));
+    await t.tocarEEsperar('posicao-voltar');
     expect(item('c6'), findsOneWidget);
 
     t
       ..erroAoReler = null
       ..noEstudo = () => t.arvore = ArvoreDoRepertorio.vazia;
-    await tester.tap(item('c6'));
-    await t.passar(100);
+    await t.abrirNoEstudo(id('c6'));
     await t.passar(500);
     await t.passar(500);
     // Não sobrou nenhum: o treino está completo (T16b).

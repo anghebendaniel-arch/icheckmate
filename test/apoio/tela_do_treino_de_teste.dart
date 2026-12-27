@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/arvore.dart';
+import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/rodada_do_treino.dart';
@@ -15,6 +16,7 @@ import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
 import 'package:icheckmate/telas/treino.dart';
+import 'package:icheckmate/telas/treino_para_rever.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_de_teste.dart';
@@ -38,6 +40,41 @@ class TreinoDeTeste {
 
   /// O que acontece no estudo aberto pela lista, até a volta.
   FutureOr<void> Function()? noEstudo;
+
+  /// Quantas gravações e o que acontece em cada uma, antes de ela terminar.
+  int gravacoes = 0;
+  FutureOr<void> Function()? aoGuardar;
+
+  /// "Montar daqui com ajuda": as linhas; sem [comMontagem], não há o botão.
+  bool comMontagem = true;
+  final montagens = <LinhaDoEstudo>[];
+  FutureOr<void> Function()? naMontagem;
+
+  late final AcoesParaRever acoes = AcoesParaRever(
+    abrirEstudo: (linha) async {
+      estudosAbertos.add(linha);
+      await noEstudo?.call();
+    },
+    guardar: (lance) async {
+      gravacoes++;
+      await aoGuardar?.call();
+      arvore = arvore.comLances([lance]);
+      return arvore.lanceGuardado(lance.origem, lance.uci)!.id;
+    },
+    desfazer: (id) async {
+      if (arvore.lancePorId(id) == null) throw StateError('já saiu');
+      arvore = ArvoreDoRepertorio(arvore.posicoes, [
+        for (final l in arvore.lances)
+          if (l.id != id) l,
+      ]);
+    },
+    montar: !comMontagem
+        ? null
+        : (context, arvore, linha) async {
+            montagens.add(linha);
+            await naMontagem?.call();
+          },
+  );
 
   /// [lances]: o tamanho do 1º treino; o dos seguintes vem das
   /// [preferencias].
@@ -105,10 +142,7 @@ class TreinoDeTeste {
                       final erro? => throw erro,
                       null => arvore,
                     },
-                    abrirEstudo: (linha) async {
-                      estudosAbertos.add(linha);
-                      await noEstudo?.call();
-                    },
+                    acoes: acoes,
                   ),
                 ),
               ),
@@ -144,8 +178,25 @@ class TreinoDeTeste {
     );
   }
 
-  /// Toca a origem e o destino ("c7c6"), sem esperar o app.
+  /// A peça do lance errado ainda está na casa, com o ✗ (T22).
+  bool get pecaFora => tabuleiro.annotations.values.any((a) => a.symbol == '✗');
+
+  /// Espera a peça do lance errado voltar.
+  Future<void> esperarAPeca() async {
+    for (var i = 0; i < 30 && pecaFora; i++) {
+      await passar(100);
+    }
+    expect(pecaFora, isFalse);
+  }
+
+  /// Toca a origem e o destino ("c7c6"), sem esperar o app. Depois de um lance
+  /// errado, espera a peça dele voltar antes.
   Future<void> jogar(String uci) async {
+    await esperarAPeca();
+    await tocarNasCasas(uci);
+  }
+
+  Future<void> tocarNasCasas(String uci) async {
     await tester.tapAt(casa(uci.substring(0, 2)));
     await tester.pump();
     await tester.tapAt(casa(uci.substring(2, 4)));
@@ -155,6 +206,7 @@ class TreinoDeTeste {
   /// Joga cada um e espera o app responder.
   Future<void> jogarTodos(List<String> ucis) async {
     for (final uci in ucis) {
+      await esperarAPeca();
       expect(quemMove, isNot(PlayerSide.none), reason: 'antes de $uci');
       await jogar(uci);
       await passar(600);
@@ -164,6 +216,12 @@ class TreinoDeTeste {
   Future<void> tocar(String c) async {
     await tester.tap(chave(c));
     await tester.pump();
+  }
+
+  /// Da lista, abre a posição do lance [id] e, dela, o estudo.
+  Future<void> abrirNoEstudo(int id) async {
+    await tocarEEsperar('rever-$id');
+    await tocarEEsperar('posicao-estudo');
   }
 
   /// Toca e espera a troca de tela.

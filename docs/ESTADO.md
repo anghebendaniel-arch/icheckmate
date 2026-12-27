@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 27/12/2026 por R09c. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 27/12/2026 por T22. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -35,16 +35,16 @@ Banco na versão 4 desde a T06: depois de instalar o APK atual, um anterior não
 | T07 | 5dccbb1 | Revisão do dia (repetição espaçada) | ok 26/12 | CT-138 |
 | E06 | 4c5dee1 | Conferir o repertório com o Stockfish | ok 26/12 | CT-146 |
 | R09a | ea5eb01 | Base de lances (gerada em 26/12, execução 52022869928, e conferida pelo chat: 4 de 4 linhas da teoria) | ok 26/12 | nada |
-| R09b | fb7c52d | Montar com ajuda | 63 de 64 em 27/12; o 103 foi corrigido na R09c | CT-154 |
-| R09c | (commit desta sprint; ver git log) | Começar de outra posição e continuar um repertório (capturas 107 a 112; mudam a 100 e a 102 a 105) | a conferir | CT-162 |
+| R09b | fb7c52d | Montar com ajuda | ok 27/12 | CT-154 |
+| R09c | 482ac2f | Começar de outra posição e continuar um repertório | ok 27/12 | CT-162 |
+| T22 | (commit desta sprint; ver git log) | Aviso no lance fora do repertório e tratar no fim do treino (capturas 113 a 119; mudam 47, 49, 53, 58, 63, 89, 102, 103 e 111) | a conferir | CT-170 |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
 | --- | --- | --- | --- | --- |
-| 1 | T22 | Aviso no lance fora do repertório e tratar no fim do treino (mockup aprovado em 27/12) | a definir | |
-| 2 | C02+C03 | Avaliação das partidas online (esboço aprovado em 27/12), em três partes: a) contas, resultado, relógio, aberturas, teoria e onde saiu do repertório; b) nível em cada parte do jogo e Stockfish; c) treinar os próprios erros | a definir | |
-| 3 | R10, T21 e R11, uma sprint cada | Descobrir a abertura; táticas da abertura; tela inicial com quadrados | a definir | |
-| 4 | A02+R04 | Explorador do Lichess, buraco e poda | a definir, com mockup antes | |
+| 1 | C02+C03 | Avaliação das partidas online (esboço aprovado em 27/12), em três partes: a) contas, resultado, relógio, aberturas, teoria e onde saiu do repertório; b) nível em cada parte do jogo e Stockfish; c) treinar os próprios erros | a definir | |
+| 2 | R10, T21 e R11, uma sprint cada | Descobrir a abertura; táticas da abertura; tela inicial com quadrados | a definir | |
+| 3 | A02+R04 | Explorador do Lichess, buraco e poda | a definir, com mockup antes | |
 Depois: correções da rodada de testes no celular (adiada pelo Daniel em 25/12, por falta de tempo; o roteiro de fumaça está pronto desde 25/12, claude/fumaca-teste-25-12.md, no Project do chat, e roda com o APK mais novo do main: falta o Daniel ter tempo); V2 e V3 no doc de escopo.
 
 ## Decisões do Daniel (18/12, briefing em https://claude.ai/artifact/S28L5mLGLJjJH5djz9UQnM)

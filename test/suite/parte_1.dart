@@ -1,4 +1,4 @@
-// tempo-medido: 119 s
+// tempo-medido: 123 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
@@ -63,6 +63,10 @@ import '../app/pagina_no_navegador_test.dart' as app_pagina_no_navegador;
 import '../guarda_da_politica_test.dart' as guarda_da_politica;
 import '../telas/configuracoes_test.dart' as telas_configuracoes;
 import '../telas/conferir_lances_test.dart' as telas_conferir_lances;
+import '../dominio/lances_para_rever_test.dart' as dominio_lances_para_rever;
+import '../telas/treino_aviso_test.dart' as telas_treino_aviso;
+import '../telas/treino_posicao_test.dart' as telas_treino_posicao;
+import '../telas/treino_rever_no_app_test.dart' as telas_treino_rever_no_app;
 
 void main() {
   group('app/arquivos_do_aparelho_test.dart', app_arquivos_do_aparelho.main);
@@ -140,4 +144,8 @@ void main() {
   group('guarda_da_politica_test.dart', guarda_da_politica.main);
   group('telas/configuracoes_test.dart', telas_configuracoes.main);
   group('telas/conferir_lances_test.dart', telas_conferir_lances.main);
+  group('dominio/lances_para_rever_test.dart', dominio_lances_para_rever.main);
+  group('telas/treino_aviso_test.dart', telas_treino_aviso.main);
+  group('telas/treino_posicao_test.dart', telas_treino_posicao.main);
+  group('telas/treino_rever_no_app_test.dart', telas_treino_rever_no_app.main);
 }

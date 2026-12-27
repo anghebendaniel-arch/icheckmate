@@ -2,6 +2,7 @@
 // "Caro-Kann", tocar, jogar e esperar o banco.
 import 'dart:async';
 
+import 'package:chessground/chessground.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
@@ -45,11 +46,20 @@ String texto(WidgetTester tester, String nome) {
   return t.data ?? t.textSpan!.toPlainText();
 }
 
+/// Depois de um lance errado no treino, espera a peça dele voltar (T22).
 Future<void> jogar(
   WidgetTester tester,
   String uci, {
   String tabuleiro = 'treino-tabuleiro',
 }) async {
+  bool fora() => tester
+      .widget<Chessboard>(chave(tabuleiro))
+      .annotations
+      .values
+      .any((a) => a.symbol == '✗');
+  for (var i = 0; i < 30 && fora(); i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   final r = tester.getRect(chave(tabuleiro));
   final lado = r.width / 8;
   for (final casa in [uci.substring(0, 2), uci.substring(2, 4)]) {

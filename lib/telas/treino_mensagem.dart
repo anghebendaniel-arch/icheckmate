@@ -1,3 +1,4 @@
+import '../dominio/consulta_da_base.dart';
 import '../dominio/repertorio.dart';
 
 /// A mensagem do painel do treino. Os lances já vêm numerados ("5… exf6").
@@ -27,9 +28,12 @@ class PerguntaDoPlano extends MensagemDoTreino {
 }
 
 class NaoEstaNoRepertorio extends MensagemDoTreino {
-  const NaoEstaNoRepertorio(this.lance);
+  const NaoEstaNoRepertorio(this.lance, {this.avaliado});
 
   final String lance;
+
+  /// O que o Stockfish avalia embaixo da mensagem (T22); nulo: sem avaliação.
+  final LanceDaMontagem? avaliado;
 }
 
 class TambemEsta extends MensagemDoTreino {

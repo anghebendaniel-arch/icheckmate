@@ -95,18 +95,21 @@ class CaixaDaAvaliacao extends StatelessWidget {
     return Container(
       constraints: BoxConstraints(minWidth: comAFonte(context, 42)),
       height: comAFonte(context, 20),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: cores.surfaceContainerHigh,
         borderRadius: const BorderRadius.all(Radius.circular(5)),
       ),
-      child: Text(
-        textos.avaliacaoPendente,
-        semanticsLabel: textos.aindaConferindo,
-        style: TextStyle(
-          fontSize: 12.5,
-          height: 1.2,
-          color: cores.onSurfaceVariant,
+      // Ver [EtiquetaDaAvaliacao].
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          textos.avaliacaoPendente,
+          semanticsLabel: textos.aindaConferindo,
+          style: TextStyle(
+            fontSize: 12.5,
+            height: 1.2,
+            color: cores.onSurfaceVariant,
+          ),
         ),
       ),
     );

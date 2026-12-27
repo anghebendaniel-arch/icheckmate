@@ -12,6 +12,7 @@ import '../dados/repositorio_de_repertorios.dart';
 import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
+import '../dominio/comeco_da_montagem.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/revisao_do_dia.dart';
@@ -21,9 +22,11 @@ import '../dominio/treino.dart';
 import '../dominio/treino_antigo.dart';
 import 'conferir_lances.dart';
 import 'estudo.dart';
+import 'montagem_fluxo.dart' show MontarDaqui;
 import 'treino.dart';
 import 'treino_antigo.dart';
 import 'treino_guardar.dart';
+import 'treino_para_rever.dart';
 import 'treinos_anteriores.dart';
 
 /// Abre as telas de treino de um [repertorio] e a conferência com o Stockfish
@@ -42,6 +45,7 @@ class FluxoDosTreinos {
     required this.motor,
     required this.conferencias,
     required this.carregarAberturas,
+    required this.montarDaqui,
   }) : _navegador = Navigator.of(context);
 
   /// O mesmo caminho, para [repertorio].
@@ -54,7 +58,8 @@ class FluxoDosTreinos {
       preferencias = outro.preferencias,
       motor = outro.motor,
       conferencias = outro.conferencias,
-      carregarAberturas = outro.carregarAberturas;
+      carregarAberturas = outro.carregarAberturas,
+      montarDaqui = outro.montarDaqui;
 
   final NavigatorState _navegador;
   final Repertorio repertorio;
@@ -66,6 +71,9 @@ class FluxoDosTreinos {
   final MotorDeAnalise motor;
   final Conferencias conferencias;
   final Future<BaseDeAberturas> Function() carregarAberturas;
+
+  /// Do lance guardado na lista do treino (T22); nulo: sem o botão.
+  final MontarDaqui? montarDaqui;
 
   Future<void> _abrir(Widget tela) =>
       _navegador.push(MaterialPageRoute<void>(builder: (_) => tela));
@@ -123,7 +131,7 @@ class FluxoDosTreinos {
         motor: motor,
         carregarAberturas: carregarAberturas,
         lerArvore: _lerArvore,
-        abrirEstudo: _abrirEstudo,
+        acoes: _acoes,
       ),
     );
     unawaited(
@@ -132,6 +140,30 @@ class FluxoDosTreinos {
       }),
     );
   }
+
+  /// O que a lista de lances para rever faz com cada um (T22).
+  AcoesParaRever get _acoes => AcoesParaRever(
+    abrirEstudo: _abrirEstudo,
+    guardar: (lance) async => (await arvores.gravarLance(
+      repertorio.id,
+      lance.origem,
+      lance.uci,
+    )).lanceId,
+    desfazer: arvores.apagarRamo,
+    montar: switch (montarDaqui) {
+      null => null,
+      final montar => (context, arvore, linha) => montar(
+        context,
+        ComecoDaMontagem(
+          nome: repertorio.nome,
+          cor: repertorio.cor,
+          lances: linhaDaArvore(arvore, linha.lances),
+          existente: (id: repertorio.id, arvore: arvore),
+        ),
+        doTreino: true,
+      ),
+    },
+  );
 
   /// A Revisão do dia do [repertorio], da posição inicial e com o tamanho
   /// guardado, com a árvore e as respostas de agora; nula sem lance a pedir.
@@ -176,8 +208,9 @@ class FluxoDosTreinos {
       lerRespostas: () => treinos.lerRespostas(treino.id),
       lerArvore: _lerArvore,
       carregarAberturas: carregarAberturas,
-      abrirEstudo: _abrirEstudo,
+      acoes: _acoes,
       preferencias: preferencias,
+      motor: motor,
       treinar: abrirTreino,
     ),
   );

@@ -14,12 +14,13 @@ void main() {
             v.passoDoRever.inMilliseconds,
             v.passoDaRepeticao.inMilliseconds,
             v.animacaoDaRepeticao.inMilliseconds,
+            v.esperaDoErro.inMilliseconds,
           ),
       ],
       [
-        ('1x', 600, 400, 500, 300, 200),
-        ('2x', 300, 200, 300, 150, 100),
-        ('3x', 200, 133, 233, 100, 66),
+        ('1x', 600, 400, 500, 300, 200, 1000),
+        ('2x', 300, 200, 300, 150, 100, 700),
+        ('3x', 200, 133, 233, 100, 66, 500),
       ],
     );
     expect(entreLancesSeguidosDoApp.inMilliseconds, 120);

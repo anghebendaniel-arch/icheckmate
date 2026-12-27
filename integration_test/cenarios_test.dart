@@ -8,9 +8,9 @@
 // cenarios_de_colar.dart, cenarios_do_treino.dart, cenarios_dos_treinos.dart,
 // cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart,
 // cenarios_de_montar.dart, cenarios_dos_prontos.dart, cenarios_da_revisao.dart,
-// cenarios_de_conferir.dart, cenarios_da_montagem.dart e
-// cenarios_de_continuar.dart, chamados pelo main() daqui), com o nome da captura
-// começando pelo número seguinte (113-…). Texto só pela função digitar.
+// cenarios_de_conferir.dart, cenarios_da_montagem.dart, cenarios_de_continuar.dart
+// e cenarios_de_rever.dart, chamados pelo main() daqui), com o nome da captura
+// começando pelo número seguinte (120-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -49,6 +49,7 @@ import 'cenarios_de_escolher.dart';
 import 'cenarios_de_exportar.dart';
 import 'cenarios_de_importar.dart';
 import 'cenarios_de_montar.dart';
+import 'cenarios_de_rever.dart';
 import 'cenarios_do_motor.dart';
 import 'cenarios_do_plano.dart';
 import 'cenarios_do_treino.dart';
@@ -725,6 +726,9 @@ void main() {
   // T01b: capturas 45 a 54 e velocidade_guardada.
   cenariosDoTreino();
   cenariosDosTreinos();
+
+  // T22: 113 a 119.
+  cenariosDeRever();
 
   // T08 + T11 + T16 + T19: 60 a 63.
   cenariosDeEscolher();

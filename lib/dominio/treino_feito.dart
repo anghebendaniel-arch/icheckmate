@@ -6,6 +6,7 @@ library;
 import 'dart:math';
 
 import 'arvore.dart';
+import 'consulta_da_base.dart';
 import 'linha_do_estudo.dart';
 import 'repertorio.dart';
 import 'treino.dart';
@@ -50,6 +51,10 @@ abstract class TreinoFeito {
 
   /// As respostas cujo lance ainda está na [arvore], na ordem do treino.
   Iterable<RespostaNaLinha> respostasEm(ArvoreDoRepertorio arvore);
+
+  /// O lance que a pessoa marcou com "Rever no fim" na pergunta que o lance
+  /// [lanceId] respondeu (T22); nulo se não marcou nenhum.
+  LanceDaMontagem? marcaDe(int lanceId) => null;
 
   /// As que não foram de primeira e ainda estão na [arvore]: errados, com
   /// dica e viu a resposta; em cada grupo, na ordem do treino.

@@ -7,14 +7,9 @@ import '../app/motor_de_analise.dart';
 import '../app/relatar_erro.dart';
 import '../dominio/consulta_da_base.dart';
 import '../dominio/diagnostico.dart';
-import '../dominio/regua_da_perda.dart';
 import '../dominio/saida_do_motor.dart';
 import '../dominio/sugestoes_da_montagem.dart';
 import 'avaliar_lance.dart';
-
-/// Por posição: 0,2 s; os lances suspeitos, de novo com 1 s.
-const _tempoCurto = Duration(milliseconds: 200);
-const _tempoLongo = Duration(seconds: 1);
 
 /// O melhor lance do Stockfish numa posição e a avaliação dela.
 typedef MelhorDaPosicao = ({LanceDaMontagem lance, Avaliacao avaliacao});
@@ -27,8 +22,8 @@ class ConferenciaDaMontagem {
   ConferenciaDaMontagem(MotorDeAnalise motor, {required this.aoMudar})
     : _avaliador = AvaliadorDeLances(
         motor,
-        curto: _tempoCurto,
-        longo: _tempoLongo,
+        curto: tempoCurto,
+        longo: tempoLongo,
       ) {
     _ciclo = AppLifecycleListener(
       onHide: () {
@@ -210,10 +205,3 @@ class ConferenciaDaMontagem {
     _ciclo.dispose();
   }
 }
-
-/// Nula se a perda é menor que a de uma imprecisão.
-Gravidade? gravidadeDe(({String origem, String uci}) lance, LanceAvaliado r) =>
-    switch (r.perda) {
-      null => null,
-      final perda => Gravidade.de(perda.pontos(lance)),
-    };

@@ -56,6 +56,10 @@ class ControleDoMotor extends ChangeNotifier {
   /// No treino: já ligou alguma vez.
   bool _foiAberto = false;
 
+  /// Logo depois de cada pedido de análise: quem também usa o motor da tela
+  /// (T22) sabe que ficou atrás.
+  VoidCallback? aoPedir;
+
   StreamSubscription<ResultadoDoMotor>? _assinatura;
   Timer? _espera;
   ResultadoDoMotor? _guardado;
@@ -204,6 +208,7 @@ class ControleDoMotor extends ChangeNotifier {
           tempo: _preferencias.tempoDoMotor.duracao,
         )
         .listen(_aoChegar, onError: _aoFalhar);
+    aoPedir?.call();
   }
 
   /// O 1º resultado e o último aparecem na hora; no meio, um a cada

@@ -110,8 +110,8 @@ void main() {
     final c6 = t.arvore.lances.singleWhere((l) => l.san == 'c6');
     // O 5… gxf6 e o 6… Bf5 saem.
     t.noEstudo = () => t.arvore = semOLance(t.arvore, 'gxf6');
-    await tester.tap(chave('rever-${c6.id}'));
-    await t.passar(100);
+    await t.abrirNoEstudo(c6.id);
+    await t.tocarEEsperar('posicao-voltar');
     await t.tocarEEsperar('rever-voltar');
     expect(t.texto('fim-resumo'), 'Parou em 2 de 6 lances seus');
     expect(t.treinos.gravadores.single.pedidos, 8, reason: 'só na próxima');

@@ -309,21 +309,25 @@ class EtiquetaDaAvaliacao extends StatelessWidget {
     return Container(
       constraints: BoxConstraints(minWidth: comAFonte(context, 42)),
       height: comAFonte(context, 20),
-      alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 3),
       decoration: BoxDecoration(
         color: pretas ? escuroDoMotor : brancoDoMotor,
         border: pretas ? null : Border.all(color: contornoDoMotor),
         borderRadius: const BorderRadius.all(Radius.circular(5)),
       ),
-      child: Text(
-        avaliacao.texto,
-        maxLines: 1,
-        style: TextStyle(
-          fontSize: 12.5,
-          height: 1.2,
-          fontWeight: FontWeight.w700,
-          color: pretas ? brancoDoMotor : const Color(0xFF1D1B20),
+      // Com `alignment` no Container, a caixa ocuparia a largura toda de um
+      // Wrap (T22).
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          avaliacao.texto,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 12.5,
+            height: 1.2,
+            fontWeight: FontWeight.w700,
+            color: pretas ? brancoDoMotor : const Color(0xFF1D1B20),
+          ),
         ),
       ),
     );

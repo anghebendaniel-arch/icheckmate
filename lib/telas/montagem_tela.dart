@@ -49,6 +49,7 @@ class TelaDaMontagem extends StatefulWidget {
     required this.preferencias,
     required this.carregarAberturas,
     required this.aoAbrirEstudo,
+    this.doTreino = false,
   });
 
   final ComecoDaMontagem comeco;
@@ -60,6 +61,9 @@ class TelaDaMontagem extends StatefulWidget {
   final Future<BaseDeAberturas> Function() carregarAberturas;
 
   final AbrirEstudo aoAbrirEstudo;
+
+  /// Aberta por um treino, que está embaixo (T22).
+  final bool doTreino;
 
   @override
   State<TelaDaMontagem> createState() => _TelaDaMontagemState();
@@ -232,6 +236,7 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
                   controle: _controle,
                   fim: fim,
                   abrirEstudo: _abrirEstudo,
+                  doTreino: widget.doTreino,
                 )
               : _pergunta(ruim),
         ),

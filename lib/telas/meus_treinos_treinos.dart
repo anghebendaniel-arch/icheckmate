@@ -156,6 +156,7 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
     motor: widget.motor,
     conferencias: widget.conferencias,
     carregarAberturas: widget.carregarAberturas,
+    montarDaqui: montarDaqui,
   );
 
   /// A faixa "Revisão do dia" (T07), que soma os repertórios [ativos]: os

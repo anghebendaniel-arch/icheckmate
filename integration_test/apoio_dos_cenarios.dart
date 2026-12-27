@@ -4,6 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:chessground/chessground.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -475,14 +476,34 @@ Future<void> treinar(WidgetTester tester, String opcao) async {
   await esperar(tester, chave('treino-tabuleiro'));
 }
 
-/// Joga pelas pretas (ou, sem [pretasEmbaixo], pelas brancas) e espera
-/// [depois], um texto que só o próximo estado tem.
+/// Espera o tabuleiro do treino aceitar lance: depois de um erro, a peça vai,
+/// leva o ✗ e volta (T22).
+Future<void> esperarAVez(WidgetTester tester) async {
+  bool aceita() =>
+      tester
+          .widget<Chessboard>(chave('treino-tabuleiro'))
+          .controller
+          .game
+          .playerSide !=
+      PlayerSide.none;
+  final limite = DateTime.now().add(const Duration(seconds: 20));
+  while (!aceita() && DateTime.now().isBefore(limite)) {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+  expect(aceita(), isTrue);
+}
+
+/// Espera a vez da pessoa, joga pelas pretas (ou, sem [pretasEmbaixo], pelas
+/// brancas) e espera [depois], um texto que só o próximo estado tem.
 Future<void> jogarNoTreino(
   WidgetTester tester,
   String uci,
   String depois, {
   bool pretasEmbaixo = true,
 }) async {
+  await esperarAVez(tester);
   await jogar(
     tester,
     uci.substring(0, 2),

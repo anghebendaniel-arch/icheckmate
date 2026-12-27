@@ -18,6 +18,7 @@ class MiniTabuleiro extends StatelessWidget {
     required this.cor,
     this.fen = kInitialFEN,
     this.ultimoLance,
+    this.formas = const {},
   });
 
   final double lado;
@@ -29,6 +30,9 @@ class MiniTabuleiro extends StatelessWidget {
   final String fen;
   final Move? ultimoLance;
 
+  /// As setas (T22).
+  final Set<Shape> formas;
+
   @override
   Widget build(BuildContext context) {
     return StaticChessboard(
@@ -36,6 +40,7 @@ class MiniTabuleiro extends StatelessWidget {
       orientation: cor == CorDoRepertorio.brancas ? Side.white : Side.black,
       fen: fen,
       lastMove: ultimoLance,
+      shapes: formas,
       settings: const StaticChessboardSettings(
         borderRadius: BorderRadius.all(Radius.circular(4)),
       ),

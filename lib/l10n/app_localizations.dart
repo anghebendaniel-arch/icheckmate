@@ -1513,11 +1513,89 @@ abstract class AppLocalizations {
   /// **'{quantidade, plural, =0{Ver os {quantidade} lances para rever} =1{Ver o lance para rever} other{Ver os {quantidade} lances para rever}}'**
   String verLancesParaRever(int quantidade);
 
-  /// Embaixo de "Ver os N lances para rever".
+  /// Embaixo de "Ver os N lances para rever" (T22).
   ///
   /// In pt, this message translates to:
-  /// **'Um toque abre o lance no estudo'**
-  String get umToqueAbreNoEstudo;
+  /// **'Um toque abre a posição'**
+  String get umToqueAbreAPosicao;
+
+  /// Embaixo de "Ver os N lances para rever", com lances marcados (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} marcados por você} =1{{quantidade} marcado por você} other{{quantidade} marcados por você}}'**
+  String marcadosPorVoce(int quantidade);
+
+  /// Selo do lance fora do repertório que não perde vantagem (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'Também é bom'**
+  String get tambemEBom;
+
+  /// Botão do aviso do lance fora do repertório (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'Rever no fim'**
+  String get reverNoFim;
+
+  /// O botão "Rever no fim" depois do toque (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcado'**
+  String get marcado;
+
+  /// Título na lista de lances para rever (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'MARCADOS POR VOCÊ ({quantidade})'**
+  String tituloDosMarcados(int quantidade);
+
+  /// Título na lista de lances para rever (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'OUTROS ({quantidade})'**
+  String tituloDosOutros(int quantidade);
+
+  /// Depois do lance guardado, na posição para rever (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'o do seu repertório'**
+  String get oDoSeuRepertorio;
+
+  /// Depois do lance da pessoa, na posição para rever (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'o que você jogou'**
+  String get oQueVoceJogou;
+
+  /// Depois do lance da pessoa já guardado, na posição para rever (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'agora também no seu repertório'**
+  String get agoraTambemNoSeuRepertorio;
+
+  /// Selo do lance da pessoa já guardado (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'✓ Guardado'**
+  String get jaGuardado;
+
+  /// Botão da posição para rever (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardar {lance} também'**
+  String guardarTambem(String lance);
+
+  /// Aviso com DESFAZER, na posição para rever (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'{lance} guardado.'**
+  String lanceFoiGuardado(String lance);
+
+  /// Botão do fim da etapa, na montagem aberta pelo treino (T22).
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar ao treino'**
+  String get voltarAoTreino;
 
   /// Fecha o fim do treino.
   ///

@@ -53,6 +53,9 @@ void cenariosDoTreino() {
     await jogarNoTreino(tester, 'c8f5', '4… Bf5 não está neste repertório.');
     expect(textoDe(tester, 'treino-certos'), '3');
     expect(textoDe(tester, 'treino-a-rever'), '1');
+    // A peça voltou, e a avaliação não chega: a caixa "…".
+    await esperarAVez(tester);
+    expect(find.text('…'), findsOneWidget);
     await capturar(tester, '47-treino-fora-do-repertorio');
 
     await jogarNoTreino(tester, 'g8f6', 'As brancas jogaram 5. Nxf6+.');
@@ -109,14 +112,19 @@ void cenariosDoTreino() {
     await esperar(tester, find.text('você jogou 6… Bg4'));
     await capturarComIcones(tester, '53-lances-para-rever-escuro');
 
-    // O 1º é o errado: o estudo abre na pergunta dele, sem "Treinar".
+    // O 1º é o errado: dele, a posição; e o estudo abre na pergunta, sem
+    // "Treinar".
     await tocar(tester, 'rever-${await idDoLance(app, id, 'Bf5')}');
+    await esperar(tester, find.text('1 de 3'));
+    await tocar(tester, 'posicao-estudo');
     await esperar(tester, chave('estudo-tabuleiro'));
     await esperar(tester, chave('ficha-10'));
     expect(fichas(tester), hasLength(11));
     expect(fichas(tester).last, '6. Nf3');
     expect(chave('treinar'), findsNothing);
     await tester.tap(find.byType(BackButton));
+    await esperar(tester, find.text('1 de 3'));
+    await tocar(tester, 'posicao-voltar');
     await esperar(tester, chave('rever-repetir'));
   });
 
