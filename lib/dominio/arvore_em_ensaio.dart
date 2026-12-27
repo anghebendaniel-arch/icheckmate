@@ -6,6 +6,8 @@ import 'dart:math' as math;
 
 import 'arvore.dart';
 import 'consulta_da_base.dart';
+import 'plano.dart' show vezDaCor;
+import 'repertorio.dart';
 
 extension ArvoreEmEnsaio on ArvoreDoRepertorio {
   /// O lance [uci] que sai da posição [origem]; nulo se não está guardado.
@@ -25,6 +27,10 @@ extension ArvoreEmEnsaio on ArvoreDoRepertorio {
           if (!l.ehEspera) l,
     ];
   }
+
+  /// O lance é de quem joga de [cor]; uma espera não é de ninguém.
+  bool ehDaCor(LanceDaArvore lance, CorDoRepertorio cor) =>
+      !lance.ehEspera && vezDaCor(posicaoPorId(lance.dePosicaoId)!.chave, cor);
 
   /// Com os [novos] que faltam, na ordem, depois dos guardados. Os de antes
   /// ficam com o id deles; os novos têm ids negativos. Lance que repete uma

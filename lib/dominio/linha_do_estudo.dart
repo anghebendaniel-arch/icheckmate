@@ -144,8 +144,11 @@ String textoDaFicha(int indice, String san) =>
 
 /// Um caminho a partir da inicial em texto: "1. e4 c6 2. Nc3 d5 3. d4".
 String textoDoCaminho(List<LanceDaArvore> caminho) =>
-    [for (var i = 0; i < caminho.length; i++) textoDaFicha(i, caminho[i].san)]
-        .join(' ');
+    textoDosLances(caminho.map((l) => l.san));
+
+/// O mesmo, dos lances em SAN.
+String textoDosLances(Iterable<String> sans) =>
+    [for (final (i, san) in sans.indexed) textoDaFicha(i, san)].join(' ');
 
 /// As posições (dartchess) das [chaves], para a base de aberturas.
 List<Position> posicoesDasChaves(List<String> chaves) => [

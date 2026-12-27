@@ -1,4 +1,4 @@
-// tempo-medido: 100 s
+// tempo-medido: 159 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
@@ -56,6 +56,10 @@ import '../dominio/sugestoes_da_montagem_test.dart'
     as dominio_sugestoes_da_montagem;
 import '../telas/montagem_controle_test.dart' as telas_montagem_controle;
 import '../telas/montagem_test.dart' as telas_montagem;
+import '../dominio/comeco_da_montagem_test.dart' as dominio_comeco_da_montagem;
+import '../telas/montagem_continuar_test.dart' as telas_montagem_continuar;
+import '../telas/montagem_do_cartao_test.dart' as telas_montagem_do_cartao;
+import '../telas/montagem_layout_test.dart' as telas_montagem_layout;
 import '../dominio/variante_do_lance_test.dart' as dominio_variante_do_lance;
 
 void main() {
@@ -129,5 +133,12 @@ void main() {
   );
   group('telas/montagem_controle_test.dart', telas_montagem_controle.main);
   group('telas/montagem_test.dart', telas_montagem.main);
+  group(
+    'dominio/comeco_da_montagem_test.dart',
+    dominio_comeco_da_montagem.main,
+  );
+  group('telas/montagem_continuar_test.dart', telas_montagem_continuar.main);
+  group('telas/montagem_do_cartao_test.dart', telas_montagem_do_cartao.main);
+  group('telas/montagem_layout_test.dart', telas_montagem_layout.main);
   group('dominio/variante_do_lance_test.dart', dominio_variante_do_lance.main);
 }

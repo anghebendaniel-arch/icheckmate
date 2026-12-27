@@ -1,5 +1,7 @@
-// O caminho de "Montar com ajuda" (R09b): a lista de aberturas, o rating na 1ª
-// vez, a montagem no lugar das duas e o estudo no lugar da montagem.
+// O caminho de "Montar com ajuda" (R09b, R09c). Repertório novo: a lista de
+// aberturas ou outra posição, o rating na 1ª vez, a montagem no lugar delas e o
+// estudo no lugar da montagem. Um que já existe: o rating na 1ª vez, o que falta
+// no lugar dele e a montagem no lugar do que falta.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -8,13 +10,19 @@ import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../dados/gravacao_da_montagem.dart';
 import '../dominio/aberturas.dart';
-import '../dominio/aberturas_para_montar.dart';
 import '../dominio/base_de_lances.dart';
+import '../dominio/comeco_da_montagem.dart';
 import '../dominio/rating_dos_adversarios.dart';
 import '../dominio/repertorio.dart';
 import 'montagem_escolher.dart';
+import 'montagem_o_que_falta.dart';
+import 'montagem_outra_posicao.dart';
 import 'montagem_rating.dart';
 import 'montagem_tela.dart';
+
+/// Continua um repertório que já existe a partir do estudo dele. Termina quando
+/// a pessoa está de volta ao estudo; `true`: para abrir a folha "Treinar".
+typedef MontarDaqui = Future<bool> Function(BuildContext, ComecoDaMontagem);
 
 class FluxoDaMontagem {
   FluxoDaMontagem({
@@ -36,74 +44,161 @@ class FluxoDaMontagem {
   /// O lado da última vez, até o app fechar.
   CorDoRepertorio _lado = CorDoRepertorio.brancas;
 
-  /// Abre a lista por cima de Meus treinos, que é a 1ª rota. Termina uma vez só,
-  /// quando a pessoa está de volta a ela. Como em prontos_fluxo.dart, a tela
-  /// nova entra por cima, e as de baixo só saem depois de cobertas.
+  FaixaDeRating get _faixa =>
+      preferencias.ratingDosAdversarios ?? ratingDeFabrica;
+
+  /// Um repertório novo, a partir de Meus treinos.
   Future<void> abrir(BuildContext context) {
-    final navegador = Navigator.of(context);
-    final fim = Completer<void>();
-
-    /// A rota que, ao sair, termina o caminho: as trocadas saem sem um pop.
-    late Route<void> ultima;
-    void aoSair(Route<void> rota) {
-      if (identical(rota, ultima)) fim.complete();
-    }
-
-    void noLugar(Route<void> rota) {
-      ultima = rota;
-      unawaited(
-        navegador
-            .pushAndRemoveUntil(rota, (r) => r.isFirst)
-            .then((_) => aoSair(rota)),
-      );
-    }
-
-    void montar(AberturaParaMontar abertura, BaseDeLances base) => noLugar(
-      MaterialPageRoute<void>(
-        builder: (_) => TelaDaMontagem(
-          abertura: abertura,
-          base: base,
-          faixa: preferencias.ratingDosAdversarios ?? ratingDeFabrica,
-          gravacao: gravacao,
-          motor: motor,
-          preferencias: preferencias,
-          carregarAberturas: carregarAberturas,
-          aoAbrirEstudo: (id, {required treinar}) =>
-              noLugar(rotaDoEstudo(id, treinar: treinar)),
-        ),
-      ),
-    );
-
-    void escolher(AberturaParaMontar abertura, BaseDeLances base) {
-      if (preferencias.ratingDosAdversarios != null) {
-        return montar(abertura, base);
-      }
-      unawaited(
-        navegador.push(
-          MaterialPageRoute<void>(
-            builder: (_) => TelaDoRating(
-              abertura: abertura,
-              aoComecar: (faixa) {
-                preferencias.ratingDosAdversarios = faixa;
-                montar(abertura, base);
-              },
-            ),
-          ),
-        ),
-      );
-    }
-
-    final lista = MaterialPageRoute<void>(
-      builder: (_) => TelaDeEscolherAbertura(
+    final caminho = _Caminho(context);
+    void comecar(ComecoDaMontagem comeco, BaseDeLances base) =>
+        _comRating(caminho, comeco, () => _montar(caminho, comeco, base));
+    caminho.noLugar(
+      TelaDeEscolherAbertura(
         carregarBase: carregarBaseDeLances,
-        faixa: preferencias.ratingDosAdversarios ?? ratingDeFabrica,
+        faixa: _faixa,
         lado: _lado,
         aoMudarDeLado: (lado) => _lado = lado,
-        aoEscolher: escolher,
+        aoEscolher: (abertura, base) =>
+            comecar(ComecoDaMontagem.daLista(abertura), base),
+        aoComecarDeOutra: (lado, base) => caminho.porCima(
+          TelaDeOutraPosicao(
+            base: base,
+            faixa: preferencias.ratingDosAdversarios,
+            lado: lado,
+            carregarAberturas: carregarAberturas,
+            aoComecar: (comeco) => comecar(comeco, base),
+          ),
+        ),
       ),
     );
-    ultima = lista;
-    unawaited(navegador.push(lista).then((_) => aoSair(lista)));
-    return fim.future;
+    return caminho.fim;
   }
+
+  /// Um que já existe, a partir do cartão: o estudo entra no lugar da montagem.
+  Future<void> continuar(BuildContext context, ComecoDaMontagem comeco) {
+    final caminho = _Caminho(context);
+    _oQueFalta(caminho, comeco);
+    return caminho.fim;
+  }
+
+  /// Ver [MontarDaqui].
+  Future<bool> daqui(BuildContext context, ComecoDaMontagem comeco) async {
+    final caminho = _Caminho(context);
+    var comTreino = false;
+    _oQueFalta(
+      caminho,
+      comeco,
+      aoAbrirEstudo: (_, {required treinar}) {
+        comTreino = treinar;
+        caminho.voltar();
+      },
+    );
+    await caminho.fim;
+    return comTreino;
+  }
+
+  void _oQueFalta(
+    _Caminho caminho,
+    ComecoDaMontagem comeco, {
+    AbrirEstudo? aoAbrirEstudo,
+  }) => _comRating(
+    caminho,
+    comeco,
+    () => caminho.noLugar(
+      TelaDoQueFalta(
+        comeco: comeco,
+        faixa: _faixa,
+        carregarBase: carregarBaseDeLances,
+        aoComecar: (base) =>
+            _montar(caminho, comeco, base, aoAbrirEstudo: aoAbrirEstudo),
+      ),
+    ),
+  );
+
+  /// Pergunta o rating, na 1ª vez, e segue.
+  void _comRating(
+    _Caminho caminho,
+    ComecoDaMontagem comeco,
+    VoidCallback seguir,
+  ) {
+    if (preferencias.ratingDosAdversarios != null) return seguir();
+    caminho.porCima(
+      TelaDoRating(
+        comeco: comeco,
+        aoComecar: (faixa) {
+          preferencias.ratingDosAdversarios = faixa;
+          seguir();
+        },
+      ),
+    );
+  }
+
+  void _montar(
+    _Caminho caminho,
+    ComecoDaMontagem comeco,
+    BaseDeLances base, {
+    AbrirEstudo? aoAbrirEstudo,
+  }) => caminho.noLugar(
+    TelaDaMontagem(
+      comeco: comeco,
+      base: base,
+      faixa: _faixa,
+      gravacao: gravacao,
+      motor: motor,
+      preferencias: preferencias,
+      carregarAberturas: carregarAberturas,
+      aoAbrirEstudo:
+          aoAbrirEstudo ??
+          (id, {required treinar}) =>
+              caminho.rotaNoLugar(rotaDoEstudo(id, treinar: treinar)),
+    ),
+  );
+}
+
+/// As rotas por cima da tela que abriu "Montar com ajuda" (Meus treinos ou um
+/// estudo), que nunca sai. Como em prontos_fluxo.dart, a tela nova entra por
+/// cima, e as de baixo só saem depois de cobertas.
+class _Caminho {
+  _Caminho(BuildContext context)
+    : _navegador = Navigator.of(context),
+      _base = ModalRoute.of(context);
+
+  final NavigatorState _navegador;
+  final Route<Object?>? _base;
+  final Completer<void> _fim = Completer<void>();
+
+  /// A rota mais de baixo do caminho: quando ela sai, ele termina. As trocadas
+  /// saem sem um pop.
+  Route<void>? _primeira;
+
+  /// Uma vez só, quando a pessoa está de volta à tela que abriu.
+  Future<void> get fim => _fim.future;
+
+  void noLugar(Widget tela) =>
+      rotaNoLugar(MaterialPageRoute<void>(builder: (_) => tela));
+
+  void rotaNoLugar(Route<void> rota) {
+    _primeira = rota;
+    _vigiar(
+      rota,
+      _navegador.pushAndRemoveUntil(
+        rota,
+        (r) => _base == null ? r.isFirst : identical(r, _base),
+      ),
+    );
+  }
+
+  void porCima(Widget tela) {
+    final rota = MaterialPageRoute<void>(builder: (_) => tela);
+    _primeira ??= rota;
+    _vigiar(rota, _navegador.push(rota));
+  }
+
+  void _vigiar(Route<void> rota, Future<void> saida) => unawaited(
+    saida.then((_) {
+      if (identical(rota, _primeira)) _fim.complete();
+    }),
+  );
+
+  void voltar() => _navegador.pop();
 }

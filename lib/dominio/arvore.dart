@@ -320,9 +320,8 @@ class ArvoreDoRepertorio {
   }
 
   /// A capa do cartão. [capaEscolhida] (chave) que está na árvore: ela. Se
-  /// não (nula ou sumiu), a automática: da raiz, seguir enquanto a posição
-  /// tem exatamente 1 lance, que não é uma espera; a capa é onde isso para.
-  /// Sem lances: a inicial.
+  /// não (nula ou sumiu), a automática: o fim do [tronco]. Sem lances: a
+  /// inicial.
   CapaDaArvore capa(String? capaEscolhida) {
     if (capaEscolhida != null) {
       final escolhida = _porChave[capaEscolhida];
@@ -334,28 +333,39 @@ class ArvoreDoRepertorio {
         );
       }
     }
-    final r = raiz;
-    if (r == null) return (chave: chaveInicial, ultimoLance: null);
-    var atual = r;
-    final visitados = <int>{r.id};
-    while (true) {
-      final saem = _saem[atual.id] ?? const <LanceDaArvore>[];
-      if (saem.length != 1 || saem.single.ehEspera) break;
-      if (!visitados.add(saem.single.paraPosicaoId)) break;
-      atual = _porId[saem.single.paraPosicaoId]!;
-    }
+    final ultimo = tronco.lastOrNull;
     return (
-      chave: atual.chave,
-      ultimoLance: caminhoMaisCurto(atual)?.lastOrNull,
+      chave: ultimo == null
+          ? chaveInicial
+          : _porId[ultimo.paraPosicaoId]!.chave,
+      ultimoLance: ultimo,
     );
+  }
+
+  /// Da raiz, enquanto a posição tem um lance só, que não é uma espera.
+  List<LanceDaArvore> get tronco {
+    final tronco = <LanceDaArvore>[];
+    final visitados = <int>{?raiz?.id};
+    var saem = _saem[raiz?.id];
+    while (saem != null && saem.length == 1 && !saem.single.ehEspera) {
+      if (!visitados.add(saem.single.paraPosicaoId)) break;
+      tronco.add(saem.single);
+      saem = _saem[saem.single.paraPosicaoId];
+    }
+    return tronco;
   }
 
   /// Um lance novo da posição de chave [deChave] para a de [paraChave] faria a
   /// árvore andar em círculo ([TipoDeJogada.repete]).
-  bool fechaCirculo(String deChave, String paraChave) {
+  bool fechaCirculo(String deChave, String paraChave) =>
+      levaAAlguma(paraChave, [deChave]);
+
+  /// De [deChave] se chega a alguma das posições [chaves], com uma busca só.
+  bool levaAAlguma(String deChave, Iterable<String> chaves) {
     final de = _porChave[deChave];
-    final para = _porChave[paraChave];
-    return de != null && para != null && _alcancaveis(para.id).contains(de.id);
+    if (de == null) return false;
+    final ids = _alcancaveis(de.id);
+    return chaves.any((c) => ids.contains(_porChave[c]?.id));
   }
 
   /// O que acontece ao jogar [lance] na posição de chave [deChave] (que pode

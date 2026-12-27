@@ -26,10 +26,12 @@ const _chaveDoMotorLigado = 'motor_ligado';
 const _chaveDoTempoDoMotor = 'motor_tempo';
 const _chaveDasLinhasDoMotor = 'motor_linhas';
 const _chaveDoRating = 'rating_dos_adversarios';
+const _chaveDosComecos = 'comecos_da_montagem';
 
 /// O que a pessoa escolheu e o app guarda (T03: a velocidade do treino; T16: o
 /// tamanho dele; T20: de onde sai a próxima linha; E01 e E05: o Stockfish ligado,
-/// o tempo e as linhas dele; R09b: o rating dos adversários), num JSON pequeno.
+/// o tempo e as linhas dele; R09b: o rating dos adversários; R09c: de onde cada
+/// montagem partiu), num JSON pequeno.
 /// Ausente, corrompido ou com valor desconhecido: o padrão. Falha ao ler ou
 /// gravar vai ao Diagnóstico e nunca impede o app de abrir nem o treino: a
 /// escolha vale até fechar o app.
@@ -41,7 +43,8 @@ class Preferencias {
       _motorLigado = dados[_chaveDoMotorLigado] == true,
       _tempoDoMotor = TempoDeAnalise.doValor(dados[_chaveDoTempoDoMotor]),
       _linhasDoMotor = linhasDoMotorDoValor(dados[_chaveDasLinhasDoMotor]),
-      _rating = ValueNotifier(faixaDoTexto(dados[_chaveDoRating]));
+      _rating = ValueNotifier(faixaDoTexto(dados[_chaveDoRating])),
+      _comecos = _comecosDoValor(dados[_chaveDosComecos]);
 
   /// Sem arquivo (testes e cenários).
   Preferencias.emMemoria() : this._(null, const {});
@@ -120,6 +123,32 @@ class Preferencias {
     unawaited(_gravar());
   }
 
+  final Map<int, List<String>> _comecos;
+
+  /// Os lances, em UCI, de onde partiu a montagem em que o repertório nasceu
+  /// (R09c); nulo se ele não nasceu numa.
+  List<String>? comecoDaMontagem(int repertorioId) => _comecos[repertorioId];
+  void guardarComecoDaMontagem(int repertorioId, List<String> ucis) {
+    if (ucis.isEmpty) return;
+    _comecos[repertorioId] = List.unmodifiable(ucis);
+    unawaited(_gravar());
+  }
+
+  static final _uci = RegExp(r'^[a-h][1-8][a-h][1-8][qrbn]?$');
+
+  /// Sem o que estiver estragado.
+  static Map<int, List<String>> _comecosDoValor(Object? valor) {
+    final comecos = <int, List<String>>{};
+    if (valor is! Map) return comecos;
+    for (final MapEntry(key: id, value: linha) in valor.entries) {
+      final numero = int.tryParse('$id');
+      if (numero == null || linha is! String) continue;
+      final ucis = linha.split(' ');
+      if (ucis.every(_uci.hasMatch)) comecos[numero] = List.unmodifiable(ucis);
+    }
+    return comecos;
+  }
+
   /// Vazio se o texto está corrompido: cada escolha fica com o padrão dela.
   static Map<Object?, Object?> _doJson(String texto) {
     try {
@@ -163,6 +192,11 @@ class Preferencias {
           _chaveDoTempoDoMotor: _tempoDoMotor.segundos,
           _chaveDasLinhasDoMotor: _linhasDoMotor,
           _chaveDoRating: ?_rating.value?.texto,
+          if (_comecos.isNotEmpty)
+            _chaveDosComecos: {
+              for (final MapEntry(key: id, value: ucis) in _comecos.entries)
+                '$id': ucis.join(' '),
+            },
         });
         try {
           final temporario = File('${arquivo.path}.tmp');

@@ -5,7 +5,9 @@ import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
 import 'package:icheckmate/dominio/consulta_da_base.dart';
 import 'package:icheckmate/dominio/montagem_do_repertorio.dart';
+import 'package:icheckmate/dominio/repertorio.dart';
 
+import '../apoio/arvore_com_planos.dart';
 import '../apoio/arvore_de_teste.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/montagem_de_teste.dart';
@@ -254,6 +256,134 @@ void main() {
         ..guardar('Bf5');
       // Do 3… Bf5 sai só o 4… h6; o 5… Nd7 se alcança pelo 3… h6.
       expect(m.montagem.seusDepoisDe(m.arvore, antigo), 1);
+    });
+  });
+
+  group('num repertório que já existe (R09c)', () {
+    MontagemDeTeste continuar(List<String> linhas, {String de = 'e4 c6'}) =>
+        MontagemDeTeste.daLinha(
+          _base,
+          de,
+          CorDoRepertorio.pretas,
+          arvore: arvoreComPlanos(linhas),
+        );
+
+    test('o que já tem lance da pessoa não vira pergunta, e só o novo '
+        'conta', () {
+      final m = continuar(['e4 c6 d4 d5 e5 Bf5', 'e4 c6 Nf3 d5']);
+      final perguntas = m.percurso.perguntas.map(m.sansDe);
+      expect(perguntas, isNot(contains('d4')));
+      expect(perguntas, isNot(contains('d4 d5 e5')));
+      expect(perguntas, contains('Nc3'));
+      final faltam = m.uns;
+      expect(m.montagem.guardados(m.arvore), 0);
+      // Dois do adversário e dois da pessoa: conta os da pessoa.
+      expect(m.aceitar(), hasLength(2));
+      expect(m.montagem.guardados(m.arvore), 1);
+      expect(m.uns, faltam);
+    });
+
+    test('segue por todos os lances guardados da posição', () {
+      final m = continuar(['e4 c6 d4 d5', 'e4 c6 d4 g6']);
+      expect(m.percurso.posicao(chaveDepoisDe('e4 c6 d4 d5')), isNotNull);
+      expect(m.percurso.posicao(chaveDepoisDe('e4 c6 d4 g6')), isNotNull);
+    });
+
+    test('um plano na vez do adversário não muda as respostas dele', () {
+      final m = continuar(['e4 c6 d4 d5 — Nf6']);
+      expect(m.percurso.perguntas.map(m.sansDe), contains('d4 d5 e5'));
+    });
+
+    test('da posição inicial e de um repertório sem lances', () {
+      final m = MontagemDeTeste.daLinha(
+        baseDeLancesPequena(const {
+          '': {'e4': 600, 'd4': 400},
+        }),
+        '',
+        CorDoRepertorio.pretas,
+        arvore: ArvoreDoRepertorio.vazia,
+      );
+      expect(m.montagem.comeco.lance, isNull);
+      expect(m.percurso.perguntas.map(m.sansDe), ['e4', 'd4']);
+      expect(m.guardar('e5'), ['e4', 'e5']);
+    });
+
+    group('o que falta', () {
+      test('as da 1ª etapa que tem alguma, da maior chance para a menor, até '
+          '5, e as outras etapas que trazem algo', () {
+        final m = continuar(['e4 c6']);
+        final falta = m.montagem.oQueFalta(m.arvore)!;
+        expect(falta.etapa, EtapaDaMontagem.primeira);
+        expect(falta.perguntas.map(m.montagem.rotuloDa), [
+          '2. d4', '2. Nf3', '2. Nc3', //
+        ]);
+        expect(falta.perguntas.first.chance, 0.5);
+        expect(falta.lances, m.montagem.faltam(m.arvore, falta.etapa));
+        expect(falta.outras, isTrue);
+        expect(falta.seguintes, [EtapaDaMontagem.segunda]);
+      });
+
+      test('depois de outro lance da pessoa, ele aparece antes', () {
+        final m = continuar(['e4 c6 d4 d5', 'e4 c6 Nf3 d5', 'e4 c6 Nc3 d5']);
+        expect(
+          m.montagem.oQueFalta(m.arvore)!.perguntas.map(m.montagem.rotuloDa),
+          [
+            '2… d5 3. e5', '2… d5 3. exd5', '2… d5 3. e5', '2… d5 3. Nc3', //
+            '2… d5 3. exd5',
+          ],
+        );
+      });
+
+      test('a etapa 1 completa: começa na 2; tudo completo: nulo', () {
+        final m = continuar(['e4 c6']);
+        while (m.pergunta != null) {
+          m.aceitar();
+        }
+        final falta = m.montagem.oQueFalta(m.arvore)!;
+        expect(falta.etapa, EtapaDaMontagem.segunda);
+        for (final etapa in EtapaDaMontagem.values) {
+          m.etapa = etapa;
+          while (m.pergunta != null) {
+            m.aceitar();
+          }
+        }
+        expect(m.montagem.primeiraEtapa(m.arvore), isNull);
+        expect(m.montagem.oQueFalta(m.arvore), isNull);
+        expect(m.montagem.semPartidas, isFalse);
+      });
+
+      test('mais de 5 na etapa: há outras, mesmo sem etapa seguinte', () {
+        final m = MontagemDeTeste.daLinha(
+          baseDeLancesPequena(const {
+            '': {
+              'e4': 100, 'd4': 100, 'c4': 100, 'Nf3': 100, 'g3': 100, //
+              'b3': 100, 'f4': 100,
+            },
+          }),
+          '',
+          CorDoRepertorio.pretas,
+        );
+        final falta = m.montagem.oQueFalta(m.arvore)!;
+        expect(falta.perguntas, hasLength(perguntasAVista));
+        expect(falta.outras, isTrue);
+        expect(falta.seguintes, isEmpty);
+      });
+
+      test('na vez da pessoa, a pergunta é a própria posição, sem '
+          'rótulo', () {
+        final m = continuar(['e4 c6'], de: 'e4 c6 d4');
+        final falta = m.montagem.oQueFalta(m.arvore)!;
+        expect(falta.perguntas.single.chave, m.montagem.comeco.chave);
+        expect(m.montagem.rotuloDa(falta.perguntas.single), isNull);
+      });
+
+      test('poucas partidas ou partida acabada', () {
+        bool semPartidas(String de) =>
+            continuar([de], de: de).montagem.semPartidas;
+        expect(semPartidas('e4 c6'), isFalse);
+        expect(semPartidas('a3 a6'), isTrue);
+        expect(semPartidas('f3 e5 g4 Qh4#'), isTrue);
+      });
     });
   });
 }

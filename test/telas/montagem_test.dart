@@ -1,6 +1,7 @@
 // "Montar com ajuda" no app inteiro (R09b), com motor falso e uma base de lances
 // pequena: o caminho das telas, o que cada uma mostra e o que fica no banco. O
-// andamento sem tela: montagem_controle_test.dart.
+// andamento sem tela: montagem_controle_test.dart; o que cabe em cada tela:
+// montagem_layout_test.dart; continuar um repertório: montagem_do_cartao_test.dart.
 import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart' show NormalMove, Side;
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,7 @@ import 'package:icheckmate/telas/estudo.dart';
 import 'package:icheckmate/telas/estudo_vista.dart';
 import 'package:icheckmate/telas/meus_treinos.dart';
 import 'package:icheckmate/telas/montagem_escolher.dart';
+import 'package:icheckmate/telas/montagem_etiquetas.dart';
 import 'package:icheckmate/telas/montagem_rating.dart';
 import 'package:icheckmate/telas/montagem_sugestoes.dart';
 import 'package:icheckmate/telas/montagem_tela.dart';
@@ -27,7 +29,6 @@ import '../apoio/app_de_teste.dart';
 import '../apoio/arvore_de_teste.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/motor_falso.dart';
-import '../apoio/roboto.dart';
 import '../apoio/treino_no_app.dart'
     show chave, esperar, jogar, telaDeCelular, tocar;
 
@@ -84,6 +85,14 @@ Future<void> _abrirALista(WidgetTester tester) async {
   await tocar(tester, 'menu-montar-com-ajuda');
 }
 
+/// Rola a lista até [nome].
+Future<void> _verNaLista(WidgetTester tester, String nome) =>
+    tester.scrollUntilVisible(
+      find.text(nome),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+
 /// Até a 1ª pergunta da Caro-Kann.
 Future<void> _montar(WidgetTester tester) async {
   await _abrirALista(tester);
@@ -122,6 +131,24 @@ Future<int> _repertorios(WidgetTester tester, _App app) async =>
       () async => (await app.banco.select(app.banco.repertorios).get()).length,
     ))!;
 
+/// Os lances das pretas no banco, fora o 1… c6, em ordem alfabética.
+Future<List<String>> _guardados(WidgetTester tester, _App app) async {
+  final b = app.banco;
+  final linhas = await tester.runAsync(
+    () => b
+        .customSelect(
+          'SELECT l.san AS san FROM lances l JOIN posicoes p '
+          "ON p.id = l.de_posicao_id WHERE p.chave LIKE '% b %' "
+          "AND l.san <> 'c6' ORDER BY l.san",
+        )
+        .get(),
+  );
+  return [for (final l in linhas!) l.read<String>('san')];
+}
+
+double _barra(WidgetTester tester) =>
+    tester.widget<LinearProgressIndicator>(chave('montagem-barra')).value!;
+
 bool _podeTocar(WidgetTester tester, String nome) =>
     tester.widget<ButtonStyleButton>(chave(nome)).enabled;
 
@@ -132,7 +159,7 @@ void main() {
     expect(find.text('Escolha a abertura'), findsOneWidget);
     // Na 1ª vez, brancas.
     expect(find.text('MAIS JOGADAS COM 1. e4'), findsOneWidget);
-    expect(find.text('London System'), findsOneWidget);
+    await _verNaLista(tester, 'London System');
     await tocar(tester, 'montagem-pretas');
     expect(find.text('MAIS JOGADAS CONTRA 1. e4'), findsOneWidget);
     expect(find.text('London System'), findsNothing);
@@ -152,12 +179,14 @@ void main() {
 
     // A pergunta.
     expect(find.byType(TelaDaMontagem), findsOneWidget);
-    expect(_texto(tester, 'montagem-guardados'), 'Nenhum lance guardado');
-    expect(_texto(tester, 'montagem-etapa'), startsWith('etapa 1 · uns '));
+    expect(
+      _texto(tester, 'montagem-etapa'),
+      startsWith('etapa 1 · faltam uns '),
+    );
+    expect(_barra(tester), 0);
     expect(
       _texto(tester, 'montagem-pergunta'),
-      'As brancas jogaram 2. d4 (50% das partidas). Escolha a sua resposta ou '
-      'jogue outra no tabuleiro.',
+      'As brancas jogaram 2. d4 (50%). Sua vez.',
     );
     expect(
       tester.widget<Chessboard>(chave('montagem-tabuleiro')).orientation,
@@ -172,14 +201,13 @@ void main() {
     });
 
     await tocar(tester, 'guardar-d7d5');
-    expect(_texto(tester, 'montagem-guardados'), '1 lance seu guardado');
-    expect(find.text('Advance Variation'), findsOneWidget);
-    // O 3… c5 muda a variante; o 3… Bf5 segue na de agora.
+    expect(_barra(tester), greaterThan(0));
+    // O 3… c5 muda a variante; o 3… Bf5 segue na de agora, e não diz nada.
+    expect(find.text('Advance Variation'), findsOneWidget, reason: 'no alto');
     expect(
       find.text('Advance Variation, Botvinnik-Carls Defense'),
       findsOneWidget,
     );
-    expect(find.text('segue na Advance Variation'), findsWidgets);
 
     // Até o fim, sempre a 1ª sugestão; uma, pulada.
     await tocar(tester, 'montagem-pular');
@@ -252,7 +280,10 @@ void main() {
 
     await ateOFim();
     await tocar(tester, 'montagem-continuar');
-    expect(_texto(tester, 'montagem-etapa'), startsWith('etapa 2 · uns '));
+    expect(
+      _texto(tester, 'montagem-etapa'),
+      startsWith('etapa 2 · faltam uns '),
+    );
     await ateOFim();
     expect(find.text('Etapa 2 pronta'), findsOneWidget);
     expect(find.textContaining('1 de cada 50'), findsOneWidget);
@@ -304,7 +335,7 @@ void main() {
     await esperar(tester);
     await _abrirALista(tester);
     expect(find.byType(TelaDeEscolherAbertura), findsOneWidget);
-    expect(find.text('London System'), findsOneWidget);
+    await _verNaLista(tester, 'London System');
     await tester.binding.handlePopRoute();
     await esperar(tester);
     await _abrirALista(tester);
@@ -336,7 +367,8 @@ void main() {
     await jogar(tester, 'a7a6', tabuleiro: 'montagem-tabuleiro');
     await esperar(tester);
     await tocar(tester, 'guardar-mesmo-assim');
-    expect(_texto(tester, 'montagem-guardados'), '1 lance seu guardado');
+    expect(_texto(tester, 'montagem-pergunta'), isNot(contains('2. d4')));
+    expect(await _guardados(tester, app), ['a6']);
     await fecharApp(tester, app.banco);
   });
 
@@ -346,7 +378,7 @@ void main() {
     await tocar(tester, 'guardar-d7d5');
     await tocar(tester, 'guardar-c8f5');
     await tocar(tester, 'montagem-voltar');
-    expect(_texto(tester, 'montagem-pergunta'), contains('3. e5 (40%'));
+    expect(_texto(tester, 'montagem-pergunta'), contains('3. e5 (40%)'));
     expect(
       find.descendant(
         of: chave('sugestao-c8f5'),
@@ -361,11 +393,11 @@ void main() {
     expect(find.text('Quer guardar 3… c5 também ou trocar?'), findsOneWidget);
     expect(find.text('Trocar apaga 3… Bf5.'), findsOneWidget);
     await tocar(tester, 'cancelar-a-troca');
-    expect(_texto(tester, 'montagem-guardados'), '2 lances seus guardados');
+    expect(await _guardados(tester, app), ['Bf5', 'd5']);
 
     await tocar(tester, 'guardar-c6c5');
     await tocar(tester, 'guardar-os-dois');
-    expect(_texto(tester, 'montagem-guardados'), '3 lances seus guardados');
+    expect(await _guardados(tester, app), ['Bf5', 'c5', 'd5']);
 
     await tocar(tester, 'montagem-voltar');
     await tocar(tester, 'montagem-voltar');
@@ -377,7 +409,7 @@ void main() {
     );
     expect(find.text('Trocar por 2… g6'), findsOneWidget);
     await tocar(tester, 'trocar-por');
-    expect(_texto(tester, 'montagem-guardados'), '1 lance seu guardado');
+    expect(await _guardados(tester, app), ['g6']);
     await fecharApp(tester, app.banco);
   });
 
@@ -411,7 +443,15 @@ void main() {
       'jogado, os botões de baixo e o X valem', (tester) async {
     final app = await _abrir(tester, motor: MotorFalso(segurar: true));
     await _montar(tester);
-    expect(find.text('…'), findsNWidgets(2));
+    // As duas da base e a reservada, que não tem "+".
+    expect(find.text('…'), findsNWidgets(3));
+    expect(
+      find.descendant(
+        of: chave('montagem-reserva'),
+        matching: find.byType(IconButton),
+      ),
+      findsNothing,
+    );
     expect(
       tester
           .widget<IconButton>(
@@ -501,7 +541,7 @@ void main() {
       findsOneWidget,
     );
     expect(_texto(tester, 'montagem-pergunta'), contains('2. d4'));
-    expect(_texto(tester, 'montagem-guardados'), 'Nenhum lance guardado');
+    expect(await _repertorios(tester, app), 0);
     await fecharApp(tester, app.banco);
   });
 
@@ -517,112 +557,26 @@ void main() {
     await fecharApp(tester, app.banco);
   });
 
-  group('o que cabe na tela', () {
-    Future<_App> abrirCom(
-      WidgetTester tester, {
-      required Size tela,
-      double fonte = 1,
-      BaseDeLances? base,
-      Preferencias? preferencias,
-    }) async {
-      await carregarRoboto(tester);
-      tester.view.physicalSize = tela;
-      tester.view.devicePixelRatio = 1;
-      tester.platformDispatcher.textScaleFactorTestValue = fonte;
-      addTearDown(tester.view.reset);
-      addTearDown(tester.platformDispatcher.clearAllTestValues);
-      return _abrir(
-        tester,
-        base: base == null ? null : () async => base,
-        preferencias: preferencias,
-      );
+  testWidgets('o "?" explica as etiquetas, a avaliação e a porcentagem, e a '
+      'conferência segue por baixo', (tester) async {
+    final app = await _abrir(tester, motor: MotorFalso(segurar: true));
+    await _montar(tester);
+    final abertos = app.motor.abertos.length;
+    await tocar(tester, 'montagem-ajuda');
+    expect(find.text('O que cada coisa quer dizer'), findsOneWidget);
+    for (final texto in [
+      'Está nas listas de aberturas ou é repetido por mestres.',
+      'O lance mais comum aqui, na sua faixa de rating.',
+      'O melhor lance do Stockfish.',
+      'Em peões. + é bom para as brancas; −, para as pretas.',
+      'De cada 100 partidas nesta posição, 53 seguiram por aqui.',
+    ]) {
+      expect(find.text(texto), findsOneWidget);
     }
-
-    void dentroDaTela(WidgetTester tester, Finder alvo) {
-      final tela = tester.view.physicalSize;
-      final r = tester.getRect(alvo);
-      expect(r.left, greaterThanOrEqualTo(0));
-      expect(r.right, lessThanOrEqualTo(tela.width));
-      expect(r.bottom, lessThanOrEqualTo(tela.height));
-    }
-
-    testWidgets(
-      '320 × 640 com a letra em 1,3: nada estoura, e o rodapé fica na '
-      'tela',
-      (tester) async {
-        final app = await abrirCom(
-          tester,
-          tela: const Size(320, 640),
-          fonte: 1.3,
-          preferencias: Preferencias.emMemoria(),
-        );
-        await _abrirALista(tester);
-        await tocar(tester, 'montagem-pretas');
-        await tester.ensureVisible(chave('abertura-e4 c6'));
-        await tocar(tester, 'abertura-e4 c6');
-        dentroDaTela(tester, chave('rating-comecar'));
-        await tocar(tester, 'rating-comecar');
-        for (final botao in ['voltar', 'pular', 'parar']) {
-          dentroDaTela(tester, chave('montagem-$botao'));
-        }
-        final tabuleiro = tester.getSize(chave('montagem-tabuleiro'));
-        expect(tabuleiro.width, inInclusiveRange(160, 319));
-        await jogar(tester, 'a7a6', tabuleiro: 'montagem-tabuleiro');
-        await esperar(tester);
-        dentroDaTela(tester, chave('escolher-outro'));
-        dentroDaTela(tester, chave('guardar-mesmo-assim'));
-        await tocar(tester, 'guardar-mesmo-assim');
-        await tocar(tester, 'montagem-voltar');
-        await jogar(tester, 'd7d5', tabuleiro: 'montagem-tabuleiro');
-        await esperar(tester);
-        dentroDaTela(tester, chave('cancelar-a-troca'));
-        await tocar(tester, 'guardar-os-dois');
-        while (chave('montagem-fim').evaluate().isEmpty) {
-          await tocar(tester, 'montagem-pular');
-        }
-        expect(tester.takeException(), isNull);
-        await fecharApp(tester, app.banco);
-      },
-    );
-
-    testWidgets('deitado, as sugestões ficam ao lado do tabuleiro', (
-      tester,
-    ) async {
-      final app = await abrirCom(tester, tela: const Size(740, 411));
-      await _montar(tester);
-      final tabuleiro = tester.getRect(chave('montagem-tabuleiro'));
-      final linha = tester.getRect(chave('sugestao-d7d5'));
-      expect(linha.left, greaterThanOrEqualTo(tabuleiro.right));
-      dentroDaTela(tester, chave('sugestao-d7d5'));
-      await fecharApp(tester, app.banco);
-    });
-
-    testWidgets(
-      'num celular comum, o tabuleiro vai de lado a lado, e as quatro '
-      'linhas aparecem sem rolar',
-      (tester) async {
-        final app = await abrirCom(
-          tester,
-          tela: const Size(411, 914),
-          base: baseDeLancesPequena(const {
-            'e4 c6': {'d4': 1000},
-            'e4 c6 d4': {'d5': 400, 'g6': 200, 'e6': 200, 'd6': 100, 'a6': 100},
-          }),
-        );
-        await _montar(tester);
-        expect(tester.getSize(chave('montagem-tabuleiro')).width, 411);
-        final rodape = tester.getRect(chave('montagem-pular'));
-        for (final uci in ['d7d5', 'e7e6', 'g7g6']) {
-          expect(
-            tester.getRect(chave('sugestao-$uci')).bottom,
-            lessThanOrEqualTo(rodape.top),
-            reason: uci,
-          );
-        }
-        await tocar(tester, 'montagem-mais');
-        expect(chave('montagem-mais'), findsNothing);
-        await fecharApp(tester, app.banco);
-      },
-    );
+    expect(app.motor.abertos, hasLength(abertos));
+    await tocar(tester, 'montagem-entendi');
+    expect(chave('montagem-legenda'), findsNothing);
+    expect(find.byType(TelaDaMontagem), findsOneWidget);
+    await fecharApp(tester, app.banco);
   });
 }

@@ -15,8 +15,9 @@ const parteDoCandidato = 0.05;
 /// Teoria jogada menos que isto fica só no "Mais N".
 const parteDaTeoriaAVista = 0.01;
 
-/// Linhas à vista antes do "Mais N" e sugestões ao todo.
-const linhasAVista = 4;
+/// As linhas da base à vista (a 4ª é a do Stockfish, ver [linhasNaTela]) e as
+/// sugestões ao todo.
+const linhasDaBase = 3;
 const maximoDeSugestoes = 8;
 
 class Sugestao {
@@ -47,8 +48,23 @@ class Sugestao {
   );
 }
 
-/// As linhas da tela e as que abrem com o "Mais N".
+/// As primeiras linhas da base e as outras.
 typedef SugestoesDaPosicao = ({List<Sugestao> aVista, List<Sugestao> mais});
+
+/// As linhas da tela e as que abrem com o "Mais N". [reserva]: antes de qual
+/// das linhas fica o lugar da 4ª, enquanto o melhor do Stockfish não se sabe.
+typedef LinhasNaTela = ({
+  List<Sugestao> aVista,
+  int? reserva,
+  List<Sugestao> mais,
+});
+
+/// O melhor do Stockfish. Sem [sabido], ainda não chegou; sabido e com [lance]
+/// nulo, não há: o motor falhou, ou o lance dele não serve.
+typedef MelhorDoStockfish = ({bool sabido, Sugestao? lance});
+
+const MelhorDoStockfish melhorPorSaber = (sabido: false, lance: null);
+const MelhorDoStockfish semMelhor = (sabido: true, lance: null);
 
 /// As sugestões da base em [aqui], na ordem: teoria, do mais jogado para o
 /// menos; depois os outros. O mais jogado aparece sempre: fora das primeiras
@@ -84,8 +100,8 @@ SugestoesDaPosicao sugestoesDaBase(
   ];
   bool rara(Sugestao s) => s.parte < parteDaTeoriaAVista && !s.ehMaisJogado;
   final emOrdem = [...teoria.where((s) => !rara(s)), ...outros];
-  final aVista = emOrdem.take(linhasAVista).toList();
-  final mais = emOrdem.skip(linhasAVista).toList();
+  final aVista = emOrdem.take(linhasDaBase).toList();
+  final mais = emOrdem.skip(linhasDaBase).toList();
   final escondido = mais.indexWhere((s) => s.ehMaisJogado);
   if (escondido >= 0) {
     final maisJogado = mais.removeAt(escondido);
@@ -181,54 +197,49 @@ Sugestao sugestaoDoLance(
   );
 }
 
-/// Com os lances já [guardados] na posição entre as linhas à vista, no fim, se
-/// ainda não estão ali.
-SugestoesDaPosicao comOsGuardados(
-  SugestoesDaPosicao daBase,
-  List<Sugestao> guardados,
-) {
-  bool tem(List<Sugestao> lista, Sugestao s) =>
-      lista.any((l) => l.lance.uci == s.lance.uci);
-  return (
-    aVista: List.unmodifiable([
-      ...daBase.aVista,
-      for (final s in guardados)
-        if (!tem(daBase.aVista, s)) s,
-    ]),
-    mais: List.unmodifiable([
-      for (final s in daBase.mais)
-        if (!tem(guardados, s)) s,
-    ]),
-  );
-}
-
 /// O que o Stockfish disse de um lance: a [avaliacao] de depois dele, nula se a
 /// posição não vai ao motor, e a gravidade da perda, nula se ela é pequena.
 typedef LanceConferido = ({Avaliacao? avaliacao, Gravidade? gravidade});
 
-/// A lista com o que já foi [conferidos]: quem perde 5 pontos ou mais sai, se
-/// não está entre os [guardados] (os UCI). O
-/// [melhor] do Stockfish leva o chip; se não está à vista, entra por último. As
-/// linhas não mudam de lugar.
-SugestoesDaPosicao comOStockfish(
+/// As linhas da tela, com o que já foi [conferidos] (pelo UCI): quem perde 5
+/// pontos ou mais sai, se não está entre os [guardados], e a próxima sobe para o
+/// fim das 3 da base. A 4ª é a do [melhor] do Stockfish; se ele já está entre as
+/// 3, leva a etiqueta ali, e a 4ª é a próxima. Os guardados ficam sempre à
+/// vista, depois da 4ª.
+LinhasNaTela linhasNaTela(
   SugestoesDaPosicao daBase,
   Map<String, LanceConferido> conferidos, {
-  required Sugestao? melhor,
-  Set<String> guardados = const {},
+  required MelhorDoStockfish melhor,
+  List<Sugestao> guardados = const [],
 }) {
-  final uci = melhor?.lance.uci;
-  List<Sugestao> ficam(List<Sugestao> lista) => [
-    for (final s in lista)
-      if (s.lance.uci == uci)
-        s.daMaquina
-      else if (conferidos[s.lance.uci]?.gravidade == null ||
-          guardados.contains(s.lance.uci))
+  final daMaquina = melhor.lance?.daMaquina;
+  bool tem(Iterable<Sugestao> lista, Sugestao s) =>
+      lista.any((l) => l.lance.uci == s.lance.uci);
+  final ficam = [
+    for (final s in [...daBase.aVista, ...daBase.mais])
+      if (s.lance.uci == daMaquina?.lance.uci)
+        daMaquina!
+      else if (conferidos[s.lance.uci]?.gravidade == null || tem(guardados, s))
         s,
   ];
-  final aVista = ficam(daBase.aVista);
-  final mais = ficam(daBase.mais)..removeWhere((s) => s.lance.uci == uci);
-  if (melhor != null && !aVista.any((s) => s.ehDaMaquina)) {
-    aVista.add(melhor.daMaquina);
+  final aVista = ficam.take(linhasDaBase).toList();
+  final reserva = melhor.sabido ? null : aVista.length;
+  final quarta = daMaquina == null || tem(aVista, daMaquina)
+      ? ficam.skip(linhasDaBase).firstOrNull
+      : daMaquina;
+  if (melhor.sabido && quarta != null) aVista.add(quarta);
+  for (final s in guardados) {
+    if (!tem(aVista, s)) {
+      aVista.add(s.lance.uci == daMaquina?.lance.uci ? daMaquina! : s);
+    }
   }
-  return (aVista: List.unmodifiable(aVista), mais: List.unmodifiable(mais));
+  // A reservada conta como uma linha.
+  final cabem = maximoDeSugestoes - aVista.length - (reserva == null ? 0 : 1);
+  return (
+    aVista: List.unmodifiable(aVista),
+    reserva: reserva,
+    mais: List.unmodifiable(
+      ficam.where((s) => !tem(aVista, s)).take(cabem < 0 ? 0 : cabem),
+    ),
+  );
 }

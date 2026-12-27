@@ -6,6 +6,7 @@ library;
 import 'arvore.dart';
 import 'arvore_em_ensaio.dart';
 import 'consulta_da_base.dart';
+import 'linha_do_estudo.dart' show lanceNumerado, textoDaFicha;
 import 'plano.dart' show vezDaCor;
 import 'repertorio.dart';
 import 'sugestoes_da_montagem.dart';
@@ -36,7 +37,7 @@ class PosicaoDaMontagem {
 
   final String chave;
 
-  /// De 0 a 1, contada da posição da abertura.
+  /// De 0 a 1, contada da posição de partida.
   final double chance;
   final PosicaoDaMontagem? anterior;
 
@@ -68,6 +69,20 @@ typedef PlanoDeGuardar = ({
   List<LanceDaMontagem> lances,
   ArvoreDoRepertorio depois,
 });
+
+/// O que falta responder num repertório (R09c). [perguntas]: as da [etapa], a
+/// primeira que tem alguma, da maior chance para a menor, até [perguntasAVista].
+/// [lances]: quantos a pessoa ainda guarda até o fim dela. Há [outras] na etapa
+/// ou nas [seguintes], só as que trazem algo.
+typedef OQueFalta = ({
+  EtapaDaMontagem etapa,
+  int lances,
+  List<PosicaoDaMontagem> perguntas,
+  bool outras,
+  List<EtapaDaMontagem> seguintes,
+});
+
+const perguntasAVista = 5;
 
 /// O caminho da montagem por uma árvore, numa etapa.
 class PercursoDaMontagem {
@@ -114,7 +129,9 @@ class MontagemDoRepertorio {
     required this.consulta,
     required Iterable<LanceDaMontagem> linha,
     required this.cor,
-  }) : comeco = linha.fold(
+    ArvoreDoRepertorio? antes,
+  }) : _antigos = {...?antes?.lances.map((l) => l.id)},
+       comeco = linha.fold(
          PosicaoDaMontagem._(chaveInicial, 1, null, null),
          (antes, l) => PosicaoDaMontagem._(l.destino, 1, antes, l),
        );
@@ -122,8 +139,57 @@ class MontagemDoRepertorio {
   final ConsultaDaBase consulta;
   final CorDoRepertorio cor;
 
-  /// A posição da abertura escolhida.
+  /// Os lances que o repertório já tinha ao abrir (R09c): não são da montagem.
+  final Set<int> _antigos;
+
+  /// A posição de onde a montagem parte.
   final PosicaoDaMontagem comeco;
+
+  /// A base não tem o que sugerir a partir daqui.
+  bool get semPartidas {
+    final lugar = consulta.lugar(comeco.chave);
+    return lugar.partidas < partidasParaSeguir || lugar.acabou;
+  }
+
+  /// A 1ª etapa com alguma pergunta; nula se nenhuma das três tem.
+  EtapaDaMontagem? primeiraEtapa(ArvoreDoRepertorio arvore) => EtapaDaMontagem
+      .values
+      .where((e) => percorrer(arvore, e).perguntas.isNotEmpty)
+      .firstOrNull;
+
+  /// O lance que leva à pergunta: "2. Bf4" ou, depois de outro lance da pessoa,
+  /// "2… g6 3. Nc3". Nulo na própria posição de partida.
+  String? rotuloDa(PosicaoDaMontagem pergunta) {
+    final caminho = pergunta.caminho;
+    final partida = comeco.caminho.length;
+    final fim = caminho.length - 1;
+    if (fim < partida) return null;
+    if (fim == partida) return lanceNumerado(fim, caminho[fim].san);
+    return '${lanceNumerado(fim - 1, caminho[fim - 1].san)} '
+        '${textoDaFicha(fim, caminho[fim].san)}';
+  }
+
+  /// Nulo se as três etapas estão completas.
+  OQueFalta? oQueFalta(ArvoreDoRepertorio arvore) {
+    final etapa = primeiraEtapa(arvore);
+    if (etapa == null) return null;
+    final perguntas = percorrer(arvore, etapa).perguntas;
+    final lances = faltam(arvore, etapa);
+    final seguintes = <EtapaDaMontagem>[];
+    var antes = lances;
+    for (var e = etapa.proxima; e != null; e = e.proxima) {
+      final ate = faltam(arvore, e);
+      if (ate > antes) seguintes.add(e);
+      antes = ate;
+    }
+    return (
+      etapa: etapa,
+      lances: lances,
+      perguntas: List.unmodifiable(perguntas.take(perguntasAVista)),
+      outras: perguntas.length > perguntasAVista || seguintes.isNotEmpty,
+      seguintes: List.unmodifiable(seguintes),
+    );
+  }
 
   PercursoDaMontagem percorrer(
     ArvoreDoRepertorio arvore,
@@ -150,15 +216,21 @@ class MontagemDoRepertorio {
     return quantas;
   }
 
-  /// Quantos lances da pessoa a árvore tem, fora os da linha da abertura.
+  /// Quantos lances da pessoa a montagem guardou: sem os que o repertório já
+  /// tinha nem os da linha de partida.
   int guardados(ArvoreDoRepertorio arvore) => arvore.lances
-      .where((l) => _daPessoa(arvore, l) && !_daAbertura(arvore, l))
+      .where(
+        (l) =>
+            !_antigos.contains(l.id) &&
+            _daPessoa(arvore, l) &&
+            !_daPartida(arvore, l),
+      )
       .length;
 
   bool _daPessoa(ArvoreDoRepertorio arvore, LanceDaArvore l) =>
-      vezDaCor(arvore.posicaoPorId(l.dePosicaoId)!.chave, cor);
+      arvore.ehDaCor(l, cor);
 
-  bool _daAbertura(ArvoreDoRepertorio arvore, LanceDaArvore l) {
+  bool _daPartida(ArvoreDoRepertorio arvore, LanceDaArvore l) {
     final origem = arvore.posicaoPorId(l.dePosicaoId)!.chave;
     return comeco.caminho.any((a) => a.origem == origem && a.uci == l.uci);
   }
@@ -240,7 +312,8 @@ class MontagemDoRepertorio {
         final lance = lugar.lance(resposta.uci);
         if (lance == null || atual.passouPor(lance.destino)) continue;
         if (arvore.lanceGuardado(atual.chave, lance.uci) == null) {
-          if (arvore.fechaCirculo(atual.chave, lance.destino)) continue;
+          // Também por uma posição do caminho que ainda não está gravada.
+          if (arvore.levaAAlguma(lance.destino, atual.chaves)) continue;
           if (guardada && arvore.guardadosEm(lance.destino).isNotEmpty) {
             percurso.transposicoes.add(lance);
           }

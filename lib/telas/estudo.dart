@@ -27,6 +27,7 @@ import 'estudo_plano.dart';
 import 'estudo_ramos.dart';
 import 'estudo_treinar.dart';
 import 'estudo_vista.dart';
+import 'montagem_fluxo.dart' show MontarDaqui;
 import 'motor_controle.dart';
 import 'motor_na_tela.dart';
 
@@ -52,6 +53,7 @@ class TelaDoEstudo extends StatefulWidget {
     this.linhaInicial,
     this.comOMotorLigado = false,
     this.treinarAoAbrir = false,
+    this.montarDaqui,
   });
 
   final int repertorioId;
@@ -70,6 +72,9 @@ class TelaDoEstudo extends StatefulWidget {
 
   /// Abre com a folha "Treinar" por cima ("Treinar agora", R09b).
   final bool treinarAoAbrir;
+
+  /// "Montar daqui com ajuda" (R09c); nula, o item não aparece.
+  final MontarDaqui? montarDaqui;
 
   @override
   State<TelaDoEstudo> createState() => _EstadoDoEstudo();
@@ -304,6 +309,11 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
           aoComentar: comentar,
           temTreinos: temTreinos,
           aoVerTreinos: () => unawaited(verTreinosAnteriores()),
+          comMontar: widget.linhaInicial == null && widget.montarDaqui != null,
+          aoMontar:
+              _arvore == null || _falhou || _linha.lances.any((l) => l.ehEspera)
+              ? null
+              : () => unawaited(montarDaqui()),
           aoConferir: () => unawaited(conferir()),
           aoUsarComoCapa: () {
             if (!ocupado) unawaited(usarComoCapa());

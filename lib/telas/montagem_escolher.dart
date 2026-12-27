@@ -11,10 +11,12 @@ import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'cartao_de_repertorio.dart';
 import 'meus_treinos_estados.dart';
+import 'montagem_partes.dart';
 import 'montagem_textos.dart';
 
 /// "Escolha a abertura" (R09b): a lista fixa de um lado, com a parte de cada uma
-/// na [faixa]. A base de lances é carregada aqui, na 1ª vez.
+/// na [faixa], e "Começar de outra posição" (R09c), fixo embaixo. A base de
+/// lances é carregada aqui, na 1ª vez.
 class TelaDeEscolherAbertura extends StatefulWidget {
   const TelaDeEscolherAbertura({
     super.key,
@@ -23,6 +25,7 @@ class TelaDeEscolherAbertura extends StatefulWidget {
     required this.lado,
     required this.aoMudarDeLado,
     required this.aoEscolher,
+    required this.aoComecarDeOutra,
   });
 
   final Future<BaseDeLances> Function() carregarBase;
@@ -30,6 +33,9 @@ class TelaDeEscolherAbertura extends StatefulWidget {
   final CorDoRepertorio lado;
   final ValueChanged<CorDoRepertorio> aoMudarDeLado;
   final void Function(AberturaParaMontar, BaseDeLances) aoEscolher;
+
+  /// Com o lado escolhido na lista.
+  final void Function(CorDoRepertorio, BaseDeLances) aoComecarDeOutra;
 
   @override
   State<TelaDeEscolherAbertura> createState() => _TelaDeEscolherAberturaState();
@@ -92,28 +98,7 @@ class _TelaDeEscolherAberturaState extends State<TelaDeEscolherAbertura> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
-          child: SegmentedButton<CorDoRepertorio>(
-            showSelectedIcon: false,
-            segments: [
-              for (final cor in CorDoRepertorio.values)
-                ButtonSegment(
-                  value: cor,
-                  label: Text(
-                    cor == CorDoRepertorio.brancas
-                        ? textos.jogoDeBrancas
-                        : textos.jogoDePretas,
-                    key: Key('montagem-${cor.name}'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-            ],
-            selected: {_lado},
-            onSelectionChanged: (escolha) => _escolherLado(escolha.single),
-          ),
-        ),
+        EscolhaDoLado(lado: _lado, aoEscolher: _escolherLado),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 4),
           child: SearchBar(
@@ -141,14 +126,27 @@ class _TelaDeEscolherAberturaState extends State<TelaDeEscolherAbertura> {
                   ],
                 ),
         ),
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+          child: OutlinedButton(
+            key: const Key('montagem-outra-posicao'),
+            onPressed: () =>
+                _abrir((base) => widget.aoComecarDeOutra(_lado, base)),
+            child: Text(textos.comecarDeOutraPosicao),
+          ),
+        ),
       ],
     );
   }
 
-  void _escolher(AberturaParaMontar abertura) {
+  void _escolher(AberturaParaMontar abertura) =>
+      _abrir((base) => widget.aoEscolher(abertura, base));
+
+  void _abrir(void Function(BaseDeLances) abrir) {
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    widget.aoEscolher(abertura, _base!);
+    abrir(_base!);
   }
 }
 

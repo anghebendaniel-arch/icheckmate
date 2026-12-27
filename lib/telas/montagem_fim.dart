@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'cartao_de_repertorio.dart';
 import 'montagem_controle.dart';
+import 'montagem_partes.dart';
 import 'montagem_textos.dart';
 
 /// "Etapa 1 pronta" (R09b): o que ela cobre, a conta e o que dá para fazer.
@@ -23,6 +24,8 @@ class FimDaEtapaDaMontagem extends StatelessWidget {
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
     final cores = Theme.of(context).colorScheme;
+    // Um repertório que já existia mostra de onde a montagem partiu (R09c).
+    final jaExistia = controle.comeco.existente != null;
     final capa = controle.arvore.capa(null);
     final proxima = controle.etapa.proxima;
     // Pulou tudo: não há repertório para treinar nem ver.
@@ -32,15 +35,17 @@ class FimDaEtapaDaMontagem extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
         Center(
-          child: MiniTabuleiro(
-            lado: 176,
-            cor: controle.abertura.cor,
-            fen: capa.chave,
-            ultimoLance: switch (capa.ultimoLance) {
-              null => null,
-              final lance => Move.parse(lance.uci),
-            },
-          ),
+          child: jaExistia
+              ? TabuleiroDaPartida(controle.comeco, lado: 176)
+              : MiniTabuleiro(
+                  lado: 176,
+                  cor: controle.comeco.cor,
+                  fen: capa.chave,
+                  ultimoLance: switch (capa.ultimoLance) {
+                    null => null,
+                    final lance => Move.parse(lance.uci),
+                  },
+                ),
         ),
         const SizedBox(height: 16),
         Text(
@@ -71,7 +76,9 @@ class FimDaEtapaDaMontagem extends StatelessWidget {
             runSpacing: 4,
             children: [
               for (final texto in [
-                textos.contagemDeLancesSeus(fim.guardados),
+                jaExistia
+                    ? textos.lancesNovos(fim.guardados)
+                    : textos.contagemDeLancesSeus(fim.guardados),
                 textos.pulados(fim.pulados),
               ])
                 Text(

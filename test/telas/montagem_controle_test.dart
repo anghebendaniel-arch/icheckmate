@@ -1,121 +1,30 @@
 // O andamento de "Montar com ajuda" (R09b), sem tela: motor falso, banco em
 // memória e uma base de lances pequena. As telas: montagem_test.dart.
-import 'package:dartchess/dartchess.dart' show Move;
-import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
-import 'package:icheckmate/dados/banco.dart';
-import 'package:icheckmate/dados/gravacao_da_montagem.dart';
-import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
-import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
-import 'package:icheckmate/dominio/base_de_lances.dart';
-import 'package:icheckmate/dominio/consulta_da_base.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/montagem_do_repertorio.dart';
 import 'package:icheckmate/dominio/regua_da_perda.dart';
 import 'package:icheckmate/telas/montagem_controle.dart';
 
-import '../apoio/arvore_de_teste.dart';
+import '../apoio/bancada_da_montagem.dart';
 import '../apoio/lances_de_teste.dart';
-import '../apoio/montagem_de_teste.dart';
 import '../apoio/motor_falso.dart';
 
 const _curto = Duration(milliseconds: 200);
 const _longo = Duration(seconds: 1);
-
-String _c(String sans) => chaveDepoisDe('e4 c6 $sans');
-
-class _Bancada {
-  _Bancada({MotorFalso? motor, BaseDeLances? base})
-    : motor =
-          motor ??
-          MotorFalso(
-            responderTudo: true,
-            respostas: {
-              _c('d4'): [(0, 'd7d5 e4e5')],
-              // 2… a6 perde 1.0; 2… h5, muito mais.
-              _c('d4 a6'): [(100, 'd1d3')],
-              _c('d4 h5'): [(400, 'd1d3')],
-              _c('d4 d5 e5'): [(20, 'c6c5')],
-              _c('d4 d5 e5 Bf5'): [(20, 'd1d3')],
-            },
-          ),
-      base = base ?? baseDaCaroKann();
-
-  final MotorFalso motor;
-  final BaseDeLances base;
-  final banco = BancoDoApp(NativeDatabase.memory());
-  final preferencias = Preferencias.emMemoria();
-  final avisos = <AvisoDaMontagem>[];
-  final decisoes = <DecisaoDeTroca>[];
-  EscolhaDaTroca? resposta;
-
-  late final controle = ControleDaMontagem(
-    abertura: aberturaDeNome('Caro-Kann Defense'),
-    base: base,
-    faixa: FaixaDeRating.de1400a1699,
-    gravacao: GravacaoDaMontagem(banco),
-    motor: motor,
-    preferencias: preferencias,
-    decidirTroca: (decisao) async {
-      decisoes.add(decisao);
-      return resposta;
-    },
-    aoAvisar: avisos.add,
-  );
-
-  /// Os lances depois da abertura até a tela.
-  String get onde => controle.aqui.caminho.skip(2).map((l) => l.san).join(' ');
-
-  List<String> get linhas => [
-    for (final s in controle.sugestoes.aVista)
-      '${s.lance.san}${s.ehDaMaquina ? ' M' : ''}',
-  ];
-
-  LanceDaMontagem lance(String san) {
-    final chave = controle.aqui.chave;
-    final posicao = posicaoDaChave(chave);
-    return lanceDaMontagem(chave, posicao.parseSan(san)!, posicao)!;
-  }
-
-  void jogar(String san) => controle.jogar(Move.parse(lance(san).uci)!);
-
-  Future<void> guardar(String san) async {
-    controle.escolher(lance(san));
-    await andar();
-  }
-
-  Future<int> repertorios() async =>
-      (await RepositorioDeRepertorios(banco).observarAtivos().first).length;
-
-  Future<ArvoreDoRepertorio> gravada() =>
-      RepositorioDaArvore(banco).lerArvore(controle.repertorioId!);
-
-  /// Os guardados na posição, no banco.
-  Future<List<String>> em(String sans) async => [
-    for (final l in (await gravada()).guardadosEm(_c(sans))) l.san,
-  ];
-}
-
-/// Deixa andar o motor falso e as gravações.
-Future<void> andar() async {
-  for (var i = 0; i < 12; i++) {
-    await Future<void>.delayed(const Duration(milliseconds: 1));
-  }
-}
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   late FlutterExceptionHandler? tratador;
   late RegistroDeErros registro;
   late void Function() desinstalar;
-  late _Bancada b;
+  late BancadaDaMontagem b;
 
   setUp(() {
     registro = RegistroDeErros.emMemoria();
@@ -131,8 +40,8 @@ void main() {
     await b.banco.close();
   });
 
-  Future<void> abrir([_Bancada? bancada]) async {
-    b = bancada ?? _Bancada();
+  Future<void> abrir([BancadaDaMontagem? bancada]) async {
+    b = bancada ?? BancadaDaMontagem();
     b.controle.comecar();
     await andar();
   }
@@ -140,14 +49,14 @@ void main() {
   group('ao abrir', () {
     test('antes da conta, só a posição da abertura; depois, a pergunta de '
         'maior chance', () async {
-      b = _Bancada();
+      b = BancadaDaMontagem();
       expect(b.controle.calculando, isTrue);
       expect(b.onde, '');
       b.controle.comecar();
       expect(b.controle.calculando, isFalse);
       expect(b.onde, 'd4');
       expect(b.controle.guardados, 0);
-      expect(b.controle.total, greaterThan(0));
+      expect(b.uns, greaterThan(0));
       expect(b.controle.podeVoltar, isFalse);
       expect(b.controle.lanceDoAdversario, (numerado: '2. d4', parte: 0.5));
       await andar();
@@ -158,7 +67,7 @@ void main() {
       'as linhas à vista são conferidas por 0,2 s, uma por vez; o "+" acende '
       'com cada uma, e o chip aparece no fim',
       () async {
-        b = _Bancada(motor: MotorFalso(segurar: true));
+        b = BancadaDaMontagem(motor: MotorFalso(segurar: true));
         b.controle.comecar();
         await andar();
         final d5 = b.lance('d5');
@@ -166,7 +75,7 @@ void main() {
         expect(b.linhas, ['d5', 'g6']);
         expect(b.controle.podeGuardar(d5), isFalse);
         expect(b.controle.avaliacaoDe(d5), isNull);
-        expect(b.motor.pedidos.map((p) => p.chave), [_c('d4')]);
+        expect(b.motor.pedidos.map((p) => p.chave), [c6('d4')]);
 
         b.motor.mandar([(30, 'd7d5')], terminou: true);
         await andar();
@@ -174,11 +83,13 @@ void main() {
         expect(b.controle.podeGuardar(d5), isTrue);
         expect(b.controle.avaliacaoDe(d5)!.texto, '+0.3');
         expect(b.controle.podeGuardar(g6), isFalse);
-        expect(b.linhas, ['d5', 'g6'], reason: 'sem o chip ainda');
+        expect(b.linhas, ['d5', 'g6'], reason: 'sem a etiqueta ainda');
+        expect(b.controle.sugestoes.reserva, 2);
 
         b.motor.mandar([(35, 'b1c3')], terminou: true);
         await andar();
         expect(b.linhas, ['d5 M', 'g6']);
+        expect(b.controle.sugestoes.reserva, isNull);
         expect(b.motor.tempos, everyElement(_curto));
         expect(b.motor.pedidos, hasLength(2));
         expect(b.motor.abertos, isEmpty);
@@ -188,7 +99,7 @@ void main() {
     test('a suspeita vai de novo com 1 s, e quem perde 5 pontos ou mais sai da '
         'lista; o chip é o da busca mais longa', () async {
       final motor = MotorFalso(segurar: true);
-      b = _Bancada(motor: motor);
+      b = BancadaDaMontagem(motor: motor);
       b.controle.comecar();
       await andar();
       motor.mandar([(30, 'd7d5')], terminou: true);
@@ -206,7 +117,7 @@ void main() {
     });
 
     test('a conferência do "Mais N" não muda o chip de lugar', () async {
-      // Cinco candidatos: o 2… a6, com 14%, fica no "Mais 1".
+      // Cinco candidatos: o 2… a6, com 14%, é o último do "Mais N".
       final base = baseDeLancesPequena(const {
         'e4 c6': {'d4': 1000},
         'e4 c6 d4': {
@@ -216,16 +127,16 @@ void main() {
       final motor = MotorFalso(
         responderTudo: true,
         respostas: {
-          _c('d4'): [(0, 'd7d5')],
-          _c('d4 a6'): [(150, 'd1d3')],
+          c6('d4'): [(0, 'd7d5')],
+          c6('d4 a6'): [(150, 'd1d3')],
         },
       );
-      b = _Bancada(motor: motor, base: base);
+      b = BancadaDaMontagem(motor: motor, base: base);
       // Quando o 2… a6 é conferido, a posição ganha uma busca de 1 s com outro
       // melhor lance.
       b.controle.addListener(() {
         if (b.controle.sugestoes.aVista.any((s) => s.ehDaMaquina)) {
-          motor.respostas[_c('d4')] = [(0, 'e7e6')];
+          motor.respostas[c6('d4')] = [(0, 'e7e6')];
         }
       });
       b.controle.comecar();
@@ -237,12 +148,12 @@ void main() {
 
     test('o motor desligado no meio: o lance é pedido de novo', () async {
       final motor = MotorFalso(segurar: true);
-      b = _Bancada(motor: motor);
+      b = BancadaDaMontagem(motor: motor);
       b.controle.comecar();
       await andar();
       motor.interromper();
       await andar();
-      expect(motor.pedidos.map((p) => p.chave), [_c('d4'), _c('d4')]);
+      expect(motor.pedidos.map((p) => p.chave), [c6('d4'), c6('d4')]);
     });
   });
 
@@ -265,12 +176,12 @@ void main() {
     test('dois toques rápidos gravam uma vez, e as buscas que sobraram são '
         'canceladas', () async {
       final motor = MotorFalso(segurar: true);
-      b = _Bancada(motor: motor);
+      b = BancadaDaMontagem(motor: motor);
       b.controle.comecar();
       await andar();
       motor.mandar([(30, 'd7d5')], terminou: true);
       await andar();
-      expect(motor.abertos.single.$1, _c('d4 g6'));
+      expect(motor.abertos.single.$1, c6('d4 g6'));
       final d5 = b.lance('d5');
       b.controle
         ..escolher(d5)
@@ -280,11 +191,11 @@ void main() {
       await andar();
       expect(await b.repertorios(), 1);
       expect(b.onde, 'd4 d5 e5');
-      expect(motor.abertos.single.$1, _c('d4 d5 e5'));
+      expect(motor.abertos.single.$1, c6('d4 d5 e5'));
     });
 
     test('o "+" apagado não grava', () async {
-      b = _Bancada(motor: MotorFalso(segurar: true));
+      b = BancadaDaMontagem(motor: MotorFalso(segurar: true));
       b.controle.comecar();
       await b.guardar('d5');
       expect(await b.repertorios(), 0);
@@ -366,21 +277,21 @@ void main() {
     test('passa à frente das sugestões; enquanto espera, nenhum outro lance '
         'vale', () async {
       final motor = MotorFalso(segurar: true);
-      b = _Bancada(motor: motor);
+      b = BancadaDaMontagem(motor: motor);
       b.controle.comecar();
       await andar();
       motor.mandar([(0, 'd7d5')], terminou: true);
       await andar();
-      expect(motor.abertos.single.$1, _c('d4 g6'));
+      expect(motor.abertos.single.$1, c6('d4 g6'));
       b.jogar('a6');
       await andar();
-      expect(motor.abertos.single.$1, _c('d4 a6'));
+      expect(motor.abertos.single.$1, c6('d4 a6'));
       b.jogar('e6');
       b.controle.escolher(b.lance('d5'));
       await andar();
       expect(b.controle.jogado?.san, 'a6');
       expect(b.controle.ocupado, isFalse);
-      expect(motor.abertos.single.$1, _c('d4 a6'));
+      expect(motor.abertos.single.$1, c6('d4 a6'));
     });
 
     test('enquanto espera, "Pular este" e "Voltar" valem, e o resultado '
@@ -411,7 +322,7 @@ void main() {
 
     test('que repete uma posição do caminho: avisa e não grava', () async {
       await abrir(
-        _Bancada(
+        BancadaDaMontagem(
           base: baseDeLancesPequena(const {
             'e4 c6': {'Nf3': 1000},
             'e4 c6 Nf3': {'Nf6': 1000},
@@ -432,7 +343,7 @@ void main() {
     test('que dá mate: grava sem busca', () async {
       // O cavalo dá mate no rei cercado pelas próprias peças.
       await abrir(
-        _Bancada(
+        BancadaDaMontagem(
           base: baseDeLancesPequena(const {
             'e4 c6': {'Ne2': 1000},
             'e4 c6 Ne2': {'Na6': 1000},
@@ -448,7 +359,7 @@ void main() {
       expect(b.controle.avaliacaoDe(b.lance('Nd3#'))!.texto, '−M1');
       expect(
         b.motor.pedidos.map((p) => p.chave),
-        isNot(contains(_c('Ne2 Na6 c3 Nc5 a3 Nd3#'))),
+        isNot(contains(c6('Ne2 Na6 c3 Nc5 a3 Nd3#'))),
       );
       await b.guardar('Nd3#');
       expect(b.controle.fim, isNotNull);
@@ -458,7 +369,7 @@ void main() {
   group('o Stockfish em falha', () {
     test('as sugestões ficam sem avaliação e sem chip, os "+" acendem e o '
         'Diagnóstico registra; a próxima pergunta tenta de novo', () async {
-      await abrir(_Bancada(motor: MotorFalso(falhar: true)));
+      await abrir(BancadaDaMontagem(motor: MotorFalso(falhar: true)));
       expect(b.controle.semStockfish, isTrue);
       expect(b.linhas, ['d5', 'g6']);
       expect(b.controle.podeGuardar(b.lance('g6')), isTrue);
@@ -476,7 +387,7 @@ void main() {
     test('o lance jogado é gravado sem conferência, também se a falha vem no '
         'meio', () async {
       final motor = MotorFalso(segurar: true);
-      b = _Bancada(motor: motor);
+      b = BancadaDaMontagem(motor: motor);
       b.controle.comecar();
       await andar();
       b.jogar('h5');
@@ -594,22 +505,22 @@ void main() {
   group('pular e o fim da etapa', () {
     test('pular não grava e conta; responder depois tira da conta', () async {
       await abrir();
-      final total = b.controle.total!;
+      final total = b.uns;
       b.controle.pular();
       expect(b.onde, 'Nf3');
-      expect(b.controle.total, lessThan(total));
+      expect(b.uns, lessThan(total));
       expect(await b.repertorios(), 0);
       b.controle.voltar();
       expect(b.onde, 'd4');
       await andar();
       await b.guardar('d5');
-      expect(b.controle.total, total);
+      expect(b.uns, total);
     });
 
     test('responder tudo: o fim, com a conta e o que a próxima acrescenta; '
         '"Continuar" vai para ela', () async {
       await abrir();
-      final total = b.controle.total!;
+      final total = b.uns;
       while (b.controle.fim == null) {
         await b.guardar(b.controle.sugestoes.aVista.first.lance.san);
       }
@@ -620,7 +531,7 @@ void main() {
       b.controle.continuar();
       expect(b.controle.fim, isNull);
       expect(b.controle.etapa, EtapaDaMontagem.segunda);
-      expect(b.controle.total, total + fim.acrescenta);
+      expect(b.uns, total + fim.acrescenta);
     });
 
     test('pulou tudo: sem repertório', () async {
@@ -651,7 +562,7 @@ void main() {
     });
 
     test('com o motor ligado pela pessoa, só cancela', () async {
-      b = _Bancada(motor: MotorFalso(segurar: true));
+      b = BancadaDaMontagem(motor: MotorFalso(segurar: true));
       b.preferencias.motorLigado = true;
       b.controle.comecar();
       await andar();
@@ -675,7 +586,7 @@ void main() {
   test('em segundo plano a busca para; na volta, a conferência da posição '
       'continua', () async {
     final motor = MotorFalso(segurar: true);
-    b = _Bancada(motor: motor);
+    b = BancadaDaMontagem(motor: motor);
     b.controle.comecar();
     await andar();
     for (final estado in [
@@ -695,6 +606,6 @@ void main() {
       binding.handleAppLifecycleStateChanged(estado);
     }
     await andar();
-    expect(motor.abertos.single.$1, _c('d4'));
+    expect(motor.abertos.single.$1, c6('d4'));
   });
 }

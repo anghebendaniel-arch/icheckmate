@@ -7,28 +7,29 @@ import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dados/gravacao_da_montagem.dart';
-import '../dominio/aberturas_para_montar.dart';
 import '../dominio/arvore.dart';
 import '../dominio/arvore_em_ensaio.dart';
 import '../dominio/base_de_lances.dart';
+import '../dominio/comeco_da_montagem.dart';
 import '../dominio/consulta_da_base.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/linha_do_estudo.dart' show lanceNumerado;
 import '../dominio/montagem_do_repertorio.dart';
-import '../dominio/saida_do_motor.dart';
-import '../dominio/sugestoes_da_montagem.dart';
 import 'avaliar_lance.dart';
 import 'montagem_conferencia.dart';
+import 'montagem_linhas.dart';
 import 'montagem_tipos.dart';
 
 export 'montagem_tipos.dart';
 
 /// O andamento de "Montar com ajuda" (R09b): a pergunta na tela, as sugestões,
 /// o que é gravado e o caminho de volta. As regras são do domínio
-/// ([MontagemDoRepertorio]); aqui, a ordem das coisas.
-class ControleDaMontagem extends ChangeNotifier {
+/// ([MontagemDoRepertorio]); aqui, a ordem das coisas. Num repertório que já
+/// existe (R09c), só acrescenta: uma posição que já tem lance da pessoa nunca
+/// vira pergunta, e a troca só vale para o que foi guardado aqui.
+class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
   ControleDaMontagem({
-    required this.abertura,
+    required this.comeco,
     required BaseDeLances base,
     required this.faixa,
     required this.gravacao,
@@ -36,13 +37,14 @@ class ControleDaMontagem extends ChangeNotifier {
     required this.preferencias,
     required this.decidirTroca,
     required this.aoAvisar,
-  }) : _montagem = MontagemDoRepertorio(
+  }) : montagem = MontagemDoRepertorio(
          consulta: ConsultaDaBase(base, faixa),
-         linha: abertura.lances,
-         cor: abertura.cor,
+         linha: comeco.lances,
+         cor: comeco.cor,
+         antes: comeco.existente?.arvore,
        );
 
-  final AberturaParaMontar abertura;
+  final ComecoDaMontagem comeco;
   final FaixaDeRating faixa;
   final GravacaoDaMontagem gravacao;
   final MotorDeAnalise motor;
@@ -52,29 +54,34 @@ class ControleDaMontagem extends ChangeNotifier {
   final Future<EscolhaDaTroca?> Function(DecisaoDeTroca) decidirTroca;
   final void Function(AvisoDaMontagem) aoAvisar;
 
-  final MontagemDoRepertorio _montagem;
-  late final ConferenciaDaMontagem _conferencia = ConferenciaDaMontagem(
+  @override
+  final MontagemDoRepertorio montagem;
+  @override
+  late final ConferenciaDaMontagem conferencia = ConferenciaDaMontagem(
     motor,
     aoMudar: _avisar,
   );
 
-  /// Nulo até o 1º lance guardado.
+  /// Nulo até o 1º lance guardado, num repertório novo.
   int? get repertorioId => _repertorioId;
-  int? _repertorioId;
+  late int? _repertorioId = comeco.existente?.id;
 
+  @override
   ArvoreDoRepertorio get arvore => _arvore;
-  ArvoreDoRepertorio _arvore = ArvoreDoRepertorio.vazia;
+  late ArvoreDoRepertorio _arvore =
+      comeco.existente?.arvore ?? ArvoreDoRepertorio.vazia;
 
   EtapaDaMontagem get etapa => _etapa;
   EtapaDaMontagem _etapa = EtapaDaMontagem.primeira;
   late PercursoDaMontagem _percurso;
 
+  /// Os lances da pessoa guardados nesta montagem.
   int get guardados => _guardados;
   int _guardados = 0;
 
-  /// "uns N"; nulo até a 1ª conta.
-  int? get total => _total;
-  int? _total;
+  /// Quantos faltam na etapa; nulo até a 1ª conta.
+  int? get faltam => _faltam;
+  int? _faltam;
 
   final Set<String> _puladas = {};
 
@@ -87,16 +94,15 @@ class ControleDaMontagem extends ChangeNotifier {
   /// O destino do último lance guardado.
   String? _ultimo;
 
-  /// A posição na tela: a da pergunta ou, antes da conta, a da abertura.
+  /// A posição na tela: a da pergunta ou, antes da conta, a de partida.
+  @override
   PosicaoDaMontagem get aqui => _aqui;
-  late PosicaoDaMontagem _aqui = _montagem.comeco;
-  bool get calculando => _total == null;
+  late PosicaoDaMontagem _aqui = montagem.comeco;
+  bool get calculando => _faltam == null;
 
   /// Não nulo: a etapa acabou, e não há pergunta.
   FimDaEtapa? get fim => _fim;
   FimDaEtapa? _fim;
-
-  SugestoesDaPosicao _daBase = const (aVista: [], mais: []);
 
   /// O lance no tabuleiro que espera o Stockfish.
   LanceDaMontagem? get jogado => _jogado;
@@ -111,76 +117,26 @@ class ControleDaMontagem extends ChangeNotifier {
   bool _saiu = false;
   bool _descartado = false;
 
-  bool get semStockfish => _conferencia.falhou;
-
-  /// As linhas de agora, com o que o Stockfish já disse.
-  SugestoesDaPosicao get sugestoes {
-    final melhor = _conferencia.melhor?.lance;
-    return comOStockfish(
-      _daBase,
-      _conferencia.conferidos,
-      melhor: melhor == null || _repete(melhor) ? null : _sugestao(melhor),
-      guardados: {for (final l in _arvore.guardadosEm(_aqui.chave)) l.uci},
-    );
-  }
-
-  /// A avaliação de depois de [lance]; nula enquanto não chega.
-  Avaliacao? avaliacaoDe(LanceDaMontagem lance) {
-    if (_conferencia.resultadoDe(lance) case final feito?) {
-      return feito.avaliacao;
-    }
-    final melhor = _conferencia.melhor;
-    return melhor?.lance.uci == lance.uci ? melhor?.avaliacao : null;
-  }
-
-  bool estaGuardado(LanceDaMontagem lance) =>
-      _arvore.lanceGuardado(lance.origem, lance.uci) != null;
-
-  /// O "+" aceso: o lance já foi conferido, ou não há Stockfish.
-  bool podeGuardar(LanceDaMontagem lance) =>
-      semStockfish ||
-      _conferencia.resultadoDe(lance) != null ||
-      _conferencia.melhor?.lance.uci == lance.uci;
-
-  Sugestao _sugestao(LanceDaMontagem lance) =>
-      sugestaoDoLance(_montagem.consulta, _aqui, _arvore, lance);
-
-  bool _repete(LanceDaMontagem lance) =>
-      !estaGuardado(lance) &&
-      (_aqui.passouPor(lance.destino) ||
-          _arvore.fechaCirculo(lance.origem, lance.destino));
-
-  /// O que o adversário acabou de jogar, com a parte dele nas partidas.
-  ({String numerado, double parte})? get lanceDoAdversario {
-    final PosicaoDaMontagem(:lance, :anterior) = _aqui;
-    if (lance == null || anterior == null) return null;
-    return (
-      numerado: lanceNumerado(anterior.caminho.length, lance.san),
-      parte: _aqui.chance / anterior.chance,
-    );
-  }
-
-  String numerado(LanceDaMontagem lance) =>
-      lanceNumerado(_aqui.caminho.length, lance.san);
-
-  /// Com a tela já desenhada: a conta da 1ª etapa lê a base.
+  /// Com a tela já desenhada: a conta da etapa lê a base. Começa na 1ª que tem
+  /// alguma pergunta.
   void comecar() {
     if (_saiu || !calculando) return;
+    _etapa = montagem.primeiraEtapa(_arvore) ?? _etapa;
     _refazerAConta();
     _irParaAProxima();
   }
 
   void _refazerAConta() {
-    _percurso = _montagem.percorrer(_arvore, _etapa);
-    _guardados = _montagem.guardados(_arvore);
-    _total = _guardados + _montagem.faltam(_arvore, _etapa, puladas: _puladas);
+    _percurso = montagem.percorrer(_arvore, _etapa);
+    _guardados = montagem.guardados(_arvore);
+    _faltam = montagem.faltam(_arvore, _etapa, puladas: _puladas);
   }
 
   /// A próxima da fila; sem nenhuma, o fim da etapa.
   void _irParaAProxima() {
     final proxima = _percurso.proxima(depoisDe: _ultimo, puladas: _puladas);
     if (proxima == null) {
-      _conferencia.parar();
+      conferencia.parar();
       _jogado = null;
       _ruim = null;
       _indice = _caminho.length;
@@ -190,7 +146,7 @@ class ControleDaMontagem extends ChangeNotifier {
         pulados: _puladas.where((c) => _percurso.posicao(c) != null).length,
         acrescenta: depois == null
             ? 0
-            : _montagem.faltam(_arvore, depois, puladas: _puladas),
+            : montagem.faltam(_arvore, depois, puladas: _puladas),
       );
       return _avisar();
     }
@@ -204,14 +160,7 @@ class ControleDaMontagem extends ChangeNotifier {
     _fim = null;
     _jogado = null;
     _ruim = null;
-    _daBase = comOsGuardados(
-      sugestoesDaBase(_montagem.consulta, _aqui, _arvore),
-      [
-        for (final l in _arvore.guardadosEm(_aqui.chave))
-          _sugestao(_montagem.consulta.lugar(_aqui.chave).lance(l.uci)!),
-      ],
-    );
-    _conferencia.mostrar(_aqui.chave, _daBase);
+    mostrarLinhas();
     _avisar();
   }
 
@@ -231,12 +180,12 @@ class ControleDaMontagem extends ChangeNotifier {
     final lance = lanceDaMontagem(_aqui.chave, move);
     if (lance == null) return _avisar();
     if (estaGuardado(lance)) return _seguirEmFrente();
-    if (_repete(lance)) {
+    if (repete(lance)) {
       aoAvisar(AvisoDaMontagem.repete);
       return _avisar();
     }
     _jogado = lance;
-    _conferencia.conferirJogado(lance, (r) => _aoConferir(lance, r));
+    conferencia.conferirJogado(lance, (r) => _aoConferir(lance, r));
     _avisar();
   }
 
@@ -247,7 +196,7 @@ class ControleDaMontagem extends ChangeNotifier {
         : gravidadeDe((origem: lance.origem, uci: lance.uci), r);
     if (perda != null && gravidade != null) {
       _jogado = null;
-      _ruim = (jogado: _sugestao(lance), perda: perda, gravidade: gravidade);
+      _ruim = (jogado: sugestaoDe(lance), perda: perda, gravidade: gravidade);
       return _avisar();
     }
     unawaited(_guardar(lance));
@@ -294,18 +243,18 @@ class ControleDaMontagem extends ChangeNotifier {
   Future<void> _guardar(LanceDaMontagem novo) async {
     if (_ocupado) return;
     _ocupado = true;
-    _conferencia.parar();
+    conferencia.pausar();
     _avisar();
     final aqui = _aqui;
     try {
-      final plano = _montagem.planejar(_arvore, _etapa, aqui, novo);
+      final plano = montagem.planejar(_arvore, _etapa, aqui, novo);
       final antigo = _arvore.guardadosEm(aqui.chave).lastOrNull;
       EscolhaDaTroca? escolha;
       if (antigo != null) {
         escolha = await decidirTroca((
           antigo: lanceNumerado(aqui.caminho.length, antigo.san),
           novo: numerado(novo),
-          saem: _montagem.seusDepoisDe(plano.depois, antigo),
+          saem: montagem.seusDepoisDe(plano.depois, antigo),
         ));
         if (_saiu) return;
         if (escolha == null) return _ficarNaPergunta();
@@ -313,14 +262,19 @@ class ControleDaMontagem extends ChangeNotifier {
       final id = _repertorioId;
       final gravado = id == null
           ? await gravacao.comecar(
-              nome: abertura.nome,
-              cor: abertura.cor,
+              nome: comeco.nome,
+              cor: comeco.cor,
               lances: plano.lances,
             )
           : escolha == EscolhaDaTroca.trocar
           ? await gravacao.trocar(id, plano.lances, antigo: antigo!.id)
           : await gravacao.guardar(id, plano.lances);
       _repertorioId = gravado.id;
+      if (id == null) {
+        preferencias.guardarComecoDaMontagem(gravado.id, [
+          for (final l in comeco.lances) l.uci,
+        ]);
+      }
       _arvore = gravado.arvore;
     } catch (erro, pilha) {
       relatarErro(erro, pilha, AcaoDoApp.gravarLance);
@@ -341,7 +295,7 @@ class ControleDaMontagem extends ChangeNotifier {
     _ocupado = false;
     _jogado = null;
     if (!comORuim) _ruim = null;
-    _conferencia.mostrar(_aqui.chave, _daBase);
+    conferirLinhas();
     _avisar();
   }
 
@@ -365,7 +319,7 @@ class ControleDaMontagem extends ChangeNotifier {
   void sair() {
     if (_saiu) return;
     _saiu = true;
-    _conferencia.parar();
+    conferencia.pausar();
     if (!preferencias.motorLigado) unawaited(motor.desligar());
   }
 
@@ -377,7 +331,7 @@ class ControleDaMontagem extends ChangeNotifier {
   void dispose() {
     _descartado = true;
     _saiu = true;
-    _conferencia.dispose();
+    conferencia.dispose();
     super.dispose();
   }
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/relatar_erro.dart';
 import '../dominio/arvore.dart';
+import '../dominio/comeco_da_montagem.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
@@ -18,7 +19,8 @@ import 'treino_folha.dart';
 import 'treinos_fluxo.dart';
 
 /// O "Treinar" do estudo (T01b, T02, T08): a folha com as opções e o treino. E
-/// "Treinos anteriores" (T18) e a conferência (E06), no "⋮".
+/// "Treinos anteriores" (T18), "Montar daqui com ajuda" (R09c) e a conferência
+/// (E06), no "⋮".
 mixin TreinarDoEstudo on State<TelaDoEstudo> {
   /// A árvore na tela; nula enquanto não chega.
   ArvoreDoRepertorio? get arvore;
@@ -71,6 +73,28 @@ mixin TreinarDoEstudo on State<TelaDoEstudo> {
 
   /// "Conferir com o Stockfish" (E06).
   Future<void> conferir() => _abrirDoMenu((fluxo) => fluxo.abrirConferencia());
+
+  /// "Montar daqui com ajuda" (R09c): da posição da tela, pela linha dela. O
+  /// "Treinar agora" abre a folha só depois de a montagem sair.
+  Future<void> montarDaqui() async {
+    final arvore = this.arvore;
+    final montar = widget.montarDaqui;
+    if (arvore == null || montar == null) return;
+    final lances = linhaDaArvore(arvore, linha.lances);
+    var comTreino = false;
+    await _abrirDoMenu((fluxo) async {
+      comTreino = await montar(
+        context,
+        ComecoDaMontagem(
+          nome: fluxo.repertorio.nome,
+          cor: fluxo.repertorio.cor,
+          lances: lances,
+          existente: (id: widget.repertorioId, arvore: arvore),
+        ),
+      );
+    });
+    if (comTreino && mounted) await treinar();
+  }
 
   Future<void> _abrirDoMenu(
     Future<void> Function(FluxoDosTreinos) abrir,

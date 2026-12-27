@@ -7,7 +7,7 @@ import '../l10n/app_localizations.dart';
 import 'conferir_lance.dart' show corDaSetaDoQuePerde;
 import 'conferir_selos.dart';
 import 'montagem_controle.dart';
-import 'montagem_sugestoes.dart';
+import 'montagem_etiquetas.dart';
 import 'montagem_textos.dart';
 import 'motor_barra.dart' show corDaSetaDoMotor;
 import 'treino_fim.dart';

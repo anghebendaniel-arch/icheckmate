@@ -1,11 +1,13 @@
 // As sugestões da montagem com ajuda (R09b): quais entram, a ordem, os ícones, o
-// "Mais N" e o que o Stockfish muda.
+// "Mais N" e as 4 linhas da tela, com o que o Stockfish diz (R09c).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/regua_da_perda.dart';
+import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/saida_do_motor.dart';
 import 'package:icheckmate/dominio/sugestoes_da_montagem.dart';
 
+import '../apoio/arvore_com_planos.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/montagem_de_teste.dart';
 
@@ -50,12 +52,12 @@ void main() {
       {'d6': 400, 'd5': 300, 'g6': 200, 'e6': 60, 'a6': 40},
       teoria: ['d5', 'g6'],
     );
-    expect(_sans(m.sugestoes.aVista), ['d5 T', 'g6 T', 'd6 J', 'e6']);
-    expect(m.sugestoes.mais, isEmpty, reason: 'o 2… a6 tem 4%');
+    expect(_sans(m.sugestoes.aVista), ['d5 T', 'g6 T', 'd6 J']);
+    expect(_sans(m.sugestoes.mais), ['e6'], reason: 'o 2… a6 tem 4%');
     expect(m.sugestoes.aVista[1].parte, 0.2);
   });
 
-  test('o mais jogado toma o lugar da 4ª linha; o resto fica no "Mais N"', () {
+  test('o mais jogado toma o lugar da 3ª linha; o resto fica no "Mais N"', () {
     final m = _comRespostas(
       {
         'd6': 400, 'd5': 200, 'g6': 150, 'e6': 100, 'e5': 80, 'c5': 60, //
@@ -63,8 +65,8 @@ void main() {
       },
       teoria: ['d5', 'g6', 'e6', 'e5', 'c5'],
     );
-    expect(_sans(m.sugestoes.aVista), ['d5 T', 'g6 T', 'e6 T', 'd6 J']);
-    expect(_sans(m.sugestoes.mais), ['e5 T', 'c5 T']);
+    expect(_sans(m.sugestoes.aVista), ['d5 T', 'g6 T', 'd6 J']);
+    expect(_sans(m.sugestoes.mais), ['e6 T', 'e5 T', 'c5 T']);
   });
 
   test('teoria com menos de 1%, ou fora da base, só no "Mais N", e no máximo 8 '
@@ -136,61 +138,140 @@ void main() {
       );
     }
 
-    test('antes da conferência, a lista é a da base', () {
-      expect(_sans(daBase.aVista), ['d5 T', 'g6 T', 'c5 T', 'd6 J']);
-      expect(_sans(daBase.mais), ['e6', 'a6']);
-      final lista = comOStockfish(daBase, const {}, melhor: null);
-      expect(_sans(lista.aVista), _sans(daBase.aVista));
-      expect(_sans(lista.mais), _sans(daBase.mais));
+    MelhorDoStockfish melhor(String san) => (sabido: true, lance: de(san));
+
+    test('as 3 da base; o resto espera no "Mais N"', () {
+      expect(_sans(daBase.aVista), ['d5 T', 'g6 T', 'd6 J']);
+      expect(_sans(daBase.mais), ['c5 T', 'e6', 'a6']);
     });
 
-    test('quem perde 5 pontos ou mais sai, também do "Mais N"; os outros não '
-        'mudam de lugar', () {
-      final lista = comOStockfish(daBase, {
-        'd7d5': _bom,
-        'g7g6': _ruim,
-        'e7e6': _ruim,
-      }, melhor: null);
-      expect(_sans(lista.aVista), ['d5 T', 'c5 T', 'd6 J']);
-      expect(_sans(lista.mais), ['a6']);
+    test('enquanto o melhor não se sabe, a 4ª fica reservada depois das 3', () {
+      final lista = linhasNaTela(daBase, const {}, melhor: melhorPorSaber);
+      expect(_sans(lista.aVista), ['d5 T', 'g6 T', 'd6 J']);
+      expect(lista.reserva, 3);
+      expect(_sans(lista.mais), ['c5 T', 'e6', 'a6']);
     });
 
-    test('o melhor à vista leva o chip no lugar dele', () {
-      final lista = comOStockfish(daBase, {
-        for (final s in daBase.aVista) s.lance.uci: _bom,
-      }, melhor: de('g6'));
-      expect(_sans(lista.aVista), ['d5 T', 'g6 T M', 'c5 T', 'd6 J']);
-    });
-
-    test('o melhor fora da vista entra por último, com os ícones que tiver, e '
-        'sai do "Mais N"', () {
-      var lista = comOStockfish(daBase, const {}, melhor: de('e6'));
-      expect(_sans(lista.aVista).last, 'e6 M');
-      expect(_sans(lista.mais), ['a6']);
-      lista = comOStockfish(daBase, const {}, melhor: de('Nf6'));
+    test('o melhor fora das 3 é a 4ª, com as etiquetas que tiver, e sai do '
+        '"Mais N"', () {
+      var lista = linhasNaTela(daBase, const {}, melhor: melhor('c5'));
+      expect(_sans(lista.aVista), ['d5 T', 'g6 T', 'd6 J', 'c5 T M']);
+      expect(lista.reserva, isNull);
+      expect(_sans(lista.mais), ['e6', 'a6']);
+      lista = linhasNaTela(daBase, const {}, melhor: melhor('Nf6'));
       expect(_sans(lista.aVista).last, 'Nf6 M');
       expect(lista.aVista.last.parte, 0);
+      expect(lista.mais, hasLength(3));
     });
 
-    test('o já guardado fica, mesmo ruim, e entra entre as linhas à vista', () {
-      final comEle = comOsGuardados(daBase, [de('e6')]);
-      expect(_sans(comEle.aVista).last, 'e6');
-      expect(_sans(comEle.mais), ['a6']);
-      final lista = comOStockfish(
-        comEle,
+    test('o melhor entre as 3 leva a etiqueta no lugar dele, e a 4ª é a '
+        'próxima do "Mais N"; reprovada, entra a seguinte', () {
+      var lista = linhasNaTela(daBase, const {}, melhor: melhor('g6'));
+      expect(_sans(lista.aVista), ['d5 T', 'g6 T M', 'd6 J', 'c5 T']);
+      expect(_sans(lista.mais), ['e6', 'a6']);
+      lista = linhasNaTela(daBase, {'c6c5': _ruim}, melhor: melhor('g6'));
+      expect(_sans(lista.aVista), ['d5 T', 'g6 T M', 'd6 J', 'e6']);
+      expect(_sans(lista.mais), ['a6']);
+    });
+
+    test('em falha, ou sem lance que sirva: a 4ª também é a próxima', () {
+      final lista = linhasNaTela(daBase, const {}, melhor: semMelhor);
+      expect(_sans(lista.aVista), ['d5 T', 'g6 T', 'd6 J', 'c5 T']);
+      expect(lista.reserva, isNull);
+    });
+
+    test('reprovada uma das 3, a próxima sobe para o fim delas, acima da '
+        'máquina', () {
+      var lista = linhasNaTela(daBase, {
+        'd7d5': _bom,
+        'g7g6': _ruim,
+      }, melhor: melhor('Nf6'));
+      expect(_sans(lista.aVista), ['d5 T', 'd6 J', 'c5 T', 'Nf6 M']);
+      expect(_sans(lista.mais), ['e6', 'a6']);
+      // A que subiu também é reprovada: vai a seguinte.
+      lista = linhasNaTela(daBase, {
+        'g7g6': _ruim,
+        'c6c5': _ruim,
+      }, melhor: melhor('Nf6'));
+      expect(_sans(lista.aVista), ['d5 T', 'd6 J', 'e6', 'Nf6 M']);
+      // Antes de se saber o melhor, a reserva continua por último.
+      lista = linhasNaTela(daBase, {'g7g6': _ruim}, melhor: melhorPorSaber);
+      expect(_sans(lista.aVista), ['d5 T', 'd6 J', 'c5 T']);
+      expect(lista.reserva, 3);
+    });
+
+    test('a que sobe é o melhor: leva a etiqueta ali, e a 4ª é a próxima', () {
+      final lista = linhasNaTela(daBase, {'g7g6': _ruim}, melhor: melhor('c5'));
+      expect(_sans(lista.aVista), ['d5 T', 'd6 J', 'c5 T M', 'e6']);
+      expect(_sans(lista.mais), ['a6']);
+    });
+
+    test('o já guardado fica à vista, mesmo ruim e depois da 4ª', () {
+      final lista = linhasNaTela(
+        daBase,
         {'e7e6': _ruim, 'd7d5': _ruim},
-        melhor: null,
-        guardados: {'e7e6'},
+        melhor: melhor('Nf6'),
+        guardados: [de('e6')],
       );
-      expect(_sans(lista.aVista), ['g6 T', 'c5 T', 'd6 J', 'e6']);
+      expect(_sans(lista.aVista), ['g6 T', 'd6 J', 'c5 T', 'Nf6 M', 'e6']);
+      expect(_sans(lista.mais), ['a6']);
+      // Entre as 3, no lugar dele.
+      expect(
+        _sans(
+          linhasNaTela(
+            daBase,
+            {'d7d5': _ruim},
+            melhor: semMelhor,
+            guardados: [de('d5')],
+          ).aVista,
+        ),
+        ['d5 T', 'g6 T', 'd6 J', 'c5 T'],
+      );
     });
 
     test('todos reprovados: fica só o do Stockfish', () {
-      final lista = comOStockfish(daBase, {
+      final lista = linhasNaTela(daBase, {
         for (final s in [...daBase.aVista, ...daBase.mais]) s.lance.uci: _ruim,
-      }, melhor: de('Nf6'));
+      }, melhor: melhor('Nf6'));
       expect(_sans(lista.aVista), ['Nf6 M']);
       expect(lista.mais, isEmpty);
     });
+
+    test('no máximo 8 ao todo, com a reserva na conta', () {
+      final cheia = _comRespostas(
+        {'d5': 994, 'g6': 6},
+        teoria: ['d5', 'g6', 'a6', 'b6', 'c5', 'd6', 'e5', 'e6', 'f6', 'h6'],
+      ).sugestoes;
+      for (final m in [melhorPorSaber, semMelhor, melhor('Nf6')]) {
+        final lista = linhasNaTela(cheia, const {}, melhor: m);
+        expect(
+          lista.aVista.length +
+              lista.mais.length +
+              (lista.reserva == null ? 0 : 1),
+          lessThanOrEqualTo(maximoDeSugestoes),
+        );
+        expect(lista.mais, isNotEmpty);
+      }
+    });
+  });
+
+  test('num repertório que já existe, o lance que fecharia um círculo pelo '
+      'caminho da pergunta, ainda sem gravar, não aparece (R09c)', () {
+    final arvore = arvoreComPlanos(linhasDoCirculo);
+    final m = MontagemDeTeste.daLinha(
+      baseDoCirculo(),
+      'Nf3 e5 e4',
+      CorDoRepertorio.brancas,
+      arvore: arvore,
+    );
+    expect(m.ondeEsta, 'Nf6');
+    final ng1 = m.montagem.consulta
+        .lugar(m.pergunta!.chave)
+        .legais
+        .singleWhere((l) => l.san == 'Ng1');
+    expect(m.pergunta!.passouPor(ng1.destino), isFalse);
+    expect(arvore.fechaCirculo(ng1.origem, ng1.destino), isFalse);
+    expect(_sans(m.sugestoes.aVista), ['Nc3 J']);
+    expect(m.sugestoes.mais, isEmpty);
   });
 }

@@ -2101,18 +2101,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String etapaEUns(int etapa, int total) {
-    return 'etapa $etapa · uns $total';
-  }
-
-  @override
   String asBrancasJogaram(String lance, String parte) {
-    return 'As brancas jogaram $lance ($parte das partidas). Escolha a sua resposta ou jogue outra no tabuleiro.';
+    return 'As brancas jogaram $lance ($parte). Sua vez.';
   }
 
   @override
   String asPretasJogaram(String lance, String parte) {
-    return 'As pretas jogaram $lance ($parte das partidas). Escolha a sua resposta ou jogue outra no tabuleiro.';
+    return 'As pretas jogaram $lance ($parte). Sua vez.';
   }
 
   @override
@@ -2124,11 +2119,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aindaConferindo => 'Ainda conferindo';
-
-  @override
-  String segueNaVariante(String variante) {
-    return 'segue na $variante';
-  }
 
   @override
   String guardarOLance(String lance) {
@@ -2289,4 +2279,199 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get baseDeLancesLicenca =>
       'Partidas do Lichess, de database.lichess.org: domínio público (CC0 1.0).\n\nTransmissões de torneios do Lichess, de database.lichess.org: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nLista de aberturas do Scid (scid.eco): GPL, sem número de versão. Copyright (C) 1999-2003 Shane Hudson.\n\nO que mudou: as partidas foram contadas, e a base guarda só as posições, os lances e quantas vezes eles aparecem.\n\nO Lichess e o Scid não participam do iCheckmate nem o recomendam.';
+
+  @override
+  String asBrancasJogaramSo(String lance) {
+    return 'As brancas jogaram $lance. Sua vez.';
+  }
+
+  @override
+  String asPretasJogaramSo(String lance) {
+    return 'As pretas jogaram $lance. Sua vez.';
+  }
+
+  @override
+  String get suaVezSo => 'Sua vez.';
+
+  @override
+  String etapaEFaltam(int quantos, int etapa) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantos,
+      locale: localeName,
+      other: 'etapa $etapa · faltam uns $quantos',
+      one: 'etapa $etapa · falta 1',
+      zero: 'etapa $etapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get comecarDeOutraPosicao => 'Começar de outra posição';
+
+  @override
+  String get nomeDoRepertorio => 'Nome do repertório';
+
+  @override
+  String get jogueAteOndeComecar => 'Jogue os lances até onde quer começar.';
+
+  @override
+  String get poucasPartidasVolte =>
+      'Poucas partidas daqui na sua faixa. Volte um lance.';
+
+  @override
+  String partidasDaPosicao(
+    String quantidade,
+    String escala,
+    String onde,
+    int etapa,
+    int lances,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(escala, {
+      'milhao': 'de partidas',
+      'other': 'partidas',
+    });
+    String _temp1 = intl.Intl.pluralLogic(
+      lances,
+      locale: localeName,
+      other: 'uns $lances lances',
+      one: '1 lance',
+    );
+    return '$quantidade $_temp0 $onde · etapa $etapa, $_temp1';
+  }
+
+  @override
+  String get naSuaFaixa => 'na sua faixa';
+
+  @override
+  String naFaixaDe(String faixa) {
+    return 'na faixa $faixa';
+  }
+
+  @override
+  String quantosMil(String quantos) {
+    return '$quantos mil';
+  }
+
+  @override
+  String quantosMilhao(String quantos) {
+    return '$quantos milhão';
+  }
+
+  @override
+  String quantosMilhoes(String quantos) {
+    return '$quantos milhões';
+  }
+
+  @override
+  String get montarDaquiComAjuda => 'Montar daqui com ajuda';
+
+  @override
+  String brancasAPartirDe(String lances) {
+    return 'Brancas, a partir de $lances';
+  }
+
+  @override
+  String pretasAPartirDe(String lances) {
+    return 'Pretas, a partir de $lances';
+  }
+
+  @override
+  String get brancasDaPosicaoInicial => 'Brancas, da posição inicial';
+
+  @override
+  String get pretasDaPosicaoInicial => 'Pretas, da posição inicial';
+
+  @override
+  String get faltaRespostaSua => 'Falta resposta sua para';
+
+  @override
+  String entreAdversariosNoLichess(String faixa) {
+    return 'Entre adversários $faixa no Lichess.';
+  }
+
+  @override
+  String get estaPosicao => 'Esta posição';
+
+  @override
+  String tantasEmCem(int quantas) {
+    return '$quantas em 100';
+  }
+
+  @override
+  String get outrasMenosComuns => 'E outras, menos comuns.';
+
+  @override
+  String outrasNaEtapa(int etapa) {
+    return 'E outras, menos comuns, na etapa $etapa.';
+  }
+
+  @override
+  String outrasNasEtapas(int uma, int outra) {
+    return 'E outras, menos comuns, nas etapas $uma e $outra.';
+  }
+
+  @override
+  String get oQueGuardouNaoMuda =>
+      'O que você já guardou não muda. O app só acrescenta lances.';
+
+  @override
+  String comecarNaEtapa(int quantidade, int etapa) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Começar: etapa $etapa, uns $quantidade lances',
+      one: 'Começar: etapa $etapa, 1 lance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nadaFaltaAqui(int quantas, String faixa) {
+    return 'Nada falta aqui: você já tem resposta para o que aparece em 1 de cada $quantas partidas ou mais, entre adversários $faixa.';
+  }
+
+  @override
+  String get poucasPartidasDaqui =>
+      'Poucas partidas daqui na sua faixa: o app não tem o que sugerir.';
+
+  @override
+  String lancesNovos(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade lances novos',
+      one: '1 lance novo',
+      zero: '$quantidade lances novos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get oQueCadaCoisaQuerDizer => 'O que cada coisa quer dizer';
+
+  @override
+  String get teoriaTexto =>
+      'Está nas listas de aberturas ou é repetido por mestres.';
+
+  @override
+  String get maisJogadoTexto =>
+      'O lance mais comum aqui, na sua faixa de rating.';
+
+  @override
+  String get maquinaTexto => 'O melhor lance do Stockfish.';
+
+  @override
+  String get avaliacaoNome => 'Avaliação';
+
+  @override
+  String get avaliacaoTexto =>
+      'Em peões. + é bom para as brancas; −, para as pretas.';
+
+  @override
+  String get quantoEJogado => 'Quanto é jogado';
+
+  @override
+  String quantoEJogadoTexto(int quantas) {
+    return 'De cada 100 partidas nesta posição, $quantas seguiram por aqui.';
+  }
 }

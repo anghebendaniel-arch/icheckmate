@@ -2519,7 +2519,7 @@
   },
   "montarComAjuda": "Montar com ajuda",
   "@montarComAjuda": {
-    "description": "Item do menu Criar, seção de Configurações e título da tela do rating (R09b)."
+    "description": "Item do menu Criar e do cartão, seção de Configurações e título das telas do rating (R09b) e do que falta (R09c)."
   },
   "menuMontarAjuda": "O app sugere os lances",
   "@menuMontarAjuda": {
@@ -2675,26 +2675,14 @@
   },
   "lancesSeusGuardados": "{quantidade, plural, =0{Nenhum lance guardado} =1{1 lance seu guardado} other{{quantidade} lances seus guardados}}",
   "@lancesSeusGuardados": {
-    "description": "Em cima da barra da montagem (R09b).",
+    "description": "Embaixo do nome, na tela do que falta (R09c).",
     "placeholders": {
       "quantidade": {
         "type": "int"
       }
     }
   },
-  "etapaEUns": "etapa {etapa} · uns {total}",
-  "@etapaEUns": {
-    "description": "À direita, em cima da barra da montagem (R09b).",
-    "placeholders": {
-      "etapa": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "asBrancasJogaram": "As brancas jogaram {lance} ({parte} das partidas). Escolha a sua resposta ou jogue outra no tabuleiro.",
+  "asBrancasJogaram": "As brancas jogaram {lance} ({parte}). Sua vez.",
   "@asBrancasJogaram": {
     "description": "A pergunta da montagem; o lance sai em negrito (R09b).",
     "placeholders": {
@@ -2706,7 +2694,7 @@
       }
     }
   },
-  "asPretasJogaram": "As pretas jogaram {lance} ({parte} das partidas). Escolha a sua resposta ou jogue outra no tabuleiro.",
+  "asPretasJogaram": "As pretas jogaram {lance} ({parte}). Sua vez.",
   "@asPretasJogaram": {
     "description": "A pergunta da montagem; o lance sai em negrito (R09b).",
     "placeholders": {
@@ -2730,15 +2718,6 @@
   "@aindaConferindo": {
     "description": "Leitor de tela: a avaliação não chegou (R09b)."
   },
-  "segueNaVariante": "segue na {variante}",
-  "@segueNaVariante": {
-    "description": "Embaixo do lance que não muda de variante (R09b).",
-    "placeholders": {
-      "variante": {
-        "type": "String"
-      }
-    }
-  },
   "guardarOLance": "Guardar {lance}",
   "@guardarOLance": {
     "description": "Dica do \"+\" (R09b).",
@@ -2759,15 +2738,15 @@
   },
   "legendaTeoria": "Teoria",
   "@legendaTeoria": {
-    "description": "Legenda do livrinho (R09b)."
+    "description": "Etiqueta de uma sugestão e item da explicação (R09b, R09c)."
   },
   "legendaMaisJogado": "Mais jogado",
   "@legendaMaisJogado": {
-    "description": "Legenda das pessoas (R09b)."
+    "description": "Etiqueta de uma sugestão e item da explicação (R09b, R09c)."
   },
   "legendaMaquina": "Máquina",
   "@legendaMaquina": {
-    "description": "Legenda do chip (R09b)."
+    "description": "Etiqueta de uma sugestão e item da explicação (R09b, R09c)."
   },
   "maisSugestoes": "Mais {quantas}",
   "@maisSugestoes": {
@@ -2967,5 +2946,275 @@
   "baseDeLancesLicenca": "Partidas do Lichess, de database.lichess.org: domínio público (CC0 1.0).\n\nTransmissões de torneios do Lichess, de database.lichess.org: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nLista de aberturas do Scid (scid.eco): GPL, sem número de versão. Copyright (C) 1999-2003 Shane Hudson.\n\nO que mudou: as partidas foram contadas, e a base guarda só as posições, os lances e quantas vezes eles aparecem.\n\nO Lichess e o Scid não participam do iCheckmate nem o recomendam.",
   "@baseDeLancesLicenca": {
     "description": "Texto da entrada na tela de licenças: 5 parágrafos (R09b)."
+  },
+  "asBrancasJogaramSo": "As brancas jogaram {lance}. Sua vez.",
+  "@asBrancasJogaramSo": {
+    "description": "A pergunta na posição de partida; o lance sai em negrito (R09c).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "asPretasJogaramSo": "As pretas jogaram {lance}. Sua vez.",
+  "@asPretasJogaramSo": {
+    "description": "A pergunta na posição de partida; o lance sai em negrito (R09c).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "suaVezSo": "Sua vez.",
+  "@suaVezSo": {
+    "description": "A pergunta sem lance antes (R09c)."
+  },
+  "etapaEFaltam": "{quantos, plural, =0{etapa {etapa}} =1{etapa {etapa} · falta 1} other{etapa {etapa} · faltam uns {quantos}}}",
+  "@etapaEFaltam": {
+    "description": "Embaixo do nome, na barra da montagem (R09c).",
+    "placeholders": {
+      "quantos": {
+        "type": "int"
+      },
+      "etapa": {
+        "type": "int"
+      }
+    }
+  },
+  "comecarDeOutraPosicao": "Começar de outra posição",
+  "@comecarDeOutraPosicao": {
+    "description": "Botão embaixo da lista de aberturas e título da tela (R09c)."
+  },
+  "nomeDoRepertorio": "Nome do repertório",
+  "@nomeDoRepertorio": {
+    "description": "Campo de \"Começar de outra posição\" (R09c)."
+  },
+  "jogueAteOndeComecar": "Jogue os lances até onde quer começar.",
+  "@jogueAteOndeComecar": {
+    "description": "Na posição inicial, em \"Começar de outra posição\" (R09c)."
+  },
+  "poucasPartidasVolte": "Poucas partidas daqui na sua faixa. Volte um lance.",
+  "@poucasPartidasVolte": {
+    "description": "Em \"Começar de outra posição\", sem o que perguntar (R09c)."
+  },
+  "partidasDaPosicao": "{quantidade} {escala, select, milhao{de partidas} other{partidas}} {onde} · etapa {etapa}, {lances, plural, =1{1 lance} other{uns {lances} lances}}",
+  "@partidasDaPosicao": {
+    "description": "Embaixo das fichas; a quantidade sai em negrito (R09c).",
+    "placeholders": {
+      "quantidade": {
+        "type": "String"
+      },
+      "escala": {
+        "type": "String"
+      },
+      "onde": {
+        "type": "String"
+      },
+      "etapa": {
+        "type": "int"
+      },
+      "lances": {
+        "type": "int"
+      }
+    }
+  },
+  "naSuaFaixa": "na sua faixa",
+  "@naSuaFaixa": {
+    "description": "No meio de partidasDaPosicao (R09c)."
+  },
+  "naFaixaDe": "na faixa {faixa}",
+  "@naFaixaDe": {
+    "description": "No meio de partidasDaPosicao, sem rating escolhido (R09c).",
+    "placeholders": {
+      "faixa": {
+        "type": "String"
+      }
+    }
+  },
+  "quantosMil": "{quantos} mil",
+  "@quantosMil": {
+    "description": "Quantidade de partidas (R09c).",
+    "placeholders": {
+      "quantos": {
+        "type": "String"
+      }
+    }
+  },
+  "quantosMilhao": "{quantos} milhão",
+  "@quantosMilhao": {
+    "description": "Quantidade de partidas, menos de 2 milhões (R09c).",
+    "placeholders": {
+      "quantos": {
+        "type": "String"
+      }
+    }
+  },
+  "quantosMilhoes": "{quantos} milhões",
+  "@quantosMilhoes": {
+    "description": "Quantidade de partidas (R09c).",
+    "placeholders": {
+      "quantos": {
+        "type": "String"
+      }
+    }
+  },
+  "montarDaquiComAjuda": "Montar daqui com ajuda",
+  "@montarDaquiComAjuda": {
+    "description": "Item do \"⋮\" do estudo (R09c)."
+  },
+  "brancasAPartirDe": "Brancas, a partir de {lances}",
+  "@brancasAPartirDe": {
+    "description": "Na tela do que falta (R09c).",
+    "placeholders": {
+      "lances": {
+        "type": "String"
+      }
+    }
+  },
+  "pretasAPartirDe": "Pretas, a partir de {lances}",
+  "@pretasAPartirDe": {
+    "description": "Na tela do que falta (R09c).",
+    "placeholders": {
+      "lances": {
+        "type": "String"
+      }
+    }
+  },
+  "brancasDaPosicaoInicial": "Brancas, da posição inicial",
+  "@brancasDaPosicaoInicial": {
+    "description": "Nas telas do rating e do que falta (R09c)."
+  },
+  "pretasDaPosicaoInicial": "Pretas, da posição inicial",
+  "@pretasDaPosicaoInicial": {
+    "description": "Nas telas do rating e do que falta (R09c)."
+  },
+  "faltaRespostaSua": "Falta resposta sua para",
+  "@faltaRespostaSua": {
+    "description": "Título da lista do que falta (R09c)."
+  },
+  "entreAdversariosNoLichess": "Entre adversários {faixa} no Lichess.",
+  "@entreAdversariosNoLichess": {
+    "description": "Embaixo do título da lista do que falta (R09c).",
+    "placeholders": {
+      "faixa": {
+        "type": "String"
+      }
+    }
+  },
+  "estaPosicao": "Esta posição",
+  "@estaPosicao": {
+    "description": "Na lista do que falta, a própria posição de partida (R09c)."
+  },
+  "tantasEmCem": "{quantas} em 100",
+  "@tantasEmCem": {
+    "description": "Chance de uma posição, na lista do que falta (R09c).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      }
+    }
+  },
+  "outrasMenosComuns": "E outras, menos comuns.",
+  "@outrasMenosComuns": {
+    "description": "Embaixo da lista do que falta (R09c)."
+  },
+  "outrasNaEtapa": "E outras, menos comuns, na etapa {etapa}.",
+  "@outrasNaEtapa": {
+    "description": "Embaixo da lista do que falta (R09c).",
+    "placeholders": {
+      "etapa": {
+        "type": "int"
+      }
+    }
+  },
+  "outrasNasEtapas": "E outras, menos comuns, nas etapas {uma} e {outra}.",
+  "@outrasNasEtapas": {
+    "description": "Embaixo da lista do que falta (R09c).",
+    "placeholders": {
+      "uma": {
+        "type": "int"
+      },
+      "outra": {
+        "type": "int"
+      }
+    }
+  },
+  "oQueGuardouNaoMuda": "O que você já guardou não muda. O app só acrescenta lances.",
+  "@oQueGuardouNaoMuda": {
+    "description": "Quadro com cadeado, na tela do que falta (R09c)."
+  },
+  "comecarNaEtapa": "{quantidade, plural, =1{Começar: etapa {etapa}, 1 lance} other{Começar: etapa {etapa}, uns {quantidade} lances}}",
+  "@comecarNaEtapa": {
+    "description": "Botão da tela do que falta (R09c).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      },
+      "etapa": {
+        "type": "int"
+      }
+    }
+  },
+  "nadaFaltaAqui": "Nada falta aqui: você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa}.",
+  "@nadaFaltaAqui": {
+    "description": "No lugar da lista do que falta (R09c).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      },
+      "faixa": {
+        "type": "String"
+      }
+    }
+  },
+  "poucasPartidasDaqui": "Poucas partidas daqui na sua faixa: o app não tem o que sugerir.",
+  "@poucasPartidasDaqui": {
+    "description": "No lugar da lista do que falta (R09c)."
+  },
+  "lancesNovos": "{quantidade, plural, =0{{quantidade} lances novos} =1{1 lance novo} other{{quantidade} lances novos}}",
+  "@lancesNovos": {
+    "description": "No fim da etapa, num repertório que já existia (R09c).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "oQueCadaCoisaQuerDizer": "O que cada coisa quer dizer",
+  "@oQueCadaCoisaQuerDizer": {
+    "description": "Título da explicação e dica do \"?\" da montagem (R09c)."
+  },
+  "teoriaTexto": "Está nas listas de aberturas ou é repetido por mestres.",
+  "@teoriaTexto": {
+    "description": "Explicação da etiqueta \"Teoria\" (R09c)."
+  },
+  "maisJogadoTexto": "O lance mais comum aqui, na sua faixa de rating.",
+  "@maisJogadoTexto": {
+    "description": "Explicação da etiqueta \"Mais jogado\" (R09c)."
+  },
+  "maquinaTexto": "O melhor lance do Stockfish.",
+  "@maquinaTexto": {
+    "description": "Explicação da etiqueta \"Máquina\" (R09c)."
+  },
+  "avaliacaoNome": "Avaliação",
+  "@avaliacaoNome": {
+    "description": "Item da explicação das sugestões (R09c)."
+  },
+  "avaliacaoTexto": "Em peões. + é bom para as brancas; −, para as pretas.",
+  "@avaliacaoTexto": {
+    "description": "Explicação da caixa da avaliação (R09c)."
+  },
+  "quantoEJogado": "Quanto é jogado",
+  "@quantoEJogado": {
+    "description": "Item da explicação das sugestões (R09c)."
+  },
+  "quantoEJogadoTexto": "De cada 100 partidas nesta posição, {quantas} seguiram por aqui.",
+  "@quantoEJogadoTexto": {
+    "description": "Explicação da porcentagem (R09c).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      }
+    }
   }
 }

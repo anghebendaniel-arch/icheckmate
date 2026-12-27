@@ -1,17 +1,22 @@
 // A base de lances que vai no app (R09b): a teoria, a lista de aberturas e o
 // tamanho das etapas, com os números conferidos no plano da sprint.
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/aberturas_para_montar.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
+import 'package:icheckmate/dominio/comeco_da_montagem.dart';
 import 'package:icheckmate/dominio/consulta_da_base.dart';
+import 'package:icheckmate/dominio/leitor_de_pgn.dart';
 import 'package:icheckmate/dominio/montagem_do_repertorio.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 
 import '../../ferramentas/base_de_lances/relatorio.dart'
     show linhasDeConferencia;
+import '../apoio/arvore_com_planos.dart';
+import '../apoio/arvore_do_pgn.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/montagem_de_teste.dart';
 
@@ -62,6 +67,72 @@ void main() {
       }
       expect(m.montagem.guardados(m.arvore), total);
       expect(m.percurso.transposicoes, isEmpty);
+    }
+  });
+
+  // R09c: os exemplos do plano da sprint, com a mesma folga.
+  test('de 1. d4 Nf6 2. Bf4, de brancas: 11, 21 e 45 lances', () {
+    final m = MontagemDeTeste.daLinha(
+      base,
+      'd4 Nf6 Bf4',
+      CorDoRepertorio.brancas,
+    );
+    final comeco = m.montagem.comeco.chave;
+    expect(m.montagem.consulta.lugar(comeco).partidas, closeTo(27350, 3000));
+    for (final (i, etapa) in EtapaDaMontagem.values.indexed) {
+      expect(
+        m.montagem.faltam(m.arvore, etapa),
+        closeTo(const [11, 21, 45][i], 2),
+        reason: etapa.name,
+      );
+    }
+  });
+
+  test('continuar d4 Nf6 c4 g6 e d4 Nf6 Nf3 g6, de pretas: parte de 1. d4 Nf6 '
+      'e faltam uns 8', () {
+    final arvore = arvoreComPlanos(['d4 Nf6 c4 g6', 'd4 Nf6 Nf3 g6']);
+    final comeco = ComecoDaMontagem(
+      nome: 'Teste',
+      cor: CorDoRepertorio.pretas,
+      lances: deOndeContinuar(arvore, CorDoRepertorio.pretas),
+      existente: (id: 1, arvore: arvore),
+    );
+    expect(comeco.numerada, '1. d4 Nf6');
+    final m = MontagemDeTeste.de(base, comeco);
+    final falta = m.montagem.oQueFalta(arvore)!;
+    expect(falta.etapa, EtapaDaMontagem.primeira);
+    expect(falta.lances, closeTo(8, 2));
+    expect(falta.perguntas.map(m.montagem.rotuloDa), [
+      '2… g6 3. Nc3', '2. Bf4', '2. Nc3', '2. e3', //
+    ]);
+    for (final (i, em100) in const [24, 21, 11, 8].indexed) {
+      expect(falta.perguntas[i].chance * 100, closeTo(em100, 2));
+    }
+    expect(falta.seguintes, [
+      EtapaDaMontagem.segunda,
+      EtapaDaMontagem.terceira,
+    ]);
+  });
+
+  test('os cursos prontos partem da abertura deles', () {
+    for (final (curso, linha) in [
+      ('caro-kann', '1. e4 c6'),
+      ('london', '1. d4'),
+    ]) {
+      final pronto = arvoreDoPgn(
+        lerPgn(File('assets/repertorios/$curso.pgn').readAsStringSync()),
+      );
+      final cor = curso == 'london'
+          ? CorDoRepertorio.brancas
+          : CorDoRepertorio.pretas;
+      expect(
+        ComecoDaMontagem(
+          nome: curso,
+          cor: cor,
+          lances: deOndeContinuar(pronto, cor),
+        ).numerada,
+        linha,
+      );
     }
   });
 

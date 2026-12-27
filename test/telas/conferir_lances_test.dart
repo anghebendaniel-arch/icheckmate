@@ -337,6 +337,7 @@ void main() {
     expect(app.acesa, [true, false]);
 
     // Sem os itens que abririam outra tela por cima.
+    expect(chave('estudo-montar'), findsNothing);
     await tocar(tester, 'estudo-menu');
     expect(chave('estudo-capa'), findsOneWidget);
     expect(chave('estudo-conferir'), findsNothing);

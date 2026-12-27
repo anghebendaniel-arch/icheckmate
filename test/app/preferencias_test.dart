@@ -187,6 +187,44 @@ void main() {
     expect(registro.erros, isEmpty);
   });
 
+  test('o começo da montagem (R09c): guardado pelo id; arquivo antigo abre '
+      'normal; sem nenhum, a chave não é gravada; o estragado é '
+      'ignorado', () async {
+    Future<Preferencias> ler() => Preferencias.abrir(arquivo);
+    arquivo.writeAsStringSync('{"velocidade_do_treino":"2x"}');
+    var preferencias = await ler();
+    expect(preferencias.velocidade, VelocidadeDoTreino.duasVezes);
+    expect(preferencias.comecoDaMontagem(3), isNull);
+    preferencias
+      ..velocidade = VelocidadeDoTreino.umaVez
+      ..guardarComecoDaMontagem(3, const []);
+    await preferencias.gravado;
+    expect(arquivo.readAsStringSync(), isNot(contains('comecos_da_montagem')));
+
+    preferencias
+      ..guardarComecoDaMontagem(3, ['d2d4', 'g8f6', 'c1f4'])
+      ..guardarComecoDaMontagem(12, ['e2e4', 'c7c6']);
+    await preferencias.gravado;
+    preferencias = await ler();
+    expect(preferencias.comecoDaMontagem(3), ['d2d4', 'g8f6', 'c1f4']);
+    expect(preferencias.comecoDaMontagem(12), ['e2e4', 'c7c6']);
+    // Mudar outra escolha não os apaga.
+    preferencias.velocidade = VelocidadeDoTreino.tresVezes;
+    await preferencias.gravado;
+    expect((await ler()).comecoDaMontagem(3), ['d2d4', 'g8f6', 'c1f4']);
+
+    for (final valor in [
+      '3', 'null', '"d2d4"', '["d2d4"]', '{"3":""}', '{"3":"d2d4  c1f4"}', //
+      '{"3":"d9d4"}', '{"3":["d2d4"]}', '{"x":"d2d4"}',
+    ]) {
+      arquivo.writeAsStringSync('{"comecos_da_montagem":$valor}');
+      expect((await ler()).comecoDaMontagem(3), isNull, reason: valor);
+    }
+    arquivo.writeAsStringSync('{"comecos_da_montagem":{"3":"zz","4":"e2e4"}}');
+    expect((await ler()).comecoDaMontagem(4), ['e2e4']);
+    expect(registro.erros, isEmpty);
+  });
+
   test('falha ao gravar vai ao Diagnóstico, e a escolha vale até fechar o '
       'app; a gravação seguinte funciona', () async {
     final preferencias = await Preferencias.abrir(arquivo);

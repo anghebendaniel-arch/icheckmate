@@ -1,13 +1,11 @@
-import 'package:dartchess/dartchess.dart' show Move;
 import 'package:material_ui/material_ui.dart';
 
-import '../dominio/aberturas_para_montar.dart';
 import '../dominio/base_de_lances.dart';
+import '../dominio/comeco_da_montagem.dart';
 import '../dominio/rating_dos_adversarios.dart';
-import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
-import 'cartao_de_repertorio.dart';
+import 'montagem_partes.dart';
 import 'montagem_textos.dart';
 import 'treino_fim.dart';
 
@@ -15,11 +13,11 @@ import 'treino_fim.dart';
 class TelaDoRating extends StatefulWidget {
   const TelaDoRating({
     super.key,
-    required this.abertura,
+    required this.comeco,
     required this.aoComecar,
   });
 
-  final AberturaParaMontar abertura;
+  final ComecoDaMontagem comeco;
   final ValueChanged<FaixaDeRating> aoComecar;
 
   @override
@@ -37,7 +35,7 @@ class _TelaDoRatingState extends State<TelaDoRating> {
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
     final cores = Theme.of(context).colorScheme;
-    final abertura = widget.abertura;
+    final comeco = widget.comeco;
     final pequeno = TextStyle(fontSize: 13.5, color: cores.onSurfaceVariant);
     return Scaffold(
       appBar: AppBar(
@@ -53,36 +51,14 @@ class _TelaDoRatingState extends State<TelaDoRating> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 children: [
-                  Row(
-                    children: [
-                      MiniTabuleiro(
-                        lado: 84,
-                        cor: abertura.cor,
-                        fen: abertura.chave,
-                        ultimoLance: Move.parse(abertura.lances.last.uci),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              abertura.nome,
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                color: cores.onSurface,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              abertura.cor == CorDoRepertorio.brancas
-                                  ? textos.brancasComALinha(abertura.numerada)
-                                  : textos.pretasComALinha(abertura.numerada),
-                              style: pequeno,
-                            ),
-                          ],
-                        ),
+                  CabecalhoDaMontagem(
+                    comeco,
+                    textos: [
+                      ladoEPartida(
+                        textos,
+                        comeco,
+                        brancas: textos.brancasComALinha,
+                        pretas: textos.pretasComALinha,
                       ),
                     ],
                   ),

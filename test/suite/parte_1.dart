@@ -1,4 +1,4 @@
-// tempo-medido: 124 s
+// tempo-medido: 119 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).

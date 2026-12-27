@@ -37,7 +37,7 @@ class ConferenciaDaMontagem {
       },
       onShow: () {
         _escondido = false;
-        _comecar();
+        if (!_pausada) _comecar();
       },
     );
   }
@@ -46,6 +46,9 @@ class ConferenciaDaMontagem {
   final AvaliadorDeLances _avaliador;
   late final AppLifecycleListener _ciclo;
   bool _escondido = false;
+
+  /// Ver [pausar].
+  bool _pausada = false;
 
   /// Os resultados de cada posição, pelo UCI.
   final Map<String, Map<String, LanceAvaliado>> _feitos = {};
@@ -67,22 +70,36 @@ class ConferenciaDaMontagem {
   /// Só o último cálculo começado vale; nulo, nenhum em curso.
   Object? _calculo;
 
-  /// Passa a conferir os lances que saem de [origem].
-  void mostrar(String origem, SugestoesDaPosicao sugestoes) {
+  /// Passa a conferir os lances que saem de [origem]: os [aVista], o melhor da
+  /// posição e os do "Mais N", nesta ordem.
+  void mostrar(
+    String origem, {
+    required List<LanceDaMontagem> aVista,
+    required List<LanceDaMontagem> mais,
+  }) {
     parar();
     _origem = origem;
-    _aVista = [for (final s in sugestoes.aVista) s.lance];
-    _mais = [for (final s in sugestoes.mais) s.lance];
+    _aVista = aVista;
+    _mais = mais;
     _falhou = false;
     _comecar();
   }
 
-  /// Para, sem esquecer o que já foi conferido. O lance jogado que esperava já
-  /// não tem resposta.
+  /// Para, até a próxima posição, e a de agora sai da tela. O lance jogado que
+  /// esperava já não tem resposta.
   void parar() {
-    _interromper();
+    pausar();
     _origem = null;
+    _pausada = false;
+  }
+
+  /// Para, até a próxima posição, com o que já se sabe da de agora ainda na
+  /// tela: um lance grava, ou a janela da troca está aberta (R09c). A volta do
+  /// segundo plano não recomeça a busca.
+  void pausar() {
+    _interromper();
     _jogado = null;
+    _pausada = true;
   }
 
   /// Confere [lance], que sai da posição na tela, antes de todos os outros.
@@ -105,8 +122,12 @@ class ConferenciaDaMontagem {
   LanceAvaliado? resultadoDe(LanceDaMontagem lance) =>
       _falhou ? null : _feitos[lance.origem]?[lance.uci];
 
-  /// O melhor da posição na tela, quando já se sabe.
+  /// O melhor da posição na tela; nulo se ainda não se sabe, ver
+  /// [melhorSabido], ou se não há.
   MelhorDaPosicao? get melhor => _falhou ? null : _melhores[_origem];
+
+  /// O melhor já se sabe, ou não vem mais: o motor falhou.
+  bool get melhorSabido => _falhou || _melhores.containsKey(_origem);
 
   Map<String, LanceConferido> get conferidos => {
     if (!_falhou)

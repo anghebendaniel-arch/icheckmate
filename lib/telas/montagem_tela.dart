@@ -10,13 +10,12 @@ import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dados/gravacao_da_montagem.dart';
 import '../dominio/aberturas.dart';
-import '../dominio/aberturas_para_montar.dart';
 import '../dominio/base_de_lances.dart';
+import '../dominio/comeco_da_montagem.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
-import 'cartao_de_repertorio.dart';
 import 'conferir_lance.dart' show corDaSetaDoQuePerde;
 import 'estudo_vista.dart';
 import 'montagem_controle.dart';
@@ -31,15 +30,18 @@ import 'nome_da_abertura.dart';
 /// As setas das sugestões que não são a 1ª (#1565C0, 47%).
 const _corDasOutras = Color(0x781565C0);
 
-/// O tabuleiro diminui até aqui para as sugestões caberem.
+/// O tabuleiro diminui até aqui para as 4 sugestões caberem inteiras.
 const _menorTabuleiro = 160.0;
+
+/// Vai para o estudo do repertório; [treinar]: com a folha "Treinar".
+typedef AbrirEstudo = void Function(int repertorioId, {required bool treinar});
 
 /// "Montar com ajuda" (R09b): o adversário joga, a pessoa escolhe a resposta, e
 /// cada escolha é gravada. O andamento é do [ControleDaMontagem].
 class TelaDaMontagem extends StatefulWidget {
   const TelaDaMontagem({
     super.key,
-    required this.abertura,
+    required this.comeco,
     required this.base,
     required this.faixa,
     required this.gravacao,
@@ -49,7 +51,7 @@ class TelaDaMontagem extends StatefulWidget {
     required this.aoAbrirEstudo,
   });
 
-  final AberturaParaMontar abertura;
+  final ComecoDaMontagem comeco;
   final BaseDeLances base;
   final FaixaDeRating faixa;
   final GravacaoDaMontagem gravacao;
@@ -57,8 +59,7 @@ class TelaDaMontagem extends StatefulWidget {
   final Preferencias preferencias;
   final Future<BaseDeAberturas> Function() carregarAberturas;
 
-  /// O estudo entra no lugar desta tela; [treinar]: com a folha "Treinar".
-  final void Function(int repertorioId, {required bool treinar}) aoAbrirEstudo;
+  final AbrirEstudo aoAbrirEstudo;
 
   @override
   State<TelaDaMontagem> createState() => _TelaDaMontagemState();
@@ -66,7 +67,7 @@ class TelaDaMontagem extends StatefulWidget {
 
 class _TelaDaMontagemState extends State<TelaDaMontagem> {
   late final ControleDaMontagem _controle = ControleDaMontagem(
-    abertura: widget.abertura,
+    comeco: widget.comeco,
     base: widget.base,
     faixa: widget.faixa,
     gravacao: widget.gravacao,
@@ -151,7 +152,7 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
     );
   }
 
-  bool get _brancas => widget.abertura.cor == CorDoRepertorio.brancas;
+  bool get _brancas => widget.comeco.cor == CorDoRepertorio.brancas;
 
   Set<Shape> get _setas {
     if (_controle.calculando || _controle.jogado != null) return const {};
@@ -205,7 +206,6 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
 
   @override
   Widget build(BuildContext context) {
-    final textos = AppLocalizations.of(context);
     final fim = _controle.fim;
     final ruim = _controle.ruim;
     return PopScope(
@@ -214,24 +214,7 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
         if (saiu) _controle.sair();
       },
       child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 48,
-          leading: IconButton(
-            key: const Key('montagem-sair'),
-            tooltip: textos.sairDaMontagem,
-            onPressed: _sair,
-            icon: const Icon(Icons.close),
-          ),
-          titleSpacing: 0,
-          title: Text(
-            widget.abertura.nome,
-            style: const TextStyle(fontSize: 18),
-          ),
-          actions: [
-            BolinhaDaCor(cor: widget.abertura.cor),
-            const SizedBox(width: 16),
-          ],
-        ),
+        appBar: barraDaMontagem(context, _controle, aoSair: _sair),
         // Embaixo de tudo, e os avisos por cima dele.
         bottomNavigationBar: fim != null
             ? null
@@ -267,7 +250,6 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
       Expanded(
         child: LayoutBuilder(
           builder: (context, espaco) {
-            final painel = MediaQuery.textScalerOf(context).scale(150);
             // Deitado: o tabuleiro de um lado, as sugestões do outro.
             final deitado = espaco.maxWidth > espaco.maxHeight + 240;
             final lado = deitado
@@ -275,7 +257,15 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
                 : [
                     espaco.maxWidth,
                     espaco.maxHeight,
-                    math.max(_menorTabuleiro, espaco.maxHeight - painel),
+                    math.max(
+                      _menorTabuleiro,
+                      espaco.maxHeight -
+                          alturaDasSugestoes(
+                            context,
+                            _controle,
+                            largura: espaco.maxWidth,
+                          ),
+                    ),
                   ].reduce(math.min);
             return Flex(
               direction: deitado ? Axis.horizontal : Axis.vertical,

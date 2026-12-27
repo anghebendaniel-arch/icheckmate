@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/relatar_erro.dart';
 import '../dados/repositorio_de_treinos.dart';
+import '../dominio/arvore.dart';
+import '../dominio/comeco_da_montagem.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/revisao_do_dia.dart';
@@ -12,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import 'meus_treinos.dart';
 import 'montagem_fluxo.dart';
 import 'revisao_faixa.dart';
+import 'tela_bloqueada.dart';
 import 'treinos_fluxo.dart';
 
 /// Os treinos nos cartões (T13) e o que abre por cima deles.
@@ -65,11 +68,16 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
 
   /// Abre o estudo, "Treinos anteriores" ou a conferência (E06): sai o DESFAZER
   /// da lixeira, que valeria por cima, e na volta os treinos são relidos.
-  Future<void> abrirPorCima(Future<void> Function() abrir) async {
+  /// [antes]: o que se lê antes de abrir; falso, nenhuma tela abre.
+  Future<void> abrirPorCima(
+    Future<void> Function() abrir, {
+    Future<bool> Function()? antes,
+  }) async {
     if (_telaAberta) return;
     _telaAberta = true;
     ScaffoldMessenger.of(context).removeCurrentSnackBar();
     try {
+      if (antes != null && !await antes()) return;
       await abrir();
     } finally {
       _telaAberta = false;
@@ -89,6 +97,47 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
     rotaDoEstudo: rotaDoEstudo,
   );
   Future<void> montarComAjuda() => abrirPorCima(() => _montagem.abrir(context));
+
+  /// Pelo estudo, que já é a tela aberta por cima dos cartões.
+  MontarDaqui get montarDaqui => _montagem.daqui;
+
+  /// "Montar com ajuda" de um cartão (R09c): a árvore é lida antes, porque a 1ª
+  /// tela já mostra de onde se parte.
+  Future<void> continuarMontagem(Repertorio r) {
+    late final ArvoreDoRepertorio arvore;
+    return abrirPorCima(
+      () => _montagem.continuar(
+        context,
+        ComecoDaMontagem(
+          nome: r.nome,
+          cor: r.cor,
+          lances: deOndeContinuar(
+            arvore,
+            r.cor,
+            guardada: widget.preferencias.comecoDaMontagem(r.id),
+          ),
+          existente: (id: r.id, arvore: arvore),
+        ),
+      ),
+      antes: () async {
+        try {
+          arvore = await comTelaBloqueada(
+            context,
+            (_) => widget.arvores.observarArvore(r.id).first,
+          );
+          return mounted;
+        } catch (erro, pilha) {
+          relatarErro(erro, pilha, AcaoDoApp.abrirRepertorio);
+          if (!mounted) return false;
+          final falhou = AppLocalizations.of(context)
+              .naoFoiPossivelAbrirORepertorio;
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(falhou)));
+          return false;
+        }
+      },
+    );
+  }
 
   Future<void> verTreinos(Repertorio r) =>
       abrirPorCima(_fluxo(r).abrirAnteriores);

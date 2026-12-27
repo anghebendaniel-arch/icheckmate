@@ -5,7 +5,7 @@ library;
 import 'aberturas.dart';
 import 'arvore.dart';
 import 'consulta_da_base.dart';
-import 'linha_do_estudo.dart' show textoDaFicha;
+import 'linha_do_estudo.dart' show textoDosLances;
 import 'repertorio.dart';
 
 enum EstiloDaAbertura { solida, equilibrada, agressiva }
@@ -50,9 +50,7 @@ class AberturaParaMontar {
   String get chave => lances.last.destino;
 
   /// "1. e4 c6 2. d4".
-  late final String numerada = [
-    for (final (i, l) in lances.indexed) textoDaFicha(i, l.san),
-  ].join(' ');
+  late final String numerada = textoDosLances(lances.map((l) => l.san));
 }
 
 final List<AberturaParaMontar> aberturasParaMontar = List.unmodifiable([

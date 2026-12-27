@@ -65,6 +65,12 @@ class LinhaJogada {
     ];
   }
 
+  /// A posição mostrada já apareceu antes na linha.
+  bool get repete {
+    final chave = chaveDaPosicao(atual);
+    return posicoes.take(indice).any((p) => chaveDaPosicao(p) == chave);
+  }
+
   bool get noInicio => indice == 0;
   bool get noFim => indice == posicoes.length - 1;
 

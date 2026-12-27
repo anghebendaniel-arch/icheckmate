@@ -21,9 +21,9 @@ import '../l10n/app_localizations.dart';
 import 'cartao_de_repertorio.dart';
 import 'dialogo_de_repertorio.dart';
 import 'estudo.dart';
-import 'exportar_fluxo.dart';
 import 'importar_fluxo.dart';
 import 'menu_de_criar.dart';
+import 'meus_treinos_acoes.dart';
 import 'meus_treinos_estados.dart';
 import 'meus_treinos_treinos.dart';
 import 'prontos_fluxo.dart';
@@ -68,7 +68,7 @@ class TelaMeusTreinos extends StatefulWidget {
 }
 
 class _TelaMeusTreinosState extends State<TelaMeusTreinos>
-    with TreinosDosCartoes {
+    with TreinosDosCartoes, AcoesDosCartoes {
   late final Stream<List<Repertorio>> _ativos = widget.repertorios
       .observarAtivos()
       .handleError((Object erro, StackTrace pilha) {
@@ -108,19 +108,6 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
   void dispose() {
     _pesquisa.dispose();
     super.dispose();
-  }
-
-  void _avisar(SnackBar aviso) {
-    ScaffoldMessenger.of(context)
-      ..removeCurrentSnackBar()
-      ..showSnackBar(aviso);
-  }
-
-  void _avisarFalhaAoSalvar(Object erro, StackTrace pilha) {
-    relatarErro(erro, pilha, AcaoDoApp.gravarRepertorio);
-    if (!mounted) return;
-    final textos = AppLocalizations.of(context);
-    _avisar(SnackBar(content: Text(textos.naoFoiPossivelSalvar)));
   }
 
   /// O menu do botão "Criar".
@@ -186,6 +173,7 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
         builder: (_) => TelaDoEstudo(
           repertorioId: id,
           treinarAoAbrir: treinar,
+          montarDaqui: montarDaqui,
           repertorios: widget.repertorios,
           arvores: widget.arvores,
           treinos: widget.treinos,
@@ -196,53 +184,6 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
           carregarAberturas: widget.carregarAberturas,
         ),
       );
-
-  Future<void> _editar(Repertorio r) => mostrarDialogoDeRepertorio(
-    context,
-    editando: r,
-    gravar: (nome, descricao, _) =>
-        widget.repertorios.editar(r.id, nome: nome, descricao: descricao),
-  );
-
-  /// O cartão não tem a árvore: ela é lida uma vez.
-  Future<void> _exportar(Repertorio r) => exportarPgn(
-    context,
-    nome: r.nome,
-    lerArvore: () => widget.arvores.observarArvore(r.id).first,
-    salvar: widget.salvarArquivo,
-    avisar: (texto) => _avisar(SnackBar(content: Text(texto))),
-  );
-
-  Future<void> _moverParaALixeira(Repertorio r) async {
-    final textos = AppLocalizations.of(context);
-    try {
-      await widget.repertorios.moverParaALixeira(r.id);
-    } catch (erro, pilha) {
-      _avisarFalhaAoSalvar(erro, pilha);
-      return;
-    }
-    if (!mounted) return;
-    _avisar(
-      SnackBar(
-        content: Text(textos.foiParaALixeira(r.nome)),
-        duration: const Duration(seconds: 5),
-        // Com ação, o padrão do material_ui é não sumir sozinho.
-        persist: false,
-        action: SnackBarAction(
-          label: textos.desfazer,
-          onPressed: () => unawaited(_desfazer(r)),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _desfazer(Repertorio r) async {
-    try {
-      await widget.repertorios.desfazerLixeira(r.id);
-    } catch (erro, pilha) {
-      _avisarFalhaAoSalvar(erro, pilha);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -355,12 +296,13 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
                       },
                       agora: widget.treinos.agora(),
                       aoVerTreinos: () => unawaited(verTreinos(r)),
+                      aoMontar: () => unawaited(continuarMontagem(r)),
                       aoConferir: () => unawaited(conferir(r)),
                       aoTocar: () => unawaited(_abrirEstudo(r.id)),
-                      aoEditar: () => unawaited(_editar(r)),
-                      aoExportar: () => unawaited(_exportar(r)),
+                      aoEditar: () => unawaited(editar(r)),
+                      aoExportar: () => unawaited(exportar(r)),
                       aoMoverParaALixeira: () =>
-                          unawaited(_moverParaALixeira(r)),
+                          unawaited(moverParaALixeira(r)),
                     );
                   },
                 ),

@@ -8,8 +8,9 @@
 // cenarios_de_colar.dart, cenarios_do_treino.dart, cenarios_dos_treinos.dart,
 // cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart,
 // cenarios_de_montar.dart, cenarios_dos_prontos.dart, cenarios_da_revisao.dart,
-// cenarios_de_conferir.dart e cenarios_da_montagem.dart, chamados pelo main()
-// daqui), com o nome da captura começando pelo número seguinte (107-…). Texto só pela função digitar.
+// cenarios_de_conferir.dart, cenarios_da_montagem.dart e
+// cenarios_de_continuar.dart, chamados pelo main() daqui), com o nome da captura
+// começando pelo número seguinte (113-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -43,6 +44,7 @@ import 'cenarios_da_montagem.dart';
 import 'cenarios_da_revisao.dart';
 import 'cenarios_de_colar.dart';
 import 'cenarios_de_conferir.dart';
+import 'cenarios_de_continuar.dart';
 import 'cenarios_de_escolher.dart';
 import 'cenarios_de_exportar.dart';
 import 'cenarios_de_importar.dart';
@@ -743,6 +745,7 @@ void main() {
 
   // "Montar com ajuda" (R09b).
   cenariosDaMontagem();
+  cenariosDeContinuar();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

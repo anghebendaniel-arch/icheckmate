@@ -1,5 +1,6 @@
 // Cenários de "Montar com ajuda" (R09b): 99 a 106, com um motor falso (as
-// avaliações são inventadas), e o montar_de_verdade, com o nativo. A base de
+// avaliações são inventadas), e o montar_de_verdade, com o nativo. Os de outra
+// posição e de continuar: cenarios_de_continuar.dart. A base de
 // lances é a do app. Chamados pelo main() de cenarios_test.dart. Do Android,
 // usam o toque, a captura e o teclado na busca, pela função digitar.
 import 'package:dartchess/dartchess.dart' show Side;
@@ -11,6 +12,7 @@ import 'package:icheckmate/app/processo_do_stockfish.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
+import 'package:icheckmate/telas/montagem_etiquetas.dart';
 import 'package:icheckmate/telas/montagem_sugestoes.dart';
 import 'package:icheckmate/telas/motor_bloco.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +23,7 @@ import 'apoio_dos_cenarios.dart';
 import 'cenarios_do_motor.dart';
 
 /// As posições das capturas; as outras valem 0.0.
-MotorFalso _motor() {
+MotorFalso motorDaMontagem() {
   const respostas = {
     'e4 c6 d4': (35, 'd7d5 e4e5'),
     'e4 c6 d4 d6': (62, 'b1c3'),
@@ -34,6 +36,8 @@ MotorFalso _motor() {
     'd4 d5 Bf4 Bf5': (28, 'e2e3'),
     'd4 d5 Bf4 Nc6': (40, 'e2e3'),
     'd4 d5 Bf4 c6': (24, 'e2e3'),
+    'd4 Nf6 c4 g6 Nc3': (30, 'f8g7 e2e4'),
+    'd4 Nf6 Bf4 g6': (10, 'b1c3'),
   };
   return MotorFalso(
     responderTudo: true,
@@ -64,7 +68,7 @@ Future<void> _escolher(WidgetTester tester, String linha) async {
 }
 
 /// Espera a pergunta com [lance] e o nome da abertura, que vem de um isolate.
-Future<void> _esperarPergunta(WidgetTester tester, String lance) async {
+Future<void> esperarPergunta(WidgetTester tester, String lance) async {
   await esperar(tester, find.textContaining(lance, findRichText: true));
   await esperar(
     tester,
@@ -75,7 +79,7 @@ Future<void> _esperarPergunta(WidgetTester tester, String lance) async {
   );
 }
 
-Preferencias _comRating(FaixaDeRating faixa) =>
+Preferencias comRating(FaixaDeRating faixa) =>
     Preferencias.emMemoria()..ratingDosAdversarios = faixa;
 
 List<IconeDaSugestao> _icones(WidgetTester tester, String uci) => [
@@ -91,6 +95,16 @@ List<IconeDaSugestao> _icones(WidgetTester tester, String uci) => [
 /// O texto da pergunta, que tem o lance em negrito.
 String _pergunta(WidgetTester tester) =>
     tester.widget<Text>(chave('montagem-pergunta')).textSpan!.toPlainText();
+
+/// Espera a pergunta deixar de ser a de [lance]: a resposta foi gravada.
+Future<void> _esperarOutra(WidgetTester tester, String lance) async {
+  await ate(
+    tester,
+    'a pergunta depois de $lance',
+    () => !_pergunta(tester).contains(lance),
+  );
+  await tester.pumpAndSettle();
+}
 
 /// Se o chip está na linha de [uci]: a conferência da posição acabou.
 Future<void> _esperarOChip(WidgetTester tester, String uci) => ate(
@@ -111,7 +125,7 @@ Finder? _primeiroMais(WidgetTester tester) {
 }
 
 /// Espera o "+" de [uci] acender e toca nele.
-Future<void> _guardar(WidgetTester tester, String uci) async {
+Future<void> guardarLance(WidgetTester tester, String uci) async {
   await ate(tester, 'o + de $uci', () {
     final botao = chave('guardar-$uci').evaluate();
     return botao.isNotEmpty &&
@@ -121,12 +135,27 @@ Future<void> _guardar(WidgetTester tester, String uci) async {
   await tocar(tester, 'guardar-$uci');
 }
 
+/// Guarda a 1ª sugestão, com o "+" já aceso, e espera a próxima pergunta.
+Future<void> tocarNoPrimeiroMais(WidgetTester tester) async {
+  final antes = _pergunta(tester);
+  await ate(tester, 'um + aceso', () => _primeiroMais(tester) != null);
+  await tester.tap(_primeiroMais(tester)!);
+  await ate(
+    tester,
+    'a próxima pergunta',
+    () =>
+        chave('montagem-fim').evaluate().isNotEmpty ||
+        _pergunta(tester) != antes,
+  );
+  await tester.pumpAndSettle();
+}
+
 void cenariosDaMontagem() {
   testWidgets('99-criar-montar, 100-escolher-abertura, '
       '101-rating-dos-adversarios, 102-sua-vez, 104-lance-ruim e '
       '105-ja-guardou', (tester) async {
     // CT-147, CT-148, CT-150 e CT-151.
-    final app = await abrirApp(tester, motor: _motor());
+    final app = await abrirApp(tester, motor: motorDaMontagem());
     await tocar(tester, 'criar-repertorio');
     expect(find.text('O app sugere os lances'), findsOneWidget);
     await capturar(tester, '99-criar-montar');
@@ -144,11 +173,13 @@ void cenariosDaMontagem() {
     await capturar(tester, '101-rating-dos-adversarios');
     await tocar(tester, 'rating-comecar');
 
-    await _esperarPergunta(tester, '2. d4');
-    expect(textoDe(tester, 'montagem-guardados'), 'Nenhum lance guardado');
-    await _guardar(tester, 'd7d5');
-    await _esperarPergunta(tester, '3. e5');
-    expect(textoDe(tester, 'montagem-guardados'), '1 lance seu guardado');
+    await esperarPergunta(tester, '2. d4');
+    expect(
+      textoDe(tester, 'montagem-etapa'),
+      startsWith('etapa 1 · faltam uns '),
+    );
+    await guardarLance(tester, 'd7d5');
+    await esperarPergunta(tester, '3. e5');
     await _esperarOChip(tester, 'c6c5');
     expect(_icones(tester, 'c8f5'), [
       IconeDaSugestao.teoria,
@@ -171,16 +202,16 @@ void cenariosDaMontagem() {
     expect(find.text('Imprecisão · perde 1.0'), findsOneWidget);
     await capturar(tester, '104-lance-ruim');
     await tocar(tester, 'escolher-outro');
-    expect(textoDe(tester, 'montagem-guardados'), '1 lance seu guardado');
+    expect(_pergunta(tester), contains('3. e5'));
 
-    await _guardar(tester, 'c8f5');
-    await _esperarPergunta(tester, '4. Nf3');
-    await _guardar(tester, 'e7e6');
-    await esperarTexto(tester, 'montagem-guardados', '3 lances seus guardados');
+    await guardarLance(tester, 'c8f5');
+    await esperarPergunta(tester, '4. Nf3');
+    await guardarLance(tester, 'e7e6');
+    await _esperarOutra(tester, '4. Nf3');
     await tocar(tester, 'montagem-voltar');
     await tocar(tester, 'montagem-voltar');
-    await _esperarPergunta(tester, '3. e5');
-    await _guardar(tester, 'c6c5');
+    await esperarPergunta(tester, '3. e5');
+    await guardarLance(tester, 'c6c5');
     expect(find.text('Você já guardou 3… Bf5'), findsOneWidget);
     expect(
       find.text('Trocar apaga 3… Bf5 e o lance seu que vem depois dele.'),
@@ -188,7 +219,7 @@ void cenariosDaMontagem() {
     );
     await capturar(tester, '105-ja-guardou');
     await tocar(tester, 'guardar-os-dois');
-    await esperarTexto(tester, 'montagem-guardados', '4 lances seus guardados');
+    await _esperarOutra(tester, '3. e5');
     await tocar(tester, 'montagem-parar');
     await esperar(tester, chave('estudo-tabuleiro'));
     final repertorio = (await app.repertorios.observarAtivos().first).single;
@@ -205,22 +236,28 @@ void cenariosDaMontagem() {
   });
 
   testWidgets('103-popular-nao-e-teoria', (tester) async {
-    // CT-149.
+    // CT-149 e CT-160.
     await abrirApp(
       tester,
-      motor: _motor(),
-      preferencias: _comRating(FaixaDeRating.ate1399),
+      motor: motorDaMontagem(),
+      preferencias: comRating(FaixaDeRating.ate1399),
     );
     await _abrirALista(tester);
     await _escolher(tester, 'd4 d5');
-    await _esperarPergunta(tester, '2. Bf4');
-    // O melhor do Stockfish estava no "Mais N" e entra por último.
+    await esperarPergunta(tester, '2. Bf4');
+    // As 3 da base e, por último, o melhor do Stockfish, que estava no "Mais
+    // N": inteiras acima do rodapé, sem rolar (CT-160).
     await _esperarOChip(tester, 'c7c5');
-    final linhas = [
-      for (final uci in ['g8f6', 'e7e6', 'c8f5', 'b8c6', 'c7c5'])
-        tester.getTopLeft(chave('sugestao-$uci')).dy,
-    ];
-    expect(linhas, [...linhas]..sort());
+    var antes = tester.getRect(chave('montagem-pergunta')).bottom;
+    for (final uci in ['g8f6', 'e7e6', 'b8c6', 'c7c5']) {
+      final linha = tester.getRect(chave('sugestao-$uci'));
+      expect(linha.top, greaterThanOrEqualTo(antes), reason: uci);
+      antes = linha.bottom;
+    }
+    expect(
+      antes,
+      lessThanOrEqualTo(tester.getRect(chave('montagem-pular')).top),
+    );
     expect(_icones(tester, 'b8c6'), [IconeDaSugestao.maisJogado]);
     expect(_icones(tester, 'g8f6'), [IconeDaSugestao.teoria]);
     expect(find.text('35%'), findsOneWidget);
@@ -232,32 +269,21 @@ void cenariosDaMontagem() {
     temaEscuro(tester);
     await abrirApp(
       tester,
-      motor: _motor(),
-      preferencias: _comRating(FaixaDeRating.de1400a1699),
+      motor: motorDaMontagem(),
+      preferencias: comRating(FaixaDeRating.de1400a1699),
     );
     await _abrirALista(tester);
     await _escolher(tester, 'e4 c6');
-    await _esperarPergunta(tester, '2. d4');
+    await esperarPergunta(tester, '2. d4');
     var respondidas = 0;
     while (chave('montagem-fim').evaluate().isEmpty && respondidas < 40) {
-      final antes = _pergunta(tester);
-      // A 10ª e a 12ª, puladas.
-      final pular = respondidas == 9 || respondidas == 11;
-      if (!pular) {
-        await ate(tester, 'um + aceso', () => _primeiroMais(tester) != null);
-      }
-      await tester.tap(
-        pular ? chave('montagem-pular') : _primeiroMais(tester)!,
-      );
       respondidas++;
-      await ate(
-        tester,
-        'a próxima pergunta',
-        () =>
-            chave('montagem-fim').evaluate().isNotEmpty ||
-            _pergunta(tester) != antes,
-      );
-      await tester.pumpAndSettle();
+      // A 10ª e a 12ª, puladas.
+      if (respondidas == 10 || respondidas == 12) {
+        await tocar(tester, 'montagem-pular');
+      } else {
+        await tocarNoPrimeiroMais(tester);
+      }
     }
     expect(find.text('Etapa 1 pronta'), findsOneWidget);
     expect(find.text('${respondidas - 2} lances seus'), findsOneWidget);
@@ -265,7 +291,10 @@ void cenariosDaMontagem() {
     await capturar(tester, '106-etapa-pronta-escuro');
     await tester.ensureVisible(chave('montagem-continuar'));
     await tocar(tester, 'montagem-continuar');
-    expect(textoDe(tester, 'montagem-etapa'), startsWith('etapa 2 · uns '));
+    expect(
+      textoDe(tester, 'montagem-etapa'),
+      startsWith('etapa 2 · faltam uns '),
+    );
   });
 
   testWidgets('montar_de_verdade', (tester) async {
@@ -285,7 +314,7 @@ void cenariosDaMontagem() {
         tester,
         motor: servico,
         registro: registro,
-        preferencias: _comRating(FaixaDeRating.de1400a1699),
+        preferencias: comRating(FaixaDeRating.de1400a1699),
       );
       await _abrirALista(tester);
       await _escolher(tester, 'e4 c6');
@@ -304,12 +333,8 @@ void cenariosDaMontagem() {
         tester.widget<Chessboard>(chave('montagem-tabuleiro')).orientation,
         Side.black,
       );
-      await _guardar(tester, 'd7d5');
-      await ate(
-        tester,
-        'o lance guardado',
-        () => textoDe(tester, 'montagem-guardados') == '1 lance seu guardado',
-      );
+      await guardarLance(tester, 'd7d5');
+      await _esperarOutra(tester, '2. d4');
       await tester.tap(chave('montagem-sair'));
       await ate(tester, 'o motor fechado', () => fechados == 1);
       await tester.pumpAndSettle();
