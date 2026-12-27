@@ -1,0 +1,189 @@
+// As peças que as telas de "Minhas partidas" dividem (C02a).
+import 'package:material_ui/material_ui.dart';
+
+import '../dominio/placar.dart';
+import 'partidas_textos.dart';
+
+/// O cartão com o título em maiúsculas.
+class CartaoDasPartidas extends StatelessWidget {
+  const CartaoDasPartidas({super.key, this.titulo, required this.children});
+
+  final String? titulo;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: cores.surfaceContainerLow,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (titulo case final titulo?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                titulo,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: cores.primary,
+                ),
+              ),
+            ),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+/// O texto miúdo das telas.
+TextStyle estiloMiudo(BuildContext context) => TextStyle(
+  fontSize: 13,
+  color: Theme.of(context).colorScheme.onSurfaceVariant,
+);
+
+/// Uma barra com [parte], de 0 a 1, cheia; [marca]: um traço numa parte dela.
+class BarraDeParte extends StatelessWidget {
+  const BarraDeParte({
+    super.key,
+    required this.parte,
+    required this.altura,
+    this.cor,
+    this.marca,
+  });
+
+  final double parte;
+  final double altura;
+
+  /// Nula: a primária.
+  final Color? cor;
+  final double? marca;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    const larguraDaMarca = 2.0;
+    return LayoutBuilder(
+      builder: (context, espaco) => SizedBox(
+        // O traço passa um pouco da barra, para aparecer nela cheia.
+        height: marca == null ? altura : altura + 6,
+        child: Stack(
+          alignment: Alignment.centerLeft,
+          children: [
+            Container(
+              height: altura,
+              decoration: BoxDecoration(
+                color: cores.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(altura / 2),
+              ),
+            ),
+            Container(
+              height: altura,
+              width: espaco.maxWidth * parte.clamp(0, 1),
+              decoration: BoxDecoration(
+                color: cor ?? cores.primary,
+                borderRadius: BorderRadius.circular(altura / 2),
+              ),
+            ),
+            if (marca case final marca?)
+              Positioned(
+                left: (espaco.maxWidth - larguraDaMarca) * marca.clamp(0, 1),
+                top: 0,
+                bottom: 0,
+                child: ColoredBox(
+                  color: cores.onSurface,
+                  child: const SizedBox(width: larguraDaMarca),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Vitórias, empates e derrotas lado a lado.
+class BarraDoPlacar extends StatelessWidget {
+  const BarraDoPlacar(this.placar, {super.key});
+
+  final Placar placar;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: const BorderRadius.all(Radius.circular(5)),
+    child: SizedBox(
+      height: 10,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (quantas, cor) in [
+            (placar.vitorias, corDaVitoria(context)),
+            (placar.empates, corDoEmpate(context)),
+            (placar.derrotas, corDaDerrota(context)),
+          ])
+            if (quantas > 0)
+              Expanded(
+                flex: quantas,
+                child: ColoredBox(color: cor),
+              ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Rótulo, barra e número, alinhados com os das outras linhas.
+class LinhaComBarra extends StatelessWidget {
+  const LinhaComBarra({
+    super.key,
+    required this.rotulo,
+    required this.larguraDoRotulo,
+    required this.parte,
+    required this.numero,
+    this.cor,
+  });
+
+  final String rotulo;
+
+  /// Cresce com a fonte.
+  final double larguraDoRotulo;
+  final double parte;
+  final String numero;
+  final Color? cor;
+
+  @override
+  Widget build(BuildContext context) {
+    final fonte = MediaQuery.textScalerOf(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          SizedBox(
+            width: fonte.scale(larguraDoRotulo),
+            child: Text(rotulo, style: estiloMiudo(context)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: BarraDeParte(parte: parte, altura: 7, cor: cor),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: fonte.scale(44),
+            child: Text(
+              numero,
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

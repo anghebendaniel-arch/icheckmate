@@ -95,7 +95,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get politicaDePrivacidade => 'Política de privacidade';
 
   @override
-  String get politicaSubtitulo => 'Seus dados ficam no seu aparelho';
+  String get politicaSubtitulo => 'O que fica no aparelho e o que sai dele';
 
   @override
   String get naoFoiPossivelAbrirAPagina => 'Não foi possível abrir a página.';
@@ -2530,4 +2530,471 @@ class AppLocalizationsPt extends AppLocalizations {
   String quantoEJogadoTexto(int quantas) {
     return 'De cada 100 partidas nesta posição, $quantas seguiram por aqui.';
   }
+
+  @override
+  String get minhasPartidas => 'Minhas partidas';
+
+  @override
+  String get partidasSubtitulo => 'Suas aberturas, a teoria e o relógio';
+
+  @override
+  String contagemDePartidas(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade partidas',
+      one: '1 partida',
+      zero: '$quantidade partidas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partidasAte(String partidas, String data) {
+    return '$partidas, até $data';
+  }
+
+  @override
+  String get buscandoPartidas => 'Buscando partidas…';
+
+  @override
+  String get chessCom => 'Chess.com';
+
+  @override
+  String get lichess => 'Lichess';
+
+  @override
+  String doisNomes(String um, String outro) {
+    return '$um e $outro';
+  }
+
+  @override
+  String get contasTexto =>
+      'Ponha o seu nome de usuário. O app vê as suas aberturas, até onde vai a teoria e como você usa o relógio.';
+
+  @override
+  String get opcional => 'Opcional';
+
+  @override
+  String get contasQuais =>
+      'As últimas 300 partidas valendo rating: blitz, rápidas e clássicas.';
+
+  @override
+  String get contasPrivacidade =>
+      'O app envia só o nome de usuário e baixa partidas que já são públicas. Elas ficam no seu aparelho, sem o nome dos adversários.';
+
+  @override
+  String get contasSemLigacao =>
+      'O iCheckmate não é ligado ao Chess.com nem ao Lichess.';
+
+  @override
+  String get buscarPartidas => 'Buscar partidas';
+
+  @override
+  String get contaInvalida => 'Use só letras, números, _ e -.';
+
+  @override
+  String contaNaoExiste(String site) {
+    return 'Não existe esse nome no $site.';
+  }
+
+  @override
+  String buscandoNo(String site) {
+    return 'Buscando no $site';
+  }
+
+  @override
+  String tantasDe(String quantas, int limite) {
+    return '$quantas de $limite partidas';
+  }
+
+  @override
+  String juntos(String um, String outro) {
+    return '$um · $outro';
+  }
+
+  @override
+  String mesPorExtenso(String mes) {
+    String _temp0 = intl.Intl.selectLogic(mes, {
+      'm1': 'Janeiro',
+      'm2': 'Fevereiro',
+      'm3': 'Março',
+      'm4': 'Abril',
+      'm5': 'Maio',
+      'm6': 'Junho',
+      'm7': 'Julho',
+      'm8': 'Agosto',
+      'm9': 'Setembro',
+      'm10': 'Outubro',
+      'm11': 'Novembro',
+      'other': 'Dezembro',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String mesCurto(String mes) {
+    String _temp0 = intl.Intl.selectLogic(mes, {
+      'm1': 'jan',
+      'm2': 'fev',
+      'm3': 'mar',
+      'm4': 'abr',
+      'm5': 'mai',
+      'm6': 'jun',
+      'm7': 'jul',
+      'm8': 'ago',
+      'm9': 'set',
+      'm10': 'out',
+      'm11': 'nov',
+      'other': 'dez',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get atualizarPartidas => 'Atualizar as partidas';
+
+  @override
+  String get suasContas => 'Suas contas';
+
+  @override
+  String periodoDasPartidas(
+    String partidas,
+    String de,
+    String ate,
+    String sites,
+  ) {
+    return '$partidas · $de a $ate · $sites';
+  }
+
+  @override
+  String get preparandoOResumo => 'Preparando o resumo…';
+
+  @override
+  String get partidasResultado => 'RESULTADO';
+
+  @override
+  String get dosPontos => 'dos pontos';
+
+  @override
+  String quantoDosPontos(String quanto) {
+    return '$quanto dos pontos';
+  }
+
+  @override
+  String contagemDeVitorias(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade vitórias',
+      one: '1 vitória',
+      zero: '$quantidade vitórias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String contagemDeEmpates(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade empates',
+      one: '1 empate',
+      zero: '$quantidade empates',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String contagemDeDerrotas(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade derrotas',
+      one: '1 derrota',
+      zero: '$quantidade derrotas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get semPontos => '–';
+
+  @override
+  String get suasAberturasTitulo => 'SUAS ABERTURAS';
+
+  @override
+  String get suasAberturas => 'Suas aberturas';
+
+  @override
+  String get verTodas => 'Ver todas';
+
+  @override
+  String get poucasPartidas => 'poucas partidas';
+
+  @override
+  String get naMedia => 'na média';
+
+  @override
+  String get acimaDaMedia => 'acima da média';
+
+  @override
+  String get abaixoDaMedia => 'abaixo da média';
+
+  @override
+  String get naSuaMedia => 'na sua média';
+
+  @override
+  String get acimaDaSuaMedia => 'acima da sua média';
+
+  @override
+  String get abaixoDaSuaMedia => 'abaixo da sua média';
+
+  @override
+  String naSuaMediaDe(String cor, String media) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    return 'na sua média de $_temp0 ($media)';
+  }
+
+  @override
+  String acimaDaSuaMediaDe(String cor, String media) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    return 'acima da sua média de $_temp0 ($media)';
+  }
+
+  @override
+  String abaixoDaSuaMediaDe(String cor, String media) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    return 'abaixo da sua média de $_temp0 ($media)';
+  }
+
+  @override
+  String get partidasRelogio => 'RELÓGIO';
+
+  @override
+  String umaEmCadaNoTempo(int quantas) {
+    return '1 em cada $quantas derrotas suas foi no tempo';
+  }
+
+  @override
+  String derrotasNoTempo(int noTempo, int derrotas) {
+    String _temp0 = intl.Intl.pluralLogic(
+      noTempo,
+      locale: localeName,
+      other: '$noTempo das suas $derrotas derrotas foram no tempo',
+      one: '1 das suas $derrotas derrotas foi no tempo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unicaDerrotaNoTempo => 'Sua única derrota foi no tempo';
+
+  @override
+  String get nenhumaDerrotaNoTempo => 'Nenhuma derrota sua foi no tempo';
+
+  @override
+  String get relogioVoce => 'você';
+
+  @override
+  String get relogioEles => 'eles';
+
+  @override
+  String get noTempoEmCada100 => 'Derrotas no tempo, em cada 100 derrotas';
+
+  @override
+  String get tempoPorLance => 'Tempo por lance';
+
+  @override
+  String get tempoNosPrimeiros => 'Tempo por lance, nos 10 primeiros';
+
+  @override
+  String tempoEmSegundos(String segundos) {
+    return '$segundos s';
+  }
+
+  @override
+  String get comoVocePerdeu => 'COMO VOCÊ PERDEU';
+
+  @override
+  String get fimDesistiu => 'Desistiu';
+
+  @override
+  String get fimMate => 'Xeque-mate';
+
+  @override
+  String get fimNoTempo => 'No tempo';
+
+  @override
+  String get fimSaiu => 'Saiu da partida';
+
+  @override
+  String get fimOutro => 'Outro motivo';
+
+  @override
+  String suaMediaDe(String cor, String media, String partidas) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    return 'Sua média de $_temp0: $media dos pontos, em $partidas';
+  }
+
+  @override
+  String contraQuem(String partidas, String rating) {
+    return '$partidas · contra $rating, em média';
+  }
+
+  @override
+  String contraAdversarios(String rating) {
+    return 'contra adversários de $rating, em média';
+  }
+
+  @override
+  String contraNosDois(String noChessCom, String noLichess) {
+    return 'contra $noChessCom no Chess.com e $noLichess no Lichess, em média';
+  }
+
+  @override
+  String maisEmOutrasAberturas(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'E mais $quantidade partidas em outras aberturas.',
+      one: 'E mais 1 partida em outras aberturas.',
+      zero: 'E mais $quantidade partidas em outras aberturas.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get semAberturaPropria => 'Ainda não há abertura com 3 partidas.';
+
+  @override
+  String get partidasTeoria => 'TEORIA';
+
+  @override
+  String get lancesDeTeoria => 'lances de teoria por partida, em média';
+
+  @override
+  String quemSaiPrimeiro(String suas, int dele) {
+    return 'Quem sai da teoria primeiro: você em $suas, o adversário em $dele.';
+  }
+
+  @override
+  String get partidasVariantes => 'VARIANTES';
+
+  @override
+  String maisEmOutrasVariantes(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'E mais $quantidade partidas em outras variantes.',
+      one: 'E mais 1 partida em outras variantes.',
+      zero: 'E mais $quantidade partidas em outras variantes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get avisoSemInternet => 'Sem internet';
+
+  @override
+  String avisoFicamAsBaixadas(String data) {
+    return 'Ficam as partidas já baixadas, até $data. Tente de novo mais tarde.';
+  }
+
+  @override
+  String get avisoConfiraAConexao => 'Confira a conexão e tente de novo.';
+
+  @override
+  String get avisoEsperar => 'O site pediu para esperar';
+
+  @override
+  String get avisoEsperarTexto => 'Tente de novo em alguns minutos.';
+
+  @override
+  String get avisoNenhumaNova => 'Nenhuma partida nova';
+
+  @override
+  String get avisoNenhumaNovaTexto =>
+      'O Chess.com pode levar até 12 horas para mostrar as últimas.';
+
+  @override
+  String get avisoNenhumaServe => 'Nenhuma partida para avaliar';
+
+  @override
+  String get avisoNenhumaServeTexto =>
+      'Contam as que valem rating: blitz, rápidas e clássicas.';
+
+  @override
+  String get avisoFalhou => 'Não foi possível buscar agora';
+
+  @override
+  String get avisoFalhouTexto => 'Tente de novo mais tarde.';
+
+  @override
+  String noSite(String site, String texto) {
+    return '$site: $texto';
+  }
+
+  @override
+  String get nenhumaConta => 'Nenhuma conta';
+
+  @override
+  String get apagarContas => 'Apagar contas e partidas';
+
+  @override
+  String partidasNoAparelho(String partidas) {
+    return '$partidas neste aparelho';
+  }
+
+  @override
+  String get nenhumaPartidaNoAparelho => 'Nenhuma partida neste aparelho';
+
+  @override
+  String get apagarContasPergunta => 'Apagar contas e partidas?';
+
+  @override
+  String get apagarContasTexto =>
+      'Os nomes e as partidas saem deste aparelho. Suas contas nos sites não mudam.';
+
+  @override
+  String partidasProntas(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade partidas prontas. Veja em Meus treinos.',
+      one: '1 partida pronta. Veja em Meus treinos.',
+      zero: '$quantidade partidas prontas. Veja em Meus treinos.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nenhumaPartidaNova => 'Nenhuma partida nova.';
+
+  @override
+  String get areaPartidas => 'Partidas';
+
+  @override
+  String get acaoBuscarPartidas => 'Ao buscar as partidas';
+
+  @override
+  String get acaoLerPartidas => 'Ao ler as partidas guardadas';
+
+  @override
+  String get acaoGravarPartidas => 'Ao guardar as partidas';
+
+  @override
+  String get acaoApagarPartidas => 'Ao apagar as contas e as partidas';
 }

@@ -78,10 +78,17 @@ class TextoNoCentro extends StatelessWidget {
 /// Sem repertórios fora da lixeira. No centro da tela; se não couber (deitado,
 /// fonte grande), rola.
 class SemRepertorios extends StatelessWidget {
-  const SemRepertorios({super.key, required this.aoVerProntos});
+  const SemRepertorios({
+    super.key,
+    required this.aoVerProntos,
+    required this.aoVerPartidas,
+  });
 
   /// "Ver repertórios prontos" (R05).
   final VoidCallback aoVerProntos;
+
+  /// "Minhas partidas" (C02a): sem a lista, não há a faixa.
+  final VoidCallback aoVerPartidas;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -128,6 +135,12 @@ class SemRepertorios extends StatelessWidget {
           onPressed: aoVerProntos,
           icon: const Icon(Icons.auto_stories_outlined),
           label: Text(textos.verRepertoriosProntos),
+        ),
+        const SizedBox(height: 4),
+        TextButton(
+          key: const Key('ver-partidas'),
+          onPressed: aoVerPartidas,
+          child: Text(textos.minhasPartidas),
         ),
       ],
     );

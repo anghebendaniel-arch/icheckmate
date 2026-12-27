@@ -15,6 +15,7 @@ import 'package:icheckmate/app/carregar_base_de_lances.dart';
 import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/licencas.dart';
+import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/pagina_no_navegador.dart';
 import 'package:icheckmate/app/preferencias.dart';
@@ -172,8 +173,9 @@ typedef AppDoCenario = ({
 /// o de verdade tiraria o app da frente), as preferências em memória, com o
 /// treino em 1x e o motor desligado (ou [preferencias]), um Stockfish falso (ou
 /// [motor]: o pumpAndSettle não combina com números que mudam) e as conferências em
-/// memória, sem mexer na tela do aparelho (ou [conferencias]); devolve o banco
-/// e os repositórios para preparar dados. O app sai da tela e o banco fecha no
+/// memória, sem mexer na tela do aparelho (ou [conferencias]) e as partidas
+/// online vazias e sem rede (ou [partidas]: nenhum cenário acessa a internet);
+/// devolve o banco e os repositórios para preparar dados. O app sai da tela e o banco fecha no
 /// fim do cenário.
 Future<AppDoCenario> abrirApp(
   WidgetTester tester, {
@@ -185,9 +187,11 @@ Future<AppDoCenario> abrirApp(
   Preferencias? preferencias,
   MotorDeAnalise? motor,
   Conferencias? conferencias,
+  MinhasPartidas? partidas,
 }) async {
   registrarLicencas();
   _registrarLicencasDosPacotes();
+  final asPreferencias = preferencias ?? Preferencias.emMemoria();
   final bancoDoCenario = banco ?? BancoDoApp(NativeDatabase.memory());
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());
@@ -203,9 +207,11 @@ Future<AppDoCenario> abrirApp(
       salvarArquivo: salvarArquivo ?? (_, _) async => false,
       abrirPagina: abrirPagina ?? (_) async {},
       registro: registro ?? RegistroDeErros.emMemoria(),
-      preferencias: preferencias ?? Preferencias.emMemoria(),
+      preferencias: asPreferencias,
       motor: motor ?? MotorFalso(),
       conferencias: conferencias ?? Conferencias.emMemoria(),
+      partidas:
+          partidas ?? MinhasPartidas.emMemoria(preferencias: asPreferencias),
     ),
   );
   await tester.pumpAndSettle();
@@ -455,6 +461,17 @@ Future<int> criarCaroKann(AppDoCenario app) async {
     comentarioDoExf6,
   );
   return id;
+}
+
+/// Rola Configurações até [c], que pode estar na dobra ou embaixo dela.
+Future<void> rolarConfiguracoes(WidgetTester tester, String c) async {
+  await tester.scrollUntilVisible(
+    chave(c),
+    150,
+    scrollable: find.byType(Scrollable).hitTestable().first,
+  );
+  await tester.ensureVisible(chave(c));
+  await tester.pumpAndSettle();
 }
 
 Future<void> tocar(WidgetTester tester, String c) async {

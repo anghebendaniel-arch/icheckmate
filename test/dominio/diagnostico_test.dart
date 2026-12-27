@@ -4,12 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 
 void main() {
-  test('as 5 áreas, na ordem da tela, com as chaves do arquivo', () {
+  test('as 6 áreas, na ordem da tela, com as chaves do arquivo', () {
     expect(AreaDoDiagnostico.values.map((a) => a.chave), [
       'repertorios_ultimo_erro',
       'copia_ultimo_erro',
       'aberturas_ultimo_erro',
       'stockfish_ultimo_erro',
+      'partidas_ultimo_erro',
       'outros_ultimo_erro',
     ]);
   });
@@ -19,6 +20,14 @@ void main() {
     expect(AcaoDoApp.copiarBanco.area, AreaDoDiagnostico.copia);
     expect(AcaoDoApp.carregarAberturas.area, AreaDoDiagnostico.aberturas);
     expect(AcaoDoApp.analisarPosicao.area, AreaDoDiagnostico.stockfish);
+    for (final acao in [
+      AcaoDoApp.buscarPartidas,
+      AcaoDoApp.lerPartidas,
+      AcaoDoApp.gravarPartidas,
+      AcaoDoApp.apagarPartidas,
+    ]) {
+      expect(acao.area, AreaDoDiagnostico.partidas);
+    }
     expect(AcaoDoApp.lerVersao.area, AreaDoDiagnostico.outros);
     expect(AcaoDoApp.usoDoApp.area, AreaDoDiagnostico.outros);
   });

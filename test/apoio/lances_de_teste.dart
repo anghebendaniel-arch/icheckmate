@@ -3,6 +3,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 
@@ -13,6 +14,12 @@ import 'arvore_de_teste.dart';
 BaseDeLances baseDeLancesDeVerdade() => BaseDeLances.abrir(
   File('assets/lances/base_de_lances.bin').readAsBytesSync(),
 );
+
+/// A base de nomes do app.
+BaseDeAberturas baseDeAberturasDeVerdade() => BaseDeAberturas.deTsv([
+  for (final letra in ['a', 'b', 'c', 'd', 'e'])
+    File('assets/aberturas/$letra.tsv').readAsStringSync(),
+]);
 
 /// [respostas]: da posição (em SAN; '' é a inicial) para as partidas de cada
 /// lance, iguais nas quatro faixas. A posição a que um lance leva entra com as

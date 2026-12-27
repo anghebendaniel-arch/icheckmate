@@ -13,6 +13,7 @@ import '../dominio/rodada_do_treino.dart';
 import '../l10n/app_localizations.dart';
 import 'meus_treinos.dart';
 import 'montagem_fluxo.dart';
+import 'partidas_fluxo.dart';
 import 'revisao_faixa.dart';
 import 'tela_bloqueada.dart';
 import 'treinos_fluxo.dart';
@@ -96,6 +97,20 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
     preferencias: widget.preferencias,
     rotaDoEstudo: rotaDoEstudo,
   );
+
+  /// As partidas online (C02a).
+  Future<void> verPartidas() => abrirPorCima(
+    () => FluxoDasPartidas(
+      partidas: widget.partidas,
+      repertorios: widget.repertorios,
+      arvores: widget.arvores,
+      preferencias: widget.preferencias,
+      montagem: _montagem,
+      carregarBaseDeLances: widget.carregarBaseDeLances,
+      rotaDoEstudo: rotaDoEstudo,
+    ).abrir(context),
+  );
+
   Future<void> montarComAjuda() => abrirPorCima(() => _montagem.abrir(context));
 
   /// Pelo estudo, que já é a tela aberta por cima dos cartões.

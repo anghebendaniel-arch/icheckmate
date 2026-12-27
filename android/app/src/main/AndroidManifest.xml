@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Só para buscar as partidas públicas do Chess.com e do Lichess, quando a pessoa toca (C02a). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Backup automático do Android ligado: o banco vai para a conta Google da pessoa (decisão de 20/12, R01c). -->
     <application
         android:allowBackup="true"

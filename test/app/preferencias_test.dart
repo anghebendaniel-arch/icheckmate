@@ -14,6 +14,7 @@ import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/escolhas_do_motor.dart';
 import 'package:icheckmate/dominio/proxima_linha.dart';
 import 'package:icheckmate/dominio/tamanho_do_treino.dart';
+import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 
 void main() {
@@ -222,6 +223,31 @@ void main() {
     }
     arquivo.writeAsStringSync('{"comecos_da_montagem":{"3":"zz","4":"e2e4"}}');
     expect((await ler()).comecoDaMontagem(4), ['e2e4']);
+    expect(registro.erros, isEmpty);
+  });
+
+  test('as contas das partidas online: guardam, saem, e nome que não vale é '
+      'ignorado (C02a)', () async {
+    const chessCom = SiteDePartidas.chessCom;
+    const lichess = SiteDePartidas.lichess;
+    final preferencias = await Preferencias.abrir(arquivo);
+    expect(preferencias.contas, isEmpty);
+    preferencias.guardarContas({chessCom: 'Ana-1', lichess: 'ana_2'});
+    await preferencias.gravado;
+    expect(arquivo.readAsStringSync(), contains('"conta_do_lichess":"ana_2"'));
+    var lidas = await Preferencias.abrir(arquivo);
+    expect(lidas.contas, {chessCom: 'Ana-1', lichess: 'ana_2'});
+
+    lidas.guardarContas({lichess: 'ana_2'});
+    await lidas.gravado;
+    expect(arquivo.readAsStringSync(), isNot(contains('conta_do_chess_com')));
+    lidas = await Preferencias.abrir(arquivo);
+    expect(lidas.contas, {lichess: 'ana_2'});
+
+    for (final valor in ['3', 'null', '""', '"a"', '"a/b"', '["ana"]']) {
+      arquivo.writeAsStringSync('{"conta_do_chess_com":$valor}');
+      expect((await Preferencias.abrir(arquivo)).contas, isEmpty);
+    }
     expect(registro.erros, isEmpty);
   });
 

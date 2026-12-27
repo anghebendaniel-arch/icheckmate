@@ -262,7 +262,7 @@ abstract class AppLocalizations {
   /// Subtítulo do item Política de privacidade (POL-04).
   ///
   /// In pt, this message translates to:
-  /// **'Seus dados ficam no seu aparelho'**
+  /// **'O que fica no aparelho e o que sai dele'**
   String get politicaSubtitulo;
 
   /// Aviso quando o navegador não abre a política (POL-04).
@@ -3498,6 +3498,599 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'De cada 100 partidas nesta posição, {quantas} seguiram por aqui.'**
   String quantoEJogadoTexto(int quantas);
+
+  /// Faixa e botão de Meus treinos, título das telas das partidas online e seção de Configurações (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas partidas'**
+  String get minhasPartidas;
+
+  /// Embaixo do nome da faixa, sem partidas guardadas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas aberturas, a teoria e o relógio'**
+  String get partidasSubtitulo;
+
+  /// "300 partidas" (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} partidas} =1{1 partida} other{{quantidade} partidas}}'**
+  String contagemDePartidas(int quantidade);
+
+  /// Embaixo do nome da faixa; partidas é o contagemDePartidas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{partidas}, até {data}'**
+  String partidasAte(String partidas, String data);
+
+  /// A faixa durante uma busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscando partidas…'**
+  String get buscandoPartidas;
+
+  /// Nome do site (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Chess.com'**
+  String get chessCom;
+
+  /// Nome do site (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Lichess'**
+  String get lichess;
+
+  /// "Chess.com e Lichess" (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{um} e {outro}'**
+  String doisNomes(String um, String outro);
+
+  /// Tela das contas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponha o seu nome de usuário. O app vê as suas aberturas, até onde vai a teoria e como você usa o relógio.'**
+  String get contasTexto;
+
+  /// Dentro do campo vazio de uma conta (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Opcional'**
+  String get opcional;
+
+  /// Tela das contas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'As últimas 300 partidas valendo rating: blitz, rápidas e clássicas.'**
+  String get contasQuais;
+
+  /// Quadro do cadeado, na tela das contas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'O app envia só o nome de usuário e baixa partidas que já são públicas. Elas ficam no seu aparelho, sem o nome dos adversários.'**
+  String get contasPrivacidade;
+
+  /// Tela das contas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'O iCheckmate não é ligado ao Chess.com nem ao Lichess.'**
+  String get contasSemLigacao;
+
+  /// Botão da tela das contas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar partidas'**
+  String get buscarPartidas;
+
+  /// Erro no campo da conta (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Use só letras, números, _ e -.'**
+  String get contaInvalida;
+
+  /// Erro no campo da conta, ou aviso no resumo (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não existe esse nome no {site}.'**
+  String contaNaoExiste(String site);
+
+  /// Andamento da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscando no {site}'**
+  String buscandoNo(String site);
+
+  /// Andamento da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantas} de {limite} partidas'**
+  String tantasDe(String quantas, int limite);
+
+  /// Dois trechos na mesma linha: "Novembro · 180 de 300 partidas" (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{um} · {outro}'**
+  String juntos(String um, String outro);
+
+  /// mes: "m1" a "m12" (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{mes, select, m1{Janeiro} m2{Fevereiro} m3{Março} m4{Abril} m5{Maio} m6{Junho} m7{Julho} m8{Agosto} m9{Setembro} m10{Outubro} m11{Novembro} other{Dezembro}}'**
+  String mesPorExtenso(String mes);
+
+  /// Embaixo da barra do mês; mes: "m1" a "m12" (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{mes, select, m1{jan} m2{fev} m3{mar} m4{abr} m5{mai} m6{jun} m7{jul} m8{ago} m9{set} m10{out} m11{nov} other{dez}}'**
+  String mesCurto(String mes);
+
+  /// Dica do ícone de atualizar, no resumo (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar as partidas'**
+  String get atualizarPartidas;
+
+  /// Dica do ícone das contas, no resumo, e item de Configurações (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas contas'**
+  String get suasContas;
+
+  /// No alto do resumo; partidas é o contagemDePartidas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{partidas} · {de} a {ate} · {sites}'**
+  String periodoDasPartidas(
+    String partidas,
+    String de,
+    String ate,
+    String sites,
+  );
+
+  /// O resumo enquanto os cálculos não chegam (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparando o resumo…'**
+  String get preparandoOResumo;
+
+  /// Cartão do resumo (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'RESULTADO'**
+  String get partidasResultado;
+
+  /// Ao lado da porcentagem grande (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'dos pontos'**
+  String get dosPontos;
+
+  /// Uma abertura; quanto é o porCento (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quanto} dos pontos'**
+  String quantoDosPontos(String quanto);
+
+  /// Legenda da barra do resultado (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} vitórias} =1{1 vitória} other{{quantidade} vitórias}}'**
+  String contagemDeVitorias(int quantidade);
+
+  /// Legenda da barra do resultado (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} empates} =1{1 empate} other{{quantidade} empates}}'**
+  String contagemDeEmpates(int quantidade);
+
+  /// Legenda da barra do resultado (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} derrotas} =1{1 derrota} other{{quantidade} derrotas}}'**
+  String contagemDeDerrotas(int quantidade);
+
+  /// No lugar da porcentagem de uma cor sem partidas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'–'**
+  String get semPontos;
+
+  /// Cartão do resumo (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'SUAS ABERTURAS'**
+  String get suasAberturasTitulo;
+
+  /// Título da tela (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas aberturas'**
+  String get suasAberturas;
+
+  /// Botão do cartão SUAS ABERTURAS (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver todas'**
+  String get verTodas;
+
+  /// Veredito de uma abertura com menos de 30 partidas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'poucas partidas'**
+  String get poucasPartidas;
+
+  /// Veredito no resumo (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'na média'**
+  String get naMedia;
+
+  /// Veredito no resumo (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'acima da média'**
+  String get acimaDaMedia;
+
+  /// Veredito no resumo (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'abaixo da média'**
+  String get abaixoDaMedia;
+
+  /// Veredito na lista e nas variantes (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'na sua média'**
+  String get naSuaMedia;
+
+  /// Veredito na lista e nas variantes (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'acima da sua média'**
+  String get acimaDaSuaMedia;
+
+  /// Veredito na lista e nas variantes (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'abaixo da sua média'**
+  String get abaixoDaSuaMedia;
+
+  /// Veredito numa abertura; media é o porCento (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'na sua média de {cor, select, brancas{brancas} other{pretas}} ({media})'**
+  String naSuaMediaDe(String cor, String media);
+
+  /// Veredito numa abertura (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'acima da sua média de {cor, select, brancas{brancas} other{pretas}} ({media})'**
+  String acimaDaSuaMediaDe(String cor, String media);
+
+  /// Veredito numa abertura (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'abaixo da sua média de {cor, select, brancas{brancas} other{pretas}} ({media})'**
+  String abaixoDaSuaMediaDe(String cor, String media);
+
+  /// Cartão do resumo (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'RELÓGIO'**
+  String get partidasRelogio;
+
+  /// Frase do relógio (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'1 em cada {quantas} derrotas suas foi no tempo'**
+  String umaEmCadaNoTempo(int quantas);
+
+  /// Frase do relógio, fora de "1 em cada 2" a "1 em cada 10" (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{noTempo, plural, =1{1 das suas {derrotas} derrotas foi no tempo} other{{noTempo} das suas {derrotas} derrotas foram no tempo}}'**
+  String derrotasNoTempo(int noTempo, int derrotas);
+
+  /// Frase do relógio (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua única derrota foi no tempo'**
+  String get unicaDerrotaNoTempo;
+
+  /// Frase do relógio (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma derrota sua foi no tempo'**
+  String get nenhumaDerrotaNoTempo;
+
+  /// Barra da pessoa (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'você'**
+  String get relogioVoce;
+
+  /// Barra dos adversários (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'eles'**
+  String get relogioEles;
+
+  /// Par de barras do relógio (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Derrotas no tempo, em cada 100 derrotas'**
+  String get noTempoEmCada100;
+
+  /// Par de barras do relógio (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo por lance'**
+  String get tempoPorLance;
+
+  /// Par de barras do relógio (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo por lance, nos 10 primeiros'**
+  String get tempoNosPrimeiros;
+
+  /// "7,6 s" (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{segundos} s'**
+  String tempoEmSegundos(String segundos);
+
+  /// Cartão do resumo (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'COMO VOCÊ PERDEU'**
+  String get comoVocePerdeu;
+
+  /// Como a pessoa perdeu (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Desistiu'**
+  String get fimDesistiu;
+
+  /// Como a pessoa perdeu (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Xeque-mate'**
+  String get fimMate;
+
+  /// Como a pessoa perdeu (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'No tempo'**
+  String get fimNoTempo;
+
+  /// Como a pessoa perdeu (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Saiu da partida'**
+  String get fimSaiu;
+
+  /// Como a pessoa perdeu (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Outro motivo'**
+  String get fimOutro;
+
+  /// No alto da lista das aberturas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua média de {cor, select, brancas{brancas} other{pretas}}: {media} dos pontos, em {partidas}'**
+  String suaMediaDe(String cor, String media, String partidas);
+
+  /// Linha de uma abertura, na lista (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{partidas} · contra {rating}, em média'**
+  String contraQuem(String partidas, String rating);
+
+  /// Uma abertura (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'contra adversários de {rating}, em média'**
+  String contraAdversarios(String rating);
+
+  /// Uma abertura com partidas dos dois sites (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'contra {noChessCom} no Chess.com e {noLichess} no Lichess, em média'**
+  String contraNosDois(String noChessCom, String noLichess);
+
+  /// No fim da lista (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{E mais {quantidade} partidas em outras aberturas.} =1{E mais 1 partida em outras aberturas.} other{E mais {quantidade} partidas em outras aberturas.}}'**
+  String maisEmOutrasAberturas(int quantidade);
+
+  /// A lista de uma cor sem nenhuma linha (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não há abertura com 3 partidas.'**
+  String get semAberturaPropria;
+
+  /// Cartão de uma abertura (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'TEORIA'**
+  String get partidasTeoria;
+
+  /// Ao lado do número grande (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'lances de teoria por partida, em média'**
+  String get lancesDeTeoria;
+
+  /// suas é o contagemDePartidas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem sai da teoria primeiro: você em {suas}, o adversário em {dele}.'**
+  String quemSaiPrimeiro(String suas, int dele);
+
+  /// Cartão de uma abertura (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'VARIANTES'**
+  String get partidasVariantes;
+
+  /// No fim das variantes (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{E mais {quantidade} partidas em outras variantes.} =1{E mais 1 partida em outras variantes.} other{E mais {quantidade} partidas em outras variantes.}}'**
+  String maisEmOutrasVariantes(int quantidade);
+
+  /// Título de aviso da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem internet'**
+  String get avisoSemInternet;
+
+  /// Sem internet, com partidas guardadas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficam as partidas já baixadas, até {data}. Tente de novo mais tarde.'**
+  String avisoFicamAsBaixadas(String data);
+
+  /// Sem internet, sem partidas guardadas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira a conexão e tente de novo.'**
+  String get avisoConfiraAConexao;
+
+  /// Título de aviso da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'O site pediu para esperar'**
+  String get avisoEsperar;
+
+  /// Aviso da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Tente de novo em alguns minutos.'**
+  String get avisoEsperarTexto;
+
+  /// Título de aviso da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma partida nova'**
+  String get avisoNenhumaNova;
+
+  /// Só com conta do Chess.com (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'O Chess.com pode levar até 12 horas para mostrar as últimas.'**
+  String get avisoNenhumaNovaTexto;
+
+  /// Título de aviso da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma partida para avaliar'**
+  String get avisoNenhumaServe;
+
+  /// Aviso da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Contam as que valem rating: blitz, rápidas e clássicas.'**
+  String get avisoNenhumaServeTexto;
+
+  /// Título de aviso da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível buscar agora'**
+  String get avisoFalhou;
+
+  /// Aviso da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Tente de novo mais tarde.'**
+  String get avisoFalhouTexto;
+
+  /// "Lichess: Sem internet" e "Lichess: nome" (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{site}: {texto}'**
+  String noSite(String site, String texto);
+
+  /// Embaixo de "Suas contas", em Configurações (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma conta'**
+  String get nenhumaConta;
+
+  /// Item de Configurações (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar contas e partidas'**
+  String get apagarContas;
+
+  /// Embaixo de "Apagar contas e partidas" (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{partidas} neste aparelho'**
+  String partidasNoAparelho(String partidas);
+
+  /// Embaixo de "Apagar contas e partidas", sem partidas (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma partida neste aparelho'**
+  String get nenhumaPartidaNoAparelho;
+
+  /// Título da confirmação (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar contas e partidas?'**
+  String get apagarContasPergunta;
+
+  /// Texto da confirmação (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Os nomes e as partidas saem deste aparelho. Suas contas nos sites não mudam.'**
+  String get apagarContasTexto;
+
+  /// Aviso em Configurações, depois da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{{quantidade} partidas prontas. Veja em Meus treinos.} =1{1 partida pronta. Veja em Meus treinos.} other{{quantidade} partidas prontas. Veja em Meus treinos.}}'**
+  String partidasProntas(int quantidade);
+
+  /// Aviso em Configurações, depois da busca (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma partida nova.'**
+  String get nenhumaPartidaNova;
+
+  /// Área do Diagnóstico (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Partidas'**
+  String get areaPartidas;
+
+  /// Ação do Diagnóstico (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao buscar as partidas'**
+  String get acaoBuscarPartidas;
+
+  /// Ação do Diagnóstico (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao ler as partidas guardadas'**
+  String get acaoLerPartidas;
+
+  /// Ação do Diagnóstico (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao guardar as partidas'**
+  String get acaoGravarPartidas;
+
+  /// Ação do Diagnóstico (C02a).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao apagar as contas e as partidas'**
+  String get acaoApagarPartidas;
 }
 
 class _AppLocalizationsDelegate

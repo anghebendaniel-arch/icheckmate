@@ -6,6 +6,7 @@ import 'app/carregar_base_de_lances.dart';
 import 'app/conferencias.dart';
 import 'app/icheckmate_app.dart';
 import 'app/licencas.dart';
+import 'app/minhas_partidas.dart';
 import 'app/motor_de_analise.dart';
 import 'app/pagina_no_navegador.dart';
 import 'app/preferencias.dart';
@@ -39,6 +40,10 @@ Future<void> main() async {
       preferencias: preferencias,
       motor: ServicoDoMotor(abrir: abrirStockfish),
       conferencias: Conferencias.doAparelho(),
+      partidas: MinhasPartidas.doAparelho(
+        preferencias: preferencias,
+        lerVersao: lerVersaoDoAparelho,
+      ),
     ),
   );
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/minhas_partidas.dart';
 import '../app/pagina_no_navegador.dart';
 import '../app/preferencias.dart';
 import '../app/registro_de_erros.dart';
@@ -9,10 +10,11 @@ import '../dominio/diagnostico.dart';
 import '../l10n/app_localizations.dart';
 import 'configuracoes_montagem.dart';
 import 'configuracoes_motor.dart';
+import 'configuracoes_partidas.dart';
 import 'diagnostico.dart';
 
 /// Configurações (POL-01): seções "Stockfish" (E05), "Montar com ajuda"
-/// (R09b), "Ajuda", com o Diagnóstico (TEC-03), e "Sobre", com Política de privacidade (POL-04),
+/// (R09b), "Minhas partidas" (C02a), "Ajuda", com o Diagnóstico (TEC-03), e "Sobre", com Política de privacidade (POL-04),
 /// Licenças e Versão.
 class TelaConfiguracoes extends StatefulWidget {
   const TelaConfiguracoes({
@@ -21,12 +23,14 @@ class TelaConfiguracoes extends StatefulWidget {
     required this.abrirPagina,
     required this.registro,
     required this.preferencias,
+    required this.partidas,
   });
 
   final LeitorDeVersao lerVersao;
   final AbrirPagina abrirPagina;
   final RegistroDeErros registro;
   final Preferencias preferencias;
+  final MinhasPartidas partidas;
 
   @override
   State<TelaConfiguracoes> createState() => _TelaConfiguracoesState();
@@ -90,6 +94,8 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
           ConfiguracoesDoMotor(preferencias: widget.preferencias),
           TituloDaSecao(textos.montarComAjuda),
           ConfiguracoesDaMontagem(preferencias: widget.preferencias),
+          TituloDaSecao(textos.minhasPartidas),
+          ConfiguracoesDasPartidas(partidas: widget.partidas),
           TituloDaSecao(textos.ajuda),
           ListenableBuilder(
             listenable: widget.registro,

@@ -15,6 +15,7 @@ import 'package:icheckmate/dados/mensagem_tecnica.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/arvore.dart';
+import 'package:icheckmate/dominio/erro_da_rede.dart';
 import 'package:icheckmate/dominio/erro_da_tela_acesa.dart';
 import 'package:icheckmate/dominio/erro_de_arquivo.dart';
 import 'package:icheckmate/dominio/erro_de_pagina.dart';
@@ -221,6 +222,18 @@ void main() {
       mensagemTecnica(const ErroDePagina('sem_navegador')),
       'sem_navegador',
     );
+  });
+
+  test('ErroDaRede: só o código (C02a)', () {
+    expect(mensagemTecnica(const ErroDaRede.status(500)), 'status_500');
+    expect(mensagemTecnica(const ErroDaRede('sem_internet')), 'sem_internet');
+    // Os do dart:io trazem o endereço, com o nome de usuário.
+    for (final erro in <Object>[
+      HttpException(_segredo, uri: Uri.parse('https://lichess.org/$_segredo')),
+      const SocketException(_segredo),
+    ]) {
+      expect(mensagemTecnica(erro), isNot(contains('Secreto')));
+    }
   });
 
   test('ErroDaTelaAcesa: só o código (E06)', () {

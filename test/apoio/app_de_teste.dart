@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
+import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/pagina_no_navegador.dart';
 import 'package:icheckmate/app/preferencias.dart';
@@ -40,6 +41,8 @@ final BaseDeLances baseDeLancesDeTeste = baseDeLancesPequena(const {
 /// [preferencias]: a velocidade do treino (o padrão é 1x, em memória).
 /// [motor]: o Stockfish (o padrão é um falso sem respostas).
 /// [conferencias]: as do Stockfish (o padrão são novas, em memória).
+/// [partidas]: as online (o padrão são novas, em memória e sem rede, com as
+/// mesmas [preferencias]).
 /// [assets]: os arquivos do app (o padrão são os de verdade).
 /// [registro]: o registro do Diagnóstico (o padrão é um novo, em memória).
 Future<BancoDoApp> abrirAppDeTeste(
@@ -54,10 +57,12 @@ Future<BancoDoApp> abrirAppDeTeste(
   BancoDoApp? banco,
   MotorDeAnalise? motor,
   Conferencias? conferencias,
+  MinhasPartidas? partidas,
   AssetBundle? assets,
   Future<BaseDeLances> Function()? baseDeLances,
 }) async {
   banco ??= BancoDoApp(NativeDatabase.memory());
+  preferencias ??= Preferencias.emMemoria();
   await tester.pumpWidget(
     DefaultAssetBundle(
       bundle: assets ?? rootBundle,
@@ -72,9 +77,11 @@ Future<BancoDoApp> abrirAppDeTeste(
         salvarArquivo: salvarArquivo ?? (_, _) async => false,
         abrirPagina: abrirPagina ?? (_) async {},
         registro: registro ?? RegistroDeErros.emMemoria(),
-        preferencias: preferencias ?? Preferencias.emMemoria(),
+        preferencias: preferencias,
         motor: motor ?? MotorFalso(),
         conferencias: conferencias ?? Conferencias.emMemoria(),
+        partidas:
+            partidas ?? MinhasPartidas.emMemoria(preferencias: preferencias),
       ),
     ),
   );

@@ -1,4 +1,4 @@
-// O caminho de "Montar com ajuda" (R09b, R09c). Repertório novo: a lista de
+// O caminho de "Montar com ajuda" (R09b, R09c, C02a). Repertório novo: a lista de
 // aberturas ou outra posição, o rating na 1ª vez, a montagem no lugar delas e o
 // estudo no lugar da montagem. Um que já existe: o rating na 1ª vez, o que falta
 // no lugar dele e a montagem no lugar do que falta.
@@ -77,6 +77,18 @@ class FluxoDaMontagem {
         ),
       ),
     );
+    return caminho.fim;
+  }
+
+  /// Um repertório novo a partir de [comeco], uma abertura das partidas online
+  /// (C02a): sem lista nem tela antes. Termina de volta à tela do contexto.
+  Future<void> daPosicao(
+    BuildContext context,
+    ComecoDaMontagem comeco,
+    BaseDeLances base,
+  ) {
+    final caminho = _Caminho(context);
+    _comRating(caminho, comeco, () => _montar(caminho, comeco, base));
     return caminho.fim;
   }
 

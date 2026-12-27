@@ -7,13 +7,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/relatar_erro.dart';
 import '../dominio/aberturas.dart';
-import '../dominio/arvore.dart';
 import '../dominio/base_de_lances.dart';
 import '../dominio/comeco_da_montagem.dart';
 import '../dominio/consulta_da_base.dart';
+import '../dominio/conta_do_comeco.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/linha_jogada.dart';
-import '../dominio/montagem_do_repertorio.dart';
 import '../dominio/rating_dos_adversarios.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
@@ -34,13 +33,6 @@ const _alturaDosBotoes = 60.0 + 56.0;
 
 /// As fichas e a contagem, que rolam no que sobra.
 const _alturaDasFichas = 84.0;
-
-/// O que a base tem da posição mostrada. [pergunta]: a 1ª etapa com alguma, e
-/// quantos lances até o fim dela; nula se não dá para começar daqui.
-typedef _Conta = ({
-  int partidas,
-  ({EtapaDaMontagem etapa, int lances})? pergunta,
-});
 
 /// "Começar de outra posição" (R09c): a pessoa joga os lances dos dois lados, da
 /// posição inicial até onde a montagem começa. Nada é gravado aqui.
@@ -82,7 +74,7 @@ class _TelaDeOutraPosicaoState extends State<TelaDeOutraPosicao> {
   BaseDeAberturas? _aberturas;
 
   /// Nula enquanto a conta da posição mostrada não chega.
-  _Conta? _conta;
+  ContaDoComeco? _conta;
   late final ChessboardController _tabuleiro = ChessboardController(
     game: _dadosDoTabuleiro(),
   );
@@ -165,28 +157,10 @@ class _TelaDeOutraPosicaoState extends State<TelaDeOutraPosicao> {
     final (linha, lado) = (_linha, _lado);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !identical(linha, _linha) || lado != _lado) return;
-      setState(() => _conta = _contar());
+      setState(
+        () => _conta = contarOComeco(_consulta, linhaAteAMostrada(linha), lado),
+      );
     });
-  }
-
-  _Conta _contar() {
-    final montagem = MontagemDoRepertorio(
-      consulta: _consulta,
-      linha: linhaAteAMostrada(_linha),
-      cor: _lado,
-    );
-    final etapa = montagem.semPartidas
-        ? null
-        : montagem.primeiraEtapa(ArvoreDoRepertorio.vazia);
-    return (
-      partidas: _consulta.lugar(montagem.comeco.chave).partidas,
-      pergunta: etapa == null
-          ? null
-          : (
-              etapa: etapa,
-              lances: montagem.faltam(ArvoreDoRepertorio.vazia, etapa),
-            ),
-    );
   }
 
   void _comecar() {

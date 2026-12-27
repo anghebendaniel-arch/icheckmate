@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../dominio/base_de_lances.dart' show FaixaDeRating;
 import '../dominio/diagnostico.dart';
 import '../dominio/escolhas_do_motor.dart';
+import '../dominio/partida_online.dart' show SiteDePartidas, contaValida;
 import '../dominio/proxima_linha.dart';
 import '../dominio/rating_dos_adversarios.dart';
 import '../dominio/tamanho_do_treino.dart';
@@ -27,11 +28,15 @@ const _chaveDoTempoDoMotor = 'motor_tempo';
 const _chaveDasLinhasDoMotor = 'motor_linhas';
 const _chaveDoRating = 'rating_dos_adversarios';
 const _chaveDosComecos = 'comecos_da_montagem';
+const _chavesDasContas = {
+  SiteDePartidas.chessCom: 'conta_do_chess_com',
+  SiteDePartidas.lichess: 'conta_do_lichess',
+};
 
 /// O que a pessoa escolheu e o app guarda (T03: a velocidade do treino; T16: o
 /// tamanho dele; T20: de onde sai a próxima linha; E01 e E05: o Stockfish ligado,
 /// o tempo e as linhas dele; R09b: o rating dos adversários; R09c: de onde cada
-/// montagem partiu), num JSON pequeno.
+/// montagem partiu; C02a: os nomes de usuário), num JSON pequeno.
 /// Ausente, corrompido ou com valor desconhecido: o padrão. Falha ao ler ou
 /// gravar vai ao Diagnóstico e nunca impede o app de abrir nem o treino: a
 /// escolha vale até fechar o app.
@@ -44,7 +49,13 @@ class Preferencias {
       _tempoDoMotor = TempoDeAnalise.doValor(dados[_chaveDoTempoDoMotor]),
       _linhasDoMotor = linhasDoMotorDoValor(dados[_chaveDasLinhasDoMotor]),
       _rating = ValueNotifier(faixaDoTexto(dados[_chaveDoRating])),
-      _comecos = _comecosDoValor(dados[_chaveDosComecos]);
+      _comecos = _comecosDoValor(dados[_chaveDosComecos]),
+      _contas = {
+        for (final MapEntry(key: site, value: chave)
+            in _chavesDasContas.entries)
+          if (dados[chave] case final String nome when contaValida(nome))
+            site: nome,
+      };
 
   /// Sem arquivo (testes e cenários).
   Preferencias.emMemoria() : this._(null, const {});
@@ -134,6 +145,19 @@ class Preferencias {
     unawaited(_gravar());
   }
 
+  final Map<SiteDePartidas, String> _contas;
+
+  /// Os nomes de usuário das partidas online (C02a), só os que já deram certo
+  /// numa busca.
+  Map<SiteDePartidas, String> get contas => Map.unmodifiable(_contas);
+  void guardarContas(Map<SiteDePartidas, String> novas) {
+    if (mapEquals(novas, _contas)) return;
+    _contas
+      ..clear()
+      ..addAll(novas);
+    unawaited(_gravar());
+  }
+
   static final _uci = RegExp(r'^[a-h][1-8][a-h][1-8][qrbn]?$');
 
   /// Sem o que estiver estragado.
@@ -197,6 +221,8 @@ class Preferencias {
               for (final MapEntry(key: id, value: ucis) in _comecos.entries)
                 '$id': ucis.join(' '),
             },
+          for (final MapEntry(key: site, value: nome) in _contas.entries)
+            _chavesDasContas[site]!: nome,
         });
         try {
           final temporario = File('${arquivo.path}.tmp');

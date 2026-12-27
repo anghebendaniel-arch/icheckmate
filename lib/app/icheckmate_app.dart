@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../dados/banco.dart';
@@ -12,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
 import 'arquivos_do_aparelho.dart';
 import 'conferencias.dart';
+import 'minhas_partidas.dart';
 import 'motor_de_analise.dart';
 import 'pagina_no_navegador.dart';
 import 'preferencias.dart';
@@ -34,6 +37,7 @@ class ICheckmateApp extends StatefulWidget {
     required this.preferencias,
     required this.motor,
     required this.conferencias,
+    required this.partidas,
   });
 
   /// Carrega a base de aberturas; no app, a dos assets
@@ -75,6 +79,11 @@ class ICheckmateApp extends StatefulWidget {
   /// do aparelho ([Conferencias.doAparelho]); nos testes, em memória.
   final Conferencias conferencias;
 
+  /// As partidas online e a busca delas (C02a); no app,
+  /// [MinhasPartidas.doAparelho]; nos testes, em memória, com as mesmas
+  /// [preferencias].
+  final MinhasPartidas partidas;
+
   @override
   State<ICheckmateApp> createState() => _ICheckmateAppState();
 }
@@ -112,6 +121,17 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    unawaited(
+      widget.partidas.carregar((
+        aberturas: _carregarAberturas,
+        lances: _carregarBaseDeLances,
+      )),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).tituloDoApp,
@@ -136,6 +156,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
         preferencias: widget.preferencias,
         motor: widget.motor,
         conferencias: widget.conferencias,
+        partidas: widget.partidas,
       ),
     );
   }

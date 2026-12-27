@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
 import '../app/conferencias.dart';
+import '../app/minhas_partidas.dart';
 import '../app/motor_de_analise.dart';
 import '../app/pagina_no_navegador.dart';
 import '../app/preferencias.dart';
@@ -40,6 +41,7 @@ class TelaPrincipal extends StatefulWidget {
     required this.preferencias,
     required this.motor,
     required this.conferencias,
+    required this.partidas,
   });
 
   final RepositorioDeRepertorios repertorios;
@@ -57,6 +59,7 @@ class TelaPrincipal extends StatefulWidget {
   final Preferencias preferencias;
   final MotorDeAnalise motor;
   final Conferencias conferencias;
+  final MinhasPartidas partidas;
 
   @override
   State<TelaPrincipal> createState() => _TelaPrincipalState();
@@ -91,6 +94,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               preferencias: widget.preferencias,
               motor: widget.motor,
               conferencias: widget.conferencias,
+              partidas: widget.partidas,
               carregarAberturas: widget.carregarAberturas,
               carregarBaseDeLances: widget.carregarBaseDeLances,
             ),
@@ -104,6 +108,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               abrirPagina: widget.abrirPagina,
               registro: widget.registro,
               preferencias: widget.preferencias,
+              partidas: widget.partidas,
             ),
           ],
         ),

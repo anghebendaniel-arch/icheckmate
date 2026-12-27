@@ -9,6 +9,7 @@ String nomeDaArea(AppLocalizations textos, AreaDoDiagnostico area) =>
       AreaDoDiagnostico.copia => textos.areaCopia,
       AreaDoDiagnostico.aberturas => textos.areaAberturas,
       AreaDoDiagnostico.stockfish => textos.stockfish,
+      AreaDoDiagnostico.partidas => textos.areaPartidas,
       AreaDoDiagnostico.outros => textos.areaOutros,
     };
 
@@ -33,6 +34,10 @@ String nomeDaAcao(AppLocalizations textos, AcaoDoApp acao) => switch (acao) {
   AcaoDoApp.carregarAberturas => textos.acaoCarregarAberturas,
   AcaoDoApp.abrirBaseDeLances => textos.acaoAbrirBaseDeLances,
   AcaoDoApp.analisarPosicao => textos.acaoAnalisarPosicao,
+  AcaoDoApp.buscarPartidas => textos.acaoBuscarPartidas,
+  AcaoDoApp.lerPartidas => textos.acaoLerPartidas,
+  AcaoDoApp.gravarPartidas => textos.acaoGravarPartidas,
+  AcaoDoApp.apagarPartidas => textos.acaoApagarPartidas,
   AcaoDoApp.abrirArquivo => textos.acaoAbrirArquivo,
   AcaoDoApp.exportarPgn => textos.acaoExportarPgn,
   AcaoDoApp.lerAreaDeTransferencia => textos.acaoLerAreaDeTransferencia,
@@ -53,7 +58,7 @@ String quandoDoErro(AppLocalizations textos, DateTime quando) {
 }
 
 /// O texto de "Copiar tudo": versão do app ([versao] nula = não lida), versão
-/// do banco e as 5 áreas na ordem da tela, com erro ou sem.
+/// do banco e as 6 áreas na ordem da tela, com erro ou sem.
 String textoDoDiagnostico(
   AppLocalizations textos, {
   required VersaoDoApp? versao,

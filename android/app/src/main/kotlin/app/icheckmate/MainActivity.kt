@@ -12,6 +12,7 @@ class MainActivity : FlutterActivity() {
         canalDeArquivos = CanalDeArquivos(this, flutterEngine.dartExecutor.binaryMessenger)
         CanalDePaginas(this, flutterEngine.dartExecutor.binaryMessenger)
         CanalDaTela(this, flutterEngine.dartExecutor.binaryMessenger)
+        CanalDaPasta(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     // FlutterActivity estende Activity (não ComponentActivity): o resultado do

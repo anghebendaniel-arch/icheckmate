@@ -23,6 +23,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Cartão: mini tabuleiro na capa do repertório, do lado da cor (pretas embaixo nos de pretas), sem coordenadas e com o último lance marcado; nome, descrição (até 2 linhas; some se vazia) e "● <cor> · <N> posições" ("1 posição"; sem lances, "nenhum lance ainda") (R01, R02b).
 - Embaixo, com lances no repertório, os treinos: "N treinos · último hoje", a barra e "N certos · N a rever", ou "Ainda não treinado" (ver "Treinos guardados"); abaixo, os lances na revisão ou quando os próximos voltam (ver "Revisão do dia") (T06, T07).
 - Faixa "Revisão do dia", o 1º item da lista, só com o filtro "Todos" e a pesquisa vazia (ver "Revisão do dia") (T07).
+- Faixa "Minhas partidas", embaixo dela e antes dos cartões, nas mesmas condições, mesmo sem a da revisão. Sem repertórios, no lugar dela, um botão de texto embaixo de "Ver repertórios prontos" (ver "Minhas partidas") (C02a).
 - Os resumos (capa e contagem) não abrem: o erro vai ao Diagnóstico, em Repertórios, e o cartão fica com a posição inicial e só "Brancas"/"Pretas", sem contagem; enquanto carregam, também só a cor (R02b).
 - Ordem alfabética sem diferença de maiúscula e acento; nomes iguais, o mais antigo primeiro (depois, o menor id) (R01).
 - Pesquisa filtra enquanto digita, no nome e na descrição, em qualquer parte, sem diferença de maiúscula e acento, sem contar os espaços das pontas; vale junto com o filtro Todos | Brancas | Pretas. Nada achado: "Nenhum repertório encontrado." Pesquisa e filtro não são guardados (R01).
@@ -278,37 +279,57 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Em segundo plano a busca para, e a conferência da posição recomeça na volta, menos com "Você já guardou" aberta ou gravando. Ao guardar, as avaliações e etiquetas ficam na tela até a próxima pergunta. Ao sair, o motor desliga, salvo se a pessoa o deixou ligado.
 - O tabuleiro só diminui se a pergunta e as 4 linhas não couberem inteiras; no mínimo dele, elas rolam. Deitado, elas ficam ao lado do tabuleiro.
 
+## Minhas partidas (C02a)
+Desenho em docs/mockups/C02a.md. É a única parte do app que usa a internet, e só quando a pessoa toca em "Buscar partidas" ou em atualizar.
+- Contas: um nome de usuário do Chess.com, do Lichess ou dos dois; o nome perde os espaços das pontas e um "@" no começo; letras, números, "_" e "-", de 2 a 30. O nome só é guardado quando a busca daquele site dá certo. A tela das contas só fecha (ou vira o resumo) se todos os sites pedidos deram certo; nenhuma partida nova conta como certo.
+- Entram as de xadrez normal da posição inicial, valendo rating, blitz, rápidas ou clássicas, com 2 lances ou mais de cada lado. A que não se lê é pulada; se nenhuma se lê, é erro. No Chess.com, partida sem vencedor e sem motivo de empate conhecido é pulada. A data é a do fim no Chess.com e a do começo no Lichess.
+- Guarda até 300 de cada site; as telas usam as 300 mais novas dos dois juntos.
+- Chess.com: do mês mais novo para trás, até 300 ou 24 meses. Atualizar: até o mês da mais nova guardada, no mínimo dois meses. Lichess: um pedido só; atualizar pede desde 1 dia antes da mais nova. Nada se repete.
+- Nome trocado: só no fim as novas entram no lugar das antigas; se ele não existe ou não tem partida que serve, fica tudo como estava. Outras maiúsculas são o mesmo nome. Campo esvaziado: o site sai só se o outro deu certo.
+- Os dois sites gravam de uma vez, no fim; o que falhou fica como estava, com o aviso dele. A busca é do app: sair da tela não a para. Uma por vez. "Cancelar" descarta tudo na hora. App fechado no meio: nada muda.
+- As partidas ficam em `partidas.json`, na pasta que o Android deixa fora do backup, sem o nome do adversário; os nomes de usuário ficam nas preferências, que entram no backup. Num celular novo, a tela mostra as contas preenchidas. Arquivo estragado, de outra versão ou de outro nome: sem partidas.
+- Pontos: vitória 1, empate meio. Veredito, numa abertura ou variante com 30 partidas ou mais: "na média" se a diferença para a média da cor cabe em 98 ÷ √partidas pontos; com menos de 30, "poucas partidas".
+- Abertura: o nome antes do ":" (ou da 1ª vírgula, nos nomes sem ":"), e o resto é a variante. Exceções: o London System é um só, venha de onde vier, e o "Vienna Gambit" é variante do "Vienna Game". Linha própria com 3 partidas ou mais; variante com 2 ou mais.
+- Ratings do Chess.com e do Lichess nunca se misturam. Com os dois, a lista não mostra o dos adversários, e a tela da abertura mostra um de cada.
+- Teoria por mês: os 6 últimos meses com 5 partidas ou mais; com menos de 2 meses, sem barras.
+- Relógio: só partidas com relógio. "Derrotas no tempo, em cada 100" só com 20 derrotas ou mais de cada lado.
+- Botão de uma abertura: "Treinar" se um repertório da mesma cor, fora da lixeira, tem a posição dela e um lance da pessoa dali em diante (o de mais posições; empate, o mais antigo). Senão, "Montar com ajuda" a partir da linha mais repetida que não passa duas vezes pela mesma posição; sem linha assim, sem a base de lances ou sem resposta na base, apagado. A volta é sempre para a abertura, com o botão refeito.
+- Uma base que falha vai ao Diagnóstico: sem a de aberturas, some SUAS ABERTURAS; sem a de lances, some TEORIA, e "Montar com ajuda" fica apagado.
+
 ## Teoria (R09a, R09b)
 - Aparece no livrinho das sugestões de "Montar com ajuda".
 - Uma posição é teoria se está na lista de aberturas do Scid (qualquer posição do caminho de uma linha dela) ou se aparece em 1 de cada 28.000 partidas de mestres ou mais. A posição inicial é teoria. A lista do Lichess dá os nomes, mas não conta aqui.
 - A teoria de uma linha vai do 1º lance até o último antes do primeiro que sai dela, da pessoa ou do adversário. Se a linha volta depois a uma posição conhecida, isso não conta.
 - É o mesmo conceito do "Livro" da Revisão do Chess.com, com base própria.
+- Numa abertura de "Minhas partidas", os lances de teoria contam os dos dois lados, de dois em dois (4,5 = 9 meios-lances), e quem jogou o primeiro fora dela saiu primeiro (C02a).
 
 ## Configurações
 - Seção "Stockfish", a primeira: "Tempo de análise" por posição (5, 15 ou 30 s; de fábrica, 15) e "Linhas" (1 a 5; de fábrica, 3; no treino, até 3). Vale na hora: a tela com o motor ligado analisa de novo ao voltar (E05).
 - Seção "Montar com ajuda", depois de "Stockfish": "Rating dos adversários", com a faixa embaixo ("1400–1700, no Lichess"; sem escolha, "Ainda não escolhido"); abre uma janela com as quatro faixas (R09b).
+- Seção "Minhas partidas", entre "Montar com ajuda" e "Ajuda": "Suas contas" abre a tela das contas; no fim da busca ela fecha e aparece "300 partidas prontas. Veja em Meus treinos." ou "Nenhuma partida nova.". "Apagar contas e partidas" pede confirmação, cancela a busca em curso e apaga os nomes e o arquivo; apagado sem conta nem partida (C02a).
 - Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).
 - Seção "Sobre" com "Política de privacidade" (POL-04), "Licenças" e "Versão" (POL-01), nesta ordem.
-- "Política de privacidade" ("Seus dados ficam no seu aparelho") abre https://anghebendaniel-arch.github.io/icheckmate/privacidade.html no navegador do aparelho; o voltar do Android devolve o app como ele estava. Dois toques seguidos abrem uma página só. Não abriu: "Não foi possível abrir a página.", e o erro vai ao Diagnóstico, em Outros; se a tela já saiu, só o erro. Sem internet, quem avisa é o navegador (POL-04).
+- "Política de privacidade" ("O que fica no aparelho e o que sai dele") abre https://anghebendaniel-arch.github.io/icheckmate/privacidade.html no navegador do aparelho; o voltar do Android devolve o app como ele estava. Dois toques seguidos abrem uma página só. Não abriu: "Não foi possível abrir a página.", e o erro vai ao Diagnóstico, em Outros; se a tela já saiu, só o erro. Sem internet, quem avisa é o navegador (POL-04).
 - "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01), as peças cburnett do ícone (GPLv2+) (POL-02) os textos dos repertórios prontos (CC BY-SA 4.0) (R05) e a base de lances (partidas do Lichess, CC0; transmissões do Lichess, CC BY-SA 4.0; lista do Scid, GPL) (R09b).
 - "Versão" mostra "<versão> (build <número>)" lida do app instalado; sem leitura, fica sem subtítulo e o erro vai ao Diagnóstico, em Outros (POL-01, TEC-03).
 
 ## Diagnóstico (TEC-03)
 - Abre por Configurações → Diagnóstico, por cima da barra de baixo, com ←. A tela inteira rola. Desenho em docs/mockups/TEC-03.md.
-- 5 áreas, sempre nesta ordem: Repertórios, Cópia antes de atualizar, Aberturas, Stockfish (E01), Outros. Cada uma guarda só o último erro (dois seguidos: fica o último): data e hora do aparelho ("22/12/2026 às 14:05"), o que o app fazia ("Ao gravar um repertório") e a mensagem técnica, em inglês, inteira. Sem erro: "Nenhum erro registrado".
+- 6 áreas, sempre nesta ordem: Repertórios, Cópia antes de atualizar, Aberturas, Stockfish (E01), Partidas (C02a), Outros. Cada uma guarda só o último erro (dois seguidos: fica o último): data e hora do aparelho ("22/12/2026 às 14:05"), o que o app fazia ("Ao gravar um repertório") e a mensagem técnica, em inglês, inteira. Sem erro: "Nenhum erro registrado".
 - Outros: falha ao ler a versão do app e todo erro não previsto ("Durante o uso do app").
 - A mensagem técnica nunca leva nome ou descrição de repertório, comentário nem posição: do erro do SQLite, só o código e a mensagem; dos tipos que o app conhece, os campos sem dados da pessoa, até 300 caracteres; do canal de arquivos, só o código (`nao_abriu`, `nao_gravou`, `ocupado`, `interrompido`); de qualquer outro tipo, só o tipo (P01c). Também sem o endereço nem o caminho de arquivo, que trazem o nome dele (P01b). A pilha não é gravada.
-- O log do Android recebe a mesma mensagem técnica, com a pilha, de todo erro relatado com ação e de todo erro do banco; outro erro sem ação (de layout, por exemplo) vai inteiro (P03c).
+- O log do Android recebe a mesma mensagem técnica, com a pilha, de todo erro relatado com ação e de todo erro do banco ou da rede; outro erro sem ação (de layout, por exemplo) vai inteiro (P03c).
 - Ações dos arquivos: "Abrir arquivo" (P01b) e "Exportar PGN" (P04), em Outros, e "Importar repertório", em Repertórios (P01b).
 - Ação da política: "Ao abrir a política de privacidade", em Outros. A mensagem é só um código (`endereco_recusado`, `sem_navegador`, `nao_abriu`) (POL-04).
 - Ações dos repertórios prontos: "Ao abrir os repertórios prontos" e "Ao adicionar um repertório pronto", em Repertórios (R05).
 - Ações dos treinos: "Ao gravar um treino" e "Ao abrir os treinos", em Repertórios (T06).
 - Ação da base de lances: "Ao abrir a base de lances", em Aberturas (R09b).
 - Ação do motor: "Ao analisar uma posição", em Stockfish. A mensagem é só um código (`motor_nao_abriu`, `motor_morreu`, `motor_nao_recebeu`, `motor_nao_respondeu`, `motor_sem_linhas`, `motor_posicao_recusada`), nunca a posição (E01).
+- Ações das partidas online: "Ao buscar as partidas", "Ao ler as partidas guardadas", "Ao guardar as partidas" e "Ao apagar as contas e as partidas", em Partidas. A da busca só leva um código (`sem_internet`, `tempo_esgotado`, `muitos_pedidos`, `status_<número>`, `conexao_falhou`, `resposta_invalida`, `grande_demais`), nunca o endereço, que traz o nome da pessoa. Nome que não existe e busca cancelada não são erro (C02a).
 - Ações da conferência: "Ao ler a conferência do repertório", "Ao gravar a conferência do repertório" e "Ao manter a tela acesa", em Outros; a da tela acesa só leva um código (`sem_valor`, `nao_mudou`), e a falha do motor nela é "Ao analisar uma posição" (E06).
 - Ações das preferências: "Ao ler as preferências" e "Ao guardar uma preferência", em Outros. A velocidade, o tamanho e a próxima linha do treino e as escolhas do motor (ligado, tempo e linhas) ficam no `preferencias.json`, na pasta de suporte (no backup automático do Android); ausente, corrompido ou com valor desconhecido, valem 1x, 50, "Da bifurcação", motor desligado, 15 s e 3 linhas; se não der para guardar, a escolha vale até fechar o app (T03, T16, T20, E05).
 - Seção "Este app": "Versão" (como em Configurações) e "Banco de dados" / "Versão 4".
-- "Copiar tudo" copia a versão do app ("não lida" se a leitura falhou), a do banco e as 5 áreas, com erro ou sem, e mostra "Copiado.". "Limpar" apaga os registros na hora, sem confirmação, e nunca mexe nos repertórios; sem erros, fica apagado.
+- "Copiar tudo" copia a versão do app ("não lida" se a leitura falhou), a do banco e as 6 áreas, com erro ou sem, e mostra "Copiado.". "Limpar" apaga os registros na hora, sem confirmação, e nunca mexe nos repertórios; sem erros, fica apagado.
 - Com a tela aberta, um erro novo aparece sozinho. Os registros continuam depois de fechar e abrir o app (arquivo `diagnostico.json` na pasta de suporte do app, fora do banco, no backup automático do Android). Arquivo ausente: sem erros; corrompido, ou com área ou ação de uma versão mais nova: ignora só o que não entende. Falha ao ler ou gravar o arquivo nunca impede o app de abrir: o registro fica em memória até fechar o app.
 - Nada é enviado: o texto só sai do aparelho se a pessoa copiar e colar.
 

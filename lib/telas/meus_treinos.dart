@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
 import '../app/conferencias.dart';
+import '../app/minhas_partidas.dart';
 import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
@@ -26,13 +27,15 @@ import 'menu_de_criar.dart';
 import 'meus_treinos_acoes.dart';
 import 'meus_treinos_estados.dart';
 import 'meus_treinos_treinos.dart';
+import 'partidas_faixa.dart';
 import 'prontos_fluxo.dart';
 
 /// Meus treinos (R01): repertórios em cartões (capa e contagem desde a
 /// R02b), pesquisa, filtro por cor, criar, montar com ajuda (R09b), importar
 /// (P01b), repertórios prontos (R05), editar, exportar (P04) e mover para a lixeira com DESFAZER. Tocar no
 /// cartão, criar, importar ou adicionar um pronto abre o estudo; a faixa da
-/// Revisão do dia (T07) abre o treino. Pesquisa e filtro não são guardados.
+/// Revisão do dia (T07) abre o treino, e a de Minhas partidas (C02a), as
+/// partidas online. Pesquisa e filtro não são guardados.
 class TelaMeusTreinos extends StatefulWidget {
   const TelaMeusTreinos({
     super.key,
@@ -46,6 +49,7 @@ class TelaMeusTreinos extends StatefulWidget {
     required this.preferencias,
     required this.motor,
     required this.conferencias,
+    required this.partidas,
     required this.carregarAberturas,
     required this.carregarBaseDeLances,
   });
@@ -60,6 +64,7 @@ class TelaMeusTreinos extends StatefulWidget {
   final Preferencias preferencias;
   final MotorDeAnalise motor;
   final Conferencias conferencias;
+  final MinhasPartidas partidas;
   final Future<BaseDeAberturas> Function() carregarAberturas;
   final Future<BaseDeLances> Function() carregarBaseDeLances;
 
@@ -226,6 +231,7 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
             if (todos.isEmpty) {
               return SemRepertorios(
                 aoVerProntos: () => unawaited(_abrirProntos()),
+                aoVerPartidas: () => unawaited(verPartidas()),
               );
             }
             return _lista(context, todos, resumos.data ?? const {});
@@ -248,8 +254,15 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
     );
     final semBusca =
         _filtro == FiltroDeCor.todos && _pesquisa.text.trim().isEmpty;
-    final faixa = semBusca ? faixaDaRevisao(todos) : null;
-    final antes = faixa == null ? 0 : 1;
+    final faixas = [
+      if (semBusca) ...[
+        ?faixaDaRevisao(todos),
+        FaixaDasPartidas(
+          partidas: widget.partidas,
+          aoTocar: () => unawaited(verPartidas()),
+        ),
+      ],
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -281,11 +294,11 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
               ? TextoNoCentro(textos.nenhumRepertorioEncontrado)
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 16),
-                  itemCount: achados.length + antes,
+                  itemCount: achados.length + faixas.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, i) {
-                    if (faixa != null && i == 0) return faixa;
-                    final r = achados[i - antes];
+                    if (i < faixas.length) return faixas[i];
+                    final r = achados[i - faixas.length];
                     return CartaoDeRepertorio(
                       key: ValueKey(r.id),
                       repertorio: r,

@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/conferencias.dart';
+import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
@@ -75,6 +76,7 @@ Widget _tela(
     preferencias: Preferencias.emMemoria(),
     motor: MotorFalso(),
     conferencias: Conferencias.emMemoria(),
+    partidas: MinhasPartidas.emMemoria(preferencias: Preferencias.emMemoria()),
     carregarAberturas: () async => baseDeTeste,
     carregarBaseDeLances: () async => baseDeLancesDeTeste,
   ),

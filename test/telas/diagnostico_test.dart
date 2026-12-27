@@ -92,14 +92,14 @@ void main() {
     await fecharApp(tester, banco);
   });
 
-  testWidgets('CT-033: sem erros, as 5 áreas em ordem, versões e Limpar '
+  testWidgets('CT-033: sem erros, as 6 áreas em ordem, versões e Limpar '
       'apagado', (tester) async {
     final banco = await abrirAppDeTeste(tester, registro: _registro());
     await _abrirDiagnostico(tester);
 
     expect(find.widgetWithText(AppBar, 'Diagnóstico'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    expect(find.text('Nenhum erro registrado'), findsNWidgets(5));
+    expect(find.text('Nenhum erro registrado'), findsNWidgets(6));
     final topos = [
       for (final area in AreaDoDiagnostico.values)
         tester.getTopLeft(_chave('area-${area.name}')).dy,
@@ -143,11 +143,11 @@ void main() {
       );
     }
     expect(find.textContaining('Caro-Kann'), findsNothing);
-    expect(find.text('Nenhum erro registrado'), findsNWidgets(4));
+    expect(find.text('Nenhum erro registrado'), findsNWidgets(5));
 
     await _tocarNoBotao(tester, 'limpar-diagnostico');
     await _esperarAviso(tester);
-    expect(find.text('Nenhum erro registrado'), findsNWidgets(5));
+    expect(find.text('Nenhum erro registrado'), findsNWidgets(6));
     expect(registro.erros, isEmpty);
 
     await tester.binding.handlePopRoute();
@@ -158,7 +158,7 @@ void main() {
     await fecharApp(tester, banco);
   });
 
-  testWidgets('Copiar tudo: texto com as versões e as 5 áreas, e o aviso '
+  testWidgets('Copiar tudo: texto com as versões e as 6 áreas, e o aviso '
       '"Copiado."', (tester) async {
     String? copiado;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -190,7 +190,7 @@ void main() {
     await fecharApp(tester, banco);
   });
 
-  test('texto copiado: as 5 áreas em ordem, com e sem erro; versão não '
+  test('texto copiado: as 6 áreas em ordem, com e sem erro; versão não '
       'lida', () {
     final textos = lookupAppLocalizations(const Locale('pt'));
     final texto = textoDoDiagnostico(
@@ -222,6 +222,9 @@ Ao carregar a base de aberturas
 FormatException: linha inválida
 
 Stockfish
+Nenhum erro registrado
+
+Partidas
 Nenhum erro registrado
 
 Outros

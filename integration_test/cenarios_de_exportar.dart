@@ -136,6 +136,7 @@ void cenariosDeExportar() {
     await esperarSumir(tester, find.text(aviso));
     await tester.tap(chave('aba-configuracoes'));
     await tester.pumpAndSettle();
+    await rolarConfiguracoes(tester, 'diagnostico');
     expect(find.text('1 erro registrado'), findsOneWidget);
     await tester.tap(chave('diagnostico'));
     await tester.pumpAndSettle();

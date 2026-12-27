@@ -112,7 +112,7 @@
   "@politicaDePrivacidade": {
     "description": "Item de Configurações que abre a política no navegador (POL-04)."
   },
-  "politicaSubtitulo": "Seus dados ficam no seu aparelho",
+  "politicaSubtitulo": "O que fica no aparelho e o que sai dele",
   "@politicaSubtitulo": {
     "description": "Subtítulo do item Política de privacidade (POL-04)."
   },
@@ -3293,5 +3293,603 @@
         "type": "int"
       }
     }
+  },
+  "minhasPartidas": "Minhas partidas",
+  "@minhasPartidas": {
+    "description": "Faixa e botão de Meus treinos, título das telas das partidas online e seção de Configurações (C02a)."
+  },
+  "partidasSubtitulo": "Suas aberturas, a teoria e o relógio",
+  "@partidasSubtitulo": {
+    "description": "Embaixo do nome da faixa, sem partidas guardadas (C02a)."
+  },
+  "contagemDePartidas": "{quantidade, plural, =0{{quantidade} partidas} =1{1 partida} other{{quantidade} partidas}}",
+  "@contagemDePartidas": {
+    "description": "\"300 partidas\" (C02a).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "partidasAte": "{partidas}, até {data}",
+  "@partidasAte": {
+    "description": "Embaixo do nome da faixa; partidas é o contagemDePartidas (C02a).",
+    "placeholders": {
+      "partidas": {
+        "type": "String"
+      },
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "buscandoPartidas": "Buscando partidas…",
+  "@buscandoPartidas": {
+    "description": "A faixa durante uma busca (C02a)."
+  },
+  "chessCom": "Chess.com",
+  "@chessCom": {
+    "description": "Nome do site (C02a)."
+  },
+  "lichess": "Lichess",
+  "@lichess": {
+    "description": "Nome do site (C02a)."
+  },
+  "doisNomes": "{um} e {outro}",
+  "@doisNomes": {
+    "description": "\"Chess.com e Lichess\" (C02a).",
+    "placeholders": {
+      "um": {
+        "type": "String"
+      },
+      "outro": {
+        "type": "String"
+      }
+    }
+  },
+  "contasTexto": "Ponha o seu nome de usuário. O app vê as suas aberturas, até onde vai a teoria e como você usa o relógio.",
+  "@contasTexto": {
+    "description": "Tela das contas (C02a)."
+  },
+  "opcional": "Opcional",
+  "@opcional": {
+    "description": "Dentro do campo vazio de uma conta (C02a)."
+  },
+  "contasQuais": "As últimas 300 partidas valendo rating: blitz, rápidas e clássicas.",
+  "@contasQuais": {
+    "description": "Tela das contas (C02a)."
+  },
+  "contasPrivacidade": "O app envia só o nome de usuário e baixa partidas que já são públicas. Elas ficam no seu aparelho, sem o nome dos adversários.",
+  "@contasPrivacidade": {
+    "description": "Quadro do cadeado, na tela das contas (C02a)."
+  },
+  "contasSemLigacao": "O iCheckmate não é ligado ao Chess.com nem ao Lichess.",
+  "@contasSemLigacao": {
+    "description": "Tela das contas (C02a)."
+  },
+  "buscarPartidas": "Buscar partidas",
+  "@buscarPartidas": {
+    "description": "Botão da tela das contas (C02a)."
+  },
+  "contaInvalida": "Use só letras, números, _ e -.",
+  "@contaInvalida": {
+    "description": "Erro no campo da conta (C02a)."
+  },
+  "contaNaoExiste": "Não existe esse nome no {site}.",
+  "@contaNaoExiste": {
+    "description": "Erro no campo da conta, ou aviso no resumo (C02a).",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "buscandoNo": "Buscando no {site}",
+  "@buscandoNo": {
+    "description": "Andamento da busca (C02a).",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "tantasDe": "{quantas} de {limite} partidas",
+  "@tantasDe": {
+    "description": "Andamento da busca (C02a).",
+    "placeholders": {
+      "quantas": {
+        "type": "String"
+      },
+      "limite": {
+        "type": "int"
+      }
+    }
+  },
+  "juntos": "{um} · {outro}",
+  "@juntos": {
+    "description": "Dois trechos na mesma linha: \"Novembro · 180 de 300 partidas\" (C02a).",
+    "placeholders": {
+      "um": {
+        "type": "String"
+      },
+      "outro": {
+        "type": "String"
+      }
+    }
+  },
+  "mesPorExtenso": "{mes, select, m1{Janeiro} m2{Fevereiro} m3{Março} m4{Abril} m5{Maio} m6{Junho} m7{Julho} m8{Agosto} m9{Setembro} m10{Outubro} m11{Novembro} other{Dezembro}}",
+  "@mesPorExtenso": {
+    "description": "mes: \"m1\" a \"m12\" (C02a).",
+    "placeholders": {
+      "mes": {
+        "type": "String"
+      }
+    }
+  },
+  "mesCurto": "{mes, select, m1{jan} m2{fev} m3{mar} m4{abr} m5{mai} m6{jun} m7{jul} m8{ago} m9{set} m10{out} m11{nov} other{dez}}",
+  "@mesCurto": {
+    "description": "Embaixo da barra do mês; mes: \"m1\" a \"m12\" (C02a).",
+    "placeholders": {
+      "mes": {
+        "type": "String"
+      }
+    }
+  },
+  "atualizarPartidas": "Atualizar as partidas",
+  "@atualizarPartidas": {
+    "description": "Dica do ícone de atualizar, no resumo (C02a)."
+  },
+  "suasContas": "Suas contas",
+  "@suasContas": {
+    "description": "Dica do ícone das contas, no resumo, e item de Configurações (C02a)."
+  },
+  "periodoDasPartidas": "{partidas} · {de} a {ate} · {sites}",
+  "@periodoDasPartidas": {
+    "description": "No alto do resumo; partidas é o contagemDePartidas (C02a).",
+    "placeholders": {
+      "partidas": {
+        "type": "String"
+      },
+      "de": {
+        "type": "String"
+      },
+      "ate": {
+        "type": "String"
+      },
+      "sites": {
+        "type": "String"
+      }
+    }
+  },
+  "preparandoOResumo": "Preparando o resumo…",
+  "@preparandoOResumo": {
+    "description": "O resumo enquanto os cálculos não chegam (C02a)."
+  },
+  "partidasResultado": "RESULTADO",
+  "@partidasResultado": {
+    "description": "Cartão do resumo (C02a)."
+  },
+  "dosPontos": "dos pontos",
+  "@dosPontos": {
+    "description": "Ao lado da porcentagem grande (C02a)."
+  },
+  "quantoDosPontos": "{quanto} dos pontos",
+  "@quantoDosPontos": {
+    "description": "Uma abertura; quanto é o porCento (C02a).",
+    "placeholders": {
+      "quanto": {
+        "type": "String"
+      }
+    }
+  },
+  "contagemDeVitorias": "{quantidade, plural, =0{{quantidade} vitórias} =1{1 vitória} other{{quantidade} vitórias}}",
+  "@contagemDeVitorias": {
+    "description": "Legenda da barra do resultado (C02a).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "contagemDeEmpates": "{quantidade, plural, =0{{quantidade} empates} =1{1 empate} other{{quantidade} empates}}",
+  "@contagemDeEmpates": {
+    "description": "Legenda da barra do resultado (C02a).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "contagemDeDerrotas": "{quantidade, plural, =0{{quantidade} derrotas} =1{1 derrota} other{{quantidade} derrotas}}",
+  "@contagemDeDerrotas": {
+    "description": "Legenda da barra do resultado (C02a).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "semPontos": "–",
+  "@semPontos": {
+    "description": "No lugar da porcentagem de uma cor sem partidas (C02a)."
+  },
+  "suasAberturasTitulo": "SUAS ABERTURAS",
+  "@suasAberturasTitulo": {
+    "description": "Cartão do resumo (C02a)."
+  },
+  "suasAberturas": "Suas aberturas",
+  "@suasAberturas": {
+    "description": "Título da tela (C02a)."
+  },
+  "verTodas": "Ver todas",
+  "@verTodas": {
+    "description": "Botão do cartão SUAS ABERTURAS (C02a)."
+  },
+  "poucasPartidas": "poucas partidas",
+  "@poucasPartidas": {
+    "description": "Veredito de uma abertura com menos de 30 partidas (C02a)."
+  },
+  "naMedia": "na média",
+  "@naMedia": {
+    "description": "Veredito no resumo (C02a)."
+  },
+  "acimaDaMedia": "acima da média",
+  "@acimaDaMedia": {
+    "description": "Veredito no resumo (C02a)."
+  },
+  "abaixoDaMedia": "abaixo da média",
+  "@abaixoDaMedia": {
+    "description": "Veredito no resumo (C02a)."
+  },
+  "naSuaMedia": "na sua média",
+  "@naSuaMedia": {
+    "description": "Veredito na lista e nas variantes (C02a)."
+  },
+  "acimaDaSuaMedia": "acima da sua média",
+  "@acimaDaSuaMedia": {
+    "description": "Veredito na lista e nas variantes (C02a)."
+  },
+  "abaixoDaSuaMedia": "abaixo da sua média",
+  "@abaixoDaSuaMedia": {
+    "description": "Veredito na lista e nas variantes (C02a)."
+  },
+  "naSuaMediaDe": "na sua média de {cor, select, brancas{brancas} other{pretas}} ({media})",
+  "@naSuaMediaDe": {
+    "description": "Veredito numa abertura; media é o porCento (C02a).",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      },
+      "media": {
+        "type": "String"
+      }
+    }
+  },
+  "acimaDaSuaMediaDe": "acima da sua média de {cor, select, brancas{brancas} other{pretas}} ({media})",
+  "@acimaDaSuaMediaDe": {
+    "description": "Veredito numa abertura (C02a).",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      },
+      "media": {
+        "type": "String"
+      }
+    }
+  },
+  "abaixoDaSuaMediaDe": "abaixo da sua média de {cor, select, brancas{brancas} other{pretas}} ({media})",
+  "@abaixoDaSuaMediaDe": {
+    "description": "Veredito numa abertura (C02a).",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      },
+      "media": {
+        "type": "String"
+      }
+    }
+  },
+  "partidasRelogio": "RELÓGIO",
+  "@partidasRelogio": {
+    "description": "Cartão do resumo (C02a)."
+  },
+  "umaEmCadaNoTempo": "1 em cada {quantas} derrotas suas foi no tempo",
+  "@umaEmCadaNoTempo": {
+    "description": "Frase do relógio (C02a).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      }
+    }
+  },
+  "derrotasNoTempo": "{noTempo, plural, =1{1 das suas {derrotas} derrotas foi no tempo} other{{noTempo} das suas {derrotas} derrotas foram no tempo}}",
+  "@derrotasNoTempo": {
+    "description": "Frase do relógio, fora de \"1 em cada 2\" a \"1 em cada 10\" (C02a).",
+    "placeholders": {
+      "noTempo": {
+        "type": "int"
+      },
+      "derrotas": {
+        "type": "int"
+      }
+    }
+  },
+  "unicaDerrotaNoTempo": "Sua única derrota foi no tempo",
+  "@unicaDerrotaNoTempo": {
+    "description": "Frase do relógio (C02a)."
+  },
+  "nenhumaDerrotaNoTempo": "Nenhuma derrota sua foi no tempo",
+  "@nenhumaDerrotaNoTempo": {
+    "description": "Frase do relógio (C02a)."
+  },
+  "relogioVoce": "você",
+  "@relogioVoce": {
+    "description": "Barra da pessoa (C02a)."
+  },
+  "relogioEles": "eles",
+  "@relogioEles": {
+    "description": "Barra dos adversários (C02a)."
+  },
+  "noTempoEmCada100": "Derrotas no tempo, em cada 100 derrotas",
+  "@noTempoEmCada100": {
+    "description": "Par de barras do relógio (C02a)."
+  },
+  "tempoPorLance": "Tempo por lance",
+  "@tempoPorLance": {
+    "description": "Par de barras do relógio (C02a)."
+  },
+  "tempoNosPrimeiros": "Tempo por lance, nos 10 primeiros",
+  "@tempoNosPrimeiros": {
+    "description": "Par de barras do relógio (C02a)."
+  },
+  "tempoEmSegundos": "{segundos} s",
+  "@tempoEmSegundos": {
+    "description": "\"7,6 s\" (C02a).",
+    "placeholders": {
+      "segundos": {
+        "type": "String"
+      }
+    }
+  },
+  "comoVocePerdeu": "COMO VOCÊ PERDEU",
+  "@comoVocePerdeu": {
+    "description": "Cartão do resumo (C02a)."
+  },
+  "fimDesistiu": "Desistiu",
+  "@fimDesistiu": {
+    "description": "Como a pessoa perdeu (C02a)."
+  },
+  "fimMate": "Xeque-mate",
+  "@fimMate": {
+    "description": "Como a pessoa perdeu (C02a)."
+  },
+  "fimNoTempo": "No tempo",
+  "@fimNoTempo": {
+    "description": "Como a pessoa perdeu (C02a)."
+  },
+  "fimSaiu": "Saiu da partida",
+  "@fimSaiu": {
+    "description": "Como a pessoa perdeu (C02a)."
+  },
+  "fimOutro": "Outro motivo",
+  "@fimOutro": {
+    "description": "Como a pessoa perdeu (C02a)."
+  },
+  "suaMediaDe": "Sua média de {cor, select, brancas{brancas} other{pretas}}: {media} dos pontos, em {partidas}",
+  "@suaMediaDe": {
+    "description": "No alto da lista das aberturas (C02a).",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      },
+      "media": {
+        "type": "String"
+      },
+      "partidas": {
+        "type": "String"
+      }
+    }
+  },
+  "contraQuem": "{partidas} · contra {rating}, em média",
+  "@contraQuem": {
+    "description": "Linha de uma abertura, na lista (C02a).",
+    "placeholders": {
+      "partidas": {
+        "type": "String"
+      },
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "contraAdversarios": "contra adversários de {rating}, em média",
+  "@contraAdversarios": {
+    "description": "Uma abertura (C02a).",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "contraNosDois": "contra {noChessCom} no Chess.com e {noLichess} no Lichess, em média",
+  "@contraNosDois": {
+    "description": "Uma abertura com partidas dos dois sites (C02a).",
+    "placeholders": {
+      "noChessCom": {
+        "type": "String"
+      },
+      "noLichess": {
+        "type": "String"
+      }
+    }
+  },
+  "maisEmOutrasAberturas": "{quantidade, plural, =0{E mais {quantidade} partidas em outras aberturas.} =1{E mais 1 partida em outras aberturas.} other{E mais {quantidade} partidas em outras aberturas.}}",
+  "@maisEmOutrasAberturas": {
+    "description": "No fim da lista (C02a).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "semAberturaPropria": "Ainda não há abertura com 3 partidas.",
+  "@semAberturaPropria": {
+    "description": "A lista de uma cor sem nenhuma linha (C02a)."
+  },
+  "partidasTeoria": "TEORIA",
+  "@partidasTeoria": {
+    "description": "Cartão de uma abertura (C02a)."
+  },
+  "lancesDeTeoria": "lances de teoria por partida, em média",
+  "@lancesDeTeoria": {
+    "description": "Ao lado do número grande (C02a)."
+  },
+  "quemSaiPrimeiro": "Quem sai da teoria primeiro: você em {suas}, o adversário em {dele}.",
+  "@quemSaiPrimeiro": {
+    "description": "suas é o contagemDePartidas (C02a).",
+    "placeholders": {
+      "suas": {
+        "type": "String"
+      },
+      "dele": {
+        "type": "int"
+      }
+    }
+  },
+  "partidasVariantes": "VARIANTES",
+  "@partidasVariantes": {
+    "description": "Cartão de uma abertura (C02a)."
+  },
+  "maisEmOutrasVariantes": "{quantidade, plural, =0{E mais {quantidade} partidas em outras variantes.} =1{E mais 1 partida em outras variantes.} other{E mais {quantidade} partidas em outras variantes.}}",
+  "@maisEmOutrasVariantes": {
+    "description": "No fim das variantes (C02a).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "avisoSemInternet": "Sem internet",
+  "@avisoSemInternet": {
+    "description": "Título de aviso da busca (C02a)."
+  },
+  "avisoFicamAsBaixadas": "Ficam as partidas já baixadas, até {data}. Tente de novo mais tarde.",
+  "@avisoFicamAsBaixadas": {
+    "description": "Sem internet, com partidas guardadas (C02a).",
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "avisoConfiraAConexao": "Confira a conexão e tente de novo.",
+  "@avisoConfiraAConexao": {
+    "description": "Sem internet, sem partidas guardadas (C02a)."
+  },
+  "avisoEsperar": "O site pediu para esperar",
+  "@avisoEsperar": {
+    "description": "Título de aviso da busca (C02a)."
+  },
+  "avisoEsperarTexto": "Tente de novo em alguns minutos.",
+  "@avisoEsperarTexto": {
+    "description": "Aviso da busca (C02a)."
+  },
+  "avisoNenhumaNova": "Nenhuma partida nova",
+  "@avisoNenhumaNova": {
+    "description": "Título de aviso da busca (C02a)."
+  },
+  "avisoNenhumaNovaTexto": "O Chess.com pode levar até 12 horas para mostrar as últimas.",
+  "@avisoNenhumaNovaTexto": {
+    "description": "Só com conta do Chess.com (C02a)."
+  },
+  "avisoNenhumaServe": "Nenhuma partida para avaliar",
+  "@avisoNenhumaServe": {
+    "description": "Título de aviso da busca (C02a)."
+  },
+  "avisoNenhumaServeTexto": "Contam as que valem rating: blitz, rápidas e clássicas.",
+  "@avisoNenhumaServeTexto": {
+    "description": "Aviso da busca (C02a)."
+  },
+  "avisoFalhou": "Não foi possível buscar agora",
+  "@avisoFalhou": {
+    "description": "Título de aviso da busca (C02a)."
+  },
+  "avisoFalhouTexto": "Tente de novo mais tarde.",
+  "@avisoFalhouTexto": {
+    "description": "Aviso da busca (C02a)."
+  },
+  "noSite": "{site}: {texto}",
+  "@noSite": {
+    "description": "\"Lichess: Sem internet\" e \"Lichess: nome\" (C02a).",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      },
+      "texto": {
+        "type": "String"
+      }
+    }
+  },
+  "nenhumaConta": "Nenhuma conta",
+  "@nenhumaConta": {
+    "description": "Embaixo de \"Suas contas\", em Configurações (C02a)."
+  },
+  "apagarContas": "Apagar contas e partidas",
+  "@apagarContas": {
+    "description": "Item de Configurações (C02a)."
+  },
+  "partidasNoAparelho": "{partidas} neste aparelho",
+  "@partidasNoAparelho": {
+    "description": "Embaixo de \"Apagar contas e partidas\" (C02a).",
+    "placeholders": {
+      "partidas": {
+        "type": "String"
+      }
+    }
+  },
+  "nenhumaPartidaNoAparelho": "Nenhuma partida neste aparelho",
+  "@nenhumaPartidaNoAparelho": {
+    "description": "Embaixo de \"Apagar contas e partidas\", sem partidas (C02a)."
+  },
+  "apagarContasPergunta": "Apagar contas e partidas?",
+  "@apagarContasPergunta": {
+    "description": "Título da confirmação (C02a)."
+  },
+  "apagarContasTexto": "Os nomes e as partidas saem deste aparelho. Suas contas nos sites não mudam.",
+  "@apagarContasTexto": {
+    "description": "Texto da confirmação (C02a)."
+  },
+  "partidasProntas": "{quantidade, plural, =0{{quantidade} partidas prontas. Veja em Meus treinos.} =1{1 partida pronta. Veja em Meus treinos.} other{{quantidade} partidas prontas. Veja em Meus treinos.}}",
+  "@partidasProntas": {
+    "description": "Aviso em Configurações, depois da busca (C02a).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "nenhumaPartidaNova": "Nenhuma partida nova.",
+  "@nenhumaPartidaNova": {
+    "description": "Aviso em Configurações, depois da busca (C02a)."
+  },
+  "areaPartidas": "Partidas",
+  "@areaPartidas": {
+    "description": "Área do Diagnóstico (C02a)."
+  },
+  "acaoBuscarPartidas": "Ao buscar as partidas",
+  "@acaoBuscarPartidas": {
+    "description": "Ação do Diagnóstico (C02a)."
+  },
+  "acaoLerPartidas": "Ao ler as partidas guardadas",
+  "@acaoLerPartidas": {
+    "description": "Ação do Diagnóstico (C02a)."
+  },
+  "acaoGravarPartidas": "Ao guardar as partidas",
+  "@acaoGravarPartidas": {
+    "description": "Ação do Diagnóstico (C02a)."
+  },
+  "acaoApagarPartidas": "Ao apagar as contas e as partidas",
+  "@acaoApagarPartidas": {
+    "description": "Ação do Diagnóstico (C02a)."
   }
 }

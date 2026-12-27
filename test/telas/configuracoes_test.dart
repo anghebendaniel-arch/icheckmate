@@ -72,7 +72,7 @@ void main() {
     expect(alturas, [...alturas]..sort());
     for (final parte in [
       find.text('Política de privacidade'),
-      find.text('Seus dados ficam no seu aparelho'),
+      find.text('O que fica no aparelho e o que sai dele'),
       find.byIcon(Icons.privacy_tip_outlined),
       find.byIcon(Icons.open_in_new),
     ]) {

@@ -8,14 +8,17 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/carregar_base_de_lances.dart';
 import 'package:icheckmate/app/conferencias.dart';
+import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/pagina_no_navegador.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/processo_do_stockfish.dart';
+import 'package:icheckmate/app/rede_das_partidas.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/app/tela_acesa.dart';
@@ -23,6 +26,10 @@ import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/conexao.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
+
+var _vezes = 0;
+
+int _contar(int quanto) => _vezes += quanto;
 
 void main() {
   final main = File('lib/main.dart').readAsStringSync();
@@ -64,6 +71,56 @@ void main() {
     );
     final canal = File('lib/app/tela_acesa.dart').readAsStringSync();
     expect(canal, contains("MethodChannel('app.icheckmate/tela')"));
+  });
+
+  test('o main.dart usa a rede, a pasta e o outro isolate de verdade para as '
+      'partidas online (C02a)', () async {
+    expect(
+      main,
+      contains(
+        'partidas: MinhasPartidas.doAparelho(\n'
+        '        preferencias: preferencias,\n'
+        '        lerVersao: lerVersaoDoAparelho,\n',
+      ),
+    );
+    final partidas = MinhasPartidas.doAparelho(
+      preferencias: Preferencias.emMemoria(),
+      lerVersao: lerVersaoDoAparelho,
+    );
+    final conexao = partidas.abrirConexao();
+    addTearDown(conexao.fechar);
+    expect(conexao, isA<ConexaoDeVerdade>());
+    // Noutro isolate: o que muda lá não muda aqui.
+    _vezes = 0;
+    expect(await partidas.foraDaTela(_contar, 1), 1);
+    expect(_vezes, 0);
+
+    // A pasta: o arquivo pede a do canal do próprio app.
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const canal = MethodChannel('app.icheckmate/pasta');
+    final pasta = Directory.systemTemp.createTempSync('no_backup');
+    addTearDown(() => pasta.deleteSync(recursive: true));
+    final pedidos = <String>[];
+    final mensageiro =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          ..setMockMethodCallHandler(canal, (pedido) async {
+            pedidos.add(pedido.method);
+            return pasta.path;
+          });
+    addTearDown(() => mensageiro.setMockMethodCallHandler(canal, null));
+    await partidas.arquivo.gravar(const {});
+    expect(pedidos, ['semBackup']);
+    expect(File('${pasta.path}/partidas.json').existsSync(), isTrue);
+    final kotlin = File(
+      'android/app/src/main/kotlin/app/icheckmate/CanalDaPasta.kt',
+    ).readAsStringSync();
+    expect(kotlin, contains('noBackupFilesDir'));
+    expect(kotlin, contains('app.icheckmate/pasta'));
+    expect(
+      File('android/app/src/main/kotlin/app/icheckmate/MainActivity.kt')
+          .readAsStringSync(),
+      contains('CanalDaPasta('),
+    );
   });
 
   test('o main.dart usa a base de lances de verdade, a dos assets '

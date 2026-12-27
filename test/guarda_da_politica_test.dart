@@ -1,6 +1,7 @@
 // Guarda da política de privacidade (POL-04): a página existe no endereço que
 // o app abre, e o que ela promete continua verdade (sem cookies nem contagem
-// de visitas; o app sem nenhuma permissão).
+// de visitas; o app só com a permissão de internet, usada num arquivo só, que
+// pede só ao Chess.com e ao Lichess: C02a).
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -59,18 +60,59 @@ void main() {
     expect(problemas, isEmpty, reason: problemas.join('\n'));
   });
 
-  test('o app não pede permissão; os de debug e profile, só internet', () {
+  test('o app pede só a internet, e a página diz para quê', () {
     const motivo =
-        'A política (site/privacidade.html) diz que o app não pede nenhuma '
-        'permissão, e que só a versão de teste tem a de internet. Atualize a '
-        'página, com a data, antes de mudar o manifesto.';
-    expect(_permissoes('main'), isEmpty, reason: motivo);
+        'A política (site/privacidade.html) diz que o app, também o de teste, '
+        'pede só a permissão de internet. Atualize a página, com a data, antes '
+        'de mudar o manifesto.';
+    const internet = '"android.permission.INTERNET"';
+    expect(_permissoes('main'), [contains(internet)], reason: motivo);
     for (final tipo in ['debug', 'profile']) {
       expect(
         _permissoes(tipo),
-        everyElement(contains('"android.permission.INTERNET"')),
+        everyElement(contains(internet)),
         reason: '$tipo: $motivo',
       );
     }
+    final html = File(_pagina).readAsStringSync();
+    for (final citado in ['Chess.com', 'Lichess', 'nome de usuário']) {
+      expect(html, contains(citado));
+    }
+  });
+
+  test('nada sem https no manifesto', () {
+    for (final tipo in ['main', 'debug', 'profile']) {
+      expect(
+        File('android/app/src/$tipo/AndroidManifest.xml').readAsStringSync(),
+        isNot(
+          matches(RegExp('usesCleartextTraffic="true"|networkSecurityConfig')),
+        ),
+        reason: tipo,
+      );
+    }
+  });
+
+  test('só um arquivo usa a internet, e só pede ao Chess.com e ao Lichess', () {
+    const rede = 'lib/app/rede_das_partidas.dart';
+    final usa = RegExp(
+      r'\bHttpClient\b|\b(?:Raw|Secure)?(?:Secure)?Socket\.connect|'
+      r'\bWebSocket\b|NetworkImage|Image\.network|package:http/',
+    );
+    expect(
+      [
+        for (final caminho in arquivosDart('lib'))
+          if (usa.hasMatch(File(caminho).readAsStringSync())) caminho,
+      ],
+      [rede],
+      reason: 'A política diz que só "Minhas partidas" usa a internet.',
+    );
+    final enderecos = {
+      for (final m in RegExp(
+        r'https?://([\w.-]+)',
+      ).allMatches(File(rede).readAsStringSync()))
+        m.group(1)!,
+    };
+    // O do GitHub vai no User-Agent, para os sites saberem quem pede.
+    expect(enderecos, {'api.chess.com', 'lichess.org', 'github.com'});
   });
 }

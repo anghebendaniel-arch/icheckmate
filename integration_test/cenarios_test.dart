@@ -9,8 +9,8 @@
 // cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart,
 // cenarios_de_montar.dart, cenarios_dos_prontos.dart, cenarios_da_revisao.dart,
 // cenarios_de_conferir.dart, cenarios_da_montagem.dart, cenarios_de_continuar.dart
-// e cenarios_de_rever.dart, chamados pelo main() daqui), com o nome da captura
-// começando pelo número seguinte (120-…). Texto só pela função digitar.
+// cenarios_de_rever.dart e cenarios_das_partidas.dart, chamados pelo main() daqui), com o nome da captura
+// começando pelo número seguinte (128-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -42,6 +42,7 @@ import '../test/apoio/treinos_de_teste.dart';
 import 'apoio_dos_cenarios.dart';
 import 'cenarios_da_montagem.dart';
 import 'cenarios_da_revisao.dart';
+import 'cenarios_das_partidas.dart';
 import 'cenarios_de_colar.dart';
 import 'cenarios_de_conferir.dart';
 import 'cenarios_de_continuar.dart';
@@ -234,21 +235,24 @@ void main() {
     await abrirApp(tester, abrirPagina: (uri) async => paginas.add(uri));
     await tester.tap(chave('aba-configuracoes'));
     await tester.pumpAndSettle();
-    // Versão lida do APK instalado (package_info_plus). O item é o último da
-    // lista e pode ficar abaixo da dobra: a captura 10 é do topo, sem rolar.
+    expect(chave('motor-tempo'), findsOneWidget);
+    expect(chave('motor-linhas'), findsOneWidget);
+    expect(find.text('Minhas partidas'), findsOneWidget);
+    // Do topo, sem rolar: o resto da lista fica embaixo da dobra.
+    await capturar(tester, '10-configuracoes');
+
+    await rolarConfiguracoes(tester, 'diagnostico');
+    expect(find.text('Ajuda'), findsOneWidget);
+    expect(find.text('Nenhum erro registrado'), findsOneWidget);
+    // Versão lida do APK instalado (package_info_plus).
+    await rolarConfiguracoes(tester, 'versao');
     await esperar(
       tester,
       find.descendant(
-        of: find.byKey(const Key('versao'), skipOffstage: false),
-        matching: find.textContaining('(build ', skipOffstage: false),
-        skipOffstage: false,
+        of: chave('versao'),
+        matching: find.textContaining('(build '),
       ),
     );
-    expect(chave('motor-tempo'), findsOneWidget);
-    expect(chave('motor-linhas'), findsOneWidget);
-    expect(find.text('Ajuda'), findsOneWidget);
-    expect(find.text('Nenhum erro registrado'), findsOneWidget);
-    await capturar(tester, '10-configuracoes');
 
     // CT-129: a política, com o navegador falso (POL-04).
     await tester.ensureVisible(chave('politica'));
@@ -611,6 +615,7 @@ void main() {
     await abrirApp(tester);
     await tester.tap(chave('aba-configuracoes'));
     await tester.pumpAndSettle();
+    await rolarConfiguracoes(tester, 'diagnostico');
     await tester.tap(chave('diagnostico'));
     await tester.pumpAndSettle();
     await esperar(
@@ -620,7 +625,7 @@ void main() {
         matching: find.textContaining('(build '),
       ),
     );
-    expect(find.text('Nenhum erro registrado'), findsNWidgets(5));
+    expect(find.text('Nenhum erro registrado'), findsNWidgets(6));
     expect(find.text('Versão 4'), findsOneWidget);
     await capturar(tester, '22-diagnostico-sem-erros');
   });
@@ -652,6 +657,7 @@ void main() {
     }
     await tester.tap(chave('aba-configuracoes'));
     await tester.pumpAndSettle();
+    await rolarConfiguracoes(tester, 'diagnostico');
     expect(find.text('1 erro registrado'), findsOneWidget);
     await tester.tap(chave('diagnostico'));
     await tester.pumpAndSettle();
@@ -750,6 +756,9 @@ void main() {
   // "Montar com ajuda" (R09b).
   cenariosDaMontagem();
   cenariosDeContinuar();
+
+  // C02a: as partidas online, com a rede falsa.
+  cenariosDasPartidas();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

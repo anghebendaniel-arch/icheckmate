@@ -1,3 +1,6 @@
+import 'dart:async' show TimeoutException;
+import 'dart:io' show HttpException, SocketException, TlsException;
+
 import 'package:flutter/foundation.dart';
 
 import 'package:sqlite3/common.dart' show SqliteException;
@@ -36,8 +39,9 @@ void relatarErro(Object erro, StackTrace pilha, AcaoDoApp acao) {
 /// Liga [registro] aos dois tratadores globais (FlutterError.onError e
 /// PlatformDispatcher.onError), mantendo o que havia antes: o erro vai ao
 /// Diagnóstico e depois ao tratador anterior (o log do sistema continua).
-/// O log nunca recebe dados do repertório (P03c): erro relatado com ação, ou
-/// do banco, chega ao tratador anterior só com a mensagem técnica e a pilha.
+/// O log nunca recebe dados do repertório (P03c) nem o nome de usuário (C02a):
+/// erro relatado com ação, do banco ou da rede chega ao tratador anterior só com
+/// a mensagem técnica e a pilha.
 /// Erro de outro tipo sem ação (de layout, por exemplo) segue inteiro.
 /// Erro sem ação (não previsto) vai a "Durante o uso do app". Devolve a
 /// função que põe os tratadores anteriores de volta (testes e cenários).
@@ -55,8 +59,8 @@ VoidCallback instalarCapturadorDeErros(RegistroDeErros registro) {
     _registrarSemFalhar(registro, AcaoDoApp.usoDoApp, erro);
     if (anteriorDaPlataforma != null) return anteriorDaPlataforma(erro, pilha);
     // Com false, o motor mostra o erro inteiro no log: serve para os outros
-    // erros, mas o do banco traz o comando SQL com os dados.
-    if (!_ehDoBanco(erro)) return false;
+    // erros, mas não para o que traz dados da pessoa.
+    if (!_levaDados(erro)) return false;
     debugPrint('iCheckmate: ${_mensagemParaOLog(erro)}\n$pilha');
     return true;
   };
@@ -66,7 +70,16 @@ VoidCallback instalarCapturadorDeErros(RegistroDeErros registro) {
   };
 }
 
-bool _ehDoBanco(Object erro) => erroOriginal(erro) is SqliteException;
+/// O do banco traz o comando SQL com os dados; o da rede, o endereço, e nele vai
+/// o nome de usuário (C02a).
+bool _levaDados(Object erro) => switch (erroOriginal(erro)) {
+  SqliteException() ||
+  HttpException() ||
+  SocketException() ||
+  TlsException() ||
+  TimeoutException() => true,
+  _ => false,
+};
 
 FlutterErrorDetails _paraOLog(FlutterErrorDetails detalhes) {
   final erro = detalhes.exception;
@@ -77,7 +90,7 @@ FlutterErrorDetails _paraOLog(FlutterErrorDetails detalhes) {
       acao: detalhes.acao,
     );
   }
-  return _ehDoBanco(erro)
+  return _levaDados(erro)
       ? detalhes.copyWith(exception: _mensagemParaOLog(erro))
       : detalhes;
 }
