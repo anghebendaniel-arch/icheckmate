@@ -4,23 +4,49 @@
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
 import 'package:flutter_test/flutter_test.dart';
 
+import '../app/analise_completa_test.dart' as app_analise_completa;
+import '../app/conferencias_test.dart' as app_conferencias;
 import '../app/cursos_prontos_test.dart' as app_cursos_prontos;
+import '../app/motor_da_analise_test.dart' as app_motor_da_analise;
 import '../app/preferencias_test.dart' as app_preferencias;
+import '../dados/gravacao_da_montagem_test.dart' as dados_gravacao_da_montagem;
 import '../dados/gravar_passo_test.dart' as dados_gravar_passo;
+import '../dominio/analise_das_partidas_test.dart'
+    as dominio_analise_das_partidas;
 import '../dominio/arvore_test.dart' as dominio_arvore;
+import '../dominio/base_de_lances_test.dart' as dominio_base_de_lances;
+import '../dominio/base_do_app_test.dart' as dominio_base_do_app;
+import '../dominio/comeco_da_montagem_test.dart' as dominio_comeco_da_montagem;
 import '../dominio/continuar_test.dart' as dominio_continuar;
 import '../dominio/diagnostico_test.dart' as dominio_diagnostico;
+import '../dominio/lances_a_conferir_test.dart' as dominio_lances_a_conferir;
+import '../dominio/lances_conferidos_test.dart' as dominio_lances_conferidos;
+import '../dominio/leitura_da_analise_test.dart' as dominio_leitura_da_analise;
+import '../dominio/leitura_de_partidas_test.dart'
+    as dominio_leitura_de_partidas;
+import '../dominio/montagem_do_repertorio_test.dart'
+    as dominio_montagem_do_repertorio;
 import '../dominio/plano_test.dart' as dominio_plano;
 import '../dominio/planos_para_o_pgn_test.dart' as dominio_planos_para_o_pgn;
 import '../dominio/posicao_montada_test.dart' as dominio_posicao_montada;
+import '../dominio/regua_da_perda_test.dart' as dominio_regua_da_perda;
 import '../dominio/rodada_do_treino_test.dart' as dominio_rodada_do_treino;
+import '../dominio/sugestoes_da_montagem_test.dart'
+    as dominio_sugestoes_da_montagem;
 import '../dominio/treino_com_plano_test.dart' as dominio_treino_com_plano;
+import '../dominio/variante_do_lance_test.dart' as dominio_variante_do_lance;
 import '../dominio/velocidade_do_treino_test.dart'
     as dominio_velocidade_do_treino;
 import '../drift/banco/migration_test.dart' as drift_banco_migration;
+import '../ferramentas/base_de_lances_test.dart' as ferramentas_base_de_lances;
+import '../ferramentas/contagem_test.dart' as ferramentas_contagem;
+import '../ferramentas/entradas_da_base_test.dart'
+    as ferramentas_entradas_da_base;
 import '../guarda_de_tamanho_test.dart' as guarda_de_tamanho;
 import '../guarda_de_textos_test.dart' as guarda_de_textos;
 import '../guarda_do_dominio_test.dart' as guarda_do_dominio;
+import '../telas/analise_layout_test.dart' as telas_analise_layout;
+import '../telas/conferir_controle_test.dart' as telas_conferir_controle;
 import '../telas/dialogo_de_repertorio_test.dart'
     as telas_dialogo_de_repertorio;
 import '../telas/estudo_comentario_casos_test.dart'
@@ -29,43 +55,21 @@ import '../telas/estudo_test.dart' as telas_estudo;
 import '../telas/estudo_treinar_test.dart' as telas_estudo_treinar;
 import '../telas/importar_planos_test.dart' as telas_importar_planos;
 import '../telas/meus_treinos_test.dart' as telas_meus_treinos;
+import '../telas/montagem_continuar_test.dart' as telas_montagem_continuar;
+import '../telas/montagem_controle_test.dart' as telas_montagem_controle;
+import '../telas/montagem_do_cartao_test.dart' as telas_montagem_do_cartao;
+import '../telas/montagem_layout_test.dart' as telas_montagem_layout;
+import '../telas/montagem_test.dart' as telas_montagem;
 import '../telas/motor_test.dart' as telas_motor;
 import '../telas/prontos_test.dart' as telas_prontos;
 import '../telas/revisao_no_fim_test.dart' as telas_revisao_no_fim;
+import '../telas/saidas_no_app_test.dart' as telas_saidas_no_app;
 import '../telas/tabuleiro_livre_test.dart' as telas_tabuleiro_livre;
 import '../telas/tela_principal_test.dart' as telas_tela_principal;
 import '../telas/treino_escolher_test.dart' as telas_treino_escolher;
 import '../telas/treino_motor_test.dart' as telas_treino_motor;
 import '../telas/treino_plano_test.dart' as telas_treino_plano;
 import '../telas/treino_test.dart' as telas_treino;
-import '../dominio/regua_da_perda_test.dart' as dominio_regua_da_perda;
-import '../dominio/lances_a_conferir_test.dart' as dominio_lances_a_conferir;
-import '../dominio/lances_conferidos_test.dart' as dominio_lances_conferidos;
-import '../app/conferencias_test.dart' as app_conferencias;
-import '../telas/conferir_controle_test.dart' as telas_conferir_controle;
-import '../dominio/base_de_lances_test.dart' as dominio_base_de_lances;
-import '../ferramentas/contagem_test.dart' as ferramentas_contagem;
-import '../ferramentas/base_de_lances_test.dart' as ferramentas_base_de_lances;
-import '../ferramentas/entradas_da_base_test.dart'
-    as ferramentas_entradas_da_base;
-import '../dados/gravacao_da_montagem_test.dart' as dados_gravacao_da_montagem;
-import '../dominio/base_do_app_test.dart' as dominio_base_do_app;
-import '../dominio/montagem_do_repertorio_test.dart'
-    as dominio_montagem_do_repertorio;
-import '../dominio/sugestoes_da_montagem_test.dart'
-    as dominio_sugestoes_da_montagem;
-import '../telas/montagem_controle_test.dart' as telas_montagem_controle;
-import '../telas/montagem_test.dart' as telas_montagem;
-import '../dominio/comeco_da_montagem_test.dart' as dominio_comeco_da_montagem;
-import '../telas/montagem_continuar_test.dart' as telas_montagem_continuar;
-import '../telas/montagem_do_cartao_test.dart' as telas_montagem_do_cartao;
-import '../telas/montagem_layout_test.dart' as telas_montagem_layout;
-import '../dominio/variante_do_lance_test.dart' as dominio_variante_do_lance;
-import '../dominio/leitura_de_partidas_test.dart'
-    as dominio_leitura_de_partidas;
-import '../dominio/analise_das_partidas_test.dart'
-    as dominio_analise_das_partidas;
-import '../telas/saidas_no_app_test.dart' as telas_saidas_no_app;
 
 void main() {
   group('app/preferencias_test.dart', app_preferencias.main);
@@ -155,4 +159,11 @@ void main() {
     dominio_analise_das_partidas.main,
   );
   group('telas/saidas_no_app_test.dart', telas_saidas_no_app.main);
+  group('telas/analise_layout_test.dart', telas_analise_layout.main);
+  group('app/analise_completa_test.dart', app_analise_completa.main);
+  group('app/motor_da_analise_test.dart', app_motor_da_analise.main);
+  group(
+    'dominio/leitura_da_analise_test.dart',
+    dominio_leitura_da_analise.main,
+  );
 }

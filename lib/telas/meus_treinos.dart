@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/arquivos_do_aparelho.dart';
 import '../app/conferencias.dart';
+import '../app/analise_completa.dart';
 import '../app/minhas_partidas.dart';
 import '../app/motor_de_analise.dart';
 import '../app/pagina_no_navegador.dart';
@@ -52,6 +53,7 @@ class TelaMeusTreinos extends StatefulWidget {
     required this.motor,
     required this.conferencias,
     required this.partidas,
+    required this.analise,
     required this.carregarAberturas,
     required this.carregarBaseDeLances,
   });
@@ -70,6 +72,7 @@ class TelaMeusTreinos extends StatefulWidget {
   final MotorDeAnalise motor;
   final Conferencias conferencias;
   final MinhasPartidas partidas;
+  final AnaliseCompleta analise;
   final Future<BaseDeAberturas> Function() carregarAberturas;
   final Future<BaseDeLances> Function() carregarBaseDeLances;
 

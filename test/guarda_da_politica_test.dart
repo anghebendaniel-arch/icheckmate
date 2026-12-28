@@ -75,7 +75,16 @@ void main() {
       );
     }
     final html = File(_pagina).readAsStringSync();
-    for (final citado in ['Chess.com', 'Lichess', 'nome de usuário']) {
+    for (final citado in [
+      'Chess.com',
+      'Lichess',
+      'nome de usuário',
+      // A análise completa (C02b2): fica no aparelho, fora do backup, e sai com
+      // "Apagar contas e partidas".
+      'o que o Stockfish achou de cada posição',
+      'as partidas baixadas e a análise delas, não',
+      'As contas, as partidas e a análise delas:',
+    ]) {
       expect(html, contains(citado));
     }
   });

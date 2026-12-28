@@ -3011,7 +3011,7 @@
   "@baseDeLancesNome": {
     "description": "Entrada na tela de licenças (R09b)."
   },
-  "baseDeLancesLicenca": "Partidas do Lichess, de database.lichess.org: domínio público (CC0 1.0).\n\nTransmissões de torneios do Lichess, de database.lichess.org: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nLista de aberturas do Scid (scid.eco): GPL, sem número de versão. Copyright (C) 1999-2003 Shane Hudson.\n\nO que mudou: as partidas foram contadas, e a base guarda só as posições, os lances e quantas vezes eles aparecem.\n\nO Lichess e o Scid não participam do iCheckmate nem o recomendam.",
+  "baseDeLancesLicenca": "Partidas do Lichess, de database.lichess.org: domínio público (CC0 1.0). Delas saem a base de lances e a tabela por rating da análise completa.\n\nTransmissões de torneios do Lichess, de database.lichess.org: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nLista de aberturas do Scid (scid.eco): GPL, sem número de versão. Copyright (C) 1999-2003 Shane Hudson.\n\nO que mudou: as partidas foram contadas, e a base guarda só as posições, os lances e quantas vezes eles aparecem. A tabela por rating guarda só as contas de uma amostra delas, avaliada com o Stockfish.\n\nO Lichess e o Scid não participam do iCheckmate nem o recomendam.",
   "@baseDeLancesLicenca": {
     "description": "Texto da entrada na tela de licenças: 5 parágrafos (R09b)."
   },
@@ -3846,7 +3846,7 @@
   "@apagarContasPergunta": {
     "description": "Título da confirmação (C02a)."
   },
-  "apagarContasTexto": "Os nomes e as partidas saem deste aparelho. Suas contas nos sites não mudam.",
+  "apagarContasTexto": "Os nomes, as partidas e a análise delas saem deste aparelho. Suas contas nos sites não mudam.",
   "@apagarContasTexto": {
     "description": "Texto da confirmação (C02a)."
   },
@@ -4405,5 +4405,875 @@
   "temaDoCelular": "Igual ao celular",
   "@temaDoCelular": {
     "description": "Opção do tema (TEC-07)."
+  },
+  "acaoLerAnalise": "Ao ler a análise das partidas",
+  "@acaoLerAnalise": {
+    "description": "Diagnóstico (C02b2)."
+  },
+  "acaoGravarAnalise": "Ao guardar a análise das partidas",
+  "@acaoGravarAnalise": {
+    "description": "Diagnóstico (C02b2)."
+  },
+  "acaoApagarAnalise": "Ao apagar a análise das partidas",
+  "@acaoApagarAnalise": {
+    "description": "Diagnóstico (C02b2)."
+  },
+  "acaoAbrirTabelaDeNiveis": "Ao abrir a tabela por rating",
+  "@acaoAbrirTabelaDeNiveis": {
+    "description": "Diagnóstico (C02b2)."
+  },
+  "analiseCompleta": "Análise completa",
+  "@analiseCompleta": {
+    "description": "Título da tela (C02b2)."
+  },
+  "analiseCompletaTitulo": "ANÁLISE COMPLETA",
+  "@analiseCompletaTitulo": {
+    "description": "Cartão no resumo das partidas (C02b2)."
+  },
+  "analiseDoPerfil": "Avaliação detalhada do seu perfil",
+  "@analiseDoPerfil": {
+    "description": "1ª linha do cartão (C02b2)."
+  },
+  "analiseEmProfundidade": "Análise em profundidade com o Stockfish",
+  "@analiseEmProfundidade": {
+    "description": "2ª linha do cartão, antes de começar (C02b2)."
+  },
+  "analisandoPartidas": "Analisando: {vistas} de {total} partidas",
+  "@analisandoPartidas": {
+    "description": "2ª linha do cartão, com a análise em curso (C02b2).",
+    "placeholders": {
+      "vistas": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analiseParadaEm": "Parado em {vistas} de {total} partidas",
+  "@analiseParadaEm": {
+    "description": "No cartão e no quadro do alto (C02b2).",
+    "placeholders": {
+      "vistas": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "partidasVistas": "{vistas} de {total} partidas",
+  "@partidasVistas": {
+    "description": "Quadro do alto, com a análise em curso (C02b2).",
+    "placeholders": {
+      "vistas": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analiseResumo": "O Stockfish olha cada lance, seu e do adversário, e mostra em que parte do jogo você está acima ou abaixo do seu rating.",
+  "@analiseResumo": {
+    "description": "Quadro de antes de começar (C02b2)."
+  },
+  "analiseCercaDe": "Cerca de {minutos} minutos.",
+  "@analiseCercaDe": {
+    "description": "Quadro de antes de começar (C02b2).",
+    "placeholders": {
+      "minutos": {
+        "type": "int"
+      }
+    }
+  },
+  "analiseMenosDeUmMinuto": "Menos de 1 minuto.",
+  "@analiseMenosDeUmMinuto": {
+    "description": "Quadro de antes de começar (C02b2)."
+  },
+  "analiseComOAppAberto": "O app precisa ficar aberto. A análise continua enquanto você usa outras telas.",
+  "@analiseComOAppAberto": {
+    "description": "Quadro de antes de começar (C02b2)."
+  },
+  "analiseDaParaParar": "Dá para parar e continuar depois. Nada se perde.",
+  "@analiseDaParaParar": {
+    "description": "Quadro de antes de começar (C02b2)."
+  },
+  "analiseDasMaisNovas": "Começa pelas partidas mais novas, e o seu nível aparece no caminho.",
+  "@analiseDasMaisNovas": {
+    "description": "Quadro de antes de começar (C02b2)."
+  },
+  "analiseNoAparelho": "Fica tudo no aparelho, sem internet.",
+  "@analiseNoAparelho": {
+    "description": "Quadro de antes de começar (C02b2)."
+  },
+  "analisarNovas": "Analisar",
+  "@analisarNovas": {
+    "description": "Botão do quadro das partidas novas (C02b2)."
+  },
+  "partidasNovasPorVer": "{quantidade, plural, =1{1 partida nova} other{{quantidade} partidas novas}}",
+  "@partidasNovasPorVer": {
+    "description": "Quadro do alto (C02b2).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "unsMinutos": "Uns {minutos} minutos",
+  "@unsMinutos": {
+    "description": "Quanto demoram as partidas novas (C02b2).",
+    "placeholders": {
+      "minutos": {
+        "type": "int"
+      }
+    }
+  },
+  "soTantasPartidas": "{quantidade, plural, =0{Nenhuma partida} =1{Só 1 partida} other{Só {quantidade} partidas}}",
+  "@soTantasPartidas": {
+    "description": "Quadro do alto, com menos de 20 (C02b2).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "analiseComecaCom": "A análise começa com {minimo}. Jogue mais e toque em atualizar, em Minhas partidas.",
+  "@analiseComecaCom": {
+    "description": "Quadro do alto, com menos de 20 (C02b2).",
+    "placeholders": {
+      "minimo": {
+        "type": "int"
+      }
+    }
+  },
+  "semComparacaoPorRating": "Não foi possível abrir a comparação por rating.",
+  "@semComparacaoPorRating": {
+    "description": "A tabela por rating não abriu (C02b2)."
+  },
+  "semComparacaoPorRatingTexto": "Os seus números continuam aqui, sem o nível.",
+  "@semComparacaoPorRatingTexto": {
+    "description": "A tabela por rating não abriu (C02b2)."
+  },
+  "analisadas": "{partidas} · {de} a {ate} · analisadas {quando}",
+  "@analisadas": {
+    "description": "No alto da análise pronta; partidas é o contagemDePartidas, e quando, hoje, 10:40 (C02b2).",
+    "placeholders": {
+      "partidas": {
+        "type": "String"
+      },
+      "de": {
+        "type": "String"
+      },
+      "ate": {
+        "type": "String"
+      },
+      "quando": {
+        "type": "String"
+      }
+    }
+  },
+  "faixaDeRatings": "{de} a {ate}",
+  "@faixaDeRatings": {
+    "description": "Ratings em centenas (C02b2).",
+    "placeholders": {
+      "de": {
+        "type": "int"
+      },
+      "ate": {
+        "type": "int"
+      }
+    }
+  },
+  "faixaOuMenos": "{ate} ou menos",
+  "@faixaOuMenos": {
+    "description": "Ratings em centenas (C02b2).",
+    "placeholders": {
+      "ate": {
+        "type": "int"
+      }
+    }
+  },
+  "faixaOuMais": "{de} ou mais",
+  "@faixaOuMais": {
+    "description": "Ratings em centenas (C02b2).",
+    "placeholders": {
+      "de": {
+        "type": "int"
+      }
+    }
+  },
+  "fraseDaAbertura": "Você joga a abertura como **alguém de {faixa}**.",
+  "@fraseDaAbertura": {
+    "description": "O que está entre ** fica em negrito; faixa é 1800 a 2000 (C02b2).",
+    "placeholders": {
+      "faixa": {
+        "type": "String"
+      }
+    }
+  },
+  "fraseDosErrosGraves": "Você comete erros graves como **alguém de {faixa}**.",
+  "@fraseDosErrosGraves": {
+    "description": "O que está entre ** fica em negrito (C02b2).",
+    "placeholders": {
+      "faixa": {
+        "type": "String"
+      }
+    }
+  },
+  "fraseDoMeioJogo": "O seu meio-jogo está **{como}**.",
+  "@fraseDoMeioJogo": {
+    "description": "como é melhor que o normal ou pior que o normal (C02b2).",
+    "placeholders": {
+      "como": {
+        "type": "String"
+      }
+    }
+  },
+  "fraseDePunir": "Você pune os erros do adversário **{como}**.",
+  "@fraseDePunir": {
+    "description": "como é melhor que o normal ou pior que o normal (C02b2).",
+    "placeholders": {
+      "como": {
+        "type": "String"
+      }
+    }
+  },
+  "fraseDoFinal": "O seu final está **{como}**.",
+  "@fraseDoFinal": {
+    "description": "como é melhor que o normal ou pior que o normal (C02b2).",
+    "placeholders": {
+      "como": {
+        "type": "String"
+      }
+    }
+  },
+  "fraseDeConverter": "Você converte vantagem **{como}**.",
+  "@fraseDeConverter": {
+    "description": "como é melhor que o normal ou pior que o normal (C02b2).",
+    "placeholders": {
+      "como": {
+        "type": "String"
+      }
+    }
+  },
+  "fraseDeSalvar": "Você salva posições perdidas **{como}**.",
+  "@fraseDeSalvar": {
+    "description": "como é melhor que o normal ou pior que o normal (C02b2).",
+    "placeholders": {
+      "como": {
+        "type": "String"
+      }
+    }
+  },
+  "fraseDoRelogio": "O relógio está **{como}**.",
+  "@fraseDoRelogio": {
+    "description": "como é melhor que o normal ou pior que o normal (C02b2).",
+    "placeholders": {
+      "como": {
+        "type": "String"
+      }
+    }
+  },
+  "fraseNoNivel": "Você joga **no nível do seu rating** em todas as partes.",
+  "@fraseNoNivel": {
+    "description": "Nenhuma medida foge do normal (C02b2)."
+  },
+  "frasePoucas": "Ainda são poucas partidas para comparar.",
+  "@frasePoucas": {
+    "description": "Nenhuma medida, ou a do detalhe, tem casos que bastem (C02b2)."
+  },
+  "melhorQueONormal": "melhor que o normal",
+  "@melhorQueONormal": {
+    "description": "Embaixo do número e nas frases (C02b2)."
+  },
+  "noNormal": "no normal",
+  "@noNormal": {
+    "description": "Embaixo do número (C02b2)."
+  },
+  "piorQueONormal": "pior que o normal",
+  "@piorQueONormal": {
+    "description": "Embaixo do número e nas frases (C02b2)."
+  },
+  "acimaDoSeuRating": "acima do seu rating",
+  "@acimaDoSeuRating": {
+    "description": "Lido pelo leitor de tela (C02b2)."
+  },
+  "noSeuNivel": "no seu nível",
+  "@noSeuNivel": {
+    "description": "Legenda e leitor de tela (C02b2)."
+  },
+  "abaixoDoSeuRating": "abaixo do seu rating",
+  "@abaixoDoSeuRating": {
+    "description": "Lido pelo leitor de tela (C02b2)."
+  },
+  "etiquetaMelhor": "Melhor que o normal",
+  "@etiquetaMelhor": {
+    "description": "Etiqueta do detalhe (C02b2)."
+  },
+  "etiquetaNormal": "No normal",
+  "@etiquetaNormal": {
+    "description": "Etiqueta do detalhe (C02b2)."
+  },
+  "etiquetaPior": "Pior que o normal",
+  "@etiquetaPior": {
+    "description": "Etiqueta do detalhe (C02b2)."
+  },
+  "etiquetaAcima": "Acima do seu rating",
+  "@etiquetaAcima": {
+    "description": "Etiqueta do detalhe (C02b2)."
+  },
+  "etiquetaNoNivel": "No seu nível",
+  "@etiquetaNoNivel": {
+    "description": "Etiqueta do detalhe (C02b2)."
+  },
+  "etiquetaAbaixo": "Abaixo do seu rating",
+  "@etiquetaAbaixo": {
+    "description": "Etiqueta do detalhe (C02b2)."
+  },
+  "seuNivelTitulo": "SEU NÍVEL",
+  "@seuNivelTitulo": {
+    "description": "1º cartão da análise (C02b2)."
+  },
+  "seuNivelTexto": "A faixa colorida é o rating de quem joga como você.",
+  "@seuNivelTexto": {
+    "description": "1º cartão da análise (C02b2)."
+  },
+  "escalaNoLichess": "Rating no Lichess",
+  "@escalaNoLichess": {
+    "description": "Em cima do eixo (C02b2)."
+  },
+  "legendaAcima": "acima",
+  "@legendaAcima": {
+    "description": "Legenda do 1º cartão (C02b2)."
+  },
+  "legendaAbaixo": "abaixo",
+  "@legendaAbaixo": {
+    "description": "Legenda do 1º cartão (C02b2)."
+  },
+  "legendaSeuRating": "seu rating",
+  "@legendaSeuRating": {
+    "description": "Legenda do tracejado (C02b2)."
+  },
+  "legendaSeuRatingEstimado": "seu rating, estimado",
+  "@legendaSeuRatingEstimado": {
+    "description": "Legenda do tracejado, só com conta do Chess.com (C02b2)."
+  },
+  "contraSeuRatingTitulo": "CONTRA GENTE DO SEU RATING",
+  "@contraSeuRatingTitulo": {
+    "description": "2º cartão da análise (C02b2)."
+  },
+  "legendaDoNormal": "o normal de gente do seu rating",
+  "@legendaDoNormal": {
+    "description": "Legenda do traço (C02b2)."
+  },
+  "medidaAbertura": "Abertura",
+  "@medidaAbertura": {
+    "description": "Nome da medida (C02b2)."
+  },
+  "medidaErrosGraves": "Erros graves",
+  "@medidaErrosGraves": {
+    "description": "Nome da medida (C02b2)."
+  },
+  "medidaMeioJogo": "Meio-jogo",
+  "@medidaMeioJogo": {
+    "description": "Nome da medida (C02b2)."
+  },
+  "medidaFinal": "Final",
+  "@medidaFinal": {
+    "description": "Nome da medida (C02b2)."
+  },
+  "medidaPunir": "Punir erros",
+  "@medidaPunir": {
+    "description": "Nome da medida (C02b2)."
+  },
+  "medidaConverter": "Converter vantagem",
+  "@medidaConverter": {
+    "description": "Nome da medida (C02b2)."
+  },
+  "medidaSalvar": "Salvar posição perdida",
+  "@medidaSalvar": {
+    "description": "Nome da medida (C02b2)."
+  },
+  "medidaRelogio": "Relógio",
+  "@medidaRelogio": {
+    "description": "Nome da medida (C02b2)."
+  },
+  "unidadeErros": "erros em 100 lances",
+  "@unidadeErros": {
+    "description": "Depois do número da abertura, do meio-jogo e do final (C02b2)."
+  },
+  "unidadeErrosGraves": "erros graves em 100 lances",
+  "@unidadeErrosGraves": {
+    "description": "Depois do número (C02b2)."
+  },
+  "unidadePunir": "de 100 erros punidos",
+  "@unidadePunir": {
+    "description": "Depois do número (C02b2)."
+  },
+  "unidadeConverter": "de 100 partidas vencidas",
+  "@unidadeConverter": {
+    "description": "Depois do número (C02b2)."
+  },
+  "unidadeSalvar": "de 100 partidas salvas",
+  "@unidadeSalvar": {
+    "description": "Depois do número (C02b2)."
+  },
+  "unidadeRelogio": "de 100 com pouco tempo",
+  "@unidadeRelogio": {
+    "description": "Depois do número (C02b2)."
+  },
+  "numeroEUnidade": "{numero} {unidade}",
+  "@numeroEUnidade": {
+    "description": "3,9 erros em 100 lances (C02b2).",
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      },
+      "unidade": {
+        "type": "String"
+      }
+    }
+  },
+  "jogandoComo": "Você está jogando como alguém de {faixa} no Lichess.",
+  "@jogandoComo": {
+    "description": "Detalhe de uma medida com nível, acima ou abaixo (C02b2).",
+    "placeholders": {
+      "faixa": {
+        "type": "String"
+      }
+    }
+  },
+  "aberturaNoNivel": "Gente do seu rating comete {numero} erros em 100 lances. Você está jogando a abertura como eles.",
+  "@aberturaNoNivel": {
+    "description": "Detalhe da abertura, no nível (C02b2).",
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "errosGravesNoNivel": "Gente do seu rating comete {numero} erros graves em 100 lances. Você está como eles.",
+  "@errosGravesNoNivel": {
+    "description": "Detalhe dos erros graves, no nível (C02b2).",
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "contaDoMeioJogo": "Você errou {x} dos {n} lances de meio-jogo.",
+  "@contaDoMeioJogo": {
+    "description": "Detalhe (C02b2).",
+    "placeholders": {
+      "x": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "contaDoFinal": "Você errou {x} dos {n} lances de final.",
+  "@contaDoFinal": {
+    "description": "Detalhe (C02b2).",
+    "placeholders": {
+      "x": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "contaDePunir": "Você aproveitou {x} dos {n} erros graves do adversário.",
+  "@contaDePunir": {
+    "description": "Detalhe (C02b2).",
+    "placeholders": {
+      "x": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "contaDeConverter": "Você venceu {x} das {n} partidas em que teve uma peça a mais.",
+  "@contaDeConverter": {
+    "description": "Detalhe (C02b2).",
+    "placeholders": {
+      "x": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "contaDeSalvar": "Você venceu ou empatou {x} das {n} partidas em que teve uma peça a menos.",
+  "@contaDeSalvar": {
+    "description": "Detalhe (C02b2).",
+    "placeholders": {
+      "x": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "contaDoRelogio": "Você jogou {x} dos {n} lances com pouco tempo.",
+  "@contaDoRelogio": {
+    "description": "Detalhe (C02b2).",
+    "placeholders": {
+      "x": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "normalDeErrar": "Gente do seu rating erra {numero} de cada 100.",
+  "@normalDeErrar": {
+    "description": "Detalhe do meio-jogo e do final (C02b2).",
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "normalDePunir": "Gente do seu rating aproveita {numero} de cada 100.",
+  "@normalDePunir": {
+    "description": "Detalhe (C02b2).",
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "normalDeConverter": "Gente do seu rating vence {numero} de cada 100.",
+  "@normalDeConverter": {
+    "description": "Detalhe (C02b2).",
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "normalDeSalvar": "Gente do seu rating salva {numero} de cada 100.",
+  "@normalDeSalvar": {
+    "description": "Detalhe (C02b2).",
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "normalDoRelogio": "Gente do seu rating joga {numero} de cada 100.",
+  "@normalDoRelogio": {
+    "description": "Detalhe (C02b2).",
+    "placeholders": {
+      "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "duasFrases": "{uma} {outra}",
+  "@duasFrases": {
+    "description": "Duas frases seguidas (C02b2).",
+    "placeholders": {
+      "uma": {
+        "type": "String"
+      },
+      "outra": {
+        "type": "String"
+      }
+    }
+  },
+  "errosPorRating": "ERROS EM 100 LANCES, POR RATING",
+  "@errosPorRating": {
+    "description": "2º cartão do detalhe da abertura (C02b2)."
+  },
+  "errosGravesPorRating": "ERROS GRAVES EM 100 LANCES, POR RATING",
+  "@errosGravesPorRating": {
+    "description": "2º cartão do detalhe dos erros graves (C02b2)."
+  },
+  "ratingEmBlitzERapidas": "Rating no Lichess, em blitz e rápidas.",
+  "@ratingEmBlitzERapidas": {
+    "description": "Embaixo das barras por rating (C02b2)."
+  },
+  "em100Lances": "ERROS EM 100 LANCES",
+  "@em100Lances": {
+    "description": "2º cartão do detalhe do meio-jogo e do final (C02b2)."
+  },
+  "em100Punidos": "ERROS PUNIDOS EM 100",
+  "@em100Punidos": {
+    "description": "2º cartão do detalhe (C02b2)."
+  },
+  "em100ComVantagem": "EM 100 PARTIDAS COM VANTAGEM",
+  "@em100ComVantagem": {
+    "description": "2º cartão do detalhe (C02b2)."
+  },
+  "em100Perdidas": "EM 100 PARTIDAS PERDIDAS",
+  "@em100Perdidas": {
+    "description": "2º cartão do detalhe (C02b2)."
+  },
+  "em100ComPoucoTempo": "LANCES COM POUCO TEMPO, EM 100",
+  "@em100ComPoucoTempo": {
+    "description": "2º cartão do detalhe (C02b2)."
+  },
+  "voceNaBarra": "você",
+  "@voceNaBarra": {
+    "description": "Rótulo da barra da pessoa (C02b2)."
+  },
+  "genteDoSeuRating": "gente do seu rating",
+  "@genteDoSeuRating": {
+    "description": "Rótulo da outra barra (C02b2)."
+  },
+  "margemDeLances": "Com {n} lances, a margem é de {margem}.",
+  "@margemDeLances": {
+    "description": "2º cartão do detalhe (C02b2).",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "margem": {
+        "type": "String"
+      }
+    }
+  },
+  "margemDePartidas": "Com {n} partidas, a margem é de {margem}.",
+  "@margemDePartidas": {
+    "description": "2º cartão do detalhe (C02b2).",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "margem": {
+        "type": "String"
+      }
+    }
+  },
+  "margemDeErrosGraves": "Com {n} erros graves, a margem é de {margem}.",
+  "@margemDeErrosGraves": {
+    "description": "2º cartão do detalhe (C02b2).",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "margem": {
+        "type": "String"
+      }
+    }
+  },
+  "diferencaPodeSerSorte": "A diferença de {diferenca} pode ser sorte.",
+  "@diferencaPodeSerSorte": {
+    "description": "Dentro da margem (C02b2).",
+    "placeholders": {
+      "diferenca": {
+        "type": "String"
+      }
+    }
+  },
+  "diferencaMenorQue": "A diferença é menor que {quanto} e pode ser sorte.",
+  "@diferencaMenorQue": {
+    "description": "Dentro da margem, quando arredondada daria 0 (C02b2).",
+    "placeholders": {
+      "quanto": {
+        "type": "String"
+      }
+    }
+  },
+  "diferencaMaior": "A diferença de {diferenca} é maior que ela.",
+  "@diferencaMaior": {
+    "description": "Fora da margem (C02b2).",
+    "placeholders": {
+      "diferenca": {
+        "type": "String"
+      }
+    }
+  },
+  "diferencaPoucoMaior": "A diferença é um pouco maior que ela.",
+  "@diferencaPoucoMaior": {
+    "description": "Fora da margem, com os dois números iguais depois de arredondar (C02b2)."
+  },
+  "oQueConta": "O QUE CONTA",
+  "@oQueConta": {
+    "description": "3º cartão do detalhe (C02b2)."
+  },
+  "lancesContados": "{quantidade, plural, =1{1 lance} other{{quantidade} lances}}",
+  "@lancesContados": {
+    "description": "No que conta (C02b2).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "vezesContadas": "{quantidade, plural, =1{1 vez} other{{quantidade} vezes}}",
+  "@vezesContadas": {
+    "description": "No que conta (C02b2).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "oQueEErro": "Erro é o lance que tira 10 pontos ou mais da sua chance de ganhar.",
+  "@oQueEErro": {
+    "description": "No que conta (C02b2)."
+  },
+  "contaNaAbertura": "Os seus 10 primeiros lances de cada partida: {lances}.",
+  "@contaNaAbertura": {
+    "description": "lances é o lancesContados (C02b2).",
+    "placeholders": {
+      "lances": {
+        "type": "String"
+      }
+    }
+  },
+  "contaNoMeioJogo": "Do 11º lance até sobrarem 6 peças, sem contar peões e reis: {lances}.",
+  "@contaNoMeioJogo": {
+    "description": "lances é o lancesContados (C02b2).",
+    "placeholders": {
+      "lances": {
+        "type": "String"
+      }
+    }
+  },
+  "contaNoFinal": "Com 6 peças ou menos, sem contar peões e reis: {lances}.",
+  "@contaNoFinal": {
+    "description": "lances é o lancesContados (C02b2).",
+    "placeholders": {
+      "lances": {
+        "type": "String"
+      }
+    }
+  },
+  "contaNosErrosGraves": "Todos os seus lances: {lances}. Erro grave é o que tira 15 pontos ou mais da sua chance de ganhar.",
+  "@contaNosErrosGraves": {
+    "description": "lances é só o número (C02b2).",
+    "placeholders": {
+      "lances": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "contaEmPunir": "O seu lance logo depois de um erro grave do adversário: {vezes}. Punir é perder menos de 5 pontos nele.",
+  "@contaEmPunir": {
+    "description": "vezes é o vezesContadas (C02b2).",
+    "placeholders": {
+      "vezes": {
+        "type": "String"
+      }
+    }
+  },
+  "contaEmConverter": "As partidas em que, em algum momento, a sua vantagem chegou ao valor de uma peça (+3.0), e quantas delas você venceu.",
+  "@contaEmConverter": {
+    "description": "(C02b2)."
+  },
+  "contaEmSalvar": "As partidas em que, em algum momento, a vantagem do adversário chegou ao valor de uma peça (−3.0), e quantas delas você venceu ou empatou.",
+  "@contaEmSalvar": {
+    "description": "(C02b2)."
+  },
+  "contaNoRelogio": "Do 2º lance em diante, os que você jogou com menos de 10% do tempo inicial. Só partidas com relógio.",
+  "@contaNoRelogio": {
+    "description": "(C02b2)."
+  },
+  "comoFuncionaAAnalise": "Como funciona a análise",
+  "@comoFuncionaAAnalise": {
+    "description": "Dica do ? e título da folha (C02b2)."
+  },
+  "comoFuncionaAAnaliseTexto": "O mesmo Stockfish viu partidas do Lichess de gente de cada rating. O app põe os seus números ao lado dos delas.",
+  "@comoFuncionaAAnaliseTexto": {
+    "description": "Folha do ? (C02b2)."
+  },
+  "ajudaDaFaixa": "A faixa",
+  "@ajudaDaFaixa": {
+    "description": "Folha do ? (C02b2)."
+  },
+  "ajudaDaFaixaTexto": "É a margem: com mais partidas, fica mais estreita. Se a linha do seu rating passa por dentro dela, você está no seu nível.",
+  "@ajudaDaFaixaTexto": {
+    "description": "Folha do ? (C02b2)."
+  },
+  "ajudaDasPartes": "Abertura, meio-jogo e final",
+  "@ajudaDasPartes": {
+    "description": "Folha do ? (C02b2)."
+  },
+  "ajudaDasPartesTexto": "Erros nos seus 10 primeiros lances; depois deles; e com 6 peças ou menos, sem contar peões e reis.",
+  "@ajudaDasPartesTexto": {
+    "description": "Folha do ? (C02b2)."
+  },
+  "ajudaDosErrosGraves": "Erros graves e punir erros",
+  "@ajudaDosErrosGraves": {
+    "description": "Folha do ? (C02b2)."
+  },
+  "ajudaDosErrosGravesTexto": "Erro grave tira 15 pontos ou mais da chance de ganhar. Punir é o seu lance seguinte aproveitar o do adversário.",
+  "@ajudaDosErrosGravesTexto": {
+    "description": "Folha do ? (C02b2)."
+  },
+  "ajudaDeConverter": "Converter e salvar",
+  "@ajudaDeConverter": {
+    "description": "Folha do ? (C02b2)."
+  },
+  "ajudaDeConverterTexto": "Das partidas em que você teve o valor de uma peça a mais (+3.0), quantas venceu. Das em que teve a menos (−3.0), quantas venceu ou empatou.",
+  "@ajudaDeConverterTexto": {
+    "description": "Folha do ? (C02b2)."
+  },
+  "ajudaDoRelogioTexto": "Lances que você jogou com menos de 10% do tempo inicial.",
+  "@ajudaDoRelogioTexto": {
+    "description": "Folha do ? (C02b2)."
+  },
+  "ajudaDaEscala": "As suas partidas são as dos dois sites. A escala é a do Lichess, porque só ele publica as partidas de todos os ratings. Só com conta do Chess.com, o app estima o seu rating no Lichess.",
+  "@ajudaDaEscala": {
+    "description": "Folha do ?, depois da linha (C02b2)."
+  },
+  "linhaLida": "{nome}, {numero}, {como}",
+  "@linhaLida": {
+    "description": "O que o leitor de tela diz de uma medida (C02b2).",
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      },
+      "numero": {
+        "type": "String"
+      },
+      "como": {
+        "type": "String"
+      }
+    }
+  },
+  "linhaLidaSemComo": "{nome}, {numero}",
+  "@linhaLidaSemComo": {
+    "description": "O que o leitor de tela diz de uma medida sem comparação (C02b2).",
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      },
+      "numero": {
+        "type": "String"
+      }
+    }
   }
 }

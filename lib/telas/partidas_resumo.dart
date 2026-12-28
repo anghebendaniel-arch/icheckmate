@@ -8,6 +8,7 @@ import '../dominio/busca_de_partidas.dart';
 import '../dominio/partida_online.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
+import 'analise_cartao.dart';
 import 'partidas_avisos.dart';
 import 'partidas_fluxo.dart';
 import 'partidas_pecas.dart';
@@ -30,11 +31,31 @@ class ResumoDasPartidas extends StatefulWidget {
 
 class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
   MinhasPartidas get _partidas => widget.fluxo.partidas;
+  final _rolagem = ScrollController();
 
   @override
   void initState() {
     super.initState();
     unawaited(_partidas.pedirAnalise());
+    unawaited(widget.fluxo.analise.pedir());
+  }
+
+  @override
+  void dispose() {
+    _rolagem.dispose();
+    super.dispose();
+  }
+
+  /// O andamento e os avisos ficam no alto da lista.
+  void _atualizar() {
+    unawaited(_partidas.atualizar());
+    unawaited(
+      _rolagem.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      ),
+    );
   }
 
   @override
@@ -52,7 +73,7 @@ class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
               icon: const Icon(Icons.refresh),
               onPressed: _partidas.buscando || _partidas.contas.isEmpty
                   ? null
-                  : () => unawaited(_partidas.atualizar()),
+                  : _atualizar,
             ),
             IconButton(
               key: const Key('contas-das-partidas'),
@@ -64,7 +85,8 @@ class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
         ),
         body: ListView(
           key: const Key('resumo-das-partidas'),
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+          controller: _rolagem,
+          padding: margemDasListas(context),
           children: [
             switch (_partidas.andamento) {
               null => _periodo(textos),
@@ -97,6 +119,10 @@ class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
 
   List<Widget> _cartoes(AnaliseDasPartidas analise) => [
     _Resultado(analise),
+    CartaoDaAnalise(
+      analise: widget.fluxo.analise,
+      aoTocar: () => widget.fluxo.abrirAnalise(context),
+    ),
     if (!widget.fluxo.comparacao.falhou)
       CartaoDoRepertorioNasPartidas(
         retrato: widget.fluxo.comparacao.retrato,
@@ -213,7 +239,7 @@ class _Resultado extends StatelessWidget {
           children: [
             for (final cor in CorDoRepertorio.values) ...[
               if (cor != CorDoRepertorio.values.first) const SizedBox(width: 8),
-              Expanded(child: _daCor(context, textos, cor)),
+              Expanded(child: _daCor(textos, cor)),
             ],
           ],
         ),
@@ -221,33 +247,13 @@ class _Resultado extends StatelessWidget {
     );
   }
 
-  Widget _daCor(
-    BuildContext context,
-    AppLocalizations textos,
-    CorDoRepertorio cor,
-  ) {
+  Widget _daCor(AppLocalizations textos, CorDoRepertorio cor) {
     final placar = analise.porCor[cor]!;
-    return Container(
+    return CaixaDaCor(
       key: Key('pontos-${cor.name}'),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(nomeDaCor(textos, cor), style: estiloMiudo(context)),
-          Text(
-            textoDosPontos(textos, placar.pontos),
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-          ),
-          Text(
-            textos.contagemDePartidas(placar.partidas),
-            style: estiloMiudo(context),
-          ),
-        ],
-      ),
+      nome: nomeDaCor(textos, cor),
+      numero: textoDosPontos(textos, placar.pontos),
+      embaixo: textos.contagemDePartidas(placar.partidas),
     );
   }
 }

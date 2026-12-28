@@ -56,7 +56,10 @@ class TelaDiagnostico extends StatelessWidget {
         builder: (context, _) {
           final erros = registro.erros;
           return ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            // Acima da barra do sistema (Android 15 ou mais novo).
+            padding: EdgeInsets.only(
+              bottom: 24 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
               TituloDaSecao(textos.ultimoErroDeCadaArea),
               for (final area in AreaDoDiagnostico.values)

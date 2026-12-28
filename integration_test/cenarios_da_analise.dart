@@ -1,0 +1,288 @@
+// Cenários da análise completa das partidas (C02b2): capturas 142 a 151, com o
+// motor falso, partidas inventadas (test/apoio/analise_de_teste.dart) e uma
+// tabela de teste; e analise_de_verdade, sem captura, com o Stockfish nativo e a
+// tabela de verdade. Chamados pelo main() de cenarios_test.dart. Do Android, usam
+// só o toque, o voltar, a captura e o Stockfish; nada é digitado.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/analise_completa.dart';
+import 'package:icheckmate/app/arquivo_da_analise.dart';
+import 'package:icheckmate/app/carregar_tabela_de_niveis.dart';
+import 'package:icheckmate/app/minhas_partidas.dart';
+import 'package:icheckmate/app/motor_de_analise.dart';
+import 'package:icheckmate/app/preferencias.dart';
+import 'package:icheckmate/app/processo_do_stockfish.dart';
+import 'package:icheckmate/app/registro_de_erros.dart';
+import 'package:icheckmate/app/relatar_erro.dart';
+import 'package:icheckmate/dominio/analise_guardada.dart';
+import 'package:icheckmate/dominio/base_de_lances.dart';
+import 'package:icheckmate/dominio/escolhas_do_motor.dart';
+import 'package:icheckmate/dominio/partida_online.dart';
+import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../test/apoio/analise_de_teste.dart';
+import '../test/apoio/esperado_do_stockfish.dart';
+import '../test/apoio/motor_falso.dart';
+import '../test/apoio/partidas_do_stockfish.dart';
+import '../test/apoio/partidas_online_de_teste.dart';
+import 'apoio_dos_cenarios.dart';
+import 'cenarios_da_montagem.dart' show comRating;
+import 'cenarios_do_motor.dart' show ProcessoVigiado, ate;
+
+/// As de [partidas], de cada site, com a conta de exemplo.
+MinhasPartidas _comEstas(
+  List<PartidaOnline> partidas,
+  Preferencias preferencias,
+) {
+  final guardadas = {
+    for (final site in SiteDePartidas.values)
+      if (partidas.any((p) => p.site == site))
+        site: PartidasDaConta(
+          nome: contaDeExemplo,
+          partidas: partidas.where((p) => p.site == site).toList(),
+        ),
+  };
+  preferencias.guardarContas({
+    for (final site in guardadas.keys) site: contaDeExemplo,
+  });
+  return MinhasPartidas.emMemoria(
+    preferencias: preferencias,
+    abrirConexao: RedeFalsa().abrir,
+    agora: hojeDosTestes,
+    guardadas: guardadas,
+    foraDaTela: MinhasPartidas.noutroIsolate,
+  );
+}
+
+/// Abre "Minhas partidas", que só aparece com um repertório criado.
+Future<void> _tocarNaFaixa(WidgetTester tester, AppDoCenario app) async {
+  await app.repertorios.criar(
+    nome: 'Abert. Inglesa',
+    descricao: '',
+    cor: CorDoRepertorio.brancas,
+  );
+  await esperar(tester, chave('partidas-faixa'));
+  await tocar(tester, 'partidas-faixa');
+}
+
+/// O resumo das 120 partidas inventadas; o motor falso para depois de
+/// [segurarDepoisDe] delas.
+Future<MotorFalso> _abrirOResumo(
+  WidgetTester tester, {
+  int? segurarDepoisDe,
+}) async {
+  final preferencias = comRating(FaixaDeRating.de1400a1699);
+  final motor = MotorFalso(
+    responderTudo: true,
+    centipeoes: centipeoesInventados,
+    partidasAteSegurar: segurarDepoisDe,
+  );
+  final app = await abrirApp(
+    tester,
+    preferencias: preferencias,
+    motor: motor,
+    partidas: _comEstas(partidasDaAnalise(), preferencias),
+  );
+  await _tocarNaFaixa(tester, app);
+  // Os cálculos, noutro isolate, com as bases de verdade.
+  await esperar(tester, chave('cartao-do-resultado'));
+  await esperar(tester, chave('nenhuma-passou'));
+  return motor;
+}
+
+/// "Começar" ou "Continuar", até o fim.
+Future<void> _ateOFim(WidgetTester tester, String botao) async {
+  await tocar(tester, botao);
+  await ate(
+    tester,
+    'o fim da análise',
+    () => textoDe(tester, 'analise-periodo').contains('analisadas hoje'),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tocarRolando(WidgetTester tester, String nome) async {
+  await tester.ensureVisible(chave(nome));
+  await tester.pumpAndSettle();
+  await tocar(tester, nome);
+}
+
+Future<void> _voltar(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+}
+
+void cenariosDaAnalise() {
+  testWidgets('142-analise-cartao, 143-analise-comecar, 144-analise-no-meio, '
+      '145-analise-pronta, 146-analise-pronta-embaixo e '
+      '150-analise-cartao-pronto', (tester) async {
+    // CT-196 (sem o Tabuleiro livre), CT-197 (sem fechar) e CT-198.
+    final motor = await _abrirOResumo(tester, segurarDepoisDe: 40);
+    expect(chave('cartao-da-analise').hitTestable(), findsOneWidget);
+    await capturar(tester, '142-analise-cartao');
+
+    await tocar(tester, 'cartao-da-analise');
+    await esperar(tester, chave('analise-comecar'));
+    await capturar(tester, '143-analise-comecar');
+
+    await tocar(tester, 'analise-comecar');
+    await ate(
+      tester,
+      '40 partidas prontas',
+      () =>
+          chave('analise-parar').evaluate().isNotEmpty &&
+          textoDe(tester, 'analise-titulo') == '40 de 120 partidas',
+    );
+    await capturar(tester, '144-analise-no-meio');
+
+    await tocar(tester, 'analise-parar');
+    expect(textoDe(tester, 'analise-titulo'), 'Parado em 40 de 120 partidas');
+    motor.partidasAteSegurar = null;
+    await _ateOFim(tester, 'analise-continuar');
+    // Uma frase ruim e pelo menos uma boa; as três cores, pelos textos.
+    expect(find.byIcon(Icons.trending_up), findsWidgets);
+    expect(find.byIcon(Icons.trending_down), findsWidgets);
+    await capturar(tester, '145-analise-pronta');
+
+    await Scrollable.ensureVisible(tester.element(chave('cartao-dos-normais')));
+    await tester.pumpAndSettle();
+    for (final como in [
+      'melhor que o normal',
+      'no normal',
+      'pior que o normal',
+    ]) {
+      expect(find.text(como), findsWidgets);
+    }
+    await capturar(tester, '146-analise-pronta-embaixo');
+
+    await _voltar(tester);
+    await capturar(tester, '150-analise-cartao-pronto');
+  });
+
+  testWidgets('147-analise-abertura, 148-analise-converter e '
+      '149-analise-como-funciona', (tester) async {
+    // CT-199.
+    await _abrirOResumo(tester);
+    await tocar(tester, 'cartao-da-analise');
+    await esperar(tester, chave('analise-comecar'));
+    await _ateOFim(tester, 'analise-comecar');
+    await _tocarRolando(tester, 'medida-abertura');
+    expect(chave('medida-brancas'), findsOneWidget);
+    expect(chave('medida-pretas'), findsOneWidget);
+    await capturar(tester, '147-analise-abertura');
+    await _voltar(tester);
+    await _tocarRolando(tester, 'medida-converter');
+    await capturar(tester, '148-analise-converter');
+    await _voltar(tester);
+    await tocar(tester, 'analise-ajuda');
+    await capturar(tester, '149-analise-como-funciona');
+  });
+
+  testWidgets('151-analise-escuro', (tester) async {
+    temaEscuro(tester);
+    await _abrirOResumo(tester);
+    await tocar(tester, 'cartao-da-analise');
+    await esperar(tester, chave('analise-comecar'));
+    await _ateOFim(tester, 'analise-comecar');
+    await capturar(tester, '151-analise-escuro');
+  });
+
+  testWidgets('analise_de_verdade', (tester) async {
+    // CT-196, sem captura: o Stockfish nativo dá, posição por posição, os
+    // números da ferramenta de níveis, também com o do Tabuleiro livre ligado no
+    // meio. Um erro relatado reprova o cenário.
+    final registro = RegistroDeErros.emMemoria();
+    final desinstalar = instalarCapturadorDeErros(registro);
+    var abertos = 0;
+    var fechados = 0;
+    final servico = ServicoDoMotor(
+      abrir: ({required aoLer, required aoMorrer}) async {
+        final processo = await abrirStockfish(aoLer: aoLer, aoMorrer: aoMorrer);
+        abertos++;
+        return ProcessoVigiado(processo, () => fechados++);
+      },
+    );
+    final pasta = Directory.systemTemp.createTempSync('analise');
+    addTearDown(() => pasta.deleteSync(recursive: true));
+    final preferencias = Preferencias.emMemoria()
+      ..tempoDoMotor = TempoDeAnalise.cinco;
+    final partidas = _comEstas(partidasDoStockfish, preferencias);
+    final analise = AnaliseCompleta(
+      partidas: partidas,
+      motor: servico,
+      arquivo: ArquivoDaAnalise(
+        foraDaTela: MinhasPartidas.noutroIsolate,
+        pasta: () async => pasta,
+      ),
+      carregarTabela: carregarTabelaDeNiveisDosAssets,
+      manterTelaAcesa: ({required acesa}) async {},
+    );
+    try {
+      final app = await abrirApp(
+        tester,
+        motor: servico,
+        registro: registro,
+        preferencias: preferencias,
+        partidas: partidas,
+        analise: analise,
+      );
+      await _tocarNaFaixa(tester, app);
+      await esperar(tester, chave('cartao-da-analise'));
+      await tocar(tester, 'cartao-da-analise');
+      await esperar(tester, chave('analise-comecar'));
+      await tester.tap(chave('analise-comecar'));
+      await ate(tester, '4 partidas prontas', () => analise.vistas >= 4);
+
+      await _voltar(tester);
+      await _voltar(tester);
+      await abrirTabuleiroLivre(tester);
+      expect(analise.faltam, greaterThan(0));
+      await tester.tap(chave('motor'));
+      await ate(
+        tester,
+        'a 1ª linha do Tabuleiro livre',
+        () => chave('motor-linha-0').evaluate().isNotEmpty,
+      );
+      await tester.tap(chave('motor'));
+      await tester.pump();
+      expect(analise.situacao, SituacaoDaAnalise.rodando);
+      final antes = analise.vistas;
+      expect(antes, lessThan(partidasDoStockfish.length));
+      // Uma de cada vez: 60 s para cada partida.
+      for (var n = antes + 1; n <= partidasDoStockfish.length; n++) {
+        await ate(tester, 'a partida $n', () => analise.vistas >= n);
+      }
+      expect(analise.situacao, SituacaoDaAnalise.pronta);
+      expect(analise.semTabela, isFalse);
+      // Com o motor das telas desligado, o processo que só ela usava fecha.
+      await ate(tester, 'o motor fechado', () => fechados == abertos);
+
+      var guardada = nenhumaAnalise;
+      final arquivo = File('${pasta.path}/$nomeDoArquivoDaAnalise');
+      await ate(tester, 'o arquivo', arquivo.existsSync);
+      for (var i = 0; i < 100 && guardada.terminouEm == null; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        guardada = analiseDoJson(await arquivo.readAsString());
+      }
+      expect(guardada.vistas, hasLength(partidasDoStockfish.length));
+      for (final (n, partida) in partidasDoStockfish.indexed) {
+        final vistas = posicoesDoTexto(guardada.vistas[partida.endereco]!);
+        final esperadas = posicoesDoTexto(esperadoDoStockfish[n]);
+        expect(vistas, hasLength(esperadas.length), reason: 'partida $n');
+        for (final (i, vista) in vistas.indexed) {
+          expect(
+            (vista.avaliacao, vista.linha.firstOrNull),
+            (esperadas[i].avaliacao, esperadas[i].linha.firstOrNull),
+            reason: 'partida $n, posição $i',
+          );
+        }
+      }
+      expect(registro.erros, isEmpty);
+    } finally {
+      desinstalar();
+      await servico.fechar();
+    }
+  });
+}

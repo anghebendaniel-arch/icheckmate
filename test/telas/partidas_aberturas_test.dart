@@ -66,6 +66,21 @@ List<String> _textosDe(WidgetTester tester, String nome) => [
     ?t.data,
 ];
 
+/// A lista só monta o que está perto da tela.
+Future<void> _rolarAte(WidgetTester tester, String nome) async {
+  await tester.scrollUntilVisible(
+    chave(nome),
+    100,
+    scrollable: find
+        .descendant(
+          of: chave('resumo-das-partidas'),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUp(montarSemEspera);
 
@@ -90,7 +105,7 @@ void main() {
       '36 partidas · 75% · acima da média',
       'Ver todas',
     ]);
-    await tester.ensureVisible(chave('cartao-do-relogio'));
+    await _rolarAte(tester, 'cartao-do-relogio');
     expect(
       _textosDe(tester, 'cartao-do-relogio'),
       containsAllInOrder([
@@ -302,6 +317,7 @@ void main() {
     expect(_textosDe(tester, 'pontos-pretas'), ['Pretas', '–', '0 partidas']);
     expect(find.text('0 derrotas'), findsOneWidget);
     expect(chave('cartao-das-derrotas'), findsNothing);
+    await _rolarAte(tester, 'cartao-do-relogio');
     expect(_textosDe(tester, 'cartao-do-relogio'), [
       'RELÓGIO',
       'Nenhuma derrota sua foi no tempo',

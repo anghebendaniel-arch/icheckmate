@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/analise_completa.dart';
 import '../app/minhas_partidas.dart';
 import '../app/pagina_no_navegador.dart';
 import '../app/preferencias.dart';
@@ -26,6 +27,7 @@ class TelaConfiguracoes extends StatefulWidget {
     required this.registro,
     required this.preferencias,
     required this.partidas,
+    required this.analise,
   });
 
   final LeitorDeVersao lerVersao;
@@ -33,6 +35,7 @@ class TelaConfiguracoes extends StatefulWidget {
   final RegistroDeErros registro;
   final Preferencias preferencias;
   final MinhasPartidas partidas;
+  final AnaliseCompleta analise;
 
   @override
   State<TelaConfiguracoes> createState() => _TelaConfiguracoesState();
@@ -99,7 +102,10 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
           TituloDaSecao(textos.montarComAjuda),
           ConfiguracoesDaMontagem(preferencias: widget.preferencias),
           TituloDaSecao(textos.minhasPartidas),
-          ConfiguracoesDasPartidas(partidas: widget.partidas),
+          ConfiguracoesDasPartidas(
+            partidas: widget.partidas,
+            analise: widget.analise,
+          ),
           TituloDaSecao(textos.ajuda),
           ListenableBuilder(
             listenable: widget.registro,

@@ -18,20 +18,31 @@ import 'saida_do_motor.dart';
 /// O que se mede. [texto] vai na tabela: nunca renomear.
 enum MedidaDaPartida {
   abertura('abertura', maisEMelhor: false, sobeComORating: false),
-  meioJogo('meio_jogo', maisEMelhor: false, sobeComORating: false),
-  finalDaPartida('final', maisEMelhor: false, sobeComORating: false),
+  meioJogo(
+    'meio_jogo',
+    maisEMelhor: false,
+    sobeComORating: false,
+    temNivel: false,
+  ),
+  finalDaPartida(
+    'final',
+    maisEMelhor: false,
+    sobeComORating: false,
+    temNivel: false,
+  ),
   errosGraves('erros_graves', maisEMelhor: false, sobeComORating: false),
-  punir('punir', maisEMelhor: true, sobeComORating: true),
+  punir('punir', maisEMelhor: true, sobeComORating: true, temNivel: false),
   converter(
     'converter',
     maisEMelhor: true,
     sobeComORating: true,
     minimoDeCasos: 50,
+    temNivel: false,
   ),
 
   /// Salvar é melhor, mas a taxa desce com o rating: numa faixa, quem está
   /// perdido joga contra gente que converte mais. São as partidas de
-  /// [converter] vistas do outro lado, e por isso não diz nível nenhum.
+  /// [converter] vistas do outro lado.
   salvar(
     'salvar',
     maisEMelhor: true,
@@ -39,7 +50,10 @@ enum MedidaDaPartida {
     minimoDeCasos: 50,
     temNivel: false,
   ),
-  relogio('relogio', maisEMelhor: false, sobeComORating: false);
+
+  /// Jogar com pouco tempo aumenta com o rating (na tabela de 28/12/2026, de 4,3
+  /// para 10,3 em 100 no blitz), mas continua pior do que não jogar.
+  relogio('relogio', maisEMelhor: false, sobeComORating: true, temNivel: false);
 
   const MedidaDaPartida(
     this.texto, {
@@ -62,7 +76,11 @@ enum MedidaDaPartida {
   /// [salvar].
   final int minimoDeCasos;
 
-  /// Falso: só a comparação com o normal do rating.
+  /// Falso: só a comparação com o normal do rating. Com 300 partidas, na tabela
+  /// de 28/12/2026, a faixa da abertura e dos erros graves tem de 165 a 465
+  /// pontos em qualquer rating; nas outras ela não diz nada: no blitz, perto de
+  /// 1500, passa de 800 no meio-jogo e de 1.000 em punir, e pega quase a escala
+  /// toda no final, em converter e no relógio.
   final bool temNivel;
 }
 

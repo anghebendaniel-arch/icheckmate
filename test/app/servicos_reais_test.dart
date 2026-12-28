@@ -10,8 +10,10 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/analise_completa.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/carregar_base_de_lances.dart';
+import 'package:icheckmate/app/carregar_tabela_de_niveis.dart';
 import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
@@ -24,6 +26,7 @@ import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/app/tela_acesa.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/conexao.dart';
+import 'package:icheckmate/dominio/analise_guardada.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 
@@ -64,7 +67,8 @@ void main() {
 
   test('o main.dart guarda as conferências no aparelho e mantém a tela dele '
       'acesa (E06)', () {
-    expect(main, contains('conferencias: Conferencias.doAparelho(),'));
+    expect(main, contains('final conferencias = Conferencias.doAparelho();'));
+    expect(main, contains('conferencias: conferencias,'));
     expect(
       Conferencias.doAparelho().manterTelaAcesa,
       manterTelaAcesaNoAparelho,
@@ -78,11 +82,12 @@ void main() {
     expect(
       main,
       contains(
-        'partidas: MinhasPartidas.doAparelho(\n'
-        '        preferencias: preferencias,\n'
-        '        lerVersao: lerVersaoDoAparelho,\n',
+        'final partidas = MinhasPartidas.doAparelho(\n'
+        '    preferencias: preferencias,\n'
+        '    lerVersao: lerVersaoDoAparelho,\n',
       ),
     );
+    expect(main, contains('partidas: partidas,'));
     final partidas = MinhasPartidas.doAparelho(
       preferencias: Preferencias.emMemoria(),
       lerVersao: lerVersaoDoAparelho,
@@ -123,6 +128,55 @@ void main() {
     );
   });
 
+  test(
+    'o main.dart usa o arquivo e a tabela de verdade na análise completa, com '
+    'as mesmas partidas e o mesmo Stockfish das telas (C02b2)',
+    () async {
+      expect(
+        main,
+        contains(
+          'analise: AnaliseCompleta.doAparelho(\n'
+          '        partidas: partidas,\n'
+          '        motor: motor,\n'
+          '        manterTelaAcesa: conferencias.manterTelaAcesa,\n',
+        ),
+      );
+      expect('AnaliseCompleta.'.allMatches(main), hasLength(1));
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final partidas = MinhasPartidas.doAparelho(
+        preferencias: Preferencias.emMemoria(),
+        lerVersao: lerVersaoDoAparelho,
+      );
+      final analise = AnaliseCompleta.doAparelho(
+        partidas: partidas,
+        motor: ServicoDoMotor(abrir: abrirStockfish),
+        manterTelaAcesa: manterTelaAcesaNoAparelho,
+      );
+      addTearDown(analise.dispose);
+
+      // A tabela do asset abre, com os nós que o app usa.
+      final tabela = await analise.carregarTabela();
+      expect((tabela.mes, tabela.partidasPorCelula), ('2026-11', 1000));
+      final pubspec = File('pubspec.yaml').readAsStringSync();
+      expect(pubspec, contains('- $arquivoDaTabelaDeNiveis\n'));
+      expect(pubspec, isNot(contains('- assets/niveis/\n')));
+
+      // O arquivo, na pasta sem backup, e montado noutro isolate.
+      const canal = MethodChannel('app.icheckmate/pasta');
+      final pasta = Directory.systemTemp.createTempSync('no_backup');
+      addTearDown(() => pasta.deleteSync(recursive: true));
+      final mensageiro =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            ..setMockMethodCallHandler(canal, (_) async => pasta.path);
+      addTearDown(() => mensageiro.setMockMethodCallHandler(canal, null));
+      await analise.arquivo.gravar(nenhumaAnalise);
+      expect(File('${pasta.path}/analise.json').existsSync(), isTrue);
+      _vezes = 0;
+      expect(await analise.arquivo.foraDaTela(_contar, 1), 1);
+      expect(_vezes, 0);
+    },
+  );
+
   test('o main.dart usa a base de lances de verdade, a dos assets '
       '(R09b)', () async {
     expect(
@@ -139,8 +193,9 @@ void main() {
   });
 
   test('o main.dart usa o Stockfish do aparelho, um só (E01)', () {
-    const motor = 'motor: ServicoDoMotor(abrir: abrirStockfish),';
+    const motor = 'final motor = ServicoDoMotor(abrir: abrirStockfish);';
     expect(motor.allMatches(main), hasLength(1));
+    expect('ServicoDoMotor('.allMatches(main), hasLength(1));
     const AbrirProcesso abrir = abrirStockfish;
     expect(abrir, isNotNull);
     // O real é o do pacote, no sabor da rede pequena; em mais nenhum lugar.

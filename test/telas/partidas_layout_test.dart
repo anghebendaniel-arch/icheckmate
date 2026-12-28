@@ -3,36 +3,19 @@
 // teste sozinho; aqui também se rola até o fim de cada tela.
 import 'dart:async';
 
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icheckmate/app/conferencias.dart';
-import 'package:icheckmate/app/minhas_partidas.dart';
-import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
-import 'package:icheckmate/dados/banco.dart';
-import 'package:icheckmate/dados/gravacao_da_montagem.dart';
-import 'package:icheckmate/dados/repositorio_da_arvore.dart';
-import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
-import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/erro_da_rede.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
-import 'package:icheckmate/l10n/app_localizations.dart';
-import 'package:icheckmate/telas/configuracoes_partidas.dart';
-import 'package:icheckmate/telas/montagem_fluxo.dart';
-import 'package:icheckmate/telas/partidas_faixa.dart';
-import 'package:icheckmate/telas/partidas_fluxo.dart';
 import 'package:icheckmate/telas/saidas_item.dart';
-import 'package:icheckmate/telas/treinos_fluxo.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../apoio/lances_de_teste.dart';
-import '../apoio/motor_falso.dart';
+import '../apoio/bancada_das_partidas.dart';
 import '../apoio/partidas_com_repertorio.dart';
 import '../apoio/partidas_no_app.dart';
 import '../apoio/partidas_online_de_teste.dart';
-import '../apoio/roboto.dart';
 import '../apoio/treino_no_app.dart' show chave, esperar, tocar;
 
 const _tamanho = Size(320, 640);
@@ -40,119 +23,6 @@ const _pretas = CorDoRepertorio.pretas;
 
 /// Um nome de 30 letras, o maior que vale, nos dois sites.
 const _nomeComprido = 'jogador_exemplo_de_30_letras_m';
-
-class _Bancada {
-  final banco = BancoDoApp(NativeDatabase.memory());
-  final preferencias = Preferencias.emMemoria();
-  final rede = RedeFalsa();
-  final motor = MotorFalso(responderTudo: true);
-  late MinhasPartidas partidas;
-  late BuildContext _contexto;
-
-  Future<void> abrir(
-    WidgetTester tester,
-    Brightness brilho, {
-    PartidasGuardadas guardadas = const {},
-    List<RepertorioDoTeste> comRepertorios = const [],
-  }) async {
-    await carregarRoboto(tester);
-    tester.view
-      ..devicePixelRatio = 1
-      ..physicalSize = _tamanho;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    preferencias.guardarContas({
-      for (final MapEntry(key: site, value: conta) in guardadas.entries)
-        site: conta.nome,
-    });
-    partidas = MinhasPartidas.emMemoria(
-      preferencias: preferencias,
-      abrirConexao: rede.abrir,
-      agora: hojeDosTestes,
-      guardadas: guardadas,
-    );
-    await partidas.carregar((
-      aberturas: () async => aberturasDeVerdade,
-      lances: () async => baseDaCaroKann(),
-    ));
-    final repertorios = RepositorioDeRepertorios(banco);
-    late final FluxoDaMontagem fluxoDaMontagem;
-    await tester.runAsync(() => criarRepertorios(banco, comRepertorios));
-    final fluxo = FluxoDasPartidas(
-      partidas: partidas,
-      repertorios: repertorios,
-      arvores: RepositorioDaArvore(banco),
-      preferencias: preferencias,
-      montagem: fluxoDaMontagem = FluxoDaMontagem(
-        gravacao: GravacaoDaMontagem(banco),
-        preferencias: preferencias,
-        motor: motor,
-        carregarAberturas: () async => aberturasDeVerdade,
-        carregarBaseDeLances: () async => baseDaCaroKann(),
-        rotaDoEstudo: _semEstudo,
-      ),
-      carregarBaseDeLances: () async => baseDaCaroKann(),
-      rotaDoEstudo: _semEstudo,
-      carregarAberturas: () async => aberturasDeVerdade,
-      motor: motor,
-      abrirPagina: (_) async => throw StateError('não abre'),
-      fluxoDosTreinos: (repertorio) => FluxoDosTreinos(
-        _contexto,
-        repertorio: repertorio,
-        repertorios: repertorios,
-        arvores: RepositorioDaArvore(banco),
-        treinos: RepositorioDeTreinos(banco),
-        salvarArquivo: (_, _) async => false,
-        preferencias: preferencias,
-        motor: motor,
-        conferencias: Conferencias.emMemoria(),
-        carregarAberturas: () async => aberturasDeVerdade,
-        montarDaqui: fluxoDaMontagem.daqui,
-      ),
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData(
-          fontFamily: robotoDosTestes,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF6750A4),
-            brightness: brilho,
-          ),
-        ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('pt'),
-        home: Scaffold(
-          body: Builder(
-            builder: (context) {
-              _contexto = context;
-              return ListView(
-                children: [
-                  FaixaDasPartidas(
-                    partidas: partidas,
-                    aoTocar: () => unawaited(fluxo.abrir(context)),
-                  ),
-                  ConfiguracoesDasPartidas(partidas: partidas),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-    await esperar(tester);
-  }
-
-  static Route<void> _semEstudo(int id, {required bool treinar}) =>
-      throw StateError('o teste não abre o estudo');
-
-  Future<void> fechar(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 1));
-    await tester.runAsync(banco.close);
-  }
-}
 
 /// Rola a lista da tela até o fim e confere que [ultimo] aparece inteiro.
 Future<void> _ateOFim(WidgetTester tester, Finder ultimo) async {
@@ -170,7 +40,7 @@ void main() {
     group(brilho.name, () {
       testWidgets('as contas: vazias, com erro nos dois campos, avisos e '
           'buscando', (tester) async {
-        final b = _Bancada();
+        final b = BancadaDasPartidas();
         await b.abrir(tester, brilho);
         await tocar(tester, 'partidas-faixa');
         await _ateOFim(
@@ -213,7 +83,7 @@ void main() {
       });
 
       testWidgets('o resumo, as aberturas e uma abertura', (tester) async {
-        final b = _Bancada();
+        final b = BancadaDasPartidas();
         final doLichess = [
           for (var i = 0; i < 4; i++)
             partida(
@@ -280,7 +150,7 @@ void main() {
 
       testWidgets('o repertório nas partidas: o cartão, as listas, as três '
           'posições e as partidas', (tester) async {
-        final b = _Bancada();
+        final b = BancadaDasPartidas();
         await b.abrir(
           tester,
           brilho,

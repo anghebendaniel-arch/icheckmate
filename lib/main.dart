@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app/analise_completa.dart';
 import 'app/arquivos_do_aparelho.dart';
 import 'app/carregar_aberturas.dart';
 import 'app/carregar_base_de_lances.dart';
@@ -27,6 +28,12 @@ Future<void> main() async {
   // Antes de o drift migrar, uma cópia do banco antigo (R02a). Falhou: o erro
   // vai ao Diagnóstico e o app abre assim mesmo.
   await copiarBancoAntesDeAbrir(relatar: relatarErro);
+  final motor = ServicoDoMotor(abrir: abrirStockfish);
+  final conferencias = Conferencias.doAparelho();
+  final partidas = MinhasPartidas.doAparelho(
+    preferencias: preferencias,
+    lerVersao: lerVersaoDoAparelho,
+  );
   runApp(
     ICheckmateApp(
       carregarAberturas: carregarAberturasDosAssets,
@@ -38,11 +45,13 @@ Future<void> main() async {
       abrirPagina: abrirPaginaNoNavegador,
       registro: registro,
       preferencias: preferencias,
-      motor: ServicoDoMotor(abrir: abrirStockfish),
-      conferencias: Conferencias.doAparelho(),
-      partidas: MinhasPartidas.doAparelho(
-        preferencias: preferencias,
-        lerVersao: lerVersaoDoAparelho,
+      motor: motor,
+      conferencias: conferencias,
+      partidas: partidas,
+      analise: AnaliseCompleta.doAparelho(
+        partidas: partidas,
+        motor: motor,
+        manterTelaAcesa: conferencias.manterTelaAcesa,
       ),
     ),
   );

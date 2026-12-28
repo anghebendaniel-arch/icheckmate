@@ -5,8 +5,13 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../app/arquivos_do_aparelho_test.dart' as app_arquivos_do_aparelho;
+import '../app/comparacao_das_partidas_test.dart'
+    as app_comparacao_das_partidas;
 import '../app/icone_test.dart' as app_icone;
+import '../app/minhas_partidas_test.dart' as app_minhas_partidas;
 import '../app/motor_de_analise_test.dart' as app_motor_de_analise;
+import '../app/pagina_no_navegador_test.dart' as app_pagina_no_navegador;
+import '../app/rede_das_partidas_test.dart' as app_rede_das_partidas;
 import '../app/registro_de_erros_test.dart' as app_registro_de_erros;
 import '../app/servicos_reais_test.dart' as app_servicos_reais;
 import '../dados/banco_versao_maior_test.dart' as dados_banco_versao_maior;
@@ -23,70 +28,69 @@ import '../dados/repositorio_de_treinos_test.dart'
     as dados_repositorio_de_treinos;
 import '../dados/revisao_no_banco_test.dart' as dados_revisao_no_banco;
 import '../dominio/aberturas_test.dart' as dominio_aberturas;
+import '../dominio/analise_guardada_test.dart' as dominio_analise_guardada;
 import '../dominio/comentario_test.dart' as dominio_comentario;
+import '../dominio/curso_pronto_test.dart' as dominio_curso_pronto;
 import '../dominio/datas_do_treino_test.dart' as dominio_datas_do_treino;
 import '../dominio/escritor_de_pgn_test.dart' as dominio_escritor_de_pgn;
 import '../dominio/esperas_do_rei_test.dart' as dominio_esperas_do_rei;
+import '../dominio/lances_para_rever_test.dart' as dominio_lances_para_rever;
 import '../dominio/leitor_de_pgn_test.dart' as dominio_leitor_de_pgn;
 import '../dominio/linha_do_estudo_test.dart' as dominio_linha_do_estudo;
 import '../dominio/linha_jogada_test.dart' as dominio_linha_jogada;
+import '../dominio/medidas_da_partida_test.dart' as dominio_medidas_da_partida;
 import '../dominio/nome_da_importacao_test.dart' as dominio_nome_da_importacao;
 import '../dominio/posicao_no_motor_test.dart' as dominio_posicao_no_motor;
 import '../dominio/ramo_mais_fraco_test.dart' as dominio_ramo_mais_fraco;
+import '../dominio/repertorio_da_abertura_test.dart'
+    as dominio_repertorio_da_abertura;
 import '../dominio/repertorio_test.dart' as dominio_repertorio;
 import '../dominio/revisao_do_dia_test.dart' as dominio_revisao_do_dia;
 import '../dominio/saida_do_motor_test.dart' as dominio_saida_do_motor;
+import '../dominio/saidas_do_repertorio_test.dart'
+    as dominio_saidas_do_repertorio;
+import '../dominio/tabela_de_niveis_test.dart' as dominio_tabela_de_niveis;
 import '../dominio/texto_colado_test.dart' as dominio_texto_colado;
 import '../dominio/treino_antigo_test.dart' as dominio_treino_antigo;
 import '../dominio/treino_test.dart' as dominio_treino;
 import '../drift/banco/esquema_test.dart' as drift_banco_esquema;
+import '../ferramentas/entradas_dos_niveis_test.dart'
+    as ferramentas_entradas_dos_niveis;
+import '../ferramentas/niveis_test.dart' as ferramentas_niveis;
+import '../ferramentas/sorteio_dos_niveis_test.dart'
+    as ferramentas_sorteio_dos_niveis;
+import '../ferramentas/tabela_do_app_test.dart' as ferramentas_tabela_do_app;
+import '../guarda_da_politica_test.dart' as guarda_da_politica;
 import '../guarda_de_dependencias_test.dart' as guarda_de_dependencias;
 import '../guarda_de_erros_test.dart' as guarda_de_erros;
 import '../guarda_do_apk_test.dart' as guarda_do_apk;
 import '../guarda_dos_cenarios_test.dart' as guarda_dos_cenarios;
 import '../suite/entradas_test.dart' as suite_entradas;
+import '../telas/analise_test.dart' as telas_analise;
+import '../telas/barra_do_android_test.dart' as telas_barra_do_android;
 import '../telas/colar_test.dart' as telas_colar;
+import '../telas/conferir_lances_test.dart' as telas_conferir_lances;
+import '../telas/configuracoes_test.dart' as telas_configuracoes;
 import '../telas/diagnostico_test.dart' as telas_diagnostico;
 import '../telas/estudo_plano_test.dart' as telas_estudo_plano;
 import '../telas/exportar_pgn_test.dart' as telas_exportar_pgn;
 import '../telas/importar_repertorio_test.dart' as telas_importar_repertorio;
 import '../telas/janela_do_comentario_test.dart' as telas_janela_do_comentario;
 import '../telas/meus_treinos_casos_test.dart' as telas_meus_treinos_casos;
+import '../telas/montagem_espera_test.dart' as telas_montagem_espera;
 import '../telas/montar_posicao_test.dart' as telas_montar_posicao;
-import '../telas/revisao_do_dia_test.dart' as telas_revisao_do_dia;
-import '../telas/treino_guardar_test.dart' as telas_treino_guardar;
-import '../telas/treino_proxima_test.dart' as telas_treino_proxima;
-import '../telas/treinos_anteriores_test.dart' as telas_treinos_anteriores;
-import '../dominio/curso_pronto_test.dart' as dominio_curso_pronto;
-import '../telas/prontos_layout_test.dart' as telas_prontos_layout;
-import '../app/pagina_no_navegador_test.dart' as app_pagina_no_navegador;
-import '../guarda_da_politica_test.dart' as guarda_da_politica;
-import '../telas/configuracoes_test.dart' as telas_configuracoes;
-import '../telas/conferir_lances_test.dart' as telas_conferir_lances;
-import '../dominio/lances_para_rever_test.dart' as dominio_lances_para_rever;
-import '../telas/treino_aviso_test.dart' as telas_treino_aviso;
-import '../telas/treino_posicao_test.dart' as telas_treino_posicao;
-import '../telas/treino_rever_no_app_test.dart' as telas_treino_rever_no_app;
-import '../app/minhas_partidas_test.dart' as app_minhas_partidas;
-import '../app/rede_das_partidas_test.dart' as app_rede_das_partidas;
-import '../dominio/repertorio_da_abertura_test.dart'
-    as dominio_repertorio_da_abertura;
-import '../telas/partidas_test.dart' as telas_partidas;
 import '../telas/partidas_aberturas_test.dart' as telas_partidas_aberturas;
 import '../telas/partidas_layout_test.dart' as telas_partidas_layout;
-import '../app/comparacao_das_partidas_test.dart'
-    as app_comparacao_das_partidas;
-import '../dominio/saidas_do_repertorio_test.dart'
-    as dominio_saidas_do_repertorio;
+import '../telas/partidas_test.dart' as telas_partidas;
+import '../telas/prontos_layout_test.dart' as telas_prontos_layout;
+import '../telas/revisao_do_dia_test.dart' as telas_revisao_do_dia;
 import '../telas/setas_dos_lances_test.dart' as telas_setas_dos_lances;
-import '../telas/montagem_espera_test.dart' as telas_montagem_espera;
-import '../dominio/medidas_da_partida_test.dart' as dominio_medidas_da_partida;
-import '../dominio/tabela_de_niveis_test.dart' as dominio_tabela_de_niveis;
-import '../ferramentas/entradas_dos_niveis_test.dart'
-    as ferramentas_entradas_dos_niveis;
-import '../ferramentas/niveis_test.dart' as ferramentas_niveis;
-import '../ferramentas/sorteio_dos_niveis_test.dart'
-    as ferramentas_sorteio_dos_niveis;
+import '../telas/treino_aviso_test.dart' as telas_treino_aviso;
+import '../telas/treino_guardar_test.dart' as telas_treino_guardar;
+import '../telas/treino_posicao_test.dart' as telas_treino_posicao;
+import '../telas/treino_proxima_test.dart' as telas_treino_proxima;
+import '../telas/treino_rever_no_app_test.dart' as telas_treino_rever_no_app;
+import '../telas/treinos_anteriores_test.dart' as telas_treinos_anteriores;
 
 void main() {
   group('app/arquivos_do_aparelho_test.dart', app_arquivos_do_aparelho.main);
@@ -201,4 +205,8 @@ void main() {
     ferramentas_sorteio_dos_niveis.main,
   );
   group('telas/montagem_espera_test.dart', telas_montagem_espera.main);
+  group('telas/analise_test.dart', telas_analise.main);
+  group('telas/barra_do_android_test.dart', telas_barra_do_android.main);
+  group('ferramentas/tabela_do_app_test.dart', ferramentas_tabela_do_app.main);
+  group('dominio/analise_guardada_test.dart', dominio_analise_guardada.main);
 }

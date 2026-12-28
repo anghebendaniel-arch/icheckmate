@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/analise_completa.dart';
 import '../app/comparacao_das_partidas.dart';
 import '../app/minhas_partidas.dart';
 import '../app/motor_de_analise.dart';
@@ -19,10 +20,13 @@ import '../dominio/comeco_da_montagem.dart';
 import '../dominio/consulta_da_base.dart';
 import '../dominio/conta_do_comeco.dart';
 import '../dominio/diagnostico.dart';
+import '../dominio/medidas_da_partida.dart';
 import '../dominio/rating_dos_adversarios.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/repertorio_da_abertura.dart';
 import '../l10n/app_localizations.dart';
+import 'analise_detalhe.dart';
+import 'analise_tela.dart';
 import 'campos_do_repertorio.dart';
 import 'montagem_fluxo.dart';
 import 'partidas_abertura.dart';
@@ -41,6 +45,7 @@ typedef BotaoDaAbertura = ({
 class FluxoDasPartidas {
   FluxoDasPartidas({
     required this.partidas,
+    required this.analise,
     required this.repertorios,
     required this.arvores,
     required this.preferencias,
@@ -54,6 +59,7 @@ class FluxoDasPartidas {
   });
 
   final MinhasPartidas partidas;
+  final AnaliseCompleta analise;
   final RepositorioDeRepertorios repertorios;
   final RepositorioDaArvore arvores;
   final Preferencias preferencias;
@@ -91,6 +97,12 @@ class FluxoDasPartidas {
       );
     }
   }
+
+  /// A análise completa e uma medida dela (C02b2).
+  void abrirAnalise(BuildContext context) =>
+      unawaited(abrirTela(context, TelaDaAnalise(fluxo: this)));
+  void abrirMedida(BuildContext context, MedidaDaPartida medida) =>
+      unawaited(abrirTela(context, TelaDaMedida(fluxo: this, medida: medida)));
 
   void abrirAbertura(
     BuildContext context,

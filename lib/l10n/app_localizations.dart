@@ -3250,7 +3250,7 @@ abstract class AppLocalizations {
   /// Texto da entrada na tela de licenças: 5 parágrafos (R09b).
   ///
   /// In pt, this message translates to:
-  /// **'Partidas do Lichess, de database.lichess.org: domínio público (CC0 1.0).\n\nTransmissões de torneios do Lichess, de database.lichess.org: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nLista de aberturas do Scid (scid.eco): GPL, sem número de versão. Copyright (C) 1999-2003 Shane Hudson.\n\nO que mudou: as partidas foram contadas, e a base guarda só as posições, os lances e quantas vezes eles aparecem.\n\nO Lichess e o Scid não participam do iCheckmate nem o recomendam.'**
+  /// **'Partidas do Lichess, de database.lichess.org: domínio público (CC0 1.0). Delas saem a base de lances e a tabela por rating da análise completa.\n\nTransmissões de torneios do Lichess, de database.lichess.org: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nLista de aberturas do Scid (scid.eco): GPL, sem número de versão. Copyright (C) 1999-2003 Shane Hudson.\n\nO que mudou: as partidas foram contadas, e a base guarda só as posições, os lances e quantas vezes eles aparecem. A tabela por rating guarda só as contas de uma amostra delas, avaliada com o Stockfish.\n\nO Lichess e o Scid não participam do iCheckmate nem o recomendam.'**
   String get baseDeLancesLicenca;
 
   /// A pergunta na posição de partida; o lance sai em negrito (R09c).
@@ -4041,7 +4041,7 @@ abstract class AppLocalizations {
   /// Texto da confirmação (C02a).
   ///
   /// In pt, this message translates to:
-  /// **'Os nomes e as partidas saem deste aparelho. Suas contas nos sites não mudam.'**
+  /// **'Os nomes, as partidas e a análise delas saem deste aparelho. Suas contas nos sites não mudam.'**
   String get apagarContasTexto;
 
   /// Aviso em Configurações, depois da busca (C02a).
@@ -4529,6 +4529,804 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Igual ao celular'**
   String get temaDoCelular;
+
+  /// Diagnóstico (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao ler a análise das partidas'**
+  String get acaoLerAnalise;
+
+  /// Diagnóstico (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao guardar a análise das partidas'**
+  String get acaoGravarAnalise;
+
+  /// Diagnóstico (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao apagar a análise das partidas'**
+  String get acaoApagarAnalise;
+
+  /// Diagnóstico (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao abrir a tabela por rating'**
+  String get acaoAbrirTabelaDeNiveis;
+
+  /// Título da tela (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise completa'**
+  String get analiseCompleta;
+
+  /// Cartão no resumo das partidas (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'ANÁLISE COMPLETA'**
+  String get analiseCompletaTitulo;
+
+  /// 1ª linha do cartão (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliação detalhada do seu perfil'**
+  String get analiseDoPerfil;
+
+  /// 2ª linha do cartão, antes de começar (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise em profundidade com o Stockfish'**
+  String get analiseEmProfundidade;
+
+  /// 2ª linha do cartão, com a análise em curso (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Analisando: {vistas} de {total} partidas'**
+  String analisandoPartidas(int vistas, int total);
+
+  /// No cartão e no quadro do alto (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Parado em {vistas} de {total} partidas'**
+  String analiseParadaEm(int vistas, int total);
+
+  /// Quadro do alto, com a análise em curso (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{vistas} de {total} partidas'**
+  String partidasVistas(int vistas, int total);
+
+  /// Quadro de antes de começar (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'O Stockfish olha cada lance, seu e do adversário, e mostra em que parte do jogo você está acima ou abaixo do seu rating.'**
+  String get analiseResumo;
+
+  /// Quadro de antes de começar (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Cerca de {minutos} minutos.'**
+  String analiseCercaDe(int minutos);
+
+  /// Quadro de antes de começar (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Menos de 1 minuto.'**
+  String get analiseMenosDeUmMinuto;
+
+  /// Quadro de antes de começar (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'O app precisa ficar aberto. A análise continua enquanto você usa outras telas.'**
+  String get analiseComOAppAberto;
+
+  /// Quadro de antes de começar (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Dá para parar e continuar depois. Nada se perde.'**
+  String get analiseDaParaParar;
+
+  /// Quadro de antes de começar (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Começa pelas partidas mais novas, e o seu nível aparece no caminho.'**
+  String get analiseDasMaisNovas;
+
+  /// Quadro de antes de começar (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Fica tudo no aparelho, sem internet.'**
+  String get analiseNoAparelho;
+
+  /// Botão do quadro das partidas novas (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Analisar'**
+  String get analisarNovas;
+
+  /// Quadro do alto (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 partida nova} other{{quantidade} partidas novas}}'**
+  String partidasNovasPorVer(int quantidade);
+
+  /// Quanto demoram as partidas novas (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Uns {minutos} minutos'**
+  String unsMinutos(int minutos);
+
+  /// Quadro do alto, com menos de 20 (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{Nenhuma partida} =1{Só 1 partida} other{Só {quantidade} partidas}}'**
+  String soTantasPartidas(int quantidade);
+
+  /// Quadro do alto, com menos de 20 (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'A análise começa com {minimo}. Jogue mais e toque em atualizar, em Minhas partidas.'**
+  String analiseComecaCom(int minimo);
+
+  /// A tabela por rating não abriu (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir a comparação por rating.'**
+  String get semComparacaoPorRating;
+
+  /// A tabela por rating não abriu (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Os seus números continuam aqui, sem o nível.'**
+  String get semComparacaoPorRatingTexto;
+
+  /// No alto da análise pronta; partidas é o contagemDePartidas, e quando, hoje, 10:40 (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{partidas} · {de} a {ate} · analisadas {quando}'**
+  String analisadas(String partidas, String de, String ate, String quando);
+
+  /// Ratings em centenas (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{de} a {ate}'**
+  String faixaDeRatings(int de, int ate);
+
+  /// Ratings em centenas (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{ate} ou menos'**
+  String faixaOuMenos(int ate);
+
+  /// Ratings em centenas (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{de} ou mais'**
+  String faixaOuMais(int de);
+
+  /// O que está entre ** fica em negrito; faixa é 1800 a 2000 (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você joga a abertura como **alguém de {faixa}**.'**
+  String fraseDaAbertura(String faixa);
+
+  /// O que está entre ** fica em negrito (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você comete erros graves como **alguém de {faixa}**.'**
+  String fraseDosErrosGraves(String faixa);
+
+  /// como é melhor que o normal ou pior que o normal (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'O seu meio-jogo está **{como}**.'**
+  String fraseDoMeioJogo(String como);
+
+  /// como é melhor que o normal ou pior que o normal (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você pune os erros do adversário **{como}**.'**
+  String fraseDePunir(String como);
+
+  /// como é melhor que o normal ou pior que o normal (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'O seu final está **{como}**.'**
+  String fraseDoFinal(String como);
+
+  /// como é melhor que o normal ou pior que o normal (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você converte vantagem **{como}**.'**
+  String fraseDeConverter(String como);
+
+  /// como é melhor que o normal ou pior que o normal (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você salva posições perdidas **{como}**.'**
+  String fraseDeSalvar(String como);
+
+  /// como é melhor que o normal ou pior que o normal (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'O relógio está **{como}**.'**
+  String fraseDoRelogio(String como);
+
+  /// Nenhuma medida foge do normal (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você joga **no nível do seu rating** em todas as partes.'**
+  String get fraseNoNivel;
+
+  /// Nenhuma medida, ou a do detalhe, tem casos que bastem (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda são poucas partidas para comparar.'**
+  String get frasePoucas;
+
+  /// Embaixo do número e nas frases (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'melhor que o normal'**
+  String get melhorQueONormal;
+
+  /// Embaixo do número (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'no normal'**
+  String get noNormal;
+
+  /// Embaixo do número e nas frases (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'pior que o normal'**
+  String get piorQueONormal;
+
+  /// Lido pelo leitor de tela (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'acima do seu rating'**
+  String get acimaDoSeuRating;
+
+  /// Legenda e leitor de tela (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'no seu nível'**
+  String get noSeuNivel;
+
+  /// Lido pelo leitor de tela (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'abaixo do seu rating'**
+  String get abaixoDoSeuRating;
+
+  /// Etiqueta do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Melhor que o normal'**
+  String get etiquetaMelhor;
+
+  /// Etiqueta do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'No normal'**
+  String get etiquetaNormal;
+
+  /// Etiqueta do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Pior que o normal'**
+  String get etiquetaPior;
+
+  /// Etiqueta do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Acima do seu rating'**
+  String get etiquetaAcima;
+
+  /// Etiqueta do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'No seu nível'**
+  String get etiquetaNoNivel;
+
+  /// Etiqueta do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Abaixo do seu rating'**
+  String get etiquetaAbaixo;
+
+  /// 1º cartão da análise (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'SEU NÍVEL'**
+  String get seuNivelTitulo;
+
+  /// 1º cartão da análise (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'A faixa colorida é o rating de quem joga como você.'**
+  String get seuNivelTexto;
+
+  /// Em cima do eixo (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Rating no Lichess'**
+  String get escalaNoLichess;
+
+  /// Legenda do 1º cartão (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'acima'**
+  String get legendaAcima;
+
+  /// Legenda do 1º cartão (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'abaixo'**
+  String get legendaAbaixo;
+
+  /// Legenda do tracejado (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'seu rating'**
+  String get legendaSeuRating;
+
+  /// Legenda do tracejado, só com conta do Chess.com (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'seu rating, estimado'**
+  String get legendaSeuRatingEstimado;
+
+  /// 2º cartão da análise (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'CONTRA GENTE DO SEU RATING'**
+  String get contraSeuRatingTitulo;
+
+  /// Legenda do traço (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'o normal de gente do seu rating'**
+  String get legendaDoNormal;
+
+  /// Nome da medida (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Abertura'**
+  String get medidaAbertura;
+
+  /// Nome da medida (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Erros graves'**
+  String get medidaErrosGraves;
+
+  /// Nome da medida (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Meio-jogo'**
+  String get medidaMeioJogo;
+
+  /// Nome da medida (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Final'**
+  String get medidaFinal;
+
+  /// Nome da medida (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Punir erros'**
+  String get medidaPunir;
+
+  /// Nome da medida (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Converter vantagem'**
+  String get medidaConverter;
+
+  /// Nome da medida (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar posição perdida'**
+  String get medidaSalvar;
+
+  /// Nome da medida (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Relógio'**
+  String get medidaRelogio;
+
+  /// Depois do número da abertura, do meio-jogo e do final (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'erros em 100 lances'**
+  String get unidadeErros;
+
+  /// Depois do número (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'erros graves em 100 lances'**
+  String get unidadeErrosGraves;
+
+  /// Depois do número (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'de 100 erros punidos'**
+  String get unidadePunir;
+
+  /// Depois do número (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'de 100 partidas vencidas'**
+  String get unidadeConverter;
+
+  /// Depois do número (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'de 100 partidas salvas'**
+  String get unidadeSalvar;
+
+  /// Depois do número (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'de 100 com pouco tempo'**
+  String get unidadeRelogio;
+
+  /// 3,9 erros em 100 lances (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{numero} {unidade}'**
+  String numeroEUnidade(String numero, String unidade);
+
+  /// Detalhe de uma medida com nível, acima ou abaixo (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está jogando como alguém de {faixa} no Lichess.'**
+  String jogandoComo(String faixa);
+
+  /// Detalhe da abertura, no nível (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Gente do seu rating comete {numero} erros em 100 lances. Você está jogando a abertura como eles.'**
+  String aberturaNoNivel(String numero);
+
+  /// Detalhe dos erros graves, no nível (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Gente do seu rating comete {numero} erros graves em 100 lances. Você está como eles.'**
+  String errosGravesNoNivel(String numero);
+
+  /// Detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você errou {x} dos {n} lances de meio-jogo.'**
+  String contaDoMeioJogo(int x, int n);
+
+  /// Detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você errou {x} dos {n} lances de final.'**
+  String contaDoFinal(int x, int n);
+
+  /// Detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você aproveitou {x} dos {n} erros graves do adversário.'**
+  String contaDePunir(int x, int n);
+
+  /// Detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você venceu {x} das {n} partidas em que teve uma peça a mais.'**
+  String contaDeConverter(int x, int n);
+
+  /// Detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você venceu ou empatou {x} das {n} partidas em que teve uma peça a menos.'**
+  String contaDeSalvar(int x, int n);
+
+  /// Detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você jogou {x} dos {n} lances com pouco tempo.'**
+  String contaDoRelogio(int x, int n);
+
+  /// Detalhe do meio-jogo e do final (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Gente do seu rating erra {numero} de cada 100.'**
+  String normalDeErrar(String numero);
+
+  /// Detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Gente do seu rating aproveita {numero} de cada 100.'**
+  String normalDePunir(String numero);
+
+  /// Detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Gente do seu rating vence {numero} de cada 100.'**
+  String normalDeConverter(String numero);
+
+  /// Detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Gente do seu rating salva {numero} de cada 100.'**
+  String normalDeSalvar(String numero);
+
+  /// Detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Gente do seu rating joga {numero} de cada 100.'**
+  String normalDoRelogio(String numero);
+
+  /// Duas frases seguidas (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{uma} {outra}'**
+  String duasFrases(String uma, String outra);
+
+  /// 2º cartão do detalhe da abertura (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'ERROS EM 100 LANCES, POR RATING'**
+  String get errosPorRating;
+
+  /// 2º cartão do detalhe dos erros graves (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'ERROS GRAVES EM 100 LANCES, POR RATING'**
+  String get errosGravesPorRating;
+
+  /// Embaixo das barras por rating (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Rating no Lichess, em blitz e rápidas.'**
+  String get ratingEmBlitzERapidas;
+
+  /// 2º cartão do detalhe do meio-jogo e do final (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'ERROS EM 100 LANCES'**
+  String get em100Lances;
+
+  /// 2º cartão do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'ERROS PUNIDOS EM 100'**
+  String get em100Punidos;
+
+  /// 2º cartão do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'EM 100 PARTIDAS COM VANTAGEM'**
+  String get em100ComVantagem;
+
+  /// 2º cartão do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'EM 100 PARTIDAS PERDIDAS'**
+  String get em100Perdidas;
+
+  /// 2º cartão do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'LANCES COM POUCO TEMPO, EM 100'**
+  String get em100ComPoucoTempo;
+
+  /// Rótulo da barra da pessoa (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'você'**
+  String get voceNaBarra;
+
+  /// Rótulo da outra barra (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'gente do seu rating'**
+  String get genteDoSeuRating;
+
+  /// 2º cartão do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Com {n} lances, a margem é de {margem}.'**
+  String margemDeLances(int n, String margem);
+
+  /// 2º cartão do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Com {n} partidas, a margem é de {margem}.'**
+  String margemDePartidas(int n, String margem);
+
+  /// 2º cartão do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Com {n} erros graves, a margem é de {margem}.'**
+  String margemDeErrosGraves(int n, String margem);
+
+  /// Dentro da margem (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'A diferença de {diferenca} pode ser sorte.'**
+  String diferencaPodeSerSorte(String diferenca);
+
+  /// Dentro da margem, quando arredondada daria 0 (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'A diferença é menor que {quanto} e pode ser sorte.'**
+  String diferencaMenorQue(String quanto);
+
+  /// Fora da margem (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'A diferença de {diferenca} é maior que ela.'**
+  String diferencaMaior(String diferenca);
+
+  /// Fora da margem, com os dois números iguais depois de arredondar (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'A diferença é um pouco maior que ela.'**
+  String get diferencaPoucoMaior;
+
+  /// 3º cartão do detalhe (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'O QUE CONTA'**
+  String get oQueConta;
+
+  /// No que conta (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 lance} other{{quantidade} lances}}'**
+  String lancesContados(int quantidade);
+
+  /// No que conta (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 vez} other{{quantidade} vezes}}'**
+  String vezesContadas(int quantidade);
+
+  /// No que conta (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro é o lance que tira 10 pontos ou mais da sua chance de ganhar.'**
+  String get oQueEErro;
+
+  /// lances é o lancesContados (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Os seus 10 primeiros lances de cada partida: {lances}.'**
+  String contaNaAbertura(String lances);
+
+  /// lances é o lancesContados (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Do 11º lance até sobrarem 6 peças, sem contar peões e reis: {lances}.'**
+  String contaNoMeioJogo(String lances);
+
+  /// lances é o lancesContados (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Com 6 peças ou menos, sem contar peões e reis: {lances}.'**
+  String contaNoFinal(String lances);
+
+  /// lances é só o número (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os seus lances: {lances}. Erro grave é o que tira 15 pontos ou mais da sua chance de ganhar.'**
+  String contaNosErrosGraves(int lances);
+
+  /// vezes é o vezesContadas (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'O seu lance logo depois de um erro grave do adversário: {vezes}. Punir é perder menos de 5 pontos nele.'**
+  String contaEmPunir(String vezes);
+
+  /// (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'As partidas em que, em algum momento, a sua vantagem chegou ao valor de uma peça (+3.0), e quantas delas você venceu.'**
+  String get contaEmConverter;
+
+  /// (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'As partidas em que, em algum momento, a vantagem do adversário chegou ao valor de uma peça (−3.0), e quantas delas você venceu ou empatou.'**
+  String get contaEmSalvar;
+
+  /// (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Do 2º lance em diante, os que você jogou com menos de 10% do tempo inicial. Só partidas com relógio.'**
+  String get contaNoRelogio;
+
+  /// Dica do ? e título da folha (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Como funciona a análise'**
+  String get comoFuncionaAAnalise;
+
+  /// Folha do ? (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'O mesmo Stockfish viu partidas do Lichess de gente de cada rating. O app põe os seus números ao lado dos delas.'**
+  String get comoFuncionaAAnaliseTexto;
+
+  /// Folha do ? (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'A faixa'**
+  String get ajudaDaFaixa;
+
+  /// Folha do ? (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'É a margem: com mais partidas, fica mais estreita. Se a linha do seu rating passa por dentro dela, você está no seu nível.'**
+  String get ajudaDaFaixaTexto;
+
+  /// Folha do ? (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Abertura, meio-jogo e final'**
+  String get ajudaDasPartes;
+
+  /// Folha do ? (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Erros nos seus 10 primeiros lances; depois deles; e com 6 peças ou menos, sem contar peões e reis.'**
+  String get ajudaDasPartesTexto;
+
+  /// Folha do ? (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Erros graves e punir erros'**
+  String get ajudaDosErrosGraves;
+
+  /// Folha do ? (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro grave tira 15 pontos ou mais da chance de ganhar. Punir é o seu lance seguinte aproveitar o do adversário.'**
+  String get ajudaDosErrosGravesTexto;
+
+  /// Folha do ? (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Converter e salvar'**
+  String get ajudaDeConverter;
+
+  /// Folha do ? (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Das partidas em que você teve o valor de uma peça a mais (+3.0), quantas venceu. Das em que teve a menos (−3.0), quantas venceu ou empatou.'**
+  String get ajudaDeConverterTexto;
+
+  /// Folha do ? (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'Lances que você jogou com menos de 10% do tempo inicial.'**
+  String get ajudaDoRelogioTexto;
+
+  /// Folha do ?, depois da linha (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'As suas partidas são as dos dois sites. A escala é a do Lichess, porque só ele publica as partidas de todos os ratings. Só com conta do Chess.com, o app estima o seu rating no Lichess.'**
+  String get ajudaDaEscala;
+
+  /// O que o leitor de tela diz de uma medida (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{nome}, {numero}, {como}'**
+  String linhaLida(String nome, String numero, String como);
+
+  /// O que o leitor de tela diz de uma medida sem comparação (C02b2).
+  ///
+  /// In pt, this message translates to:
+  /// **'{nome}, {numero}'**
+  String linhaLidaSemComo(String nome, String numero);
 }
 
 class _AppLocalizationsDelegate

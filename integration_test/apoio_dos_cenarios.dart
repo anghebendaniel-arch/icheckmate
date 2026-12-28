@@ -9,6 +9,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/analise_completa.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
 import 'package:icheckmate/app/carregar_base_de_lances.dart';
@@ -35,6 +36,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/apoio/arvore_de_teste.dart';
 import '../test/apoio/motor_falso.dart';
 import '../test/apoio/ritmo_da_montagem.dart';
+import '../test/apoio/tabela_de_niveis_de_teste.dart';
 
 // Preparado na 1ª linha do main(), antes de qualquer testWidgets. Variável de
 // topo com inicializador só roda no 1º uso, e aí o testWidgets já criou outro
@@ -178,10 +180,11 @@ typedef AppDoCenario = ({
 /// treino em 1x e o motor desligado (ou [preferencias]), um Stockfish falso (ou
 /// [motor]: o pumpAndSettle não combina com números que mudam) e as conferências em
 /// memória, sem mexer na tela do aparelho (ou [conferencias]) e as partidas
-/// online vazias e sem rede (ou [partidas]: nenhum cenário acessa a internet),
-/// e "Montar com ajuda" sem a espera entre as perguntas (ou no [ritmo]);
-/// devolve o banco e os repositórios para preparar dados. O app sai da tela e o banco fecha no
-/// fim do cenário.
+/// online vazias e sem rede (ou [partidas]: nenhum cenário acessa a internet), a
+/// análise completa delas em memória, com uma tabela por rating inventada (ou
+/// [analise], com o mesmo motor e as mesmas partidas), e "Montar com ajuda" sem a
+/// espera entre as perguntas (ou no [ritmo]); devolve o banco e os repositórios
+/// para preparar dados. O app sai da tela e o banco fecha no fim do cenário.
 Future<AppDoCenario> abrirApp(
   WidgetTester tester, {
   BancoDoApp? banco,
@@ -193,6 +196,7 @@ Future<AppDoCenario> abrirApp(
   MotorDeAnalise? motor,
   Conferencias? conferencias,
   MinhasPartidas? partidas,
+  AnaliseCompleta? analise,
   RitmoDaMontagem ritmo = RitmoDaMontagem.semEspera,
 }) async {
   montarNoRitmo(ritmo);
@@ -207,6 +211,9 @@ Future<AppDoCenario> abrirApp(
     await tester.pumpWidget(const SizedBox.shrink());
     await bancoDoCenario.close();
   });
+  final oMotor = motor ?? MotorFalso();
+  final asPartidas =
+      partidas ?? MinhasPartidas.emMemoria(preferencias: asPreferencias);
   await tester.pumpWidget(
     ICheckmateApp(
       carregarAberturas: carregarAberturasDosAssets,
@@ -218,10 +225,16 @@ Future<AppDoCenario> abrirApp(
       abrirPagina: abrirPagina ?? (_) async {},
       registro: registro ?? RegistroDeErros.emMemoria(),
       preferencias: asPreferencias,
-      motor: motor ?? MotorFalso(),
+      motor: oMotor,
       conferencias: conferencias ?? Conferencias.emMemoria(),
-      partidas:
-          partidas ?? MinhasPartidas.emMemoria(preferencias: asPreferencias),
+      partidas: asPartidas,
+      analise:
+          analise ??
+          AnaliseCompleta.emMemoria(
+            partidas: asPartidas,
+            motor: oMotor,
+            carregarTabela: () async => tabelaDaAnalise,
+          ),
     ),
   );
   await tester.pumpAndSettle();

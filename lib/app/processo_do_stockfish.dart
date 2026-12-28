@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:multistockfish/multistockfish.dart';
 
-import 'motor_de_analise.dart';
+import 'conversa_com_o_motor.dart';
 
 /// Abre o Stockfish do aparelho, com a rede pequena que já vem nele (main.dart).
 /// Só um pode estar aberto: quem o usa é o ServicoDoMotor.

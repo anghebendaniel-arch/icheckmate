@@ -13,6 +13,7 @@ import '../dominio/base_de_lances.dart';
 import '../dominio/tema_do_app.dart';
 import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
+import 'analise_completa.dart';
 import 'arquivos_do_aparelho.dart';
 import 'conferencias.dart';
 import 'minhas_partidas.dart';
@@ -39,6 +40,7 @@ class ICheckmateApp extends StatefulWidget {
     required this.motor,
     required this.conferencias,
     required this.partidas,
+    required this.analise,
   });
 
   /// Carrega a base de aberturas; no app, a dos assets
@@ -84,6 +86,10 @@ class ICheckmateApp extends StatefulWidget {
   /// [MinhasPartidas.doAparelho]; nos testes, em memória, com as mesmas
   /// [preferencias].
   final MinhasPartidas partidas;
+
+  /// O Stockfish nas [partidas] (C02b2); no app, [AnaliseCompleta.doAparelho];
+  /// nos testes, em memória, com as mesmas [partidas] e o mesmo [motor].
+  final AnaliseCompleta analise;
 
   @override
   State<ICheckmateApp> createState() => _ICheckmateAppState();
@@ -165,6 +171,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
           motor: widget.motor,
           conferencias: widget.conferencias,
           partidas: widget.partidas,
+          analise: widget.analise,
         ),
       ),
     );

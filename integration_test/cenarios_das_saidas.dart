@@ -1,4 +1,4 @@
-// Cenários do repertório nas partidas (C03): capturas 128 a 136, com um
+// Cenários do repertório nas partidas (C03): capturas 128 a 136 e 152, com um
 // repertório de pretas, um de brancas e partidas inventadas
 // (test/apoio/partidas_com_repertorio.dart), e o motor falso. Chamados pelo
 // main() de cenarios_test.dart. Nenhum acessa a internet nem abre o navegador; a
@@ -64,6 +64,19 @@ Future<List<Uri>> _abrirOResumo(WidgetTester tester) async {
 }
 
 Future<void> _tocarRolando(WidgetTester tester, String nome) async {
+  // A lista só monta o que está perto da tela.
+  if (chave(nome).evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      chave(nome),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).hitTestable().last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+  }
   await tester.ensureVisible(chave(nome));
   await tester.pumpAndSettle();
   await tocar(tester, nome);
@@ -84,8 +97,12 @@ void cenariosDasSaidas() {
       '130-voce-saiu-posicao', (tester) async {
     // CT-179.
     await _abrirOResumo(tester);
-    await tester.ensureVisible(chave('ver-demoras'));
+    // Do alto do cartão, para a barra e os três números caberem.
+    await Scrollable.ensureVisible(
+      tester.element(chave('cartao-do-repertorio')),
+    );
     await tester.pumpAndSettle();
+    expect(chave('saiu-ninguem').hitTestable(), findsOneWidget);
     expect(
       [
         for (final quem in ['voce', 'adversario', 'ninguem'])
@@ -173,5 +190,14 @@ void cenariosDasSaidas() {
       textoDe(tester, 'so-as-partidas-de'),
       'Só as partidas de Caro-Kann Defense',
     );
+  });
+
+  testWidgets('152-fora-do-repertorio-na-abertura', (tester) async {
+    await _abrirOResumo(tester);
+    await _tocarRolando(tester, 'ver-todas-aberturas');
+    await _tocarRolando(tester, 'abertura-Caro-Kann Defense');
+    await esperar(tester, chave('fora-do-repertorio'));
+    expect(find.textContaining('Fora do repertório ('), findsOneWidget);
+    await capturar(tester, '152-fora-do-repertorio-na-abertura');
   });
 }

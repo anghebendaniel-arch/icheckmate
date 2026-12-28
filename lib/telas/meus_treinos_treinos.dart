@@ -102,6 +102,7 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
   Future<void> verPartidas() => abrirPorCima(
     () => FluxoDasPartidas(
       partidas: widget.partidas,
+      analise: widget.analise,
       repertorios: widget.repertorios,
       arvores: widget.arvores,
       preferencias: widget.preferencias,

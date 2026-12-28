@@ -151,7 +151,8 @@ void main() {
     expect(espera.passo, PassoDaEspera.outraLinha);
     expect(espera.chave, chaveDepoisDe('e4 c6'));
     expect(espera.lance!.san, 'c6');
-    expect(espera.chaves.last, c6('d4 d5 e5'));
+    // O nome é o da posição mostrada, e não o da linha anterior (R09e).
+    expect(espera.chaves.last, chaveDepoisDe('e4 c6'));
     await r.dura(PassoDaEspera.outraLinha, 1200);
     expect(r.b.controle.espera!.chave, c6('Nf3'));
     await r.dura(PassoDaEspera.adversario, 500);

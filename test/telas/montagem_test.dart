@@ -24,6 +24,7 @@ import 'package:icheckmate/telas/montagem_linha.dart';
 import 'package:icheckmate/telas/montagem_rating.dart';
 import 'package:icheckmate/telas/montagem_sugestoes.dart';
 import 'package:icheckmate/telas/montagem_tela.dart';
+import 'package:icheckmate/telas/nome_da_abertura.dart';
 import 'package:icheckmate/telas/motor_barra.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -474,9 +475,17 @@ void main() {
       await tester.pump();
     }
     expect(_texto(tester, 'montagem-espera'), '3… Bf5 guardado.');
+    Finder noAlto(String nome) => find.descendant(
+      of: find.byType(NomeDaAbertura),
+      matching: find.text(nome),
+    );
+    expect(noAlto('Advance Variation'), findsOneWidget);
     await tester.tapAt(onde.center);
     await tester.pump();
     expect(_texto(tester, 'montagem-espera'), 'Agora, outra linha.');
+    // O nome já é o da posição no tabuleiro (R09e).
+    expect(noAlto('Advance Variation'), findsNothing);
+    expect(noAlto('Caro-Kann Defense'), findsOneWidget);
     expect(pecas(), chaveDepoisDe('e4 c6').split(' ').first);
     await tester.tapAt(onde.center);
     await tester.pump();

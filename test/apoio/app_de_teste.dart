@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/analise_completa.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
@@ -21,6 +22,7 @@ import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 
 import 'lances_de_teste.dart';
 import 'motor_falso.dart';
+import 'tabela_de_niveis_de_teste.dart';
 
 /// Base mínima: só o 1. e4 tem nome.
 final BaseDeAberturas baseDeTeste = BaseDeAberturas.deTsv(const [
@@ -44,6 +46,8 @@ final BaseDeLances baseDeLancesDeTeste = baseDeLancesPequena(const {
 /// [conferencias]: as do Stockfish (o padrão são novas, em memória).
 /// [partidas]: as online (o padrão são novas, em memória e sem rede, com as
 /// mesmas [preferencias]).
+/// [analise]: a completa (o padrão é uma nova, em memória, com as mesmas
+/// [partidas] e o mesmo [motor]).
 /// [assets]: os arquivos do app (o padrão são os de verdade).
 /// [registro]: o registro do Diagnóstico (o padrão é um novo, em memória).
 Future<BancoDoApp> abrirAppDeTeste(
@@ -59,12 +63,15 @@ Future<BancoDoApp> abrirAppDeTeste(
   MotorDeAnalise? motor,
   Conferencias? conferencias,
   MinhasPartidas? partidas,
+  AnaliseCompleta? analise,
   AssetBundle? assets,
   Future<BaseDeLances> Function()? baseDeLances,
 }) async {
   banco ??= BancoDoApp(NativeDatabase.memory());
   preferencias ??= Preferencias.emMemoria()
     ..velocidade = VelocidadeDoTreino.duasVezes;
+  motor ??= MotorFalso();
+  partidas ??= MinhasPartidas.emMemoria(preferencias: preferencias);
   await tester.pumpWidget(
     DefaultAssetBundle(
       bundle: assets ?? rootBundle,
@@ -80,10 +87,16 @@ Future<BancoDoApp> abrirAppDeTeste(
         abrirPagina: abrirPagina ?? (_) async {},
         registro: registro ?? RegistroDeErros.emMemoria(),
         preferencias: preferencias,
-        motor: motor ?? MotorFalso(),
+        motor: motor,
         conferencias: conferencias ?? Conferencias.emMemoria(),
-        partidas:
-            partidas ?? MinhasPartidas.emMemoria(preferencias: preferencias),
+        partidas: partidas,
+        analise:
+            analise ??
+            AnaliseCompleta.emMemoria(
+              partidas: partidas,
+              motor: motor,
+              carregarTabela: () async => tabelaDaAnalise,
+            ),
       ),
     ),
   );

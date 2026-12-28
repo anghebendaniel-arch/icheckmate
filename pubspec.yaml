@@ -61,6 +61,9 @@ flutter:
     # Base de lances (R09a: Lichess CC0 e CC BY-SA 4.0, Scid GPL); origem em
     # assets/lances/ORIGEM.md, que não vai no APK.
     - assets/lances/base_de_lances.bin
+    # Tabela por rating (C02b2: Lichess CC0); origem em assets/niveis/ORIGEM.md,
+    # que não vai no APK.
+    - assets/niveis/niveis_por_rating.tsv
     # Repertórios prontos (OpenRep e iCheckmate, CC BY-SA 4.0); origem em
     # assets/repertorios/ORIGEM.md.
     - assets/repertorios/

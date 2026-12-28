@@ -9,9 +9,10 @@
 // cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart,
 // cenarios_de_montar.dart, cenarios_dos_prontos.dart, cenarios_da_revisao.dart,
 // cenarios_de_conferir.dart, cenarios_da_montagem.dart, cenarios_de_continuar.dart
-// cenarios_de_rever.dart, cenarios_das_partidas.dart, cenarios_das_saidas.dart e
-// cenarios_do_ritmo.dart, chamados pelo main() daqui), com o nome da captura
-// começando pelo número seguinte (142-…). Texto só pela função digitar.
+// cenarios_de_rever.dart, cenarios_das_partidas.dart, cenarios_das_saidas.dart,
+// cenarios_da_analise.dart e cenarios_do_ritmo.dart, chamados pelo main()
+// daqui), com o nome da captura começando pelo número seguinte (153-…). Texto só
+// pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -41,6 +42,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../test/apoio/treinos_de_teste.dart';
 import 'apoio_dos_cenarios.dart';
+import 'cenarios_da_analise.dart';
 import 'cenarios_da_montagem.dart';
 import 'cenarios_da_revisao.dart';
 import 'cenarios_das_partidas.dart';
@@ -761,6 +763,9 @@ void main() {
 
   // C03: o repertório nas partidas (cenarios_das_saidas.dart).
   cenariosDasSaidas();
+
+  // C02b2: a análise completa das partidas (cenarios_da_analise.dart).
+  cenariosDaAnalise();
 
   // O ritmo e o aviso da montagem (R09d) e o tema (TEC-07), 137 a 141.
   cenariosDoRitmo();

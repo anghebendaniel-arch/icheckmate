@@ -25,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 import '../apoio/app_de_teste.dart';
 import '../apoio/arvore_de_teste.dart';
 import '../apoio/motor_falso.dart';
+import '../apoio/partidas_no_app.dart';
 import '../apoio/roboto.dart';
 import '../apoio/treino_no_app.dart';
 import '../apoio/treinos_de_teste.dart';
@@ -92,6 +93,7 @@ class _Mesa {
           partidas: MinhasPartidas.emMemoria(
             preferencias: Preferencias.emMemoria(),
           ),
+          analise: analiseVazia(),
           carregarAberturas: () async => baseDeTeste,
           carregarBaseDeLances: () async => baseDeLancesDeTeste,
         ),

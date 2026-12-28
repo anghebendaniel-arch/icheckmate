@@ -103,7 +103,8 @@ class MomentoDaEspera {
   final String chave;
   final LanceDaMontagem? lance;
 
-  /// As do nome da abertura, que só muda com o lance do adversário.
+  /// As do nome da abertura: até o lance da pessoa ser guardado, as da pergunta
+  /// respondida; depois, as da posição no tabuleiro (R09e).
   final List<String> chaves;
 
   /// Um toque no tabuleiro pula o passo.
@@ -177,7 +178,7 @@ class EsperaDaMontagem {
       _respondida,
       chave: anterior.chave,
       lance: anterior.lance,
-      chaves: _respondida.aqui.chaves,
+      chaves: anterior.chaves,
     );
     _depoisDe(ritmo.mudanca, _adversario);
   }

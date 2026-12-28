@@ -56,6 +56,19 @@ Future<void> _voltar(WidgetTester tester) async {
 }
 
 Future<void> _tocarRolando(WidgetTester tester, String nome) async {
+  // A lista só monta o que está perto da tela.
+  if (chave(nome).evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      chave(nome),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).hitTestable().last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+  }
   await tester.ensureVisible(chave(nome));
   await tester.pumpAndSettle();
   await tocar(tester, nome);

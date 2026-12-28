@@ -35,9 +35,27 @@ ContagemDaMedida _casos(int x, int n, {double margem = 0}) {
   );
 }
 
+Matcher _entre(num de, num ate) => isA<({double de, double ate})>()
+    .having((f) => f.de, 'de', closeTo(de, 0.01))
+    .having((f) => f.ate, 'ate', closeTo(ate, 0.01));
+
 Matcher _faixa(num de, num ate) => isA<FaixaDoNivel>()
     .having((f) => f.de, 'de', closeTo(de, 0.01))
     .having((f) => f.ate, 'ate', closeTo(ate, 0.01));
+
+/// Os ratings de quem tem estes casos no blitz, também nas medidas que não os
+/// mostram.
+({double de, double ate}) _ratings(
+  MedidaDaPartida medida,
+  int x,
+  int n, {
+  required double margem,
+}) => _tabela.ratingsComATaxa(
+  medida,
+  taxa: x / n,
+  margem: margem,
+  pesos: {_blitz: n},
+);
 
 void main() {
   test('as faixas e os ritmos', () {
@@ -141,17 +159,13 @@ void main() {
       // Punir no blitz: 0,30 em 900 e mais 0,01 a cada 100. 0,36 é 1500; com
       // 0,02 de margem, de 1300 a 1700.
       expect(
-        _tabela.nivel(MedidaDaPartida.punir, {
-          _blitz: _casos(360, 1000, margem: 0.02),
-        }),
-        _faixa(1300, 1700),
+        _ratings(MedidaDaPartida.punir, 360, 1000, margem: 0.02),
+        _entre(1300, 1700),
       );
       // Entre dois centros: 0,365 é 1550.
       expect(
-        _tabela.nivel(MedidaDaPartida.punir, {
-          _blitz: _casos(365, 1000, margem: 0.01),
-        }),
-        _faixa(1450, 1650),
+        _ratings(MedidaDaPartida.punir, 365, 1000, margem: 0.01),
+        _entre(1450, 1650),
       );
       // Abertura desce: 0,24 é 1500.
       expect(
@@ -164,13 +178,12 @@ void main() {
 
     test('perto da ponta, corta nela; fora da escala, encosta', () {
       // Punir: 0,31 é 1000 e 0,43 é 2200.
-      NivelPorRating punir(int x) => _tabela.nivel(MedidaDaPartida.punir, {
-        _blitz: _casos(x, 1000, margem: 0.02),
-      });
-      expect(punir(320), _faixa(1000, 1300));
-      expect(punir(420), _faixa(1900, 2200));
-      expect(punir(100), _faixa(1000, 1000));
-      expect(punir(900), _faixa(2200, 2200));
+      ({double de, double ate}) punir(int x) =>
+          _ratings(MedidaDaPartida.punir, x, 1000, margem: 0.02);
+      expect(punir(320), _entre(1000, 1300));
+      expect(punir(420), _entre(1900, 2200));
+      expect(punir(100), _entre(1000, 1000));
+      expect(punir(900), _entre(2200, 2200));
       // Abertura, ao contrário: errar muito é a ponta de baixo.
       NivelPorRating abertura(int x) => _tabela.nivel(
         MedidaDaPartida.abertura,
@@ -182,8 +195,8 @@ void main() {
 
     test('600 pontos ainda é nível; mais, é largo demais', () {
       NivelPorRating com(double margem) => _tabela.nivel(
-        MedidaDaPartida.punir,
-        {_blitz: _casos(3600, 10000, margem: margem)},
+        MedidaDaPartida.abertura,
+        {_blitz: _casos(2400, 10000, margem: margem)},
       );
       expect(com(0.0299), _faixa(1201, 1799));
       expect(com(0.0301), isA<NivelLargoDemais>());
@@ -191,7 +204,7 @@ void main() {
 
     test('numa linha reta: dentro da margem, largo; fora, a ponta', () {
       final reta = TabelaDeNiveis.ler(tabelaDeTeste((_, _, _) => 0.1));
-      NivelPorRating com(int x) => reta.nivel(MedidaDaPartida.finalDaPartida, {
+      NivelPorRating com(int x) => reta.nivel(MedidaDaPartida.errosGraves, {
         _blitz: _casos(x, 1000, margem: 0.01),
       });
       expect(com(100), isA<NivelLargoDemais>());
@@ -200,40 +213,64 @@ void main() {
     });
 
     test('dois ritmos: a escala é a média deles, pelos casos da pessoa', () {
-      // Punir: blitz 0,36 e rápida 0,26 em 1500. Com 600 e 400 casos, 0,32.
+      // Abertura: blitz 0,24 e rápida 0,14 em 1500. Com 600 e 400 casos, 0,20.
       final casos = {
-        _blitz: _casos(200, 600, margem: 0),
+        _blitz: _casos(80, 600, margem: 0),
         _rapida: _casos(120, 400, margem: 0),
       };
       expect(
         _tabela.taxaEsperada(
-          MedidaDaPartida.punir,
+          MedidaDaPartida.abertura,
           1500,
           pesos: {_blitz: 600, _rapida: 400},
         ),
-        closeTo(0.32, 1e-9),
+        closeTo(0.20, 1e-9),
       );
-      expect(_tabela.nivel(MedidaDaPartida.punir, casos), _faixa(1500, 1500));
+      expect(
+        _tabela.nivel(MedidaDaPartida.abertura, casos),
+        _faixa(1500, 1500),
+      );
     });
 
-    test('poucos casos não têm nível: 300 lances, ou 50 partidas', () {
-      NivelPorRating com(MedidaDaPartida medida, int n) =>
-          _tabela.nivel(medida, {_blitz: _casos(n ~/ 3, n)});
-      expect(com(MedidaDaPartida.punir, 299), isA<PoucasParaONivel>());
-      expect(com(MedidaDaPartida.punir, 300), isA<FaixaDoNivel>());
-      expect(com(MedidaDaPartida.converter, 49), isA<PoucasParaONivel>());
-      expect(com(MedidaDaPartida.converter, 50), isA<FaixaDoNivel>());
-      expect(_tabela.nivel(MedidaDaPartida.punir, {}), isA<PoucasParaONivel>());
+    test('poucos casos não têm nível: 300 lances', () {
+      NivelPorRating com(int n) =>
+          _tabela.nivel(MedidaDaPartida.abertura, {_blitz: _casos(n ~/ 4, n)});
+      expect(com(299), isA<PoucasParaONivel>());
+      expect(com(300), isA<FaixaDoNivel>());
+      expect(
+        _tabela.nivel(MedidaDaPartida.abertura, {}),
+        isA<PoucasParaONivel>(),
+      );
     });
 
-    test('salvar nunca tem nível', () {
-      expect(MedidaDaPartida.values.where((m) => !m.temNivel), [
+    test('só a abertura e os erros graves têm nível (28/12)', () {
+      expect(MedidaDaPartida.values.where((m) => m.temNivel), [
+        MedidaDaPartida.abertura,
+        MedidaDaPartida.errosGraves,
+      ]);
+      for (final medida in MedidaDaPartida.values.where((m) => !m.temNivel)) {
+        expect(
+          _tabela.nivel(medida, {_blitz: _casos(300, 1000)}),
+          isA<MedidaSemNivel>(),
+          reason: medida.name,
+        );
+      }
+    });
+
+    test('para que lado cada uma vai com o rating, e qual é a boa', () {
+      Iterable<MedidaDaPartida> as(bool Function(MedidaDaPartida) quais) =>
+          MedidaDaPartida.values.where(quais);
+      expect(as((m) => m.sobeComORating), [
+        MedidaDaPartida.punir,
+        MedidaDaPartida.converter,
+        // Jogar com pouco tempo aumenta com o rating, e continua pior.
+        MedidaDaPartida.relogio,
+      ]);
+      expect(as((m) => m.maisEMelhor), [
+        MedidaDaPartida.punir,
+        MedidaDaPartida.converter,
         MedidaDaPartida.salvar,
       ]);
-      expect(
-        _tabela.nivel(MedidaDaPartida.salvar, {_blitz: _casos(300, 1000)}),
-        isA<MedidaSemNivel>(),
-      );
     });
   });
 

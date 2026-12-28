@@ -4,12 +4,14 @@ import 'dart:async';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/analise_completa.dart';
 import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dominio/analise_guardada.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
@@ -20,6 +22,7 @@ import 'arvore_com_planos.dart';
 import 'lances_de_teste.dart';
 import 'motor_falso.dart';
 import 'partidas_online_de_teste.dart';
+import 'tabela_de_niveis_de_teste.dart';
 import 'treino_no_app.dart';
 
 final aberturasDeVerdade = baseDeAberturasDeVerdade();
@@ -78,9 +81,12 @@ class AppComPartidas {
     FaixaDeRating? rating = FaixaDeRating.de1400a1699,
     Future<BaseDeLances> Function()? baseDeLances,
     MotorFalso? motor,
+    AnaliseGuardada analisadas = nenhumaAnalise,
+    Object? erroDaTabela,
   }) async {
     telaDeCelular(tester);
-    final app = AppComPartidas._(guardadas: guardadas, rating: rating);
+    final app = AppComPartidas._(guardadas: guardadas, rating: rating)
+      ..erroDaTabela = erroDaTabela;
     await tester.runAsync(
       () async =>
           app.ids.addAll(await criarRepertorios(app.banco, repertorios)),
@@ -94,6 +100,16 @@ class AppComPartidas {
       preferencias: app.preferencias,
       registro: app.registro,
       partidas: app.partidas,
+      analise: app.analise = AnaliseCompleta.emMemoria(
+        partidas: app.partidas,
+        motor: app.motor,
+        carregarTabela: () async => switch (app.erroDaTabela) {
+          final erro? => throw erro,
+          null => tabelaDaAnalise,
+        },
+        manterTelaAcesa: ({required acesa}) async => app.telaAcesa.add(acesa),
+        guardada: analisadas,
+      ),
       baseDeLances: baseDeLances ?? () async => baseDaCaroKann(),
     );
     await esperar(tester);
@@ -107,6 +123,13 @@ class AppComPartidas {
   final rede = RedeFalsa();
   final Map<String, int> ids = {};
   late final MotorFalso motor;
+
+  /// A análise completa; com [erroDaTabela], a tabela por rating não abre.
+  late final AnaliseCompleta analise;
+  Object? erroDaTabela;
+
+  /// O que foi pedido à tela do aparelho, na ordem.
+  final List<bool> telaAcesa = [];
 
   /// As páginas abertas no navegador; com [erroDaPagina], ele não abre.
   final List<Uri> paginas = [];
@@ -137,3 +160,16 @@ class AppComPartidas {
     foraDaTela: _naLinha,
   );
 }
+
+/// As de [partidas], de cada site, com a conta de exemplo.
+PartidasGuardadas guardadasDosDois(List<PartidaOnline> partidas) => {
+  for (final site in SiteDePartidas.values)
+    ...guardadasDe(partidas.where((p) => p.site == site).toList(), site: site),
+};
+
+/// Sem partidas, para as telas que só a recebem.
+AnaliseCompleta analiseVazia() => AnaliseCompleta.emMemoria(
+  partidas: MinhasPartidas.emMemoria(preferencias: Preferencias.emMemoria()),
+  motor: MotorFalso(),
+  carregarTabela: () async => tabelaDaAnalise,
+);

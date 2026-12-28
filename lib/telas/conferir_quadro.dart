@@ -6,6 +6,7 @@ import '../dominio/lances_conferidos.dart';
 import '../l10n/app_localizations.dart';
 import 'conferir_controle.dart';
 import 'icone_do_treino.dart';
+import 'quadro_do_andamento.dart';
 
 /// "hoje, 11:52", "ontem, 21:10" ou "em 21/12".
 String dataDaConferencia(
@@ -21,25 +22,6 @@ String dataDaConferencia(
   };
 }
 
-/// O fundo dos dois quadros do alto.
-class _Fundo extends StatelessWidget {
-  const _Fundo({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    margin: const EdgeInsets.fromLTRB(14, 4, 14, 8),
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      borderRadius: const BorderRadius.all(Radius.circular(14)),
-    ),
-    child: child,
-  );
-}
-
 /// O quadro de antes da 1ª conferência: quantos lances e quanto demora.
 class QuadroDeComecar extends StatelessWidget {
   const QuadroDeComecar({super.key, required this.controle});
@@ -49,49 +31,18 @@ class QuadroDeComecar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
-    final cores = Theme.of(context).colorScheme;
-    final comum = TextStyle(
-      fontSize: 13.5,
-      height: 1.35,
-      color: cores.onSurfaceVariant,
-    );
-    Widget linha(IconData icone, String texto, {Key? chave}) => Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icone, size: 20, color: cores.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(texto, key: chave, style: comum),
-          ),
-        ],
-      ),
-    );
-    return _Fundo(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            textos.lancesSeus(controle.retrato!.total),
-            key: const Key('conferir-titulo'),
-            style: TextStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.w500,
-              color: cores.onSurface,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(textos.conferirResumo, style: comum),
-          const SizedBox(height: 4),
-          linha(Icons.schedule, switch (minutosNaTela(controle.tempoQueResta)) {
-            final minutos? => textos.conferirCercaDe(minutos),
-            null => textos.conferirMenosDeUmMinuto,
-          }, chave: const Key('conferir-tempo')),
-          linha(Icons.pause, textos.conferirComATelaAberta),
-          linha(Icons.save, textos.conferirDaParaParar),
-        ],
-      ),
+    return QuadroDeApresentacao(
+      prefixo: 'conferir',
+      titulo: textos.lancesSeus(controle.retrato!.total),
+      resumo: textos.conferirResumo,
+      tempo: switch (minutosNaTela(controle.tempoQueResta)) {
+        final minutos? => textos.conferirCercaDe(minutos),
+        null => textos.conferirMenosDeUmMinuto,
+      },
+      linhas: [
+        (Icons.pause, textos.conferirComATelaAberta),
+        (Icons.save, textos.conferirDaParaParar),
+      ],
     );
   }
 }
@@ -111,7 +62,6 @@ class QuadroDaConferencia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
-    final cores = Theme.of(context).colorScheme;
     final retrato = controle.retrato!;
     final RetratoDaConferencia(:total, :conferidos, :faltam) = retrato;
     final terminouEm = controle.terminouEm;
@@ -163,56 +113,13 @@ class QuadroDaConferencia extends StatelessWidget {
         barra: false,
       );
     }
-    return _Fundo(
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      quadro.titulo,
-                      key: const Key('conferir-titulo'),
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w500,
-                        color: controle.falhou ? cores.error : cores.onSurface,
-                      ),
-                    ),
-                    if (quadro.embaixo case final embaixo?)
-                      Text(
-                        embaixo,
-                        key: const Key('conferir-tempo'),
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: cores.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (quadro.botao case final botao?) ...[
-                const SizedBox(width: 12),
-                botao,
-              ],
-            ],
-          ),
-          if (quadro.barra)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: LinearProgressIndicator(
-                key: const Key('conferir-barra'),
-                value: conferidos / total,
-                minHeight: 6,
-                color: cores.primary,
-                backgroundColor: cores.secondaryContainer,
-                borderRadius: const BorderRadius.all(Radius.circular(3)),
-              ),
-            ),
-        ],
-      ),
+    return QuadroDoAndamento(
+      prefixo: 'conferir',
+      titulo: quadro.titulo,
+      embaixo: quadro.embaixo,
+      botao: quadro.botao,
+      parte: quadro.barra ? conferidos / total : null,
+      erro: controle.falhou,
     );
   }
 

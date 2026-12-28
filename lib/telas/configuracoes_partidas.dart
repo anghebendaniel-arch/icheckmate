@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/analise_completa.dart';
 import '../app/minhas_partidas.dart';
 import '../dominio/partida_online.dart';
 import '../l10n/app_localizations.dart';
@@ -10,9 +11,14 @@ import 'partidas_textos.dart';
 
 /// A seção "Minhas partidas" de Configurações (C02a): as contas e "Apagar".
 class ConfiguracoesDasPartidas extends StatefulWidget {
-  const ConfiguracoesDasPartidas({super.key, required this.partidas});
+  const ConfiguracoesDasPartidas({
+    super.key,
+    required this.partidas,
+    required this.analise,
+  });
 
   final MinhasPartidas partidas;
+  final AnaliseCompleta analise;
 
   @override
   State<ConfiguracoesDasPartidas> createState() =>
@@ -59,7 +65,10 @@ class _ConfiguracoesDasPartidasState extends State<ConfiguracoesDasPartidas> {
         ],
       ),
     );
-    if (apagar ?? false) await _partidas.apagar();
+    if (!(apagar ?? false)) return;
+    // A análise para antes de as partidas saírem; o arquivo dela espera a
+    // gravação em curso.
+    await Future.wait([widget.analise.apagar(), _partidas.apagar()]);
   }
 
   String _contas(AppLocalizations textos) {

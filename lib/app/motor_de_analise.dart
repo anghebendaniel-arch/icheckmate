@@ -2,11 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../dominio/analise_guardada.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/erro_do_motor.dart';
 import '../dominio/posicao_no_motor.dart';
+import '../dominio/regua_da_perda.dart';
 import '../dominio/saida_do_motor.dart';
+import 'conversa_com_o_motor.dart';
 import 'relatar_erro.dart';
+
+export 'conversa_com_o_motor.dart' show AbrirProcesso, ProcessoDoMotor;
 
 /// Um resultado de [MotorDeAnalise.analisar], sempre com a posição pedida.
 class ResultadoDoMotor {
@@ -25,8 +30,37 @@ class ResultadoDoMotor {
   final bool terminou;
 }
 
-/// O Stockfish para as telas (E01). Um só para o app inteiro: no app, o
-/// [ServicoDoMotor] criado no main.dart; nos testes, um falso.
+/// Uma partida avaliada inteira, e o tempo que o motor levou nela, sem as
+/// esperas.
+typedef PartidaAvaliada = ({List<PosicaoVista> posicoes, Duration gasto});
+
+/// O pedido de uma partida ([MotorDeAnalise.avaliarPartida]).
+class PedidoDePartida {
+  PedidoDePartida(this.chaves, {required this._aoCancelar});
+
+  /// As posições, da inicial à última.
+  final List<String> chaves;
+  final void Function(PedidoDePartida) _aoCancelar;
+  final _saida = Completer<PartidaAvaliada?>();
+
+  /// Nula se foi cancelado; acaba com um [ErroDoMotor] se o motor falhou.
+  Future<PartidaAvaliada?> get avaliada => _saida.future;
+  bool get acabou => _saida.isCompleted;
+
+  void entregar(PartidaAvaliada avaliada) => _saida.complete(avaliada);
+  void falhar(Object erro, StackTrace pilha) =>
+      _saida.completeError(erro, pilha);
+
+  void cancelar() {
+    if (acabou) return;
+    _saida.complete(null);
+    _aoCancelar(this);
+  }
+}
+
+/// O Stockfish para as telas (E01) e para a análise das partidas (C02b2). Um só
+/// para o app inteiro: no app, o [ServicoDoMotor] criado no main.dart; nos
+/// testes, um falso.
 abstract interface class MotorDeAnalise {
   /// Analisa a posição de [chave] (chaveDaPosicao, nunca o FEN colado) por
   /// [tempo], com os [linhas] melhores lances. Começa ao escutar a Stream, que
@@ -39,38 +73,37 @@ abstract interface class MotorDeAnalise {
     required Duration tempo,
   });
 
-  /// Fecha o motor e acaba com os pedidos. Um pedido novo o abre de novo,
-  /// depois de ele fechar.
+  /// Avalia as posições de uma partida, em ordem, com a mesma conversa da tabela
+  /// por rating (ferramentas/niveis/). Espera a vez: qualquer pedido de tela
+  /// passa na frente, e ela só volta depois de [folgaDasTelas] sem nenhum;
+  /// interrompida, a partida recomeça do início. Em segundo plano, para. Uma por
+  /// vez: a nova cancela a anterior. Partida com posição que o motor não aceita
+  /// acaba com [ErroDoMotor.posicaoRecusada], sem chegar a ele.
+  PedidoDePartida avaliarPartida(List<String> chaves);
+
+  /// Acaba com os pedidos das telas e fecha o motor. Com uma partida em curso
+  /// ([avaliarPartida]), também na espera da vez, ele segue aberto, e o Future
+  /// termina na hora. Um pedido novo o abre de novo, depois de ele fechar.
   Future<void> desligar();
+
+  /// Fecha o motor, se ninguém pede nada.
+  Future<void> desligarSemUso();
 }
 
-/// Um Stockfish aberto, que recebe comandos.
-abstract interface class ProcessoDoMotor {
-  /// Lança se o motor não recebe mais comandos.
-  void escrever(String comando);
-  Future<void> fechar();
-}
-
-/// Abre um Stockfish, pronto para comandos: [aoLer] recebe cada linha que ele
-/// escreve, e [aoMorrer] diz que ele acabou ou falhou sozinho.
-typedef AbrirProcesso = Future<ProcessoDoMotor> Function({
-  required void Function(String linha) aoLer,
-  required VoidCallback aoMorrer,
-});
-
-/// Quanto se espera pelo fim de uma busca depois do "stop" ou do tempo dela.
-const prazoDoMotor = Duration(seconds: 5);
+/// Quanto tempo sem pedido de tela até a análise das partidas voltar: a
+/// conferência, a montagem e o treino pedem buscas curtas em série.
+const folgaDasTelas = Duration(seconds: 1);
 
 /// O motor real: abre, usa e fecha um processo por vez, num laço só
 /// ([_trabalhar]). A busca nova só começa depois do "bestmove" da anterior, e
 /// por isso as saídas delas nunca se misturam. Quem cria chama [fechar].
-class ServicoDoMotor implements MotorDeAnalise {
+class ServicoDoMotor implements MotorDeAnalise, SituacaoDaConversa {
   ServicoDoMotor({required AbrirProcesso abrir}) : _abrirProcesso = abrir {
     _ciclo = AppLifecycleListener(
       onHide: () => _mudarVisivel(false),
       onShow: () => _mudarVisivel(true),
     );
-    _visivel = switch (WidgetsBinding.instance.lifecycleState) {
+    visivel = switch (WidgetsBinding.instance.lifecycleState) {
       AppLifecycleState.hidden ||
       AppLifecycleState.paused ||
       AppLifecycleState.detached => false,
@@ -80,21 +113,34 @@ class ServicoDoMotor implements MotorDeAnalise {
 
   final AbrirProcesso _abrirProcesso;
   late final AppLifecycleListener _ciclo;
-  late bool _visivel;
+
+  @override
+  late bool visivel;
 
   /// Quantas vezes o app foi para o segundo plano.
   int _saidas = 0;
 
-  /// Quem escuta, do mais antigo ao mais novo: só o último analisa.
+  /// As telas que escutam, da mais antiga à mais nova: só a última analisa.
   final List<_Pedido> _pedidos = [];
-  _Aberto? _aberto;
+
+  /// A partida em curso ou à espera da vez.
+  PedidoDePartida? _partida;
+
+  /// A espera depois do último pedido de tela; nula quando já passou.
+  Timer? _folga;
+  bool get _vezDaPartida => _pedidos.isEmpty && _folga == null && visivel;
+
+  MotorAberto? _aberto;
   bool _trabalhando = false;
 
-  /// Quem espera o motor fechar ([desligar]); nulo: nada a fechar.
-  Completer<void>? _desligando;
+  /// Quem espera o motor fechar; nulo: nada a fechar.
+  Completer<void>? _fechando;
+  @override
+  bool get desligando => _fechando != null;
 
-  /// Completa quando algo muda (pedido, desligar, segundo plano).
   Completer<void> _mudanca = Completer<void>();
+  @override
+  Future<void> get mudou => _mudanca.future;
 
   @override
   Stream<ResultadoDoMotor> analisar(
@@ -113,7 +159,7 @@ class ServicoDoMotor implements MotorDeAnalise {
           _avisar();
         },
         onCancel: () {
-          _pedidos.remove(pedido);
+          _tirar(pedido);
           _avisar();
         },
       ),
@@ -122,25 +168,57 @@ class ServicoDoMotor implements MotorDeAnalise {
   }
 
   @override
+  PedidoDePartida avaliarPartida(List<String> chaves) {
+    _partida?.cancelar();
+    final partida = PedidoDePartida(
+      chaves,
+      aoCancelar: (partida) {
+        if (identical(_partida, partida)) _partida = null;
+        _avisar();
+      },
+    );
+    if (chaves.any(
+      (c) => posicaoNoMotor(c).situacao == SituacaoNoMotor.naoAceita,
+    )) {
+      partida.falhar(const ErroDoMotor.posicaoRecusada(), StackTrace.current);
+      return partida;
+    }
+    _partida = partida;
+    _avisar();
+    return partida;
+  }
+
+  @override
   Future<void> desligar() {
     for (final pedido in [..._pedidos]) {
       _encerrar(pedido);
     }
-    final fim = _desligando ??= Completer<void>();
+    if (_partida != null) {
+      _avisar();
+      return Future.value();
+    }
+    _folga?.cancel();
+    _folga = null;
+    final fim = _fechando ??= Completer<void>();
     _avisar();
     return fim.future;
   }
 
+  @override
+  Future<void> desligarSemUso() =>
+      _pedidos.isEmpty && _partida == null ? desligar() : Future.value();
+
   /// Fecha o motor de vez (fim do teste ou do cenário).
   Future<void> fechar() async {
     _ciclo.dispose();
+    _partida?.cancelar();
     await desligar();
   }
 
-  void _mudarVisivel(bool visivel) {
-    if (visivel == _visivel) return;
-    _visivel = visivel;
-    if (!visivel) _saidas++;
+  void _mudarVisivel(bool novo) {
+    if (novo == visivel) return;
+    visivel = novo;
+    if (!novo) _saidas++;
     _avisar();
   }
 
@@ -150,31 +228,48 @@ class ServicoDoMotor implements MotorDeAnalise {
     if (!_trabalhando) unawaited(_trabalhar());
   }
 
+  /// O último pedido de tela a sair começa a folga.
+  void _tirar(_Pedido pedido) {
+    if (!_pedidos.remove(pedido) || _pedidos.isNotEmpty) return;
+    _folga?.cancel();
+    _folga = Timer(folgaDasTelas, () {
+      _folga = null;
+      if (_partida != null) _avisar();
+    });
+  }
+
   void _encerrar(_Pedido pedido) {
-    _pedidos.remove(pedido);
+    _tirar(pedido);
     unawaited(pedido.saida.close());
   }
 
   Future<void> _trabalhar() async {
     _trabalhando = true;
     while (true) {
-      if (_desligando case final fim?) {
+      if (_fechando case final fim?) {
         await _fecharOAberto();
-        _desligando = null;
+        _fechando = null;
         fim.complete();
         continue;
       }
       final pedido = _pedidos.lastOrNull;
-      if (pedido == null) break;
+      final partida = _vezDaPartida ? _partida : null;
+      if (pedido == null && partida == null) break;
       try {
         // Morreu parado: fecha o que sobrou dele antes de abrir outro.
         if (_aberto?.morreu ?? false) await _fecharOAberto();
         final aberto = _aberto ?? await _abrir();
         // Enquanto abria, o pedido pode ter mudado.
-        if (aberto == null || !identical(_pedidos.lastOrNull, pedido)) continue;
-        await _buscar(aberto, pedido);
+        if (aberto == null) continue;
+        if (pedido != null) {
+          if (identical(_pedidos.lastOrNull, pedido)) {
+            await _buscar(aberto, pedido);
+          }
+        } else if (_valeAPartida(partida!)) {
+          await _avaliar(aberto, partida);
+        }
       } on ErroDoMotor catch (erro, pilha) {
-        _falhar(erro, pilha);
+        _falhar(erro, pilha, partida: pedido == null ? partida : null);
         // O próximo pedido abre outro.
         await _fecharOAberto();
       }
@@ -183,10 +278,22 @@ class ServicoDoMotor implements MotorDeAnalise {
     _trabalhando = false;
   }
 
+  bool _valeAPartida(PedidoDePartida partida) =>
+      identical(_partida, partida) && _vezDaPartida;
+
   /// O erro vai a quem espera, que o mostra e o relata; se ninguém espera, ao
-  /// Diagnóstico daqui.
-  void _falhar(ErroDoMotor erro, StackTrace pilha) {
-    final pedido = _pedidos.lastOrNull;
+  /// Diagnóstico daqui. Na vez da [partida], é dela; na de uma tela, a partida
+  /// não cai: volta com o processo novo.
+  void _falhar(
+    ErroDoMotor erro,
+    StackTrace pilha, {
+    required PedidoDePartida? partida,
+  }) {
+    if (partida != null && !partida.acabou) {
+      _partida = null;
+      return partida.falhar(erro, pilha);
+    }
+    final pedido = partida == null ? _pedidos.lastOrNull : null;
     if (pedido == null) {
       return relatarErro(erro, pilha, AcaoDoApp.analisarPosicao);
     }
@@ -208,46 +315,41 @@ class ServicoDoMotor implements MotorDeAnalise {
   /// Abre um motor. O prazo da abertura é do pacote e corre também com o app
   /// congelado: se ela falha e o app passou pelo segundo plano, tenta de novo
   /// na volta, sem falha nenhuma. Nulo se ninguém mais o quer.
-  Future<_Aberto?> _abrir() async {
+  Future<MotorAberto?> _abrir() async {
     while (true) {
       final saidas = _saidas;
-      final estavaVisivel = _visivel;
-      final aberto = _Aberto();
+      final estavaVisivel = visivel;
+      final aberto = MotorAberto();
       try {
         aberto.processo = await _abrirProcesso(
-          aoLer: (linha) => aberto.aoLer?.call(linha),
+          aoLer: aberto.ler,
           aoMorrer: () => _aoMorrer(aberto),
         );
         _aberto = aberto;
         if (aberto.morreu) throw const ErroDoMotor.morreu();
-        _escrever(aberto, 'setoption name Threads value 2');
-        _escrever(aberto, 'setoption name Hash value 16');
         return aberto;
       } catch (erro, pilha) {
         await _fecharOAberto();
-        if (estavaVisivel && _visivel && saidas == _saidas) {
+        if (estavaVisivel && visivel && saidas == _saidas) {
           Error.throwWithStackTrace(
             erro is ErroDoMotor ? erro : ErroDoMotor.naoAbriu(erro.runtimeType),
             pilha,
           );
         }
-        while (!_visivel && _desligando == null) {
-          await _mudanca.future;
+        while (!visivel && !desligando) {
+          await mudou;
         }
-        if (_desligando != null || _pedidos.isEmpty) return null;
+        final ninguem =
+            _pedidos.isEmpty && (_partida == null || !_vezDaPartida);
+        if (desligando || ninguem) return null;
       }
     }
   }
 
-  void _aoMorrer(_Aberto aberto) {
-    if (aberto.morreu) return;
-    aberto.morreu = true;
-    if (aberto.aoFalhar case final falhar?) {
-      return falhar(const ErroDoMotor.morreu());
-    }
-    // Ainda abrindo: quem abre confere.
-    if (!identical(aberto, _aberto)) return;
-    // Parado: ninguém espera por ele, e o próximo pedido abre outro.
+  void _aoMorrer(MotorAberto aberto) {
+    // Ainda abrindo ([_abrir] confere) ou com alguém à espera, que recebe o
+    // erro. Parado: ninguém espera por ele, e o próximo pedido abre outro.
+    if (aberto.morreu || aberto.morrer() || !identical(aberto, _aberto)) return;
     relatarErro(
       const ErroDoMotor.morreu(),
       StackTrace.current,
@@ -255,21 +357,8 @@ class ServicoDoMotor implements MotorDeAnalise {
     );
   }
 
-  void _escrever(_Aberto aberto, String comando) {
-    try {
-      aberto.processo.escrever(comando);
-    } catch (erro, pilha) {
-      Error.throwWithStackTrace(
-        ErroDoMotor.naoRecebeu(erro.runtimeType),
-        pilha,
-      );
-    }
-  }
-
-  /// Uma busca, do "go" ao "bestmove". Se [pedido] deixa de ser o último da
-  /// pilha, manda "stop" e espera o "bestmove" do mesmo jeito; ao desligar,
-  /// sai na hora (o motor vai fechar).
-  Future<void> _buscar(_Aberto aberto, _Pedido pedido) async {
+  /// Uma busca de tela, do "go" ao "bestmove".
+  Future<void> _buscar(MotorAberto aberto, _Pedido pedido) async {
     final (:situacao, :vez, :lancesLegais) = posicaoNoMotor(pedido.chave);
     if (situacao != SituacaoNoMotor.analisa) {
       throw const ErroDoMotor.posicaoRecusada();
@@ -278,70 +367,88 @@ class ServicoDoMotor implements MotorDeAnalise {
       vez: vez,
       quantas: pedido.linhas < lancesLegais ? pedido.linhas : lancesLegais,
     );
-    final fim = Completer<void>();
     List<LinhaDoMotor>? ultimo;
-    var parando = false;
-    bool vale() => !parando && identical(_pedidos.lastOrNull, pedido);
-    void falhar(ErroDoMotor erro) {
-      if (!fim.isCompleted) fim.completeError(erro, StackTrace.current);
-    }
-
-    aberto
-      ..aoFalhar = falhar
-      ..aoLer = (linha) {
-        if (fim.isCompleted) return;
-        if (ehFimDaBusca(linha)) return fim.complete();
-        final bloco = leitor.ler(linha);
-        if (bloco == null || !vale()) return;
-        ultimo = bloco;
-        pedido.mandar(bloco, terminou: false);
-      };
-    Timer? prazo;
-    // Em segundo plano o Android pode congelar o app: o prazo só corre com ele
-    // na tela, e recomeça inteiro na volta.
-    void contar(Duration quanto) {
-      prazo?.cancel();
-      prazo = !_visivel
-          ? null
-          : Timer(quanto, () => falhar(const ErroDoMotor.naoRespondeu()));
-    }
-
-    try {
-      if (aberto.linhas != pedido.linhas) {
-        _escrever(aberto, 'setoption name MultiPV value ${pedido.linhas}');
-        aberto.linhas = pedido.linhas;
-      }
-      _escrever(aberto, comandoDaPosicao(pedido.chave));
-      _escrever(aberto, 'go movetime ${pedido.tempo.inMilliseconds}');
-      contar(pedido.tempo + prazoDoMotor);
-      var visivel = _visivel;
-      while (!fim.isCompleted) {
-        await Future.any([fim.future, _mudanca.future]);
-        if (fim.isCompleted) break;
-        if (_desligando != null) return;
-        if (!parando && !vale()) {
-          parando = true;
-          _escrever(aberto, 'stop');
-          contar(prazoDoMotor);
-        } else if (visivel != _visivel) {
-          contar(parando ? prazoDoMotor : pedido.tempo + prazoDoMotor);
-        }
-        visivel = _visivel;
-      }
-      await fim.future;
-    } finally {
-      prazo?.cancel();
-      aberto
-        ..aoFalhar = null
-        ..aoLer = null;
-    }
-    if (!vale()) return;
+    aberto.porOpcoes(threads: 2, linhas: pedido.linhas);
+    final serve = await aberto.pedir(
+      PedidoAoMotor(
+        comandos: [
+          comandoDaPosicao(pedido.chave),
+          'go movetime ${pedido.tempo.inMilliseconds}',
+        ],
+        acabou: ehFimDaBusca,
+        prazo: pedido.tempo + prazoDoMotor,
+        aoLer: (linha) {
+          final bloco = leitor.ler(linha);
+          if (bloco == null) return;
+          ultimo = bloco;
+          pedido.mandar(bloco, terminou: false);
+        },
+      ),
+      vale: () => identical(_pedidos.lastOrNull, pedido),
+      situacao: this,
+    );
+    if (!serve) return;
     final linhas = ultimo ?? leitor.noFim() ?? const [];
     if (linhas.isEmpty) throw const ErroDoMotor.semLinhas();
     pedido.mandar(linhas, terminou: true);
     _encerrar(pedido);
   }
+
+  /// Uma partida inteira, com a conversa de ferramentas/niveis/motor_uci.dart:
+  /// os números têm de ser os da tabela. Interrompida, volta do começo, e nada
+  /// dela vale.
+  Future<void> _avaliar(MotorAberto aberto, PedidoDePartida partida) async {
+    final gasto = Stopwatch()..start();
+    Future<bool> pedir(PedidoAoMotor pedido) => aberto.pedir(
+      pedido,
+      vale: () => _valeAPartida(partida),
+      situacao: this,
+    );
+    aberto.porOpcoes(threads: 1, linhas: 1);
+    if (!await pedir(
+      PedidoAoMotor(
+        comandos: const ['ucinewgame', 'isready'],
+        acabou: (linha) => linha == 'readyok',
+        prazo: prazoDaPosicao,
+        comStop: false,
+      ),
+    )) {
+      return;
+    }
+    final posicoes = <PosicaoVista>[];
+    for (final chave in partida.chaves) {
+      final (:situacao, :vez, lancesLegais: _) = posicaoNoMotor(chave);
+      if (avaliacaoDoFim(situacao, vez) case final avaliacao?) {
+        posicoes.add((avaliacao: avaliacao, linha: const []));
+        continue;
+      }
+      final leitor = LeitorDeBlocos(vez: vez, quantas: 1);
+      LinhaDoMotor? ultima;
+      if (!await pedir(
+        PedidoAoMotor(
+          comandos: [comandoDaPosicao(chave), 'go nodes $nosPorPosicao'],
+          acabou: ehFimDaBusca,
+          prazo: prazoDaPosicao,
+          aoLer: (linha) => ultima = leitor.ler(linha)?.first ?? ultima,
+        ),
+      )) {
+        return;
+      }
+      final linha = ultima;
+      if (linha == null) throw const ErroDoMotor.semLinhas();
+      posicoes.add((
+        avaliacao: linha.avaliacao,
+        linha: linha.lances.take(lancesDaLinhaGuardada).toList(),
+      ));
+    }
+    _partida = null;
+    partida.entregar((posicoes: posicoes, gasto: gasto.elapsed));
+  }
 }
+
+/// Quanto esperar por uma posição da análise das partidas: 30.000 nós levam
+/// menos de meio segundo, e um celular quente ou ocupado demora mais.
+const prazoDaPosicao = Duration(seconds: 20);
 
 class _Pedido {
   _Pedido({
@@ -359,16 +466,4 @@ class _Pedido {
   void mandar(List<LinhaDoMotor> bloco, {required bool terminou}) => saida.add(
     ResultadoDoMotor(chave: chave, linhas: bloco, terminou: terminou),
   );
-}
-
-class _Aberto {
-  late final ProcessoDoMotor processo;
-
-  /// O MultiPV em vigor.
-  int? linhas;
-  bool morreu = false;
-
-  /// De quem busca; nulos sem busca.
-  void Function(String linha)? aoLer;
-  void Function(ErroDoMotor erro)? aoFalhar;
 }

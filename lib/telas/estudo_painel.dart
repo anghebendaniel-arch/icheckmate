@@ -151,7 +151,10 @@ class PainelDoEstudo extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 12),
+        // Acima da barra do sistema (Android 15 ou mais novo).
+        padding: EdgeInsets.only(
+          bottom: 12 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: conteudo,

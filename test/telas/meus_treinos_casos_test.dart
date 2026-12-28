@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
 import '../apoio/motor_falso.dart';
+import '../apoio/partidas_no_app.dart';
 import '../apoio/treino_no_app.dart' show bancoComCaroKann;
 import '../apoio/treinos_de_teste.dart';
 
@@ -78,6 +79,7 @@ Widget _tela(
     motor: MotorFalso(),
     conferencias: Conferencias.emMemoria(),
     partidas: MinhasPartidas.emMemoria(preferencias: Preferencias.emMemoria()),
+    analise: analiseVazia(),
     carregarAberturas: () async => baseDeTeste,
     carregarBaseDeLances: () async => baseDeLancesDeTeste,
   ),

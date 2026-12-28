@@ -2329,7 +2329,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get baseDeLancesLicenca =>
-      'Partidas do Lichess, de database.lichess.org: domínio público (CC0 1.0).\n\nTransmissões de torneios do Lichess, de database.lichess.org: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nLista de aberturas do Scid (scid.eco): GPL, sem número de versão. Copyright (C) 1999-2003 Shane Hudson.\n\nO que mudou: as partidas foram contadas, e a base guarda só as posições, os lances e quantas vezes eles aparecem.\n\nO Lichess e o Scid não participam do iCheckmate nem o recomendam.';
+      'Partidas do Lichess, de database.lichess.org: domínio público (CC0 1.0). Delas saem a base de lances e a tabela por rating da análise completa.\n\nTransmissões de torneios do Lichess, de database.lichess.org: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0). https://creativecommons.org/licenses/by-sa/4.0/\n\nLista de aberturas do Scid (scid.eco): GPL, sem número de versão. Copyright (C) 1999-2003 Shane Hudson.\n\nO que mudou: as partidas foram contadas, e a base guarda só as posições, os lances e quantas vezes eles aparecem. A tabela por rating guarda só as contas de uma amostra delas, avaliada com o Stockfish.\n\nO Lichess e o Scid não participam do iCheckmate nem o recomendam.';
 
   @override
   String asBrancasJogaramSo(String lance) {
@@ -2961,7 +2961,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get apagarContasTexto =>
-      'Os nomes e as partidas saem deste aparelho. Suas contas nos sites não mudam.';
+      'Os nomes, as partidas e a análise delas saem deste aparelho. Suas contas nos sites não mudam.';
 
   @override
   String partidasProntas(int quantidade) {
@@ -3368,4 +3368,638 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get temaDoCelular => 'Igual ao celular';
+
+  @override
+  String get acaoLerAnalise => 'Ao ler a análise das partidas';
+
+  @override
+  String get acaoGravarAnalise => 'Ao guardar a análise das partidas';
+
+  @override
+  String get acaoApagarAnalise => 'Ao apagar a análise das partidas';
+
+  @override
+  String get acaoAbrirTabelaDeNiveis => 'Ao abrir a tabela por rating';
+
+  @override
+  String get analiseCompleta => 'Análise completa';
+
+  @override
+  String get analiseCompletaTitulo => 'ANÁLISE COMPLETA';
+
+  @override
+  String get analiseDoPerfil => 'Avaliação detalhada do seu perfil';
+
+  @override
+  String get analiseEmProfundidade => 'Análise em profundidade com o Stockfish';
+
+  @override
+  String analisandoPartidas(int vistas, int total) {
+    return 'Analisando: $vistas de $total partidas';
+  }
+
+  @override
+  String analiseParadaEm(int vistas, int total) {
+    return 'Parado em $vistas de $total partidas';
+  }
+
+  @override
+  String partidasVistas(int vistas, int total) {
+    return '$vistas de $total partidas';
+  }
+
+  @override
+  String get analiseResumo =>
+      'O Stockfish olha cada lance, seu e do adversário, e mostra em que parte do jogo você está acima ou abaixo do seu rating.';
+
+  @override
+  String analiseCercaDe(int minutos) {
+    return 'Cerca de $minutos minutos.';
+  }
+
+  @override
+  String get analiseMenosDeUmMinuto => 'Menos de 1 minuto.';
+
+  @override
+  String get analiseComOAppAberto =>
+      'O app precisa ficar aberto. A análise continua enquanto você usa outras telas.';
+
+  @override
+  String get analiseDaParaParar =>
+      'Dá para parar e continuar depois. Nada se perde.';
+
+  @override
+  String get analiseDasMaisNovas =>
+      'Começa pelas partidas mais novas, e o seu nível aparece no caminho.';
+
+  @override
+  String get analiseNoAparelho => 'Fica tudo no aparelho, sem internet.';
+
+  @override
+  String get analisarNovas => 'Analisar';
+
+  @override
+  String partidasNovasPorVer(int quantidade) {
+    final intl.NumberFormat quantidadeNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String quantidadeString = quantidadeNumberFormat.format(quantidade);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidadeString partidas novas',
+      one: '1 partida nova',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unsMinutos(int minutos) {
+    return 'Uns $minutos minutos';
+  }
+
+  @override
+  String soTantasPartidas(int quantidade) {
+    final intl.NumberFormat quantidadeNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String quantidadeString = quantidadeNumberFormat.format(quantidade);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Só $quantidadeString partidas',
+      one: 'Só 1 partida',
+      zero: 'Nenhuma partida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String analiseComecaCom(int minimo) {
+    return 'A análise começa com $minimo. Jogue mais e toque em atualizar, em Minhas partidas.';
+  }
+
+  @override
+  String get semComparacaoPorRating =>
+      'Não foi possível abrir a comparação por rating.';
+
+  @override
+  String get semComparacaoPorRatingTexto =>
+      'Os seus números continuam aqui, sem o nível.';
+
+  @override
+  String analisadas(String partidas, String de, String ate, String quando) {
+    return '$partidas · $de a $ate · analisadas $quando';
+  }
+
+  @override
+  String faixaDeRatings(int de, int ate) {
+    return '$de a $ate';
+  }
+
+  @override
+  String faixaOuMenos(int ate) {
+    return '$ate ou menos';
+  }
+
+  @override
+  String faixaOuMais(int de) {
+    return '$de ou mais';
+  }
+
+  @override
+  String fraseDaAbertura(String faixa) {
+    return 'Você joga a abertura como **alguém de $faixa**.';
+  }
+
+  @override
+  String fraseDosErrosGraves(String faixa) {
+    return 'Você comete erros graves como **alguém de $faixa**.';
+  }
+
+  @override
+  String fraseDoMeioJogo(String como) {
+    return 'O seu meio-jogo está **$como**.';
+  }
+
+  @override
+  String fraseDePunir(String como) {
+    return 'Você pune os erros do adversário **$como**.';
+  }
+
+  @override
+  String fraseDoFinal(String como) {
+    return 'O seu final está **$como**.';
+  }
+
+  @override
+  String fraseDeConverter(String como) {
+    return 'Você converte vantagem **$como**.';
+  }
+
+  @override
+  String fraseDeSalvar(String como) {
+    return 'Você salva posições perdidas **$como**.';
+  }
+
+  @override
+  String fraseDoRelogio(String como) {
+    return 'O relógio está **$como**.';
+  }
+
+  @override
+  String get fraseNoNivel =>
+      'Você joga **no nível do seu rating** em todas as partes.';
+
+  @override
+  String get frasePoucas => 'Ainda são poucas partidas para comparar.';
+
+  @override
+  String get melhorQueONormal => 'melhor que o normal';
+
+  @override
+  String get noNormal => 'no normal';
+
+  @override
+  String get piorQueONormal => 'pior que o normal';
+
+  @override
+  String get acimaDoSeuRating => 'acima do seu rating';
+
+  @override
+  String get noSeuNivel => 'no seu nível';
+
+  @override
+  String get abaixoDoSeuRating => 'abaixo do seu rating';
+
+  @override
+  String get etiquetaMelhor => 'Melhor que o normal';
+
+  @override
+  String get etiquetaNormal => 'No normal';
+
+  @override
+  String get etiquetaPior => 'Pior que o normal';
+
+  @override
+  String get etiquetaAcima => 'Acima do seu rating';
+
+  @override
+  String get etiquetaNoNivel => 'No seu nível';
+
+  @override
+  String get etiquetaAbaixo => 'Abaixo do seu rating';
+
+  @override
+  String get seuNivelTitulo => 'SEU NÍVEL';
+
+  @override
+  String get seuNivelTexto =>
+      'A faixa colorida é o rating de quem joga como você.';
+
+  @override
+  String get escalaNoLichess => 'Rating no Lichess';
+
+  @override
+  String get legendaAcima => 'acima';
+
+  @override
+  String get legendaAbaixo => 'abaixo';
+
+  @override
+  String get legendaSeuRating => 'seu rating';
+
+  @override
+  String get legendaSeuRatingEstimado => 'seu rating, estimado';
+
+  @override
+  String get contraSeuRatingTitulo => 'CONTRA GENTE DO SEU RATING';
+
+  @override
+  String get legendaDoNormal => 'o normal de gente do seu rating';
+
+  @override
+  String get medidaAbertura => 'Abertura';
+
+  @override
+  String get medidaErrosGraves => 'Erros graves';
+
+  @override
+  String get medidaMeioJogo => 'Meio-jogo';
+
+  @override
+  String get medidaFinal => 'Final';
+
+  @override
+  String get medidaPunir => 'Punir erros';
+
+  @override
+  String get medidaConverter => 'Converter vantagem';
+
+  @override
+  String get medidaSalvar => 'Salvar posição perdida';
+
+  @override
+  String get medidaRelogio => 'Relógio';
+
+  @override
+  String get unidadeErros => 'erros em 100 lances';
+
+  @override
+  String get unidadeErrosGraves => 'erros graves em 100 lances';
+
+  @override
+  String get unidadePunir => 'de 100 erros punidos';
+
+  @override
+  String get unidadeConverter => 'de 100 partidas vencidas';
+
+  @override
+  String get unidadeSalvar => 'de 100 partidas salvas';
+
+  @override
+  String get unidadeRelogio => 'de 100 com pouco tempo';
+
+  @override
+  String numeroEUnidade(String numero, String unidade) {
+    return '$numero $unidade';
+  }
+
+  @override
+  String jogandoComo(String faixa) {
+    return 'Você está jogando como alguém de $faixa no Lichess.';
+  }
+
+  @override
+  String aberturaNoNivel(String numero) {
+    return 'Gente do seu rating comete $numero erros em 100 lances. Você está jogando a abertura como eles.';
+  }
+
+  @override
+  String errosGravesNoNivel(String numero) {
+    return 'Gente do seu rating comete $numero erros graves em 100 lances. Você está como eles.';
+  }
+
+  @override
+  String contaDoMeioJogo(int x, int n) {
+    final intl.NumberFormat xNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String xString = xNumberFormat.format(x);
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return 'Você errou $xString dos $nString lances de meio-jogo.';
+  }
+
+  @override
+  String contaDoFinal(int x, int n) {
+    final intl.NumberFormat xNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String xString = xNumberFormat.format(x);
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return 'Você errou $xString dos $nString lances de final.';
+  }
+
+  @override
+  String contaDePunir(int x, int n) {
+    final intl.NumberFormat xNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String xString = xNumberFormat.format(x);
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return 'Você aproveitou $xString dos $nString erros graves do adversário.';
+  }
+
+  @override
+  String contaDeConverter(int x, int n) {
+    final intl.NumberFormat xNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String xString = xNumberFormat.format(x);
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return 'Você venceu $xString das $nString partidas em que teve uma peça a mais.';
+  }
+
+  @override
+  String contaDeSalvar(int x, int n) {
+    final intl.NumberFormat xNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String xString = xNumberFormat.format(x);
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return 'Você venceu ou empatou $xString das $nString partidas em que teve uma peça a menos.';
+  }
+
+  @override
+  String contaDoRelogio(int x, int n) {
+    final intl.NumberFormat xNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String xString = xNumberFormat.format(x);
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return 'Você jogou $xString dos $nString lances com pouco tempo.';
+  }
+
+  @override
+  String normalDeErrar(String numero) {
+    return 'Gente do seu rating erra $numero de cada 100.';
+  }
+
+  @override
+  String normalDePunir(String numero) {
+    return 'Gente do seu rating aproveita $numero de cada 100.';
+  }
+
+  @override
+  String normalDeConverter(String numero) {
+    return 'Gente do seu rating vence $numero de cada 100.';
+  }
+
+  @override
+  String normalDeSalvar(String numero) {
+    return 'Gente do seu rating salva $numero de cada 100.';
+  }
+
+  @override
+  String normalDoRelogio(String numero) {
+    return 'Gente do seu rating joga $numero de cada 100.';
+  }
+
+  @override
+  String duasFrases(String uma, String outra) {
+    return '$uma $outra';
+  }
+
+  @override
+  String get errosPorRating => 'ERROS EM 100 LANCES, POR RATING';
+
+  @override
+  String get errosGravesPorRating => 'ERROS GRAVES EM 100 LANCES, POR RATING';
+
+  @override
+  String get ratingEmBlitzERapidas => 'Rating no Lichess, em blitz e rápidas.';
+
+  @override
+  String get em100Lances => 'ERROS EM 100 LANCES';
+
+  @override
+  String get em100Punidos => 'ERROS PUNIDOS EM 100';
+
+  @override
+  String get em100ComVantagem => 'EM 100 PARTIDAS COM VANTAGEM';
+
+  @override
+  String get em100Perdidas => 'EM 100 PARTIDAS PERDIDAS';
+
+  @override
+  String get em100ComPoucoTempo => 'LANCES COM POUCO TEMPO, EM 100';
+
+  @override
+  String get voceNaBarra => 'você';
+
+  @override
+  String get genteDoSeuRating => 'gente do seu rating';
+
+  @override
+  String margemDeLances(int n, String margem) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return 'Com $nString lances, a margem é de $margem.';
+  }
+
+  @override
+  String margemDePartidas(int n, String margem) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return 'Com $nString partidas, a margem é de $margem.';
+  }
+
+  @override
+  String margemDeErrosGraves(int n, String margem) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return 'Com $nString erros graves, a margem é de $margem.';
+  }
+
+  @override
+  String diferencaPodeSerSorte(String diferenca) {
+    return 'A diferença de $diferenca pode ser sorte.';
+  }
+
+  @override
+  String diferencaMenorQue(String quanto) {
+    return 'A diferença é menor que $quanto e pode ser sorte.';
+  }
+
+  @override
+  String diferencaMaior(String diferenca) {
+    return 'A diferença de $diferenca é maior que ela.';
+  }
+
+  @override
+  String get diferencaPoucoMaior => 'A diferença é um pouco maior que ela.';
+
+  @override
+  String get oQueConta => 'O QUE CONTA';
+
+  @override
+  String lancesContados(int quantidade) {
+    final intl.NumberFormat quantidadeNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String quantidadeString = quantidadeNumberFormat.format(quantidade);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidadeString lances',
+      one: '1 lance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vezesContadas(int quantidade) {
+    final intl.NumberFormat quantidadeNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String quantidadeString = quantidadeNumberFormat.format(quantidade);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidadeString vezes',
+      one: '1 vez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get oQueEErro =>
+      'Erro é o lance que tira 10 pontos ou mais da sua chance de ganhar.';
+
+  @override
+  String contaNaAbertura(String lances) {
+    return 'Os seus 10 primeiros lances de cada partida: $lances.';
+  }
+
+  @override
+  String contaNoMeioJogo(String lances) {
+    return 'Do 11º lance até sobrarem 6 peças, sem contar peões e reis: $lances.';
+  }
+
+  @override
+  String contaNoFinal(String lances) {
+    return 'Com 6 peças ou menos, sem contar peões e reis: $lances.';
+  }
+
+  @override
+  String contaNosErrosGraves(int lances) {
+    final intl.NumberFormat lancesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String lancesString = lancesNumberFormat.format(lances);
+
+    return 'Todos os seus lances: $lancesString. Erro grave é o que tira 15 pontos ou mais da sua chance de ganhar.';
+  }
+
+  @override
+  String contaEmPunir(String vezes) {
+    return 'O seu lance logo depois de um erro grave do adversário: $vezes. Punir é perder menos de 5 pontos nele.';
+  }
+
+  @override
+  String get contaEmConverter =>
+      'As partidas em que, em algum momento, a sua vantagem chegou ao valor de uma peça (+3.0), e quantas delas você venceu.';
+
+  @override
+  String get contaEmSalvar =>
+      'As partidas em que, em algum momento, a vantagem do adversário chegou ao valor de uma peça (−3.0), e quantas delas você venceu ou empatou.';
+
+  @override
+  String get contaNoRelogio =>
+      'Do 2º lance em diante, os que você jogou com menos de 10% do tempo inicial. Só partidas com relógio.';
+
+  @override
+  String get comoFuncionaAAnalise => 'Como funciona a análise';
+
+  @override
+  String get comoFuncionaAAnaliseTexto =>
+      'O mesmo Stockfish viu partidas do Lichess de gente de cada rating. O app põe os seus números ao lado dos delas.';
+
+  @override
+  String get ajudaDaFaixa => 'A faixa';
+
+  @override
+  String get ajudaDaFaixaTexto =>
+      'É a margem: com mais partidas, fica mais estreita. Se a linha do seu rating passa por dentro dela, você está no seu nível.';
+
+  @override
+  String get ajudaDasPartes => 'Abertura, meio-jogo e final';
+
+  @override
+  String get ajudaDasPartesTexto =>
+      'Erros nos seus 10 primeiros lances; depois deles; e com 6 peças ou menos, sem contar peões e reis.';
+
+  @override
+  String get ajudaDosErrosGraves => 'Erros graves e punir erros';
+
+  @override
+  String get ajudaDosErrosGravesTexto =>
+      'Erro grave tira 15 pontos ou mais da chance de ganhar. Punir é o seu lance seguinte aproveitar o do adversário.';
+
+  @override
+  String get ajudaDeConverter => 'Converter e salvar';
+
+  @override
+  String get ajudaDeConverterTexto =>
+      'Das partidas em que você teve o valor de uma peça a mais (+3.0), quantas venceu. Das em que teve a menos (−3.0), quantas venceu ou empatou.';
+
+  @override
+  String get ajudaDoRelogioTexto =>
+      'Lances que você jogou com menos de 10% do tempo inicial.';
+
+  @override
+  String get ajudaDaEscala =>
+      'As suas partidas são as dos dois sites. A escala é a do Lichess, porque só ele publica as partidas de todos os ratings. Só com conta do Chess.com, o app estima o seu rating no Lichess.';
+
+  @override
+  String linhaLida(String nome, String numero, String como) {
+    return '$nome, $numero, $como';
+  }
+
+  @override
+  String linhaLidaSemComo(String nome, String numero) {
+    return '$nome, $numero';
+  }
 }

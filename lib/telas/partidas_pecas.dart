@@ -4,23 +4,32 @@ import 'package:material_ui/material_ui.dart';
 import '../dominio/placar.dart';
 import 'partidas_textos.dart';
 
+/// A margem das listas destas telas. O app desenha até a borda (Android 15 ou
+/// mais novo): o fim fica acima da barra do sistema.
+EdgeInsets margemDasListas(BuildContext context) =>
+    EdgeInsets.fromLTRB(12, 4, 12, 16 + MediaQuery.paddingOf(context).bottom);
+
 /// O cartão com o título em maiúsculas.
 class CartaoDasPartidas extends StatelessWidget {
-  const CartaoDasPartidas({super.key, this.titulo, required this.children});
+  const CartaoDasPartidas({
+    super.key,
+    this.titulo,
+    this.aoTocar,
+    required this.children,
+  });
 
   final String? titulo;
+
+  /// O cartão inteiro é um botão.
+  final VoidCallback? aoTocar;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+    const canto = BorderRadius.all(Radius.circular(12));
+    final conteudo = Padding(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: cores.surfaceContainerLow,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -40,7 +49,52 @@ class CartaoDasPartidas extends StatelessWidget {
         ],
       ),
     );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: cores.surfaceContainerLow,
+        borderRadius: canto,
+        child: aoTocar == null
+            ? conteudo
+            : InkWell(onTap: aoTocar, borderRadius: canto, child: conteudo),
+      ),
+    );
   }
+}
+
+/// Uma cor da pessoa: o nome, o número e, se há, uma linha embaixo.
+class CaixaDaCor extends StatelessWidget {
+  const CaixaDaCor({
+    super.key,
+    required this.nome,
+    required this.numero,
+    this.embaixo,
+  });
+
+  final String nome;
+  final String numero;
+  final String? embaixo;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      borderRadius: const BorderRadius.all(Radius.circular(10)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(nome, style: estiloMiudo(context)),
+        Text(
+          numero,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+        ),
+        if (embaixo case final embaixo?)
+          Text(embaixo, style: estiloMiudo(context)),
+      ],
+    ),
+  );
 }
 
 /// O texto miúdo das telas.

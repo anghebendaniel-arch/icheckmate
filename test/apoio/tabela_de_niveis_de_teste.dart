@@ -23,3 +23,27 @@ String tabelaDeTeste(
             '0.010000\t${taxa(m, r, f).toStringAsFixed(6)}',
   '',
 ].join('\n');
+
+/// A dos testes de tela e dos cenários da análise completa (C02b2). Com as
+/// partidas de analise_de_teste.dart, a abertura e o final ficam melhores que o
+/// normal, converter e o relógio, piores, e punir tem casos de menos.
+final TabelaDeNiveis tabelaDaAnalise = TabelaDeNiveis.ler(
+  textoDaTabelaDaAnalise,
+);
+
+final String textoDaTabelaDaAnalise = tabelaDeTeste((medida, _, faixa) {
+  final (primeira, ultima) = _taxas[medida]!;
+  return primeira + (ultima - primeira) * faixa / (faixasDaTabela - 1);
+});
+
+/// A taxa da faixa de 800 e a da de 2200, em linha reta entre elas.
+const _taxas = {
+  MedidaDaPartida.abertura: (0.27, 0.13),
+  MedidaDaPartida.meioJogo: (0.16, 0.09),
+  MedidaDaPartida.finalDaPartida: (0.16, 0.09),
+  MedidaDaPartida.errosGraves: (0.10, 0.04),
+  MedidaDaPartida.punir: (0.6, 0.9),
+  MedidaDaPartida.converter: (0.6, 0.8),
+  MedidaDaPartida.salvar: (0.7, 0.6),
+  MedidaDaPartida.relogio: (0.01, 0.02),
+};

@@ -43,7 +43,7 @@ class _TelaDasAberturasState extends State<TelaDasAberturas> {
       appBar: AppBar(title: Text(textos.suasAberturas)),
       body: ListView(
         key: Key('aberturas-${_cor.name}'),
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+        padding: margemDasListas(context),
         children: [
           SegmentedButton<CorDoRepertorio>(
             showSelectedIcon: false,
