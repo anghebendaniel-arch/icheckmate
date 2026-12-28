@@ -11,7 +11,9 @@ import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/comeco_da_montagem.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
+import 'package:icheckmate/telas/montagem_espera.dart';
 import 'package:icheckmate/telas/montagem_etiquetas.dart';
+import 'package:icheckmate/telas/montagem_linha.dart';
 import 'package:icheckmate/telas/montagem_o_que_falta.dart';
 import 'package:icheckmate/telas/montagem_outra_posicao.dart';
 import 'package:icheckmate/telas/montagem_rating.dart';
@@ -23,6 +25,7 @@ import '../apoio/bancada_da_montagem.dart' show c6;
 import '../apoio/lances_de_teste.dart';
 import '../apoio/montagem_de_teste.dart';
 import '../apoio/motor_falso.dart';
+import '../apoio/ritmo_da_montagem.dart';
 import '../apoio/roboto.dart';
 import '../apoio/treino_no_app.dart' show chave, esperar, jogar, tocar;
 
@@ -144,6 +147,8 @@ const _quatro = [
 ];
 
 void main() {
+  setUp(montarSemEspera);
+
   group('a montagem', () {
     // Com as barras do Android: a conta sem elas deixava a linha da máquina
     // embaixo do rodapé.
@@ -257,6 +262,84 @@ void main() {
       while (chave('montagem-fim').evaluate().isEmpty) {
         await tocar(tester, 'montagem-pular');
       }
+    });
+
+    testWidgets('320 × 640 com a letra em 1,3: a pergunta do lance que não '
+        'estava à vista e a espera cabem, com o tabuleiro no mesmo '
+        'tamanho', (tester) async {
+      montarNoRitmo(const RitmoDaMontagem());
+      await _abrir(tester, _montagem(tester, base: baseDaCaroKann()));
+      final tabuleiro = _onde(tester, 'montagem-tabuleiro');
+      await jogar(tester, 'e7e6', tabuleiro: 'montagem-tabuleiro');
+      await esperar(tester);
+      expect(_onde(tester, 'montagem-tabuleiro'), tabuleiro);
+      _dentroDaTela(tester, 'escolher-outro');
+      _dentroDaTela(tester, 'guardar-mesmo-assim');
+      await tester.scrollUntilVisible(
+        find.text('Quer guardar no repertório?'),
+        40,
+        scrollable: find.descendant(
+          of: chave('montagem-nao-a-vista'),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tocar(tester, 'guardar-mesmo-assim');
+      expect(
+        find.textContaining('guardado.', findRichText: true),
+        findsOneWidget,
+      );
+      // A linha do lance entra em cima, para se ver a marca.
+      expect(
+        _onde(tester, 'sugestao-e7e6').top,
+        lessThan(_onde(tester, 'sugestao-d7d5').top),
+      );
+      expect(_onde(tester, 'montagem-tabuleiro'), tabuleiro);
+      await tester.pump(const Duration(milliseconds: 1400));
+      expect(_onde(tester, 'montagem-tabuleiro'), tabuleiro);
+      await tester.pump(const Duration(milliseconds: 1200));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(_onde(tester, 'montagem-tabuleiro'), tabuleiro);
+      expect(chave('montagem-pergunta'), findsOneWidget);
+    });
+
+    testWidgets('360 × 780, com as barras: a faixa do lance ruim e as 3 linhas '
+        'cabem sem rolar', (tester) async {
+      await _abrir(
+        tester,
+        _montagem(tester),
+        tamanho: const Size(360, 780),
+        fonte: 1,
+        emCima: 32,
+        embaixo: 48,
+      );
+      final tabuleiro = _onde(tester, 'montagem-tabuleiro');
+      await jogar(tester, 'a7a6', tabuleiro: 'montagem-tabuleiro');
+      await esperar(tester);
+      expect(_onde(tester, 'montagem-tabuleiro'), tabuleiro);
+      expect(
+        _onde(tester, 'montagem-faixa').top,
+        greaterThanOrEqualTo(tabuleiro.bottom),
+      );
+      expect(find.byType(LinhaDaSugestao), findsNWidgets(3));
+      var antes = _onde(tester, 'montagem-faixa').bottom;
+      for (final nome in _quatro.take(3)) {
+        final linha = _onde(tester, nome);
+        expect(linha.top, greaterThanOrEqualTo(antes), reason: nome);
+        antes = linha.bottom;
+      }
+      expect(antes, lessThanOrEqualTo(_onde(tester, 'escolher-outro').top));
+      // O selo ao lado do texto, e não embaixo.
+      expect(_onde(tester, 'montagem-faixa').height, lessThan(52));
+    });
+
+    testWidgets('a barra não estoura com a letra do sistema em 2', (
+      tester,
+    ) async {
+      await _abrir(tester, _montagem(tester), fonte: 2);
+      expect(
+        _onde(tester, 'montagem-etapa').bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom),
+      );
     });
 
     testWidgets('deitado, as sugestões ficam ao lado do tabuleiro', (

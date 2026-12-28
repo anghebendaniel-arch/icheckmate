@@ -79,6 +79,7 @@ import '../app/comparacao_das_partidas_test.dart'
 import '../dominio/saidas_do_repertorio_test.dart'
     as dominio_saidas_do_repertorio;
 import '../telas/setas_dos_lances_test.dart' as telas_setas_dos_lances;
+import '../telas/montagem_espera_test.dart' as telas_montagem_espera;
 import '../dominio/medidas_da_partida_test.dart' as dominio_medidas_da_partida;
 import '../dominio/tabela_de_niveis_test.dart' as dominio_tabela_de_niveis;
 import '../ferramentas/entradas_dos_niveis_test.dart'
@@ -199,4 +200,5 @@ void main() {
     'ferramentas/sorteio_dos_niveis_test.dart',
     ferramentas_sorteio_dos_niveis.main,
   );
+  group('telas/montagem_espera_test.dart', telas_montagem_espera.main);
 }

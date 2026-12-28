@@ -18,10 +18,10 @@ import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'conferir_lance.dart' show corDaSetaDoQuePerde;
 import 'estudo_vista.dart';
+import 'montagem_a_decidir.dart';
 import 'montagem_controle.dart';
 import 'montagem_fim.dart';
 import 'montagem_ja_guardou.dart';
-import 'montagem_lance_ruim.dart';
 import 'montagem_moldura.dart';
 import 'montagem_sugestoes.dart';
 import 'motor_barra.dart' show corDaSetaDoMotor;
@@ -87,9 +87,6 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
   );
   BaseDeAberturas? _aberturas;
 
-  /// A pergunta em que o "Mais N" foi aberto.
-  String? _comTodas;
-
   @override
   void initState() {
     super.initState();
@@ -119,7 +116,14 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
   }
 
   void _aoMudar() {
-    _tabuleiro.updatePosition(_dadosDoTabuleiro());
+    _tabuleiro.updatePosition(
+      _dadosDoTabuleiro(),
+      // Para outra linha, o tabuleiro troca de uma vez (R09d).
+      animate: switch (_controle.espera?.passo) {
+        PassoDaEspera.outraLinha || PassoDaEspera.maisAdiante => false,
+        _ => true,
+      },
+    );
     setState(() {});
   }
 
@@ -142,16 +146,15 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
   GameData _dadosDoTabuleiro() {
     final aqui = _controle.aqui;
     final jogado = _controle.jogado;
-    final ultimo = jogado ?? aqui.lance;
+    final (chave, ultimo) = switch (_controle.espera) {
+      MomentoDaEspera(:final chave, :final lance) => (chave, lance),
+      null => (jogado?.destino ?? aqui.chave, jogado ?? aqui.lance),
+    };
     return dadosDoTabuleiro(
-      jogado?.destino ?? aqui.chave,
+      chave,
       ultimo == null ? null : Move.parse(ultimo.uci),
       aceita:
-          jogado == null &&
-          !_controle.calculando &&
-          !_controle.ocupado &&
-          _controle.ruim == null &&
-          _controle.fim == null,
+          _controle.perguntando && jogado == null && _controle.aDecidir == null,
       lado: _brancas ? PlayerSide.white : PlayerSide.black,
     );
   }
@@ -159,20 +162,24 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
   bool get _brancas => widget.comeco.cor == CorDoRepertorio.brancas;
 
   Set<Shape> get _setas {
-    if (_controle.calculando || _controle.jogado != null) return const {};
+    if (_controle.calculando ||
+        _controle.jogado != null ||
+        _controle.espera != null) {
+      return const {};
+    }
     Arrow seta(String uci, Color cor) {
       final lance = NormalMove.fromUci(uci);
       return Arrow(color: cor, orig: lance.from, dest: lance.to);
     }
 
-    final aVista = _controle.sugestoes.aVista;
-    if (_controle.ruim case final ruim?) {
-      return {
-        if (aVista.firstOrNull case final primeira?)
-          seta(primeira.lance.uci, corDaSetaDoMotor),
-        seta(ruim.jogado.lance.uci, corDaSetaDoQuePerde),
-      };
-    }
+    final aDecidir = _controle.aDecidir;
+    final aVista = switch (aDecidir) {
+      null => _controle.sugestoes.aVista,
+      (:final jogado, gravidade: null, avaliacao: _, perda: _) =>
+        _controle.melhoresAlemDe(jogado.lance).take(1).toList(),
+      (:final jogado, gravidade: _, avaliacao: _, perda: _) =>
+        _controle.melhoresAlemDe(jogado.lance),
+    };
     return {
       // A 1ª por último, por cima das outras.
       for (final (i, s) in aVista.indexed.toList().reversed)
@@ -183,6 +190,11 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
               : i == 0
               ? corDaSetaDoMotor
               : _corDasOutras,
+        ),
+      if (aDecidir != null)
+        seta(
+          aDecidir.jogado.lance.uci,
+          aDecidir.gravidade == null ? corDasSetas : corDaSetaDoQuePerde,
         ),
     };
   }
@@ -211,7 +223,7 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
   @override
   Widget build(BuildContext context) {
     final fim = _controle.fim;
-    final ruim = _controle.ruim;
+    final aDecidir = _controle.aDecidir;
     return PopScope(
       // O voltar do Android é igual ao X.
       onPopInvokedWithResult: (saiu, _) {
@@ -224,9 +236,9 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
             ? null
             : SafeArea(
                 top: false,
-                child: ruim == null
+                child: aDecidir == null
                     ? RodapeDaMontagem(controle: _controle, aoParar: _parar)
-                    : BotoesDoLanceRuim(_controle),
+                    : BotoesDoAviso(_controle, aDecidir),
               ),
         body: SafeArea(
           top: false,
@@ -238,18 +250,20 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
                   abrirEstudo: _abrirEstudo,
                   origem: widget.origem,
                 )
-              : _pergunta(ruim),
+              : _pergunta(aDecidir),
         ),
       ),
     );
   }
 
-  Widget _pergunta(LanceRuim? ruim) => Column(
+  Widget _pergunta(LanceADecidir? aDecidir) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       AndamentoDaMontagem(_controle),
       NomeDaAbertura(
-        abertura: _aberturas?.daLinhaDeChaves(_controle.aqui.chaves),
+        abertura: _aberturas?.daLinhaDeChaves(
+          _controle.espera?.chaves ?? _controle.aqui.chaves,
+        ),
         posicaoInicial: false,
       ),
       Expanded(
@@ -275,15 +289,33 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
             return Flex(
               direction: deitado ? Axis.horizontal : Axis.vertical,
               children: [
-                Chessboard(
-                  key: const Key('montagem-tabuleiro'),
-                  size: lado,
-                  controller: _tabuleiro,
-                  orientation: _brancas ? Side.white : Side.black,
-                  shapes: _setas,
-                  onMove: (lance, {viaDragAndDrop}) => _controle.jogar(lance),
+                Stack(
+                  children: [
+                    Chessboard(
+                      key: const Key('montagem-tabuleiro'),
+                      size: lado,
+                      controller: _tabuleiro,
+                      settings: ChessboardSettings(
+                        animationDuration: _controle.animacao,
+                      ),
+                      orientation: _brancas ? Side.white : Side.black,
+                      shapes: _setas,
+                      onMove: (lance, {viaDragAndDrop}) => _controle.jogar(
+                        lance,
+                        arrastado: viaDragAndDrop ?? false,
+                      ),
+                    ),
+                    // Sem aceitar lances, o tabuleiro não avisa do toque.
+                    if (_controle.espera != null)
+                      Positioned.fill(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _controle.pularEspera,
+                        ),
+                      ),
+                  ],
                 ),
-                Expanded(child: _painel(ruim)),
+                Expanded(child: _painel(aDecidir)),
               ],
             );
           },
@@ -292,15 +324,14 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
     ],
   );
 
-  Widget _painel(LanceRuim? ruim) {
+  Widget _painel(LanceADecidir? aDecidir) {
     if (_controle.calculando) return const SizedBox.shrink();
-    if (ruim != null) return AvisoDoLanceRuim(controle: _controle, ruim: ruim);
-    final chave = _controle.aqui.chave;
-    return SugestoesDaMontagem(
-      controle: _controle,
-      base: _aberturas,
-      comTodas: _comTodas == chave,
-      aoVerMais: () => setState(() => _comTodas = chave),
-    );
+    return aDecidir == null
+        ? SugestoesDaMontagem(controle: _controle, base: _aberturas)
+        : AvisoDoLance(
+            controle: _controle,
+            aDecidir: aDecidir,
+            base: _aberturas,
+          );
   }
 }

@@ -1,18 +1,24 @@
-// Configurações, seção "Sobre": a política de privacidade (POL-04), com o
+// Configurações, seções "Aparência", com o tema (TEC-07), e "Sobre": a política de privacidade (POL-04), com o
 // navegador trocado. Licenças e Versão: tela_principal_test.dart.
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/pagina_no_navegador.dart';
+import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/erro_de_pagina.dart';
+import 'package:icheckmate/dominio/tema_do_app.dart';
+import 'package:icheckmate/l10n/app_localizations.dart';
 import 'package:icheckmate/telas/configuracoes.dart';
+import 'package:icheckmate/telas/configuracoes_aparencia.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
+import '../apoio/roboto.dart';
 
 const _aviso = 'Não foi possível abrir a página.';
 
@@ -58,7 +64,88 @@ Future<BancoDoApp> _abrirSobre(
   );
 }
 
+/// O tema com que [chave] está pintada.
+Brightness _brilho(WidgetTester tester, String chave) =>
+    Theme.of(tester.element(_chave(chave))).brightness;
+
 void main() {
+  testWidgets('Aparência (TEC-07): a 1ª seção; claro de fábrica, também com o '
+      'celular no escuro; a troca vale na hora e fica guardada', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final preferencias = Preferencias.emMemoria();
+    final banco = await abrirAppDeTeste(tester, preferencias: preferencias);
+    expect(_brilho(tester, 'aba-configuracoes'), Brightness.light);
+    await tester.tap(_chave('aba-configuracoes'));
+    await tester.pumpAndSettle();
+    expect(find.text('De fábrica, claro.'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Aparência')).dy,
+      lessThan(tester.getTopLeft(find.text('Stockfish')).dy),
+    );
+
+    Future<void> escolher(String nome) async {
+      await tester.tap(find.text(nome));
+      await tester.pumpAndSettle();
+    }
+
+    await escolher('Escuro');
+    expect(_brilho(tester, 'tema'), Brightness.dark);
+    expect(preferencias.tema, TemaDoApp.escuro);
+    await escolher('Claro');
+    expect(_brilho(tester, 'tema'), Brightness.light);
+    await escolher('Igual ao celular');
+    expect(preferencias.tema, TemaDoApp.sistema);
+    expect(_brilho(tester, 'tema'), Brightness.dark);
+    // Acompanha o celular com o app aberto.
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pumpAndSettle();
+    expect(_brilho(tester, 'tema'), Brightness.light);
+    await fecharApp(tester, banco);
+  });
+
+  testWidgets('Aparência em 320 × 640 com a letra em 1,3: nada estoura', (
+    tester,
+  ) async {
+    await carregarRoboto(tester);
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(fontFamily: robotoDosTestes),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('pt'),
+        home: Scaffold(
+          body: ListView(
+            children: [
+              ConfiguracoesDaAparencia(preferencias: Preferencias.emMemoria()),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final nome in ['Claro', 'Escuro', 'Igual ao celular']) {
+      // Com o ✓ ao lado.
+      await tester.tap(find.text(nome));
+      await tester.pumpAndSettle();
+      final r = tester.renderObject<RenderParagraph>(find.text(nome));
+      expect(r.didExceedMaxLines, isFalse, reason: '"$nome" cortado');
+      expect(
+        r.getMinIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(r.size.width),
+        reason: '"$nome" com uma palavra partida',
+      );
+    }
+  });
+
   testWidgets('Sobre: Política de privacidade, Licenças e Versão, nesta ordem; '
       'tocar pede o endereço da política', (tester) async {
     final pedidos = <Uri>[];

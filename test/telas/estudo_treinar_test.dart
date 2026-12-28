@@ -12,6 +12,7 @@ import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/proxima_linha.dart';
 import 'package:icheckmate/dominio/tamanho_do_treino.dart';
+import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 import 'package:icheckmate/telas/treino.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,7 +63,8 @@ Future<(BancoDoApp, Preferencias)> _abrirTreinado(
       comDica: tudoCerto ? const {} : {'c6'},
     ),
   );
-  final preferencias = Preferencias.emMemoria();
+  final preferencias = Preferencias.emMemoria()
+    ..velocidade = VelocidadeDoTreino.duasVezes;
   await abrirAppDeTeste(tester, banco: banco, preferencias: preferencias);
   await esperar(tester);
   await tester.tap(find.text('Caro-Kann'));

@@ -17,16 +17,19 @@ import '../dominio/linha_do_estudo.dart' show lanceNumerado;
 import '../dominio/montagem_do_repertorio.dart';
 import 'avaliar_lance.dart';
 import 'montagem_conferencia.dart';
+import 'montagem_espera.dart';
 import 'montagem_linhas.dart';
 import 'montagem_tipos.dart';
 
+export 'montagem_espera.dart';
 export 'montagem_tipos.dart';
 
 /// O andamento de "Montar com ajuda" (R09b): a pergunta na tela, as sugestões,
 /// o que é gravado e o caminho de volta. As regras são do domínio
 /// ([MontagemDoRepertorio]); aqui, a ordem das coisas. Num repertório que já
 /// existe (R09c), só acrescenta: uma posição que já tem lance da pessoa nunca
-/// vira pergunta, e a troca só vale para o que foi guardado aqui.
+/// vira pergunta, e a troca só vale para o que foi guardado aqui. Depois de
+/// gravar, tudo aqui já é da próxima pergunta, e a tela lê a [espera] (R09d).
 class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
   ControleDaMontagem({
     required this.comeco,
@@ -61,6 +64,15 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     motor,
     aoMudar: _avisar,
   );
+
+  late final EsperaDaMontagem _espera = EsperaDaMontagem(aoMudar: _avisar);
+
+  /// Não nulo: um lance acabou de ser guardado, e a pergunta ainda não vale.
+  MomentoDaEspera? get espera => _espera.agora;
+  Duration get animacao => _espera.ritmo.andar;
+  void pularEspera() {
+    if (!_saiu) _espera.pular();
+  }
 
   /// Nulo até o 1º lance guardado, num repertório novo.
   int? get repertorioId => _repertorioId;
@@ -100,15 +112,15 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
   late PosicaoDaMontagem _aqui = montagem.comeco;
   bool get calculando => _faltam == null;
 
-  /// Não nulo: a etapa acabou, e não há pergunta.
-  FimDaEtapa? get fim => _fim;
+  /// Não nulo: a etapa acabou, e não há pergunta. Só depois da [espera].
+  FimDaEtapa? get fim => espera == null ? _fim : null;
   FimDaEtapa? _fim;
 
   /// O lance no tabuleiro que espera o Stockfish.
   LanceDaMontagem? get jogado => _jogado;
   LanceDaMontagem? _jogado;
-  LanceRuim? get ruim => _ruim;
-  LanceRuim? _ruim;
+  LanceADecidir? get aDecidir => _aDecidir;
+  LanceADecidir? _aDecidir;
 
   /// Uma gravação, ou a janela da troca, está em curso: nenhum toque vale.
   bool get ocupado => _ocupado;
@@ -132,13 +144,15 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     _faltam = montagem.faltam(_arvore, _etapa, puladas: _puladas);
   }
 
-  /// A próxima da fila; sem nenhuma, o fim da etapa.
-  void _irParaAProxima() {
+  /// A próxima da fila; sem nenhuma, o fim da etapa. Com [respondida], a tela
+  /// chega lá depois da espera.
+  void _irParaAProxima({PerguntaRespondida? respondida}) {
     final proxima = _percurso.proxima(depoisDe: _ultimo, puladas: _puladas);
+    if (respondida != null) _espera.comecar(respondida, proxima);
     if (proxima == null) {
       conferencia.parar();
       _jogado = null;
-      _ruim = null;
+      _aDecidir = null;
       _indice = _caminho.length;
       final depois = _etapa.proxima;
       _fim = (
@@ -159,24 +173,30 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     _aqui = _percurso.posicao(_caminho[indice])!;
     _fim = null;
     _jogado = null;
-    _ruim = null;
+    _aDecidir = null;
     mostrarLinhas();
     _avisar();
   }
 
-  bool get _perguntando => !_ocupado && !_saiu && !calculando && _fim == null;
+  /// A pergunta está na tela e aceita resposta.
+  bool get perguntando =>
+      !_ocupado && !calculando && espera == null && _fim == null;
+  bool get _perguntando => perguntando && !_saiu;
 
   /// O "+" ou o ✓ de uma linha.
   void escolher(LanceDaMontagem lance) {
     if (!_perguntando || _jogado != null || lance.origem != _aqui.chave) return;
     if (estaGuardado(lance)) return _seguirEmFrente();
-    if (podeGuardar(lance)) unawaited(_guardar(lance));
+    if (!podeGuardar(lance)) return;
+    _aDecidir = null;
+    unawaited(_guardar(lance));
   }
 
-  /// Um lance no tabuleiro. Sem o Stockfish, grava sem conferir: o aviso já está
-  /// na tela.
-  void jogar(Move move) {
-    if (!_perguntando || _jogado != null || _ruim != null) return _avisar();
+  /// Um lance no tabuleiro. O que estava à vista e não perde vantagem grava,
+  /// também sem o Stockfish: o aviso já está na tela. Os outros esperam a pessoa
+  /// decidir (R09d).
+  void jogar(Move move, {bool arrastado = false}) {
+    if (!_perguntando || _jogado != null || _aDecidir != null) return _avisar();
     final lance = lanceDaMontagem(_aqui.chave, move);
     if (lance == null) return _avisar();
     if (estaGuardado(lance)) return _seguirEmFrente();
@@ -184,32 +204,49 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
       aoAvisar(AvisoDaMontagem.repete);
       return _avisar();
     }
+    // O Stockfish pode mudar a lista enquanto confere.
+    final aVista = estaAVista(lance);
     _jogado = lance;
-    conferencia.conferirJogado(lance, (r) => _aoConferir(lance, r));
+    if (!arrastado) _espera.andar();
+    conferencia.conferirJogado(
+      lance,
+      (r) => _aoConferir(lance, r, aVista: aVista),
+    );
     _avisar();
   }
 
-  void _aoConferir(LanceDaMontagem lance, LanceAvaliado? r) {
-    final perda = r?.perda;
+  void _aoConferir(
+    LanceDaMontagem lance,
+    LanceAvaliado? r, {
+    required bool aVista,
+  }) {
     final gravidade = r == null
         ? null
         : gravidadeDe((origem: lance.origem, uci: lance.uci), r);
-    if (perda != null && gravidade != null) {
-      _jogado = null;
-      _ruim = (jogado: sugestaoDe(lance), perda: perda, gravidade: gravidade);
-      return _avisar();
+    if (aVista && gravidade == null) {
+      unawaited(_guardar(lance));
+      return;
     }
-    unawaited(_guardar(lance));
+    // A peça volta.
+    _espera.parar();
+    _jogado = null;
+    _aDecidir = (
+      jogado: sugestaoDe(lance),
+      avaliacao: r?.avaliacao,
+      perda: r?.perda,
+      gravidade: gravidade,
+    );
+    _avisar();
   }
 
   void guardarMesmoAssim() {
-    final ruim = _ruim;
-    if (ruim != null && _perguntando) unawaited(_guardar(ruim.jogado.lance));
+    final lance = _aDecidir?.jogado.lance;
+    if (lance != null && _perguntando) unawaited(_guardar(lance));
   }
 
   void escolherOutro() {
     if (!_perguntando) return;
-    _ruim = null;
+    _aDecidir = null;
     _avisar();
   }
 
@@ -238,7 +275,8 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     _irParaAProxima();
   }
 
-  /// Grava [novo] na posição da tela e vai para a próxima pergunta. Se ela já
+  /// Grava [novo] na posição da tela e vai para a próxima pergunta, com a
+  /// espera. Se ela já
   /// tem um lance, pergunta antes; com dois, vale o último guardado.
   Future<void> _guardar(LanceDaMontagem novo) async {
     if (_ocupado) return;
@@ -246,6 +284,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     conferencia.pausar();
     _avisar();
     final aqui = _aqui;
+    final respondida = respondidaCom(novo, jaAndou: _jogado != null);
     try {
       final plano = montagem.planejar(_arvore, _etapa, aqui, novo);
       final antigo = _arvore.guardadosEm(aqui.chave).lastOrNull;
@@ -280,7 +319,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
       relatarErro(erro, pilha, AcaoDoApp.gravarLance);
       if (_saiu) return;
       aoAvisar(AvisoDaMontagem.naoSalvou);
-      return _ficarNaPergunta(comORuim: true);
+      return _ficarNaPergunta(comOAviso: true);
     }
     if (_saiu) return;
     _ocupado = false;
@@ -288,13 +327,14 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     _ultimo = novo.destino;
     _refazerAConta();
     _arrumarOCaminho(aqui.chave);
-    _irParaAProxima();
+    _irParaAProxima(respondida: respondida);
   }
 
-  void _ficarNaPergunta({bool comORuim = false}) {
+  void _ficarNaPergunta({bool comOAviso = false}) {
+    _espera.parar();
     _ocupado = false;
     _jogado = null;
-    if (!comORuim) _ruim = null;
+    if (!comOAviso) _aDecidir = null;
     conferirLinhas();
     _avisar();
   }
@@ -319,6 +359,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
   void sair() {
     if (_saiu) return;
     _saiu = true;
+    _espera.parar();
     conferencia.pausar();
     if (!preferencias.motorLigado) unawaited(motor.desligar());
   }
@@ -331,6 +372,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
   void dispose() {
     _descartado = true;
     _saiu = true;
+    _espera.parar();
     conferencia.dispose();
     super.dispose();
   }

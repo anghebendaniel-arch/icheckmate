@@ -32,11 +32,12 @@ String nomeDaGravidade(AppLocalizations textos, Gravidade gravidade) =>
       Gravidade.imprecisao => textos.imprecisao,
     };
 
-/// "perde 1.5", "leva mate" ou "perde o mate".
+/// "−0.1 → +0.7", com os números das caixas (R09d), "leva mate" ou "perde o
+/// mate".
 String textoDaPerda(AppLocalizations textos, PerdaNaTela perda) {
-  final (:tipo, :peoes) = perda;
+  final (:tipo, :antes, :depois) = perda;
   return switch (tipo) {
-    TipoDaPerda.peoes => textos.perdePeoes(peoes),
+    TipoDaPerda.avaliacao => textos.antesEDepois(antes.texto, depois.texto),
     TipoDaPerda.levaMate => textos.levaMate,
     TipoDaPerda.perdeOMate => textos.perdeOMate,
   };
@@ -86,7 +87,7 @@ class SeloDaGravidade extends StatelessWidget {
   }
 }
 
-/// "Imprecisão · perde 1.0", com as cores da gravidade (E06, R09b).
+/// "Imprecisão · −0.1 → +0.7", com as cores da gravidade (E06, R09b).
 class SeloDaPerda extends StatelessWidget {
   const SeloDaPerda(this.gravidade, this.perda, {super.key});
 

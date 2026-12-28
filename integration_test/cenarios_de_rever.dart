@@ -55,7 +55,7 @@ void cenariosDeRever() {
     await jogarNoTreino(tester, 'e7f6', 'Seguir');
     await tocar(tester, 'treino-seguir');
     await aparecer(tester, 'As brancas jogaram 6. c3.');
-    await jogarNoTreino(tester, 'f8e7', 'Imprecisão · perde 1.0');
+    await jogarNoTreino(tester, 'f8e7', 'Imprecisão · +0.3 → +1.3');
     await esperarAVez(tester);
     expect(chave('treino-marcar'), findsNothing);
     await capturar(tester, '115-treino-lance-ruim');

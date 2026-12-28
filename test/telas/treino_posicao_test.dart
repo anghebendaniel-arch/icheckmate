@@ -144,7 +144,7 @@ void main() {
       ]);
       expect(_textos(tester, _c6), [
         '1… c6', 'Caro-Kann Defense', 'você jogou 1… e5', //
-        'Imprecisão · perde 1.0',
+        'Imprecisão · +0.3 → +1.3',
       ]);
       expect(_textos(tester, _d5), ['2… d5', 'Caro-Kann Defense', 'com dica']);
       expect(_setasDoItem(tester, _nf6), [
@@ -297,7 +297,7 @@ void main() {
       expect(_linhas(tester), [
         '1… c6 · o do seu repertório',
         '1… e5 · o que você jogou',
-        'Imprecisão · perde 1.0',
+        'Imprecisão · +0.3 → +1.3',
       ]);
       expect(_setasDaPosicao(tester).last, (_vermelha, Square.e5));
       expect(chave('posicao-guardar'), findsNothing);

@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import '../apoio/app_de_teste.dart';
 import '../apoio/partidas_no_app.dart';
 import '../apoio/partidas_online_de_teste.dart';
+import '../apoio/ritmo_da_montagem.dart';
 import '../apoio/treino_no_app.dart';
 
 const _pretas = CorDoRepertorio.pretas;
@@ -66,6 +67,8 @@ List<String> _textosDe(WidgetTester tester, String nome) => [
 ];
 
 void main() {
+  setUp(montarSemEspera);
+
   testWidgets('os números do resumo, da lista e de uma abertura', (
     tester,
   ) async {

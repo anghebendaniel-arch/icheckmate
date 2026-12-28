@@ -20,6 +20,7 @@ import 'campos_do_repertorio.dart';
 import 'cartao_de_repertorio.dart';
 import 'motor_controle.dart';
 import 'motor_na_tela.dart';
+import 'titulo_da_barra.dart';
 import 'treino_controle.dart';
 import 'treino_corpo.dart';
 import 'treino_datas.dart';
@@ -29,6 +30,7 @@ import 'treino_guardar.dart';
 import 'treino_lista.dart';
 import 'treino_para_rever.dart';
 import 'treino_revisao.dart';
+import 'treino_tipo.dart';
 
 /// O treino (T01b, T03, T04, T12, T14, T15), em tela cheia por cima do estudo
 /// ou do treino antigo que se repete. O treino e o fim dele são a mesma rota;
@@ -274,11 +276,16 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
           BolinhaDaCor(cor: widget.repertorio.cor),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: TituloDaBarra(
               widget.repertorio.nome,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleLarge,
+              embaixo: textos.treinoETipo(
+                textoDoTipoDeTreino(
+                  textos,
+                  controle.rodada.tipo,
+                  controle.rodada.rotulo,
+                ),
+              ),
+              chaveDeBaixo: const Key('treino-tipo'),
             ),
           ),
         ],

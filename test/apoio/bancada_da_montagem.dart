@@ -11,8 +11,10 @@ import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/comeco_da_montagem.dart';
 import 'package:icheckmate/dominio/consulta_da_base.dart';
+import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/telas/montagem_controle.dart';
 
+import 'arvore_com_planos.dart';
 import 'arvore_de_teste.dart';
 import 'lances_de_teste.dart';
 import 'montagem_de_teste.dart';
@@ -112,6 +114,40 @@ class BancadaDaMontagem {
   Future<List<String>> em(String sans) async => [
     for (final l in (await gravada()).guardadosEm(c6(sans))) l.san,
   ];
+}
+
+/// Um repertório com as [linhas] num banco novo, continuado de [de].
+Future<BancadaDaMontagem> continuarEm(
+  List<String> linhas, {
+  String de = 'e4 c6',
+  CorDoRepertorio cor = CorDoRepertorio.pretas,
+  BaseDeLances? base,
+  MotorFalso? motor,
+  bool comComentarios = false,
+}) async {
+  final banco = BancoDoApp(NativeDatabase.memory());
+  final arvores = RepositorioDaArvore(banco);
+  final id = await RepositorioDeRepertorios(banco)
+      .criar(nome: 'Meu', descricao: 'antigo', cor: cor);
+  for (final linha in linhas) {
+    await gravarLinhaComPlano(arvores, id, linha);
+  }
+  if (comComentarios) {
+    for (final l in (await arvores.lerArvore(id)).lances) {
+      if (!l.ehEspera) await arvores.gravarComentario(l.id, 'sobre ${l.san}');
+    }
+  }
+  return BancadaDaMontagem(
+    banco: banco,
+    base: base,
+    motor: motor,
+    comeco: ComecoDaMontagem(
+      nome: 'Meu',
+      cor: cor,
+      lances: linhaDaMontagem(de),
+      existente: (id: id, arvore: await arvores.lerArvore(id)),
+    ),
+  );
 }
 
 /// Deixa andar o motor falso e as gravações.

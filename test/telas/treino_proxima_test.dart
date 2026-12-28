@@ -129,33 +129,34 @@ void main() {
       ..preferencias.proximaLinha = ProximaLinha.comeco;
     await t.abrir();
     await _primeiraLinha(t);
+    t.preferencias.velocidade = VelocidadeDoTreino.umaVez;
     await t.tocar('treino-seguir');
-    await t.passar(300);
+    await t.passar(450);
     expect(_destacada(tester), '1. e4');
     await t.tocar('treino-velocidade');
     expect(t.preferencias.velocidade, VelocidadeDoTreino.duasVezes);
-    await t.passar(299);
+    await t.passar(449);
     expect(_destacada(tester), '1. e4');
     await t.passar(1);
     expect(_destacada(tester), 'c6');
     expect(
       t.tabuleiro.settings.animationDuration,
-      const Duration(milliseconds: 100),
+      const Duration(milliseconds: 200),
     );
-    await t.passar(149);
+    await t.passar(299);
     expect(_destacada(tester), 'c6');
     await t.passar(1);
     expect(_destacada(tester), '2. d4');
     await t.tocar('treino-velocidade');
-    await t.passar(150);
+    await t.passar(300);
     expect(_destacada(tester), 'd5');
     for (final ficha in ['3. Nc3', 'dxe4', '4. Nxe4', 'Nf6', '5. Nxf6+']) {
-      await t.passar(99);
+      await t.passar(149);
       expect(_destacada(tester), isNot(ficha));
       await t.passar(1);
       expect(_destacada(tester), ficha);
     }
-    await t.passar(100);
+    await t.passar(150);
     expect(t.mensagem, _pergunta);
     await _fechar(tester);
   });

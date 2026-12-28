@@ -130,7 +130,10 @@ void main() {
     );
     expect(retrato.perdem.last.melhor.numerado, '1… e5');
     expect(retrato.perdem.last.melhor.continuacao, '2. Nf3 Nc6');
-    expect(retrato.perdem.last.naTela.peoes, '0.6');
+    expect(
+      (retrato.perdem.last.naTela.antes, retrato.perdem.last.naTela.depois),
+      (const Avaliacao.centipeoes(20), const Avaliacao.centipeoes(80)),
+    );
 
     conferidos.manter(_d5);
     retrato = _retrato(conferidos, 'e4 c6 d4 d5');

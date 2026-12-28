@@ -15,6 +15,7 @@ import 'package:icheckmate/dominio/escolhas_do_motor.dart';
 import 'package:icheckmate/dominio/proxima_linha.dart';
 import 'package:icheckmate/dominio/tamanho_do_treino.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
+import 'package:icheckmate/dominio/tema_do_app.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 
 void main() {
@@ -98,6 +99,7 @@ void main() {
       'motor_ligado': false,
       'motor_tempo': 15,
       'motor_linhas': 3,
+      'tema': 'claro',
     });
     arquivo.writeAsStringSync('{"tamanho_do_treino":"100"}');
     expect(
@@ -163,6 +165,48 @@ void main() {
     );
     expect(registro.erros, isEmpty);
   });
+
+  test(
+    'o tema (TEC-07): ausente ou desconhecido, claro; gravado, avisa e volta '
+    'igual, com as outras escolhas',
+    () async {
+      for (final texto in [
+        '',
+        '{"velocidade_do_treino":"2x"}',
+        '{"tema":"azul"}',
+        '{"tema":1}',
+      ]) {
+        arquivo.writeAsStringSync(texto);
+        expect(
+          (await Preferencias.abrir(arquivo)).tema,
+          TemaDoApp.claro,
+          reason: texto,
+        );
+      }
+      for (final (tema, texto) in [
+        (TemaDoApp.escuro, 'escuro'),
+        (TemaDoApp.sistema, 'sistema'),
+      ]) {
+        arquivo.writeAsStringSync('{"velocidade_do_treino":"2x"}');
+        final preferencias = await Preferencias.abrir(arquivo);
+        var avisos = 0;
+        preferencias.aoMudarOTema.addListener(() => avisos++);
+        preferencias.tema = tema;
+        await preferencias.gravado;
+        expect(avisos, 1);
+        expect(
+          jsonDecode(arquivo.readAsStringSync()),
+          containsPair('tema', texto),
+        );
+        final lidas = await Preferencias.abrir(arquivo);
+        expect(
+          (lidas.tema, lidas.velocidade),
+          (tema, VelocidadeDoTreino.duasVezes),
+        );
+      }
+      expect(registro.erros, isEmpty);
+    },
+  );
 
   test('o rating dos adversários (R09b): sem escolha ou desconhecido, nulo; '
       'gravado, avisa e volta igual', () async {

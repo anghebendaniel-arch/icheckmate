@@ -30,6 +30,7 @@ import '../apoio/arvore_com_planos.dart';
 import '../apoio/bancada_da_montagem.dart' show c6;
 import '../apoio/lances_de_teste.dart';
 import '../apoio/motor_falso.dart';
+import '../apoio/ritmo_da_montagem.dart';
 import '../apoio/treino_no_app.dart'
     show chave, esperar, telaDeCelular, texto, tocar;
 
@@ -173,6 +174,8 @@ Future<int> _responderTudo(WidgetTester tester) => _ate(_noFim, () async {
 String _pecas(String sans) => c6(sans).split(' ').first;
 
 void main() {
+  setUp(montarSemEspera);
+
   group('pelo cartão', () {
     testWidgets('o que falta, a pergunta e o fim da etapa: tudo o que havia '
         'continua, e os lances são "novos"', (tester) async {

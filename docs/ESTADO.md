@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 28/12/2026 por C02b1. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 28/12/2026 por R09d+T03b+TEC-07. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -15,7 +15,7 @@ Banco na versão 4 desde a T06: depois de instalar o APK atual, um anterior não
 | ID | Commit | O que é | Emulador | Falta no celular |
 | --- | --- | --- | --- | --- |
 | R01+POL-01 e R02b+R03+A01 | 31339dc e 3bec63e | Meus treinos, banco e licenças; estudo do repertório | ok 19/12 e 22/12 | CT-022 (os da R01 estão cobertos por ele e pelo CT-045) |
-| POL-02 | 37ba4e9 | Ícone do app | ok 22/12 | CT-023, CT-024 |
+| POL-02 e POL-04 | 37ba4e9 e c14a3bc | Ícone do app; política de privacidade publicada e item em Configurações | ok 22/12 e 25/12 | CT-023, CT-024; CT-130 |
 | A03+R02d+R07 | 99d1159 | Tabuleiro livre e bifurcações | ok 22/12 | CT-029 |
 | TEC-03+TEC-06 | 9f6373e | Diagnóstico e cache do Actions | ok 22/12 | CT-035 |
 | P03 | f294db0 | Comentário por lance | ok 22/12 | CT-045 |
@@ -27,24 +27,24 @@ Banco na versão 4 desde a T06: depois de instalar o APK atual, um anterior não
 | E01+E02+E05 e E01b+E02b+E03 | 530ef11 e f3faf64 | Stockfish no Tabuleiro livre, no estudo e no treino; Montar posição | ok 25/12 | CT-111, CT-112; CT-118, CT-119 |
 | R05 | db54a67 | Repertórios prontos | ok 25/12 | adicionar um curso e treinar um plano |
 | TEC-05 | 29873db | APK menor (36,3 MB no celular) | ok 25/12 | CT-128 |
-| POL-04 | c14a3bc | Política de privacidade publicada e item em Configurações | ok 25/12 | CT-130 |
 | T07 | 5dccbb1 | Revisão do dia (repetição espaçada) | ok 26/12 | CT-138 |
 | E06 | 4c5dee1 | Conferir o repertório com o Stockfish | ok 26/12 | CT-146 |
-| R09b | fb7c52d | Montar com ajuda | ok 27/12 | CT-154 |
-| R09c | 482ac2f | Começar de outra posição e continuar um repertório | ok 27/12 | CT-162 |
+| R09b e R09c | fb7c52d e 482ac2f | Montar com ajuda; começar de outra posição e continuar um repertório | ok 27/12 | CT-154; CT-162 |
 | T22 | ff17b21 | Aviso no lance fora do repertório e tratar no fim do treino | ok 27/12 | CT-170 |
 | C02a | 23deb33 | Minhas partidas: contas, resultado, relógio, aberturas e teoria | ok 27/12 | busca com contas de verdade e sem internet ok 28/12 (CT-178); falta comparar 3 partidas com o site |
-| C02b1 | (commit desta sprint; ver git log) | Medidas das partidas e tabela por rating, sem tela | igual ao de antes | nada; falta gerar a tabela (workflow "Níveis por rating") e conferir o relatório |
+| C02b1 | abd55ec | Medidas das partidas e tabela por rating, sem tela | igual ao de antes, ok 28/12 | nada; ensaio dos níveis ok 28/12; execução completa disparada em 28/12, falta o chat conferir o relatório |
+| R09d+T03b+TEC-07 | (commit desta sprint; ver git log) | Montar com ajuda no ritmo de quem olha, pergunta no lance que não estava à vista e aviso "não é recomendado"; treino mais calmo, com o tipo na barra; tema claro de fábrica | esperando: 137 a 141, e a 104 mudou | CT-187 a CT-191 e CT-194 |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
 | --- | --- | --- | --- | --- |
 | 1 | C02b2 | Tela da análise completa, com o Stockfish nas 300 partidas em qualquer tela do app (mockup no Project do chat, claude/mockup-C02b2.md); junto, as correções: o fim da lista atrás da barra do Android em 6 telas (partidas_resumo, partidas_aberturas, meus_treinos, diagnostico, estudo_painel e tabuleiro_livre), atualizar sobe o resumo para o alto e a captura 128 | a definir | |
-| 2 | C02b3 | Análise em segundo plano, com notificação | a definir | |
-| 3 | C02b4 | "O que descobrimos" (cruzamentos) | a definir | |
-| 4 | C02c | Treinar os próprios erros | a definir | |
-| 5 | R10, T21 e R11, uma sprint cada | Descobrir a abertura; táticas da abertura; tela inicial com quadrados | a definir | |
-Depois: A02+R04 (explorador do Lichess, buraco e poda), com mockup antes; correções da rodada de testes no celular (adiada pelo Daniel em 25/12, por falta de tempo; o roteiro de fumaça está pronto desde 25/12, claude/fumaca-teste-25-12.md, no Project do chat, e roda com o APK mais novo do main: falta o Daniel ter tempo); V2 e V3 no doc de escopo.
+| 2 | R12 | Medalhas do repertório (regras aprovadas pelo Daniel em 28/12, em claude/referencia-R12-medalhas.md, no Project do chat; falta o mockup), logo depois da C02b2 | a definir | |
+| 3 | C02b3 | Análise em segundo plano, com notificação | a definir | |
+| 4 | C02b4 | "O que descobrimos" (cruzamentos) | a definir | |
+| 5 | C02c | Treinar os próprios erros | a definir | |
+| 6 | R10, T21 e R11, uma sprint cada | Descobrir a abertura; táticas da abertura; tela inicial com quadrados | a definir | |
+Sem lugar na fila ainda: R13, Assistente (caminho guiado que ensina a usar o app; pedido do Daniel em 28/12; formato, lugar na tela e fila a decidir; pesquisa em claude/referencia-R13-assistente.md, no Project do chat). Depois: A02+R04 (explorador do Lichess, buraco e poda), com mockup antes; correções da rodada de testes no celular (adiada pelo Daniel em 25/12, por falta de tempo; o roteiro de fumaça está pronto desde 25/12, claude/fumaca-teste-25-12.md, no Project do chat, e roda com o APK mais novo do main: falta o Daniel ter tempo); V2 e V3 no doc de escopo.
 
 ## Decisões do Daniel (18/12, briefing em https://claude.ai/artifact/S28L5mLGLJjJH5djz9UQnM)
 - D1: código aberto, GPL-3, repositório público (Stockfish e os pacotes de xadrez do Lichess são GPL-3). · D2: bancada de teste = emulador Android no Actions com capturas (dartchess e chessground não rodam na web).
@@ -58,7 +58,7 @@ Depois: A02+R04 (explorador do Lichess, buraco e poda), com mockup antes; corre�
 - 24/12: mockup da R08 aprovado (claude/mockup-R08.html, no Project do chat): o adversário espera e a pessoa joga os passos; o treino cobra cada passo; "Continuar" volta depois do ramo mais fraco. · mockup da T20 aprovado (claude/mockup-T20.html, no Project do chat): a próxima linha sai da bifurcação (de fábrica) ou do começo, uma escolha para todos os repertórios; o app joga os lances repetidos. · mockup do Bloco 4 aprovado (claude/mockup-E01.html, no Project do chat): barra em pé; no estudo, + grava com DESFAZER; tempo e linhas em Configurações; no treino, abrir o motor antes de responder conta como "com dica" e ele se fecha na pergunta seguinte, com até 3 linhas; em Montar posição, voltar com mudança pergunta antes de descartar, e posição com peças demais para o Stockfish abre assim mesmo.
 - 25/12: mockup da R05 aprovado (claude/mockup-R05.html, no Project do chat): 10 cursos, 8 do OpenRep traduzidos e 2 nossos (French e Najdorf), por ordem de popularidade; planos em todos os cursos, um dos diferenciais do app; "já tenho" pelo nome e pela cor, sem mudar o banco. · ESTADO enxuto, e prompt que mexe em build ou pacote de fora só sai depois que o chat lê a fonte na versão exata (post-mortem de 23 a 25/12). · política de privacidade e item em Configurações aprovados (POL-04); contato ican.app.contato@gmail.com, o mesmo do iCan; página no GitHub Pages deste repositório. · sem lançamento por enquanto, só uso pessoal, sem pressa (POL-03 e TEC-04 paradas); fila da V2: T07, E06, R09 (pedida em 26/12), C02+C03, A02+R04; R06 para bem mais para a frente. GitHub Pages ligado, com a página da política no ar. O explorador do Lichess (A02) exige login.
 - 26/12: mockup da T07 aprovado (claude/mockup-T07.html, no Project do chat): 'Revisão do dia' no lugar de 'A rever'; lances novos só em 'Novos'. · mockup da E06 aprovado (claude/mockup-E06.html, no Project do chat): 0,2 s por posição e 3 s nos suspeitos; régua do Lichess; as imprecisões aparecem sempre; sem botão de trocar. · R09: o adversário joga os lances mais jogados; a origem deles e a ordem das sugestões ficam para a sprint. · mockup da R09 aprovado (claude/mockup-R09.html, rascunho 4, no Project do chat): sem pergunta de tamanho, montagem em etapas, do mais comum ao mais raro; rating dos adversários perguntado só na 1ª vez; estilo da abertura (sólida, equilibrada, agressiva) escrito à mão. · a teoria segue o conceito de "Livro" da Revisão do Chess.com e acaba no primeiro lance fora dela, da pessoa ou do adversário; base própria, nada copiado de lá. · limite dos cenários do emulador: 20 min. · R10, R11 e T21 entraram na V2; as provas de mates e de finais ficam na V3 (T10 e T09). · 27/12: esboço da C02 aprovado (claude/mockup-C02.html, no Project do chat). · corte da base no app: 1 em 50.000 (a etapa 3 fica uns 2% mais curta do que com 1 em 100.000). · a API pública do Chess.com pode ser usada, inclusive em produto comercial, dizendo que o app não é ligado a eles. · mockup da R09c aprovado. · mockup da T22 aprovado (claude/mockup-T22.md, no Project do chat), numa sprint própria, depois da R09c. · base de lances: revisto, fica 1 em 50.000. · mockup da C02a e da C03 aprovado (claude/mockup-C02a-C03.md, no Project do chat). · C02a e C03 em duas sprints. · as 300 partidas mais novas dos dois sites, num arquivo fora do backup, sem o nome dos adversários. · primeiro completar as funções; o que é grátis e o que é pago fica para uma conversa própria. · na C03 entram os lances em que a pessoa acertou mas demorou. · "seguiu o repertório" mês a mês fica para depois, quando houver partidas de depois dos repertórios. · a lista começa pelo que mais se repete. · mockup da C03 aprovado (claude/mockup-C02a-C03.md, no Project do chat).
-- 28/12: a C02b em 4 sprints: b1, tabela por rating; b2, tela; b3, segundo plano e notificação; b4, cruzamentos. · análise no próprio celular, sem servidor. · o nível é dito em centenas redondas ("1800 a 2000"). · salvar posição perdida não tem nível, só a comparação com o normal; quais das outras medidas têm, o chat decide depois de ver a tabela. · correções da barra do Android e do atualizar junto com a C02b2, sem sprint própria.
+- 28/12: a C02b em 4 sprints: b1, tabela por rating; b2, tela; b3, segundo plano e notificação; b4, cruzamentos. · análise no próprio celular, sem servidor. · o nível é dito em centenas redondas ("1800 a 2000"). · salvar posição perdida não tem nível, só a comparação com o normal; quais das outras medidas têm, o chat decide depois de ver a tabela. · correções da barra do Android e do atualizar junto com a C02b2, sem sprint própria. · ritmo da montagem, pergunta no lance que não está à vista e aviso "não é recomendado" (mockup em claude/mockup-ritmo-aviso-e-tema.md, no Project do chat). · avaliação sempre com sinal, de antes e de depois. · velocidades do treino 900/600, 600/400 e 300/200 ms. · tema claro de fábrica, com escuro e igual ao celular em Configurações.
 
 ## Pendências fora do código (loja, política, GitHub)
 - [ ] Antes do 1º envio à Play: nome conferido na Play; imagem do ícone pronta em docs/loja/icone-play-512.png (POL-02).

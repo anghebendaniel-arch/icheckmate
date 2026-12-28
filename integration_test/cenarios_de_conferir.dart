@@ -82,7 +82,7 @@ void cenariosDeConferir() {
 
     await _abrirLance(tester, '5… Nfd7');
     expect(find.text('1 de 5'), findsOneWidget);
-    expect(find.text('Erro grave · perde 2.2'), findsOneWidget);
+    expect(find.text('Erro grave · +0.3 → +2.5'), findsOneWidget);
     expect(
       {
         for (final s

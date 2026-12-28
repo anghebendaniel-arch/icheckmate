@@ -4,9 +4,10 @@ import '../l10n/app_localizations.dart';
 import 'cartao_de_repertorio.dart';
 import 'montagem_controle.dart';
 import 'montagem_legenda.dart';
+import 'titulo_da_barra.dart';
 
-/// A barra de cima: o X, o nome do repertório com "etapa 1 · faltam uns 11"
-/// embaixo, o "?" e a bolinha da cor (R09c).
+/// A barra de cima: o X, o nome do repertório com "Montagem · etapa 1 · faltam
+/// uns 11" embaixo, o "?" e a bolinha da cor (R09c).
 AppBar barraDaMontagem(
   BuildContext context,
   ControleDaMontagem controle, {
@@ -23,30 +24,13 @@ AppBar barraDaMontagem(
       icon: const Icon(Icons.close),
     ),
     titleSpacing: 0,
-    title: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          controle.comeco.nome,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 17, height: 1.2),
-        ),
-        // No fim da etapa, a tela já diz qual é.
-        if (faltam != null && controle.fim == null)
-          Text(
-            textos.etapaEFaltam(faltam, controle.etapa.numero),
-            key: const Key('montagem-etapa'),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12,
-              height: 1.2,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-      ],
+    title: TituloDaBarra(
+      controle.comeco.nome,
+      // No fim da etapa, a tela já diz qual é.
+      embaixo: faltam == null || controle.fim != null
+          ? null
+          : textos.etapaEFaltam(faltam, controle.etapa.numero),
+      chaveDeBaixo: const Key('montagem-etapa'),
     ),
     actions: [
       const BotaoDaLegenda(),
@@ -92,38 +76,91 @@ class RodapeDaMontagem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
-    final livre = !controle.ocupado && !controle.calculando;
-    Widget botao(String chave, String texto, VoidCallback? aoTocar) => Expanded(
-      child: OutlinedButton(
-        key: Key(chave),
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 36),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        onPressed: aoTocar,
-        child: FittedBox(fit: BoxFit.scaleDown, child: Text(texto)),
+    // Na espera, só "Parar aqui" (R09d).
+    final podeParar = !controle.ocupado && !controle.calculando;
+    final livre = podeParar && controle.espera == null;
+    return RodapeDeBotoes([
+      BotaoDoRodape(
+        'montagem-voltar',
+        textos.voltarAPergunta,
+        livre && controle.podeVoltar ? controle.voltar : null,
       ),
-    );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-      child: Row(
-        children: [
-          botao(
-            'montagem-voltar',
-            textos.voltarAPergunta,
-            livre && controle.podeVoltar ? controle.voltar : null,
-          ),
-          const SizedBox(width: 8),
-          botao(
-            'montagem-pular',
-            textos.pularEste,
-            livre ? controle.pular : null,
-          ),
-          const SizedBox(width: 8),
-          botao('montagem-parar', textos.pararAqui, livre ? aoParar : null),
-        ],
+      BotaoDoRodape(
+        'montagem-pular',
+        textos.pularEste,
+        livre ? controle.pular : null,
       ),
-    );
+      BotaoDoRodape(
+        'montagem-parar',
+        textos.pararAqui,
+        podeParar ? aoParar : null,
+      ),
+    ]);
   }
+}
+
+/// Um botão do rodapé: de contorno ou [cheio].
+class BotaoDoRodape extends StatelessWidget {
+  const BotaoDoRodape(
+    this.chave,
+    this.texto,
+    this.aoTocar, {
+    super.key,
+    this.cheio = false,
+  });
+
+  final String chave;
+  final String texto;
+  final VoidCallback? aoTocar;
+  final bool cheio;
+
+  @override
+  Widget build(BuildContext context) {
+    const tamanho = Size(0, 36);
+    const lados = EdgeInsets.symmetric(horizontal: 8);
+    const alvo = MaterialTapTargetSize.shrinkWrap;
+    final dentro = FittedBox(fit: BoxFit.scaleDown, child: Text(texto));
+    return cheio
+        ? FilledButton(
+            key: Key(chave),
+            style: FilledButton.styleFrom(
+              minimumSize: tamanho,
+              padding: lados,
+              tapTargetSize: alvo,
+            ),
+            onPressed: aoTocar,
+            child: dentro,
+          )
+        : OutlinedButton(
+            key: Key(chave),
+            style: OutlinedButton.styleFrom(
+              minimumSize: tamanho,
+              padding: lados,
+              tapTargetSize: alvo,
+            ),
+            onPressed: aoTocar,
+            child: dentro,
+          );
+  }
+}
+
+/// Os botões lado a lado, com a mesma altura na pergunta e nos avisos: o
+/// tabuleiro não muda de tamanho.
+class RodapeDeBotoes extends StatelessWidget {
+  const RodapeDeBotoes(this.botoes, {super.key});
+
+  final List<Widget> botoes;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+    child: Row(
+      children: [
+        for (final (i, botao) in botoes.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: botao),
+        ],
+      ],
+    ),
+  );
 }

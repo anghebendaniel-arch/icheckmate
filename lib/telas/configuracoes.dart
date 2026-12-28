@@ -8,13 +8,15 @@ import '../app/relatar_erro.dart';
 import '../app/versao.dart';
 import '../dominio/diagnostico.dart';
 import '../l10n/app_localizations.dart';
+import 'configuracoes_aparencia.dart';
 import 'configuracoes_montagem.dart';
 import 'configuracoes_motor.dart';
 import 'configuracoes_partidas.dart';
 import 'diagnostico.dart';
 
-/// Configurações (POL-01): seções "Stockfish" (E05), "Montar com ajuda"
-/// (R09b), "Minhas partidas" (C02a), "Ajuda", com o Diagnóstico (TEC-03), e "Sobre", com Política de privacidade (POL-04),
+/// Configurações (POL-01): seções "Aparência" (TEC-07), "Stockfish" (E05),
+/// "Montar com ajuda" (R09b), "Minhas partidas" (C02a), "Ajuda", com o
+/// Diagnóstico (TEC-03), e "Sobre", com Política de privacidade (POL-04),
 /// Licenças e Versão.
 class TelaConfiguracoes extends StatefulWidget {
   const TelaConfiguracoes({
@@ -90,6 +92,8 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
       appBar: AppBar(title: Text(textos.configuracoes)),
       body: ListView(
         children: [
+          TituloDaSecao(textos.aparencia),
+          ConfiguracoesDaAparencia(preferencias: widget.preferencias),
           TituloDaSecao(textos.stockfish),
           ConfiguracoesDoMotor(preferencias: widget.preferencias),
           TituloDaSecao(textos.montarComAjuda),

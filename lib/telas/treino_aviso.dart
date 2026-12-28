@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../dominio/consulta_da_base.dart';
+import '../dominio/regua_da_perda.dart';
 import '../l10n/app_localizations.dart';
 import 'conferir_selos.dart';
 import 'medida_do_texto.dart';
@@ -76,18 +77,42 @@ class LinhaDoAviso extends StatelessWidget {
   }
 }
 
-/// Quanto a linha ocupa em [largura], com "Também é bom" e o botão.
+/// Quanto a linha ocupa em [largura]: com "Também é bom" e o botão, ou com o
+/// selo da perda, mais comprido (R09d).
 double alturaDaLinhaDoAviso(BuildContext context, double largura) {
   final textos = AppLocalizations.of(context);
   final caixa = Size(comAFonte(context, 42), comAFonte(context, 20));
-  final texto = medirTexto(
-    context,
-    TextSpan(text: textos.tambemEBom, style: letraDoSelo),
+  Size medirSelo(String texto) {
+    final tamanho = medirTexto(
+      context,
+      TextSpan(text: texto, style: letraDoSelo),
+      largura: largura - respiroDoSelo.horizontal,
+    );
+    return Size(
+      tamanho.width + respiroDoSelo.horizontal,
+      tamanho.height + respiroDoSelo.vertical,
+    );
+  }
+
+  // A caixa e o selo, lado a lado ou um embaixo do outro.
+  double daCaixaCom(Size selo) => math.max(
+    _alturaDoBotao,
+    caixa.width + _entre + selo.width <= largura
+        ? math.max(caixa.height, selo.height)
+        : caixa.height + _entreLinhas + selo.height,
   );
-  final selo = Size(
-    texto.width + respiroDoSelo.horizontal,
-    texto.height + respiroDoSelo.vertical,
-  );
+  final daPerda = [
+    for (final gravidade in Gravidade.values)
+      daCaixaCom(
+        medirSelo(
+          textos.gravidadeEPerda(
+            nomeDaGravidade(textos, gravidade),
+            textos.antesEDepois(_avaliacaoComprida, _avaliacaoComprida),
+          ),
+        ),
+      ),
+  ].reduce(math.max);
+  final selo = medirSelo(textos.tambemEBom);
   final doBotao = medirTexto(
     context,
     TextSpan(
@@ -100,17 +125,14 @@ double alturaDaLinhaDoAviso(BuildContext context, double largura) {
     math.max(_alturaDoBotao, doBotao.height),
   );
   final juntos = caixa.width + _entre + selo.width;
-  final cabem = juntos <= largura;
-  final altura = math.max(
-    _alturaDoBotao,
-    cabem
-        ? math.max(caixa.height, selo.height)
-        : caixa.height + _entreLinhas + selo.height,
-  );
-  return cabem && juntos + _entre + botao.width <= largura
+  final altura = daCaixaCom(selo);
+  final doBom = juntos + _entre + botao.width <= largura
       ? math.max(altura, botao.height)
       : altura + _entreLinhas + botao.height;
+  return math.max(doBom, daPerda);
 }
+
+const _avaliacaoComprida = '−10.0';
 
 /// "Rever no fim", de contorno; depois do toque, "Marcado", cheio.
 class _ReverNoFim extends StatelessWidget {

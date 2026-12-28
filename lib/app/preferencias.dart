@@ -12,6 +12,7 @@ import '../dominio/partida_online.dart' show SiteDePartidas, contaValida;
 import '../dominio/proxima_linha.dart';
 import '../dominio/rating_dos_adversarios.dart';
 import '../dominio/tamanho_do_treino.dart';
+import '../dominio/tema_do_app.dart';
 import '../dominio/velocidade_do_treino.dart';
 import 'relatar_erro.dart';
 
@@ -28,6 +29,7 @@ const _chaveDoTempoDoMotor = 'motor_tempo';
 const _chaveDasLinhasDoMotor = 'motor_linhas';
 const _chaveDoRating = 'rating_dos_adversarios';
 const _chaveDosComecos = 'comecos_da_montagem';
+const _chaveDoTema = 'tema';
 const _chavesDasContas = {
   SiteDePartidas.chessCom: 'conta_do_chess_com',
   SiteDePartidas.lichess: 'conta_do_lichess',
@@ -36,7 +38,8 @@ const _chavesDasContas = {
 /// O que a pessoa escolheu e o app guarda (T03: a velocidade do treino; T16: o
 /// tamanho dele; T20: de onde sai a próxima linha; E01 e E05: o Stockfish ligado,
 /// o tempo e as linhas dele; R09b: o rating dos adversários; R09c: de onde cada
-/// montagem partiu; C02a: os nomes de usuário), num JSON pequeno.
+/// montagem partiu; C02a: os nomes de usuário; TEC-07: o tema), num JSON
+/// pequeno.
 /// Ausente, corrompido ou com valor desconhecido: o padrão. Falha ao ler ou
 /// gravar vai ao Diagnóstico e nunca impede o app de abrir nem o treino: a
 /// escolha vale até fechar o app.
@@ -50,6 +53,7 @@ class Preferencias {
       _linhasDoMotor = linhasDoMotorDoValor(dados[_chaveDasLinhasDoMotor]),
       _rating = ValueNotifier(faixaDoTexto(dados[_chaveDoRating])),
       _comecos = _comecosDoValor(dados[_chaveDosComecos]),
+      _tema = ValueNotifier(TemaDoApp.doTexto(dados[_chaveDoTema])),
       _contas = {
         for (final MapEntry(key: site, value: chave)
             in _chavesDasContas.entries)
@@ -131,6 +135,17 @@ class Preferencias {
   set ratingDosAdversarios(FaixaDeRating? novo) {
     if (novo == _rating.value) return;
     _rating.value = novo;
+    unawaited(_gravar());
+  }
+
+  final ValueNotifier<TemaDoApp> _tema;
+
+  /// Avisa o app inteiro (TEC-07).
+  ValueListenable<TemaDoApp> get aoMudarOTema => _tema;
+  TemaDoApp get tema => _tema.value;
+  set tema(TemaDoApp novo) {
+    if (novo == _tema.value) return;
+    _tema.value = novo;
     unawaited(_gravar());
   }
 
@@ -216,6 +231,7 @@ class Preferencias {
           _chaveDoTempoDoMotor: _tempoDoMotor.segundos,
           _chaveDasLinhasDoMotor: _linhasDoMotor,
           _chaveDoRating: ?_rating.value?.texto,
+          _chaveDoTema: _tema.value.texto,
           if (_comecos.isNotEmpty)
             _chaveDosComecos: {
               for (final MapEntry(key: id, value: ucis) in _comecos.entries)

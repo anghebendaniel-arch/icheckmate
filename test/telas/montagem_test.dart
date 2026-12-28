@@ -18,7 +18,9 @@ import 'package:icheckmate/telas/estudo.dart';
 import 'package:icheckmate/telas/estudo_vista.dart';
 import 'package:icheckmate/telas/meus_treinos.dart';
 import 'package:icheckmate/telas/montagem_escolher.dart';
+import 'package:icheckmate/telas/montagem_espera.dart';
 import 'package:icheckmate/telas/montagem_etiquetas.dart';
+import 'package:icheckmate/telas/montagem_linha.dart';
 import 'package:icheckmate/telas/montagem_rating.dart';
 import 'package:icheckmate/telas/montagem_sugestoes.dart';
 import 'package:icheckmate/telas/montagem_tela.dart';
@@ -29,6 +31,7 @@ import '../apoio/app_de_teste.dart';
 import '../apoio/arvore_de_teste.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/motor_falso.dart';
+import '../apoio/ritmo_da_montagem.dart';
 import '../apoio/treino_no_app.dart'
     show chave, esperar, jogar, telaDeCelular, tocar;
 
@@ -153,6 +156,8 @@ bool _podeTocar(WidgetTester tester, String nome) =>
     tester.widget<ButtonStyleButton>(chave(nome)).enabled;
 
 void main() {
+  setUp(montarSemEspera);
+
   testWidgets('da lista ao fim da etapa, e daí ao treino', (tester) async {
     final app = await _abrir(tester, preferencias: Preferencias.emMemoria());
     await _abrirALista(tester);
@@ -181,7 +186,7 @@ void main() {
     expect(find.byType(TelaDaMontagem), findsOneWidget);
     expect(
       _texto(tester, 'montagem-etapa'),
-      startsWith('etapa 1 · faltam uns '),
+      startsWith('Montagem · etapa 1 · faltam uns '),
     );
     expect(_barra(tester), 0);
     expect(
@@ -279,7 +284,7 @@ void main() {
     await tocar(tester, 'montagem-continuar');
     expect(
       _texto(tester, 'montagem-etapa'),
-      startsWith('etapa 2 · faltam uns '),
+      startsWith('Montagem · etapa 2 · faltam uns '),
     );
     await ateOFim();
     expect(find.text('Etapa 2 pronta'), findsOneWidget);
@@ -347,14 +352,14 @@ void main() {
     await jogar(tester, 'a7a6', tabuleiro: 'montagem-tabuleiro');
     await esperar(tester);
     expect(chave('montagem-lance-ruim'), findsOneWidget);
-    expect(find.text('2… a6'), findsOneWidget);
-    expect(find.text('o seu lance · <1%'), findsOneWidget);
-    expect(find.text('Imprecisão · perde 1.0'), findsOneWidget);
-    expect(find.text('teoria e o mais jogado · 90%'), findsOneWidget);
-    expect(find.text('Nada foi gravado ainda.'), findsOneWidget);
+    expect(find.text('2… a6 não é recomendado.'), findsOneWidget);
+    expect(find.text('Avaliação: 0.0 → +1.0'), findsOneWidget);
+    expect(find.text('Imprecisão'), findsOneWidget);
+    expect(find.text('Nada foi gravado. Melhores aqui:'), findsOneWidget);
     expect(chave('montagem-pular'), findsNothing);
     expect(_setas(tester), {
       ('d7d5', corDaSetaDoMotor),
+      ('g7g6', const Color(0x781565C0)),
       ('a7a6', corDaSetaDoQuePerde),
     });
     await tocar(tester, 'escolher-outro');
@@ -366,6 +371,122 @@ void main() {
     await tocar(tester, 'guardar-mesmo-assim');
     expect(_texto(tester, 'montagem-pergunta'), isNot(contains('2. d4')));
     expect(await _guardados(tester, app), ['a6']);
+    await fecharApp(tester, app.banco);
+  });
+
+  testWidgets('lance ruim: o "+" de "Melhores aqui" guarda a '
+      'sugestão', (tester) async {
+    final app = await _abrir(tester);
+    await _montar(tester);
+    final tabuleiro = tester.getRect(chave('montagem-tabuleiro'));
+    await jogar(tester, 'a7a6', tabuleiro: 'montagem-tabuleiro');
+    await esperar(tester);
+    expect(tester.getRect(chave('montagem-tabuleiro')), tabuleiro);
+    await tocar(tester, 'guardar-g7g6');
+    expect(chave('montagem-lance-ruim'), findsNothing);
+    expect(await _guardados(tester, app), ['g6']);
+    await fecharApp(tester, app.banco);
+  });
+
+  testWidgets('lance que não estava à vista: a pergunta, as setas verde e '
+      'azul, e os dois botões', (tester) async {
+    final app = await _abrir(tester);
+    await _montar(tester);
+    final tabuleiro = tester.getRect(chave('montagem-tabuleiro'));
+    await jogar(tester, 'e7e6', tabuleiro: 'montagem-tabuleiro');
+    await esperar(tester);
+    expect(chave('montagem-nao-a-vista'), findsOneWidget);
+    for (final texto in [
+      '2… e6',
+      'o seu lance · <1%',
+      'Também é bom',
+      '2… d5',
+      'teoria e o mais jogado · 90%',
+      'Este lance não estava à vista nas sugestões.',
+      'Quer guardar no repertório?',
+      'Guardar 2… e6',
+    ]) {
+      expect(find.text(texto), findsOneWidget, reason: texto);
+    }
+    expect(_setas(tester), {('d7d5', corDaSetaDoMotor), ('e7e6', corDasSetas)});
+    expect(tester.getRect(chave('montagem-tabuleiro')), tabuleiro);
+    await tocar(tester, 'escolher-outro');
+    expect(find.byType(SugestoesDaMontagem), findsOneWidget);
+    expect(await _repertorios(tester, app), 0);
+    await jogar(tester, 'e7e6', tabuleiro: 'montagem-tabuleiro');
+    await esperar(tester);
+    await tocar(tester, 'guardar-mesmo-assim');
+    expect(await _guardados(tester, app), ['e6']);
+    await fecharApp(tester, app.banco);
+  });
+
+  testWidgets('no ritmo do app: "guardado", com a linha marcada; o lance do '
+      'adversário; a pergunta', (tester) async {
+    montarNoRitmo(const RitmoDaMontagem());
+    final app = await _abrir(tester);
+    await _montar(tester);
+    Chessboard tabuleiro() =>
+        tester.widget<Chessboard>(chave('montagem-tabuleiro'));
+    String pecas() => tabuleiro().controller.fen.split(' ').first;
+    String de(String sans) => _c(sans).split(' ').first;
+    expect(
+      tabuleiro().settings.animationDuration,
+      const Duration(milliseconds: 500),
+    );
+    final onde = tester.getRect(chave('montagem-tabuleiro'));
+    final antes = _texto(tester, 'montagem-etapa');
+    await tester.tap(chave('guardar-d7d5'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump();
+    }
+    expect(_texto(tester, 'montagem-espera'), '2… d5 guardado.');
+    expect(chave('montagem-pergunta'), findsNothing);
+    expect(pecas(), de('d4 d5'));
+    expect(_setas(tester), isEmpty);
+    expect(_texto(tester, 'montagem-etapa'), isNot(antes));
+    expect(
+      find.descendant(
+        of: chave('sugestao-d7d5'),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsOneWidget,
+    );
+    expect(chave('montagem-marca'), findsOneWidget);
+    expect(_podeTocar(tester, 'montagem-voltar'), isFalse);
+    expect(_podeTocar(tester, 'montagem-pular'), isFalse);
+    expect(_podeTocar(tester, 'montagem-parar'), isTrue);
+    expect(tester.widget<IconButton>(chave('guardar-g7g6')).onPressed, isNull);
+
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(_texto(tester, 'montagem-espera'), 'As brancas jogam…');
+    expect(pecas(), de('d4 d5 e5'));
+    expect(find.byType(LinhaDaSugestao), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(_texto(tester, 'montagem-pergunta'), contains('3. e5'));
+    expect(_setas(tester), isNotEmpty);
+    expect(tester.getRect(chave('montagem-tabuleiro')), onde);
+
+    // Para outra linha: o toque no tabuleiro pula "guardado" e a mudança.
+    await tester.tap(chave('guardar-c8f5'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump();
+    }
+    expect(_texto(tester, 'montagem-espera'), '3… Bf5 guardado.');
+    await tester.tapAt(onde.center);
+    await tester.pump();
+    expect(_texto(tester, 'montagem-espera'), 'Agora, outra linha.');
+    expect(pecas(), chaveDepoisDe('e4 c6').split(' ').first);
+    await tester.tapAt(onde.center);
+    await tester.pump();
+    expect(_texto(tester, 'montagem-espera'), 'As brancas jogam…');
+    expect(pecas(), de('Nf3'));
+
+    // Sair no meio: nada se perde.
+    await tocar(tester, 'montagem-parar');
+    expect(find.byType(TelaDoEstudo), findsOneWidget);
+    expect(await _guardados(tester, app), ['Bf5', 'd5']);
     await fecharApp(tester, app.banco);
   });
 

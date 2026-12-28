@@ -44,8 +44,8 @@ double pontosPerdidos(Avaliacao antes, Avaliacao depois, {required Side lado}) {
 
 /// Como a tela diz a perda.
 enum TipoDaPerda {
-  /// Em peões, com uma casa.
-  peoes,
+  /// A avaliação de antes e a de depois.
+  avaliacao,
 
   /// O adversário passa a ter mate.
   levaMate,
@@ -54,8 +54,9 @@ enum TipoDaPerda {
   perdeOMate,
 }
 
-/// O tipo da perda e os peões ("1.5"); com mate no meio, sem número.
-typedef PerdaNaTela = ({TipoDaPerda tipo, String peoes});
+/// O tipo da perda e as avaliações, do lado das brancas (R09d): a tela as
+/// escreve com o texto das caixas.
+typedef PerdaNaTela = ({TipoDaPerda tipo, Avaliacao antes, Avaliacao depois});
 
 PerdaNaTela perdaNaTela(
   Avaliacao antes,
@@ -63,12 +64,10 @@ PerdaNaTela perdaNaTela(
   required Side lado,
 }) {
   final sinal = lado == Side.white ? 1 : -1;
-  if ((depois.mateEm ?? 0) * sinal < 0) {
-    return (tipo: TipoDaPerda.levaMate, peoes: '');
-  }
-  if (antes.mateEm != null || depois.mateEm != null) {
-    return (tipo: TipoDaPerda.perdeOMate, peoes: '');
-  }
-  final peoes = (antes.centipeoes! - depois.centipeoes!) * sinal / 100;
-  return (tipo: TipoDaPerda.peoes, peoes: peoes.toStringAsFixed(1));
+  final tipo = (depois.mateEm ?? 0) * sinal < 0
+      ? TipoDaPerda.levaMate
+      : antes.mateEm != null || depois.mateEm != null
+      ? TipoDaPerda.perdeOMate
+      : TipoDaPerda.avaliacao;
+  return (tipo: tipo, antes: antes, depois: depois);
 }

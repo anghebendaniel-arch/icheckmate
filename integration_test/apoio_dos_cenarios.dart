@@ -26,12 +26,15 @@ import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/tema_do_app.dart';
 import 'package:icheckmate/telas/icone_do_treino.dart';
+import 'package:icheckmate/telas/montagem_espera.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/apoio/arvore_de_teste.dart';
 import '../test/apoio/motor_falso.dart';
+import '../test/apoio/ritmo_da_montagem.dart';
 
 // Preparado na 1ª linha do main(), antes de qualquer testWidgets. Variável de
 // topo com inicializador só roda no 1º uso, e aí o testWidgets já criou outro
@@ -65,7 +68,8 @@ Future<void> prepararCaptura(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// O tema escuro do sistema, até o fim do cenário.
+/// O tema escuro do celular, até o fim do cenário, antes do [abrirApp], que põe
+/// o app em "Igual ao celular" (de fábrica, ele abre no claro: TEC-07).
 void temaEscuro(WidgetTester tester) {
   tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
@@ -174,7 +178,8 @@ typedef AppDoCenario = ({
 /// treino em 1x e o motor desligado (ou [preferencias]), um Stockfish falso (ou
 /// [motor]: o pumpAndSettle não combina com números que mudam) e as conferências em
 /// memória, sem mexer na tela do aparelho (ou [conferencias]) e as partidas
-/// online vazias e sem rede (ou [partidas]: nenhum cenário acessa a internet);
+/// online vazias e sem rede (ou [partidas]: nenhum cenário acessa a internet),
+/// e "Montar com ajuda" sem a espera entre as perguntas (ou no [ritmo]);
 /// devolve o banco e os repositórios para preparar dados. O app sai da tela e o banco fecha no
 /// fim do cenário.
 Future<AppDoCenario> abrirApp(
@@ -188,10 +193,15 @@ Future<AppDoCenario> abrirApp(
   MotorDeAnalise? motor,
   Conferencias? conferencias,
   MinhasPartidas? partidas,
+  RitmoDaMontagem ritmo = RitmoDaMontagem.semEspera,
 }) async {
+  montarNoRitmo(ritmo);
   registrarLicencas();
   _registrarLicencasDosPacotes();
   final asPreferencias = preferencias ?? Preferencias.emMemoria();
+  if (tester.platformDispatcher.platformBrightness == Brightness.dark) {
+    asPreferencias.tema = TemaDoApp.sistema;
+  }
   final bancoDoCenario = banco ?? BancoDoApp(NativeDatabase.memory());
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());

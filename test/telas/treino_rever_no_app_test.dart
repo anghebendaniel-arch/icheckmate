@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import '../apoio/app_de_teste.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/motor_falso.dart';
+import '../apoio/ritmo_da_montagem.dart';
 import '../apoio/treino_no_app.dart';
 import '../apoio/treinos_de_teste.dart';
 
@@ -62,6 +63,8 @@ bool _existe(Type tela) =>
     find.byType(tela, skipOffstage: false).evaluate().isNotEmpty;
 
 void main() {
+  setUp(montarSemEspera);
+
   testWidgets('treino antigo: as etiquetas chegam uma a uma; guardar só '
       'acrescenta, e DESFAZER deixa o banco como estava; sair desliga o '
       'motor', (tester) async {

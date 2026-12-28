@@ -1585,7 +1585,7 @@ abstract class AppLocalizations {
   /// **'Guardar {lance} também'**
   String guardarTambem(String lance);
 
-  /// Aviso com DESFAZER, na posição para rever (T22).
+  /// Aviso com DESFAZER, na posição para rever (T22), e no lugar da pergunta da montagem depois de guardar, com o lance em negrito (R09d).
   ///
   /// In pt, this message translates to:
   /// **'{lance} guardado.'**
@@ -2677,12 +2677,6 @@ abstract class AppLocalizations {
   /// **'Imprecisão'**
   String get imprecisao;
 
-  /// Quanto o lance perde, em peões, com ponto (E06).
-  ///
-  /// In pt, this message translates to:
-  /// **'perde {peoes}'**
-  String perdePeoes(String peoes);
-
   /// O adversário passa a ter mate (E06).
   ///
   /// In pt, this message translates to:
@@ -2695,13 +2689,13 @@ abstract class AppLocalizations {
   /// **'perde o mate'**
   String get perdeOMate;
 
-  /// Embaixo do lance na lista. perda: "perde 1.5"; melhor: "12… Nd7" (E06).
+  /// Embaixo do lance na lista. perda: "+0.3 → +2.5"; melhor: "12… Nd7" (E06).
   ///
   /// In pt, this message translates to:
   /// **'{perda} · melhor: {melhor}'**
   String perdaEMelhor(String perda, String melhor);
 
-  /// Na tela do lance: "Erro · perde 1.5" (E06).
+  /// Na tela do lance: "Erro · −0.1 → +1.2" (E06).
   ///
   /// In pt, this message translates to:
   /// **'{gravidade} · {perda}'**
@@ -2770,7 +2764,7 @@ abstract class AppLocalizations {
   /// Explicação da conferência (E06).
   ///
   /// In pt, this message translates to:
-  /// **'O Stockfish avalia a posição antes do seu lance e depois dele. A diferença é o que o lance perde, em peões: “perde 1.0” é como ficar com um peão a menos.'**
+  /// **'O Stockfish avalia a posição antes do seu lance e depois dele. “+0.3 → +2.5” quer dizer que a vantagem das brancas passou de 0.3 para 2.5 peões. Com o sinal de menos, a vantagem é das pretas.'**
   String get comoFuncionaAConferenciaTexto;
 
   /// Explicação da conferência (E06).
@@ -3133,10 +3127,10 @@ abstract class AppLocalizations {
   /// **'o melhor do Stockfish · {parte}'**
   String oMelhorDoStockfishEAParte(String parte);
 
-  /// No aviso do lance ruim (R09b).
+  /// No aviso do lance ruim, sem nenhuma sugestão (R09b, R09d).
   ///
   /// In pt, this message translates to:
-  /// **'Nada foi gravado ainda.'**
+  /// **'Nada foi gravado.'**
   String get nadaFoiGravado;
 
   /// Botão do aviso do lance ruim (R09b).
@@ -3280,7 +3274,7 @@ abstract class AppLocalizations {
   /// Embaixo do nome, na barra da montagem (R09c).
   ///
   /// In pt, this message translates to:
-  /// **'{quantos, plural, =0{etapa {etapa}} =1{etapa {etapa} · falta 1} other{etapa {etapa} · faltam uns {quantos}}}'**
+  /// **'{quantos, plural, =0{Montagem · etapa {etapa}} =1{Montagem · etapa {etapa} · falta 1} other{Montagem · etapa {etapa} · faltam uns {quantos}}}'**
   String etapaEFaltam(int quantos, int etapa);
 
   /// Botão embaixo da lista de aberturas e título da tela (R09c).
@@ -4403,6 +4397,138 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ao abrir uma partida no site'**
   String get acaoAbrirPartida;
+
+  /// A avaliação de antes e a de depois do lance, com sinal (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'{antes} → {depois}'**
+  String antesEDepois(String antes, String depois);
+
+  /// No aviso do lance ruim: "Avaliação: −0.1 → +0.7" (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'Avaliação: {perda}'**
+  String avaliacaoDoLance(String perda);
+
+  /// No aviso do lance ruim, no lugar da avaliação (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'Leva mate'**
+  String get avisoLevaMate;
+
+  /// No aviso do lance ruim, no lugar da avaliação (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'Perde o mate'**
+  String get avisoPerdeOMate;
+
+  /// Título do aviso do lance ruim (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'{lance} não é recomendado.'**
+  String naoERecomendado(String lance);
+
+  /// No aviso do lance ruim, antes das sugestões (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada foi gravado. Melhores aqui:'**
+  String get nadaFoiGravadoMelhores;
+
+  /// A pergunta de um lance que não estava à vista, em negrito (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'Este lance não estava à vista nas sugestões.'**
+  String get naoEstavaAVista;
+
+  /// No lugar de naoEstavaAVista, com a falha do Stockfish (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem o Stockfish agora: este lance não foi conferido.'**
+  String get esteLanceNaoFoiConferido;
+
+  /// A pergunta de um lance que não estava à vista (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'Quer guardar no repertório?'**
+  String get querGuardarNoRepertorio;
+
+  /// A parte em negrito de agoraOutraLinha (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'outra linha'**
+  String get outraLinha;
+
+  /// A próxima pergunta é de outro lugar do repertório (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora, outra linha.'**
+  String get agoraOutraLinha;
+
+  /// A próxima pergunta vem depois do lance guardado, mais adiante (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais adiante, nesta linha.'**
+  String get maisAdianteNestaLinha;
+
+  /// Enquanto a peça do adversário anda (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'As brancas jogam…'**
+  String get asBrancasJogam;
+
+  /// Enquanto a peça do adversário anda (R09d).
+  ///
+  /// In pt, this message translates to:
+  /// **'As pretas jogam…'**
+  String get asPretasJogam;
+
+  /// Embaixo do nome do repertório, no treino: "Treino · Repertório inteiro" (T03b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino · {tipo}'**
+  String treinoETipo(String tipo);
+
+  /// Tipo do treino que sai de "Repetir os N" (T03b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetição'**
+  String get repeticao;
+
+  /// Seção de Configurações (TEC-07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparência'**
+  String get aparencia;
+
+  /// Item de Configurações (TEC-07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema'**
+  String get tema;
+
+  /// Embaixo de "Tema" (TEC-07).
+  ///
+  /// In pt, this message translates to:
+  /// **'De fábrica, claro.'**
+  String get temaSubtitulo;
+
+  /// Opção do tema (TEC-07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Claro'**
+  String get temaClaro;
+
+  /// Opção do tema (TEC-07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Escuro'**
+  String get temaEscuro;
+
+  /// Opção do tema (TEC-07).
+  ///
+  /// In pt, this message translates to:
+  /// **'Igual ao celular'**
+  String get temaDoCelular;
 }
 
 class _AppLocalizationsDelegate

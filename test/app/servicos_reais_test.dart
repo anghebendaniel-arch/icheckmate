@@ -252,7 +252,7 @@ void main() {
         arquivo.readAsStringSync(),
         '{"velocidade_do_treino":"3x","tamanho_do_treino":"50",'
         '"proxima_linha_do_treino":"bifurcacao","motor_ligado":false,'
-        '"motor_tempo":15,"motor_linhas":3}',
+        '"motor_tempo":15,"motor_linhas":3,"tema":"claro"}',
       );
 
       final registro = RegistroDeErros.emMemoria();

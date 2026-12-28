@@ -148,8 +148,8 @@ void main() {
       expect(find.text(grupo), findsOneWidget);
     }
     expect(find.textContaining('MANTIDOS'), findsNothing);
-    expect(find.text('perde 2.2 · melhor: 5… h6'), findsOneWidget);
-    expect(find.text('perde 1.3 · melhor: 5… c5'), findsOneWidget);
+    expect(find.text('+0.3 → +2.5 · melhor: 5… h6'), findsOneWidget);
+    expect(find.text('+0.4 → +1.7 · melhor: 5… c5'), findsOneWidget);
     await _voltar(tester);
     expect(find.byType(TelaDeConferirLances), findsNothing);
     expect(app.motor.vezesDesligado, 1);
@@ -231,7 +231,7 @@ void main() {
     await tocar(tester, 'conferir-comecar');
     await _abrirItem(tester, '5… Nfd7');
     expect(find.text('1 de 5'), findsOneWidget);
-    expect(find.text('Erro grave · perde 2.2'), findsOneWidget);
+    expect(find.text('Erro grave · +0.3 → +2.5'), findsOneWidget);
     expect(find.text('+2.5'), findsOneWidget);
     expect(find.text('+0.3'), findsOneWidget);
     expect(
@@ -254,7 +254,7 @@ void main() {
     await tester.tap(chave('conferir-proximo'));
     await tester.pumpAndSettle();
     expect(find.text('2 de 5'), findsOneWidget);
-    expect(find.text('Erro · perde 1.3'), findsOneWidget);
+    expect(find.text('Erro · +0.4 → +1.7'), findsOneWidget);
     for (var i = 0; i < 3; i++) {
       await tocar(tester, 'conferir-proximo');
     }
@@ -282,7 +282,7 @@ void main() {
     app.motor.soltar();
     await esperar(tester);
     expect(find.text('1 de 4'), findsOneWidget);
-    expect(find.text('Erro grave · perde 2.2'), findsOneWidget);
+    expect(find.text('Erro grave · +0.3 → +2.5'), findsOneWidget);
     await tocar(tester, 'conferir-manter');
     expect(find.text('1 de 3'), findsOneWidget);
     for (var i = 0; i < 3; i++) {

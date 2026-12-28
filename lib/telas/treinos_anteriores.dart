@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../app/relatar_erro.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/repertorio.dart';
-import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino_antigo.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
@@ -13,6 +12,7 @@ import 'meus_treinos_estados.dart';
 import 'treino_anel.dart';
 import 'treino_datas.dart';
 import 'treino_lista.dart';
+import 'treino_tipo.dart';
 
 /// "Treinos anteriores" (T18): os treinos de um repertório, do mais novo ao
 /// mais antigo, sem as repetições. Um toque abre o fim daquele treino.
@@ -138,19 +138,6 @@ class _Linha extends StatelessWidget {
   final DateTime agora;
   final VoidCallback aoTocar;
 
-  String _tipo(AppLocalizations textos) => switch (treino.tipo) {
-    TipoDeTreino.aRever => textos.treinarARever,
-    TipoDeTreino.revisaoDoDia => textos.revisaoDoDia,
-    TipoDeTreino.novos => textos.treinarNovos,
-    TipoDeTreino.ramoMaisFraco => textos.ramoDoTreino(treino.desde ?? ''),
-    TipoDeTreino.repertorioInteiro ||
-    TipoDeTreino.daquiParaAFrente ||
-    TipoDeTreino.repeticao => switch (treino.desdeNoRotulo) {
-      final lance? => textos.desdeOLance(lance),
-      null => textos.repertorioInteiro,
-    },
-  };
-
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
@@ -182,7 +169,14 @@ class _Linha extends StatelessWidget {
                       color: cores.onSurface,
                     ),
                   ),
-                  Text(_tipo(textos), style: secundario),
+                  Text(
+                    textoDoTipoDeTreino(
+                      textos,
+                      treino.tipo,
+                      treino.desdeNoRotulo,
+                    ),
+                    style: secundario,
+                  ),
                 ],
               ),
             ),

@@ -77,9 +77,9 @@ Future<void> _segundoPlano(WidgetTester tester, {required bool vai}) async {
 void main() {
   group('a peça vai, leva o ✗ e volta', () {
     for (final (velocidade, espera) in [
-      (VelocidadeDoTreino.umaVez, 1000),
-      (VelocidadeDoTreino.duasVezes, 700),
-      (VelocidadeDoTreino.tresVezes, 500),
+      (VelocidadeDoTreino.umaVez, 1500),
+      (VelocidadeDoTreino.duasVezes, 1000),
+      (VelocidadeDoTreino.tresVezes, 700),
     ]) {
       testWidgets('${velocidade.texto}: tocada, a espera conta depois do '
           'movimento; arrastada, na hora', (tester) async {
@@ -255,7 +255,7 @@ void main() {
       await t.passar(0);
       t.motor.mandar(const [(130, 'd4e5')], terminou: true);
       await t.passar(0);
-      expect(_aviso(tester), ['+1.3', 'Imprecisão · perde 1.0']);
+      expect(_aviso(tester), ['+1.3', 'Imprecisão · +0.3 → +1.3']);
       expect(chave('treino-marcar'), findsNothing);
 
       // De volta ao bom, já calculado: continua marcado.

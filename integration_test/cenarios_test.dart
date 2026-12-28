@@ -9,9 +9,9 @@
 // cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart,
 // cenarios_de_montar.dart, cenarios_dos_prontos.dart, cenarios_da_revisao.dart,
 // cenarios_de_conferir.dart, cenarios_da_montagem.dart, cenarios_de_continuar.dart
-// cenarios_de_rever.dart, cenarios_das_partidas.dart e cenarios_das_saidas.dart,
-// chamados pelo main() daqui), com o nome da captura
-// começando pelo número seguinte (128-…). Texto só pela função digitar.
+// cenarios_de_rever.dart, cenarios_das_partidas.dart, cenarios_das_saidas.dart e
+// cenarios_do_ritmo.dart, chamados pelo main() daqui), com o nome da captura
+// começando pelo número seguinte (142-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -55,6 +55,7 @@ import 'cenarios_de_montar.dart';
 import 'cenarios_de_rever.dart';
 import 'cenarios_do_motor.dart';
 import 'cenarios_do_plano.dart';
+import 'cenarios_do_ritmo.dart';
 import 'cenarios_do_treino.dart';
 import 'cenarios_dos_prontos.dart';
 import 'cenarios_dos_treinos.dart';
@@ -177,8 +178,7 @@ void main() {
   });
 
   testWidgets('07-filtro-pretas-escuro', (tester) async {
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    temaEscuro(tester);
     final repo = (await abrirApp(tester)).repertorios;
     await tresRepertorios(tester, repo);
     await tester.tap(chave('filtro-pretas'));
@@ -417,8 +417,7 @@ void main() {
 
   testWidgets('16-estudo-pretas-escuro, 17-transposicao-escuro e '
       '21-bifurcacao-escuro', (tester) async {
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    temaEscuro(tester);
     final app = await abrirApp(tester);
     final id = await criarComArvore(
       app,
@@ -571,8 +570,7 @@ void main() {
   });
 
   testWidgets('28-comentario-comprido-escuro', (tester) async {
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    temaEscuro(tester);
     final app = await abrirApp(tester);
     final id = await criarComArvore(
       app,
@@ -635,8 +633,7 @@ void main() {
   testWidgets('23-diagnostico-com-erro-escuro', (tester) async {
     // CT-034: o erro chega pelo caminho real (relatarErro com o capturador
     // instalado); o tratador do teste fica de lado só durante o relato.
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    temaEscuro(tester);
     final registro = RegistroDeErros.emMemoria();
     await abrirApp(tester, registro: registro);
     final doTeste = FlutterError.onError;
@@ -764,6 +761,9 @@ void main() {
 
   // C03: o repertório nas partidas (cenarios_das_saidas.dart).
   cenariosDasSaidas();
+
+  // O ritmo e o aviso da montagem (R09d) e o tema (TEC-07), 137 a 141.
+  cenariosDoRitmo();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

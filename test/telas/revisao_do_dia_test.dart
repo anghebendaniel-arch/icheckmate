@@ -16,6 +16,7 @@ import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
 import 'package:icheckmate/telas/meus_treinos.dart';
 import 'package:icheckmate/telas/treino.dart';
@@ -84,7 +85,8 @@ class _Mesa {
           escolherArquivo: () async => null,
           salvarArquivo: (_, _) async => false,
           abrirPagina: (_) async {},
-          preferencias: Preferencias.emMemoria(),
+          preferencias: Preferencias.emMemoria()
+            ..velocidade = VelocidadeDoTreino.duasVezes,
           motor: MotorFalso(),
           conferencias: Conferencias.emMemoria(),
           partidas: MinhasPartidas.emMemoria(

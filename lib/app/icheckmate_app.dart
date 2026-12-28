@@ -10,6 +10,7 @@ import '../dados/repositorio_de_repertorios.dart';
 import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/base_de_lances.dart';
+import '../dominio/tema_do_app.dart';
 import '../l10n/app_localizations.dart';
 import '../telas/tela_principal.dart';
 import 'arquivos_do_aparelho.dart';
@@ -21,8 +22,8 @@ import 'preferencias.dart';
 import 'registro_de_erros.dart';
 import 'versao.dart';
 
-/// O app: tema padrão do Material 3 (claro e escuro conforme o sistema) e
-/// textos em português.
+/// O app: tema padrão do Material 3 (claro, escuro ou igual ao celular, como a
+/// pessoa escolheu, TEC-07) e textos em português.
 class ICheckmateApp extends StatefulWidget {
   const ICheckmateApp({
     super.key,
@@ -133,30 +134,38 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context).tituloDoApp,
-      theme: ThemeData(brightness: Brightness.light),
-      darkTheme: ThemeData(brightness: Brightness.dark),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('pt'),
-      home: TelaPrincipal(
-        repertorios: _repertorios,
-        arvores: _arvores,
-        treinos: _treinos,
-        importacao: _importacao,
-        gravacaoDaMontagem: _montagem,
-        escolherArquivo: widget.escolherArquivo,
-        salvarArquivo: widget.salvarArquivo,
-        abrirPagina: widget.abrirPagina,
-        carregarAberturas: _carregarAberturas,
-        carregarBaseDeLances: _carregarBaseDeLances,
-        lerVersao: widget.lerVersao,
-        registro: widget.registro,
-        preferencias: widget.preferencias,
-        motor: widget.motor,
-        conferencias: widget.conferencias,
-        partidas: widget.partidas,
+    return ValueListenableBuilder(
+      valueListenable: widget.preferencias.aoMudarOTema,
+      builder: (context, tema, _) => MaterialApp(
+        onGenerateTitle: (context) => AppLocalizations.of(context).tituloDoApp,
+        theme: ThemeData(brightness: Brightness.light),
+        darkTheme: ThemeData(brightness: Brightness.dark),
+        themeMode: switch (tema) {
+          TemaDoApp.claro => ThemeMode.light,
+          TemaDoApp.escuro => ThemeMode.dark,
+          TemaDoApp.sistema => ThemeMode.system,
+        },
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('pt'),
+        home: TelaPrincipal(
+          repertorios: _repertorios,
+          arvores: _arvores,
+          treinos: _treinos,
+          importacao: _importacao,
+          gravacaoDaMontagem: _montagem,
+          escolherArquivo: widget.escolherArquivo,
+          salvarArquivo: widget.salvarArquivo,
+          abrirPagina: widget.abrirPagina,
+          carregarAberturas: _carregarAberturas,
+          carregarBaseDeLances: _carregarBaseDeLances,
+          lerVersao: widget.lerVersao,
+          registro: widget.registro,
+          preferencias: widget.preferencias,
+          motor: widget.motor,
+          conferencias: widget.conferencias,
+          partidas: widget.partidas,
+        ),
       ),
     );
   }

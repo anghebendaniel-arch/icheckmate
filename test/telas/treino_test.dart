@@ -11,10 +11,12 @@ import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/leitor_de_pgn.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 import 'package:icheckmate/telas/treino_posicao.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../apoio/arvore_com_planos.dart' show linhaDe;
 import '../apoio/arvore_do_pgn.dart';
 import '../apoio/caro_kann_do_treino.dart';
 import '../apoio/roboto.dart';
@@ -153,6 +155,55 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('embaixo do nome, o tipo do treino, também no fim (T03b)', (
+    tester,
+  ) async {
+    for (final (tipo, comeco, texto) in [
+      (TipoDeTreino.repertorioInteiro, '', 'Repertório inteiro'),
+      (TipoDeTreino.daquiParaAFrente, 'e4 c6 d4', 'Desde 2. d4'),
+      (TipoDeTreino.revisaoDoDia, '', 'Revisão do dia'),
+      (TipoDeTreino.novos, '', 'Novos'),
+    ]) {
+      final t = TreinoDeTeste(tester, arvore);
+      await t.abrir(
+        tipo: tipo,
+        comeco: comeco.isEmpty
+            ? LinhaDoEstudo.inicial
+            : linhaDe(arvore, comeco),
+      );
+      expect(t.texto('treino-tipo'), 'Treino · $texto');
+      expect(find.text('Caro-Kann'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+    final t = TreinoDeTeste(tester, arvore);
+    await t.abrir();
+    await t.passar(600);
+    await t.jogar('e7e5');
+    await t.jogarTodos(['c7c6']);
+    await t.tocarEEsperar('treino-fechar');
+    expect(chave('fim-titulo'), findsOneWidget);
+    expect(t.texto('treino-tipo'), 'Treino · Repertório inteiro');
+    await tester.ensureVisible(chave('fim-repetir'));
+    await t.tocarEEsperar('fim-repetir');
+    expect(t.texto('treino-tipo'), 'Treino · Repetição');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a barra não estoura em 320 de largura com a letra do sistema em '
+      '2', (tester) async {
+    final t = TreinoDeTeste(tester, arvore);
+    await t.abrir(
+      tamanho: const Size(320, 640),
+      fonte: 2,
+      familia: robotoDosTestes,
+    );
+    final barra = tester.getRect(find.byType(AppBar));
+    final tipo = tester.getRect(chave('treino-tipo'));
+    expect(tipo.bottom, lessThanOrEqualTo(barra.bottom));
+    expect(tipo.top, greaterThan(tester.getRect(find.text('Caro-Kann')).top));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('na vez do app a pessoa não move peça, nem com lance '
       'antecipado; a velocidade vale do próximo lance em diante', (
     tester,
@@ -173,12 +224,11 @@ void main() {
     expect(t.placar, 'Linha 1 de 2 | 1 | 0 | faltam 7 lances');
 
     await t.tocar('treino-velocidade');
-    await t.tocar('treino-velocidade');
     expect(find.text('3x'), findsOneWidget);
     expect(t.preferencias.velocidade, VelocidadeDoTreino.tresVezes);
-    expect(t.tabuleiro.settings.animationDuration.inMilliseconds, 133);
+    expect(t.tabuleiro.settings.animationDuration.inMilliseconds, 200);
     await t.jogar('d7d5');
-    await t.passar(190);
+    await t.passar(290);
     expect(t.quemMove, PlayerSide.none);
     await t.passar(10);
     expect(t.quemMove, PlayerSide.black);

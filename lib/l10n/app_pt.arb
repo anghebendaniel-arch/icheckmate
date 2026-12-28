@@ -1388,7 +1388,7 @@
   },
   "lanceFoiGuardado": "{lance} guardado.",
   "@lanceFoiGuardado": {
-    "description": "Aviso com DESFAZER, na posição para rever (T22).",
+    "description": "Aviso com DESFAZER, na posição para rever (T22), e no lugar da pergunta da montagem depois de guardar, com o lance em negrito (R09d).",
     "placeholders": {
       "lance": {
         "type": "String"
@@ -2469,15 +2469,6 @@
   "@imprecisao": {
     "description": "Gravidade de um lance (E06)."
   },
-  "perdePeoes": "perde {peoes}",
-  "@perdePeoes": {
-    "description": "Quanto o lance perde, em peões, com ponto (E06).",
-    "placeholders": {
-      "peoes": {
-        "type": "String"
-      }
-    }
-  },
   "levaMate": "leva mate",
   "@levaMate": {
     "description": "O adversário passa a ter mate (E06)."
@@ -2488,7 +2479,7 @@
   },
   "perdaEMelhor": "{perda} · melhor: {melhor}",
   "@perdaEMelhor": {
-    "description": "Embaixo do lance na lista. perda: \"perde 1.5\"; melhor: \"12… Nd7\" (E06).",
+    "description": "Embaixo do lance na lista. perda: \"+0.3 → +2.5\"; melhor: \"12… Nd7\" (E06).",
     "placeholders": {
       "perda": {
         "type": "String"
@@ -2500,7 +2491,7 @@
   },
   "gravidadeEPerda": "{gravidade} · {perda}",
   "@gravidadeEPerda": {
-    "description": "Na tela do lance: \"Erro · perde 1.5\" (E06).",
+    "description": "Na tela do lance: \"Erro · −0.1 → +1.2\" (E06).",
     "placeholders": {
       "gravidade": {
         "type": "String"
@@ -2558,7 +2549,7 @@
   "@comoFuncionaAConferencia": {
     "description": "Título da explicação e dica do botão \"?\" (E06)."
   },
-  "comoFuncionaAConferenciaTexto": "O Stockfish avalia a posição antes do seu lance e depois dele. A diferença é o que o lance perde, em peões: “perde 1.0” é como ficar com um peão a menos.",
+  "comoFuncionaAConferenciaTexto": "O Stockfish avalia a posição antes do seu lance e depois dele. “+0.3 → +2.5” quer dizer que a vantagem das brancas passou de 0.3 para 2.5 peões. Com o sinal de menos, a vantagem é das pretas.",
   "@comoFuncionaAConferenciaTexto": {
     "description": "Explicação da conferência (E06)."
   },
@@ -2891,9 +2882,9 @@
       }
     }
   },
-  "nadaFoiGravado": "Nada foi gravado ainda.",
+  "nadaFoiGravado": "Nada foi gravado.",
   "@nadaFoiGravado": {
-    "description": "No aviso do lance ruim (R09b)."
+    "description": "No aviso do lance ruim, sem nenhuma sugestão (R09b, R09d)."
   },
   "guardarMesmoAssim": "Guardar mesmo assim",
   "@guardarMesmoAssim": {
@@ -3046,7 +3037,7 @@
   "@suaVezSo": {
     "description": "A pergunta sem lance antes (R09c)."
   },
-  "etapaEFaltam": "{quantos, plural, =0{etapa {etapa}} =1{etapa {etapa} · falta 1} other{etapa {etapa} · faltam uns {quantos}}}",
+  "etapaEFaltam": "{quantos, plural, =0{Montagem · etapa {etapa}} =1{Montagem · etapa {etapa} · falta 1} other{Montagem · etapa {etapa} · faltam uns {quantos}}}",
   "@etapaEFaltam": {
     "description": "Embaixo do nome, na barra da montagem (R09c).",
     "placeholders": {
@@ -4303,5 +4294,116 @@
   "acaoAbrirPartida": "Ao abrir uma partida no site",
   "@acaoAbrirPartida": {
     "description": "Ação do Diagnóstico (C03)."
+  },
+  "antesEDepois": "{antes} → {depois}",
+  "@antesEDepois": {
+    "description": "A avaliação de antes e a de depois do lance, com sinal (R09d).",
+    "placeholders": {
+      "antes": {
+        "type": "String"
+      },
+      "depois": {
+        "type": "String"
+      }
+    }
+  },
+  "avaliacaoDoLance": "Avaliação: {perda}",
+  "@avaliacaoDoLance": {
+    "description": "No aviso do lance ruim: \"Avaliação: −0.1 → +0.7\" (R09d).",
+    "placeholders": {
+      "perda": {
+        "type": "String"
+      }
+    }
+  },
+  "avisoLevaMate": "Leva mate",
+  "@avisoLevaMate": {
+    "description": "No aviso do lance ruim, no lugar da avaliação (R09d)."
+  },
+  "avisoPerdeOMate": "Perde o mate",
+  "@avisoPerdeOMate": {
+    "description": "No aviso do lance ruim, no lugar da avaliação (R09d)."
+  },
+  "naoERecomendado": "{lance} não é recomendado.",
+  "@naoERecomendado": {
+    "description": "Título do aviso do lance ruim (R09d).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "nadaFoiGravadoMelhores": "Nada foi gravado. Melhores aqui:",
+  "@nadaFoiGravadoMelhores": {
+    "description": "No aviso do lance ruim, antes das sugestões (R09d)."
+  },
+  "naoEstavaAVista": "Este lance não estava à vista nas sugestões.",
+  "@naoEstavaAVista": {
+    "description": "A pergunta de um lance que não estava à vista, em negrito (R09d)."
+  },
+  "esteLanceNaoFoiConferido": "Sem o Stockfish agora: este lance não foi conferido.",
+  "@esteLanceNaoFoiConferido": {
+    "description": "No lugar de naoEstavaAVista, com a falha do Stockfish (R09d)."
+  },
+  "querGuardarNoRepertorio": "Quer guardar no repertório?",
+  "@querGuardarNoRepertorio": {
+    "description": "A pergunta de um lance que não estava à vista (R09d)."
+  },
+  "outraLinha": "outra linha",
+  "@outraLinha": {
+    "description": "A parte em negrito de agoraOutraLinha (R09d)."
+  },
+  "agoraOutraLinha": "Agora, outra linha.",
+  "@agoraOutraLinha": {
+    "description": "A próxima pergunta é de outro lugar do repertório (R09d)."
+  },
+  "maisAdianteNestaLinha": "Mais adiante, nesta linha.",
+  "@maisAdianteNestaLinha": {
+    "description": "A próxima pergunta vem depois do lance guardado, mais adiante (R09d)."
+  },
+  "asBrancasJogam": "As brancas jogam…",
+  "@asBrancasJogam": {
+    "description": "Enquanto a peça do adversário anda (R09d)."
+  },
+  "asPretasJogam": "As pretas jogam…",
+  "@asPretasJogam": {
+    "description": "Enquanto a peça do adversário anda (R09d)."
+  },
+  "treinoETipo": "Treino · {tipo}",
+  "@treinoETipo": {
+    "description": "Embaixo do nome do repertório, no treino: \"Treino · Repertório inteiro\" (T03b).",
+    "placeholders": {
+      "tipo": {
+        "type": "String"
+      }
+    }
+  },
+  "repeticao": "Repetição",
+  "@repeticao": {
+    "description": "Tipo do treino que sai de \"Repetir os N\" (T03b)."
+  },
+  "aparencia": "Aparência",
+  "@aparencia": {
+    "description": "Seção de Configurações (TEC-07)."
+  },
+  "tema": "Tema",
+  "@tema": {
+    "description": "Item de Configurações (TEC-07)."
+  },
+  "temaSubtitulo": "De fábrica, claro.",
+  "@temaSubtitulo": {
+    "description": "Embaixo de \"Tema\" (TEC-07)."
+  },
+  "temaClaro": "Claro",
+  "@temaClaro": {
+    "description": "Opção do tema (TEC-07)."
+  },
+  "temaEscuro": "Escuro",
+  "@temaEscuro": {
+    "description": "Opção do tema (TEC-07)."
+  },
+  "temaDoCelular": "Igual ao celular",
+  "@temaDoCelular": {
+    "description": "Opção do tema (TEC-07)."
   }
 }

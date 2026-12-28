@@ -26,6 +26,7 @@ import '../apoio/motor_falso.dart';
 import '../apoio/partidas_com_repertorio.dart';
 import '../apoio/partidas_no_app.dart';
 import '../apoio/partidas_online_de_teste.dart';
+import '../apoio/ritmo_da_montagem.dart';
 import '../apoio/treino_no_app.dart';
 
 const _pretas = CorDoRepertorio.pretas;
@@ -99,6 +100,8 @@ List<PartidaOnline> _iguais(int quantas, String lances, {int dia = 20}) => [
 ];
 
 void main() {
+  setUp(montarSemEspera);
+
   testWidgets('o cartão: os três números somam as que passaram, e a lista tem '
       'os nomes dos repertórios, as abas e as de uma partida só', (
     tester,

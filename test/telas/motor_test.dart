@@ -522,6 +522,9 @@ void main() {
     final motor = MotorFalso(respostas: {chaveInicial: _daInicial});
     final preferencias = _ligado();
     final banco = await _abrirLivre(tester, motor, preferencias: preferencias);
+    // As seções de cima ocupam a tela padrão dos testes.
+    tester.view.physicalSize = const Size(2400, 3600);
+    addTearDown(tester.view.reset);
     await tocar(tester, 'aba-configuracoes');
     expect(
       tester.getTopLeft(chave('motor-tempo')).dy,
@@ -562,6 +565,8 @@ void main() {
     expect(chave('motor-linha-0'), findsOneWidget);
     await _voltar(tester);
     await tocar(tester, 'aba-configuracoes');
+    await tester.ensureVisible(chave('motor-linhas'));
+    await esperar(tester);
     expect(tester.takeException(), isNull);
     // As opções numa linha só: nenhuma quebra.
     for (final texto in ['15 s', '30 s', '3', '5']) {

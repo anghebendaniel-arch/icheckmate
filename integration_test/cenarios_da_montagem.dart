@@ -12,6 +12,7 @@ import 'package:icheckmate/app/processo_do_stockfish.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
+import 'package:icheckmate/telas/montagem_espera.dart';
 import 'package:icheckmate/telas/montagem_etiquetas.dart';
 import 'package:icheckmate/telas/montagem_sugestoes.dart';
 import 'package:icheckmate/telas/motor_bloco.dart';
@@ -27,6 +28,7 @@ MotorFalso motorDaMontagem() {
   const respostas = {
     'e4 c6 d4': (35, 'd7d5 e4e5'),
     'e4 c6 d4 d6': (62, 'b1c3'),
+    'e4 c6 d4 e6': (45, 'b1c3'),
     'e4 c6 d4 d5 e5': (30, 'c6c5 d4c5'),
     'e4 c6 d4 d5 e5 Bf5': (38, 'g1f3 e7e6'),
     'e4 c6 d4 d5 e5 f6': (130, 'f1d3'),
@@ -48,7 +50,7 @@ MotorFalso motorDaMontagem() {
   );
 }
 
-Future<void> _abrirALista(WidgetTester tester) async {
+Future<void> abrirALista(WidgetTester tester) async {
   await tocar(tester, 'criar-repertorio');
   await tocar(tester, 'menu-montar-com-ajuda');
   // A 1ª vez carrega a base de lances.
@@ -56,7 +58,7 @@ Future<void> _abrirALista(WidgetTester tester) async {
 }
 
 /// Toca a abertura das pretas de linha [linha], com a lista rolada até ela.
-Future<void> _escolher(WidgetTester tester, String linha) async {
+Future<void> escolherAbertura(WidgetTester tester, String linha) async {
   await tocar(tester, 'montagem-pretas');
   await tester.scrollUntilVisible(
     chave('abertura-$linha'),
@@ -92,16 +94,20 @@ List<IconeDaSugestao> _icones(WidgetTester tester, String uci) => [
     e.tipo,
 ];
 
-/// O texto da pergunta, que tem o lance em negrito.
-String _pergunta(WidgetTester tester) =>
-    tester.widget<Text>(chave('montagem-pergunta')).textSpan!.toPlainText();
+/// O texto da pergunta, que tem o lance em negrito, ou nulo na espera entre
+/// duas perguntas (R09d) e no fim da etapa.
+String? _pergunta(WidgetTester tester) {
+  final pergunta = chave('montagem-pergunta').evaluate();
+  if (pergunta.isEmpty) return null;
+  return (pergunta.single.widget as Text).textSpan!.toPlainText();
+}
 
 /// Espera a pergunta deixar de ser a de [lance]: a resposta foi gravada.
 Future<void> _esperarOutra(WidgetTester tester, String lance) async {
   await ate(
     tester,
     'a pergunta depois de $lance',
-    () => !_pergunta(tester).contains(lance),
+    () => !(_pergunta(tester)?.contains(lance) ?? true),
   );
   await tester.pumpAndSettle();
 }
@@ -135,8 +141,12 @@ Future<void> guardarLance(WidgetTester tester, String uci) async {
   await tocar(tester, 'guardar-$uci');
 }
 
-/// Guarda a 1ª sugestão, com o "+" já aceso, e espera a próxima pergunta.
-Future<void> tocarNoPrimeiroMais(WidgetTester tester) async {
+/// Guarda a 1ª sugestão, com o "+" já aceso, e espera a próxima pergunta ou,
+/// [comEspera], só o lance guardado.
+Future<void> tocarNoPrimeiroMais(
+  WidgetTester tester, {
+  bool comEspera = false,
+}) async {
   final antes = _pergunta(tester);
   await ate(tester, 'um + aceso', () => _primeiroMais(tester) != null);
   await tester.tap(_primeiroMais(tester)!);
@@ -145,7 +155,8 @@ Future<void> tocarNoPrimeiroMais(WidgetTester tester) async {
     'a próxima pergunta',
     () =>
         chave('montagem-fim').evaluate().isNotEmpty ||
-        _pergunta(tester) != antes,
+        (comEspera && chave('montagem-espera').evaluate().isNotEmpty) ||
+        (_pergunta(tester) ?? antes) != antes,
   );
   await tester.pumpAndSettle();
 }
@@ -176,7 +187,7 @@ void cenariosDaMontagem() {
     await esperarPergunta(tester, '2. d4');
     expect(
       textoDe(tester, 'montagem-etapa'),
-      startsWith('etapa 1 · faltam uns '),
+      startsWith('Montagem · etapa 1 · faltam uns '),
     );
     await guardarLance(tester, 'd7d5');
     await esperarPergunta(tester, '3. e5');
@@ -199,7 +210,9 @@ void cenariosDaMontagem() {
       pretasEmbaixo: true,
     );
     await esperar(tester, chave('montagem-lance-ruim'));
-    expect(find.text('Imprecisão · perde 1.0'), findsOneWidget);
+    expect(find.text('3… f6 não é recomendado.'), findsOneWidget);
+    expect(find.text('Avaliação: +0.3 → +1.3'), findsOneWidget);
+    expect(find.text('Imprecisão'), findsOneWidget);
     await capturar(tester, '104-lance-ruim');
     await tocar(tester, 'escolher-outro');
     expect(_pergunta(tester), contains('3. e5'));
@@ -242,8 +255,8 @@ void cenariosDaMontagem() {
       motor: motorDaMontagem(),
       preferencias: comRating(FaixaDeRating.ate1399),
     );
-    await _abrirALista(tester);
-    await _escolher(tester, 'd4 d5');
+    await abrirALista(tester);
+    await escolherAbertura(tester, 'd4 d5');
     await esperarPergunta(tester, '2. Bf4');
     // As 3 da base e, por último, o melhor do Stockfish, que estava no "Mais
     // N": inteiras acima do rodapé, sem rolar (CT-160).
@@ -272,8 +285,8 @@ void cenariosDaMontagem() {
       motor: motorDaMontagem(),
       preferencias: comRating(FaixaDeRating.de1400a1699),
     );
-    await _abrirALista(tester);
-    await _escolher(tester, 'e4 c6');
+    await abrirALista(tester);
+    await escolherAbertura(tester, 'e4 c6');
     await esperarPergunta(tester, '2. d4');
     var respondidas = 0;
     while (chave('montagem-fim').evaluate().isEmpty && respondidas < 40) {
@@ -293,7 +306,7 @@ void cenariosDaMontagem() {
     await tocar(tester, 'montagem-continuar');
     expect(
       textoDe(tester, 'montagem-etapa'),
-      startsWith('etapa 2 · faltam uns '),
+      startsWith('Montagem · etapa 2 · faltam uns '),
     );
   });
 
@@ -315,9 +328,10 @@ void cenariosDaMontagem() {
         motor: servico,
         registro: registro,
         preferencias: comRating(FaixaDeRating.de1400a1699),
+        ritmo: const RitmoDaMontagem(),
       );
-      await _abrirALista(tester);
-      await _escolher(tester, 'e4 c6');
+      await abrirALista(tester);
+      await escolherAbertura(tester, 'e4 c6');
       await ate(
         tester,
         'a 1ª avaliação',

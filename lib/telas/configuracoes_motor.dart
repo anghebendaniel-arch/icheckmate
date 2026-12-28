@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/preferencias.dart';
 import '../dominio/escolhas_do_motor.dart';
 import '../l10n/app_localizations.dart';
+import 'configuracoes_opcoes.dart';
 
 /// A seção "Stockfish" de Configurações (E05): o tempo de análise e as linhas,
 /// guardados no aparelho. As telas leem as escolhas ao voltar.
@@ -27,7 +28,7 @@ class _ConfiguracoesDoMotorState extends State<ConfiguracoesDoMotor> {
           title: Text(textos.tempoDeAnalise),
           subtitle: Text(textos.tempoDeAnaliseSubtitulo),
         ),
-        _Opcoes(
+        OpcoesDeConfiguracao(
           key: const Key('motor-tempo'),
           opcoes: {
             for (final t in TempoDeAnalise.values)
@@ -41,7 +42,7 @@ class _ConfiguracoesDoMotorState extends State<ConfiguracoesDoMotor> {
           title: Text(textos.linhasDoMotor),
           subtitle: Text(textos.linhasDoMotorSubtitulo),
         ),
-        _Opcoes(
+        OpcoesDeConfiguracao(
           key: const Key('motor-linhas'),
           opcoes: {for (final n in linhasDoMotorPossiveis) n: '$n'},
           escolhida: preferencias.linhasDoMotor,
@@ -50,32 +51,4 @@ class _ConfiguracoesDoMotorState extends State<ConfiguracoesDoMotor> {
       ],
     );
   }
-}
-
-/// Botões ligados, na largura toda.
-class _Opcoes<T extends Object> extends StatelessWidget {
-  const _Opcoes({
-    super.key,
-    required this.opcoes,
-    required this.escolhida,
-    required this.aoEscolher,
-  });
-
-  final Map<T, String> opcoes;
-  final T escolhida;
-  final ValueChanged<T> aoEscolher;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-    child: SegmentedButton<T>(
-      expandedInsets: EdgeInsets.zero,
-      segments: [
-        for (final MapEntry(:key, :value) in opcoes.entries)
-          ButtonSegment(value: key, label: Text(value, maxLines: 1)),
-      ],
-      selected: {escolhida},
-      onSelectionChanged: (escolha) => aoEscolher(escolha.single),
-    ),
-  );
 }

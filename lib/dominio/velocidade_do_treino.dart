@@ -1,28 +1,29 @@
 /// A velocidade do treino (T03): quanto o app espera depois da resposta e
-/// quanto dura o movimento da peça.
+/// quanto dura o movimento da peça. Os tempos são os da T03b: a 2x de agora é a
+/// 1x de antes.
 library;
 
 enum VelocidadeDoTreino {
   umaVez(
     '1x',
+    Duration(milliseconds: 900),
+    Duration(milliseconds: 600),
+    Duration(milliseconds: 450),
+    Duration(milliseconds: 1500),
+  ),
+  duasVezes(
+    '2x',
     Duration(milliseconds: 600),
     Duration(milliseconds: 400),
     Duration(milliseconds: 300),
     Duration(seconds: 1),
   ),
-  duasVezes(
-    '2x',
+  tresVezes(
+    '3x',
     Duration(milliseconds: 300),
     Duration(milliseconds: 200),
     Duration(milliseconds: 150),
     Duration(milliseconds: 700),
-  ),
-  tresVezes(
-    '3x',
-    Duration(milliseconds: 200),
-    Duration(milliseconds: 133),
-    Duration(milliseconds: 100),
-    Duration(milliseconds: 500),
   );
 
   const VelocidadeDoTreino(

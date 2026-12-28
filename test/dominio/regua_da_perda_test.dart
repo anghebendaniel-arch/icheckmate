@@ -22,13 +22,13 @@ Gravidade? _dosDoisLados(Avaliacao antes, Avaliacao depois) {
   );
   expect(pretas, closeTo(brancas, 1e-9));
   expect(
-    perdaNaTela(virada(antes), virada(depois), lado: Side.black),
-    perdaNaTela(antes, depois, lado: Side.white),
+    perdaNaTela(virada(antes), virada(depois), lado: Side.black).tipo,
+    _naTela(antes, depois).tipo,
   );
   return Gravidade.de(brancas);
 }
 
-({TipoDaPerda tipo, String peoes}) _naTela(Avaliacao a, Avaliacao b) =>
+PerdaNaTela _naTela(Avaliacao a, Avaliacao b) =>
     perdaNaTela(a, b, lado: Side.white);
 
 void main() {
@@ -80,11 +80,17 @@ void main() {
     expect(_dosDoisLados(_mate(2), _cp(1000)), isNull);
   });
 
-  test('em peões, com uma casa e ponto', () {
+  test('sem mate, a avaliação de antes e a de depois, do lado das brancas '
+      'também para as pretas', () {
     expect(_naTela(_cp(30), _cp(-120)), (
-      tipo: TipoDaPerda.peoes,
-      peoes: '1.5',
+      tipo: TipoDaPerda.avaliacao,
+      antes: _cp(30),
+      depois: _cp(-120),
     ));
-    expect(perdaNaTela(_cp(30), _cp(250), lado: Side.black).peoes, '2.2');
+    expect(perdaNaTela(_cp(-10), _cp(70), lado: Side.black), (
+      tipo: TipoDaPerda.avaliacao,
+      antes: _cp(-10),
+      depois: _cp(70),
+    ));
   });
 }

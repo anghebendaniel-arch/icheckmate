@@ -17,6 +17,7 @@ import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
+import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 
 import 'lances_de_teste.dart';
 import 'motor_falso.dart';
@@ -38,7 +39,7 @@ final BaseDeLances baseDeLancesDeTeste = baseDeLancesPequena(const {
 /// [escolherArquivo]: o seletor da importação (o padrão volta sem escolher).
 /// [salvarArquivo]: a tela "Salvar" (o padrão volta sem salvar).
 /// [abrirPagina]: o navegador (o padrão não faz nada).
-/// [preferencias]: a velocidade do treino (o padrão é 1x, em memória).
+/// [preferencias]: a velocidade do treino (o padrão é 2x, em memória).
 /// [motor]: o Stockfish (o padrão é um falso sem respostas).
 /// [conferencias]: as do Stockfish (o padrão são novas, em memória).
 /// [partidas]: as online (o padrão são novas, em memória e sem rede, com as
@@ -62,7 +63,8 @@ Future<BancoDoApp> abrirAppDeTeste(
   Future<BaseDeLances> Function()? baseDeLances,
 }) async {
   banco ??= BancoDoApp(NativeDatabase.memory());
-  preferencias ??= Preferencias.emMemoria();
+  preferencias ??= Preferencias.emMemoria()
+    ..velocidade = VelocidadeDoTreino.duasVezes;
   await tester.pumpWidget(
     DefaultAssetBundle(
       bundle: assets ?? rootBundle,

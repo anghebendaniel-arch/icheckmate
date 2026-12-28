@@ -15,11 +15,14 @@ import 'package:icheckmate/telas/montagem_controle.dart';
 import '../apoio/bancada_da_montagem.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/motor_falso.dart';
+import '../apoio/ritmo_da_montagem.dart';
 
 const _curto = Duration(milliseconds: 200);
 const _longo = Duration(seconds: 1);
 
 void main() {
+  setUp(montarSemEspera);
+
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   late FlutterExceptionHandler? tratador;
   late RegistroDeErros registro;
@@ -224,13 +227,103 @@ void main() {
   });
 
   group('outro lance no tabuleiro', () {
-    test('bom: conferido, grava e segue', () async {
+    test('bom, mas fora da lista: conferido, não grava e espera a pessoa '
+        'decidir', () async {
       await abrir();
       b.jogar('e6');
       expect(b.controle.jogado?.san, 'e6');
       await andar();
+      final aDecidir = b.controle.aDecidir!;
+      expect(aDecidir.jogado.lance.san, 'e6');
+      expect(aDecidir.gravidade, isNull);
+      expect(aDecidir.avaliacao!.texto, '0.0');
+      expect(b.controle.jogado, isNull);
+      expect(b.onde, 'd4');
+      expect(await b.repertorios(), 0);
+      b.controle.guardarMesmoAssim();
+      await andar();
+      expect(b.controle.aDecidir, isNull);
       expect(b.onde, isNot('d4'));
       expect(await b.em('d4'), ['e6']);
+    });
+
+    test('no "Mais N": fechado, pergunta; aberto, grava direto', () async {
+      final base = baseDeLancesPequena(const {
+        'e4 c6': {'d4': 1000},
+        'e4 c6 d4': {
+          'd5': 400, 'g6': 200, 'e6': 150, 'd6': 100, 'Nf6': 80, //
+        },
+      });
+      await abrir(BancadaDaMontagem(base: base));
+      final escondido = b.controle.sugestoes.mais.first.lance.san;
+      b.jogar(escondido);
+      await andar();
+      expect(b.controle.aDecidir?.jogado.lance.san, escondido);
+      expect(await b.repertorios(), 0);
+      b.controle
+        ..escolherOutro()
+        ..verMais();
+      expect(b.controle.comTodas, isTrue);
+      b.jogar(escondido);
+      await andar();
+      expect(b.controle.aDecidir, isNull);
+      expect(await b.em('d4'), [escondido]);
+    });
+
+    test('à vista quando a pessoa jogou, grava direto, mesmo que a lista mude '
+        'enquanto o Stockfish confere', () async {
+      final motor = MotorFalso(segurar: true, responderTudo: true);
+      b = BancadaDaMontagem(
+        motor: motor,
+        base: baseDeLancesPequena(const {
+          'e4 c6': {'d4': 1000},
+          'e4 c6 d4': {'d5': 400, 'g6': 200, 'e6': 150, 'd6': 100},
+        }),
+      );
+      b.controle.comecar();
+      await andar();
+      expect(b.linhas, ['d5', 'g6', 'e6']);
+      b.jogar('e6');
+      motor.soltar();
+      await andar();
+      expect(b.controle.aDecidir, isNull);
+      expect(await b.em('d4'), ['e6']);
+    });
+
+    test('com um aviso na tela, o "+" de uma sugestão grava ela', () async {
+      await abrir();
+      b.jogar('h5');
+      await andar();
+      final aDecidir = b.controle.aDecidir!;
+      expect(aDecidir.gravidade, Gravidade.erroGrave);
+      expect(
+        [
+          for (final s in b.controle.melhoresAlemDe(aDecidir.jogado.lance))
+            s.lance.san,
+        ],
+        ['d5', 'g6'],
+      );
+      await b.guardar('g6');
+      expect(b.controle.aDecidir, isNull);
+      expect(await b.em('d4'), ['g6']);
+    });
+
+    test('"Melhores aqui" não repete um lance já guardado que perde '
+        'vantagem', () async {
+      await abrir();
+      b.jogar('a6');
+      await andar();
+      b.controle.guardarMesmoAssim();
+      await andar();
+      b.controle.voltar();
+      await andar();
+      expect(b.linhas, contains('a6'));
+      b.jogar('h5');
+      await andar();
+      expect(
+        [for (final s in b.controle.melhoresAlemDe(b.lance('h5'))) s.lance.san],
+        ['d5', 'g6'],
+      );
     });
 
     test('uma das sugestões já conferidas: grava na hora, sem nova '
@@ -249,13 +342,13 @@ void main() {
       await abrir();
       b.jogar('a6');
       await andar();
-      final ruim = b.controle.ruim!;
+      final ruim = b.controle.aDecidir!;
       expect(ruim.gravidade, Gravidade.imprecisao);
       expect(ruim.jogado.parte, 0);
       expect(b.controle.jogado, isNull);
       expect(await b.repertorios(), 0);
       b.controle.escolherOutro();
-      expect(b.controle.ruim, isNull);
+      expect(b.controle.aDecidir, isNull);
       expect(b.onde, 'd4');
       expect(await b.repertorios(), 0);
     });
@@ -264,12 +357,12 @@ void main() {
       await abrir();
       b.jogar('h5');
       await andar();
-      expect(b.controle.ruim!.gravidade, Gravidade.erroGrave);
+      expect(b.controle.aDecidir!.gravidade, Gravidade.erroGrave);
       b.controle
         ..guardarMesmoAssim()
         ..guardarMesmoAssim();
       await andar();
-      expect(b.controle.ruim, isNull);
+      expect(b.controle.aDecidir, isNull);
       expect(await b.em('d4'), ['h5']);
       expect(b.controle.guardados, 1);
     });
@@ -384,19 +477,31 @@ void main() {
       expect(b.motor.pedidos.length, greaterThan(pedidos));
     });
 
-    test('o lance jogado é gravado sem conferência, também se a falha vem no '
-        'meio', () async {
-      final motor = MotorFalso(segurar: true);
-      b = BancadaDaMontagem(motor: motor);
-      b.controle.comecar();
-      await andar();
-      b.jogar('h5');
-      await andar();
-      motor.abertos.single.$2.addError(StateError('morreu'));
-      await andar();
-      expect(b.controle.ruim, isNull);
-      expect(await b.em('d4'), ['h5']);
-    });
+    test(
+      'o lance jogado que não estava à vista pergunta, sem avaliação, também '
+      'se a falha vem no meio; o que estava grava',
+      () async {
+        final motor = MotorFalso(segurar: true);
+        b = BancadaDaMontagem(motor: motor);
+        b.controle.comecar();
+        await andar();
+        b.jogar('h5');
+        await andar();
+        motor.abertos.single.$2.addError(StateError('morreu'));
+        await andar();
+        final aDecidir = b.controle.aDecidir!;
+        expect((aDecidir.avaliacao, aDecidir.gravidade), (null, null));
+        expect(b.controle.semStockfish, isTrue);
+        expect(await b.repertorios(), 0);
+        b.controle.escolherOutro();
+        b.jogar('a5');
+        expect(b.controle.aDecidir?.jogado.lance.san, 'a5');
+        b.controle.escolherOutro();
+        b.jogar('g6');
+        await andar();
+        expect(await b.em('d4'), ['g6']);
+      },
+    );
   });
 
   group('voltar e trocar', () {
@@ -476,7 +581,11 @@ void main() {
       b.resposta = null;
       b.jogar('e6');
       await andar();
+      expect(b.decisoes, isEmpty, reason: 'pergunta só depois do aviso');
+      b.controle.guardarMesmoAssim();
+      await andar();
       expect(b.decisoes, hasLength(1));
+      expect(b.controle.aDecidir, isNull);
       expect(b.controle.arvore, same(antes));
       expect(b.onde, 'Nf3');
       expect(b.controle.ocupado, isFalse);

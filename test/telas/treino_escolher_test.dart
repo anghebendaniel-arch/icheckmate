@@ -166,10 +166,12 @@ void main() {
     await tester.tap(chave('fim-ramo'));
     await tester.pump();
     expect(t.placar, 'Linha 1 de 1 | 0 | 0 | faltam 2 lances');
+    expect(t.texto('treino-tipo'), 'Treino · Ramo: Tartakower Variation');
     await _ateAPergunta(t);
     expect(t.mensagem, startsWith('As brancas jogaram 5. Nxf6+.'));
     await t.tocarEEsperar('treino-fechar');
     expect(t.fim, fim);
+    expect(t.texto('treino-tipo'), 'Treino · Repertório inteiro');
     expect(find.text('Faltam 2 lances do repertório'), findsOneWidget);
 
     await t.tocar('fim-repetir');

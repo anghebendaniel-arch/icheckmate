@@ -8,6 +8,7 @@ import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
+import 'package:icheckmate/telas/configuracoes.dart';
 import 'package:icheckmate/telas/diagnostico.dart';
 import 'package:icheckmate/telas/diagnostico_textos.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +32,14 @@ Future<void> _abrirDiagnostico(WidgetTester tester) async {
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
   await _abrirConfiguracoes(tester);
-  await tester.ensureVisible(_chave('diagnostico'));
+  await tester.scrollUntilVisible(
+    _chave('diagnostico'),
+    200,
+    scrollable: find.descendant(
+      of: find.byType(TelaConfiguracoes),
+      matching: find.byType(Scrollable),
+    ),
+  );
   await tester.pumpAndSettle();
   await tester.tap(_chave('diagnostico'));
   await tester.pumpAndSettle();
@@ -68,7 +76,7 @@ void main() {
   testWidgets('Configurações: seção Ajuda acima de Sobre, e o subtítulo muda '
       'sozinho com 0, 1 e 2 erros', (tester) async {
     // As seções de cima ocupam a tela padrão dos testes.
-    tester.view.physicalSize = const Size(2400, 3000);
+    tester.view.physicalSize = const Size(2400, 3600);
     addTearDown(tester.view.reset);
     final registro = _registro();
     final banco = await abrirAppDeTeste(tester, registro: registro);

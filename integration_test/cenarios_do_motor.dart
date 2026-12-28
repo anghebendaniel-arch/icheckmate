@@ -156,6 +156,8 @@ void cenariosDoMotor() {
     await capturar(tester, '70-livre-motor');
 
     await tocar(tester, 'aba-configuracoes');
+    await tester.ensureVisible(chave('motor-linhas'));
+    await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(of: chave('motor-linhas'), matching: find.text('5')),
     );

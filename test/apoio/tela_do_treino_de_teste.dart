@@ -15,6 +15,7 @@ import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/rodada_do_treino.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
+import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
 import 'package:icheckmate/telas/treino.dart';
 import 'package:icheckmate/telas/treino_para_rever.dart';
@@ -33,7 +34,10 @@ class TreinoDeTeste {
 
   /// A que a tela relê; pode mudar no meio do teste.
   ArvoreDoRepertorio arvore;
-  final preferencias = Preferencias.emMemoria();
+
+  /// Em 2x (T03b): 600 ms de pausa. As outras, nos testes da velocidade.
+  final preferencias = Preferencias.emMemoria()
+    ..velocidade = VelocidadeDoTreino.duasVezes;
   MotorFalso motor = MotorFalso();
   final treinos = TreinosFalsos();
   final estudosAbertos = <LinhaDoEstudo>[];

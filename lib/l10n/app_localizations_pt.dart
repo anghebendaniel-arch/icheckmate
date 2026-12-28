@@ -1951,11 +1951,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get imprecisao => 'Imprecisão';
 
   @override
-  String perdePeoes(String peoes) {
-    return 'perde $peoes';
-  }
-
-  @override
   String get levaMate => 'leva mate';
 
   @override
@@ -2006,7 +2001,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get comoFuncionaAConferenciaTexto =>
-      'O Stockfish avalia a posição antes do seu lance e depois dele. A diferença é o que o lance perde, em peões: “perde 1.0” é como ficar com um peão a menos.';
+      'O Stockfish avalia a posição antes do seu lance e depois dele. “+0.3 → +2.5” quer dizer que a vantagem das brancas passou de 0.3 para 2.5 peões. Com o sinal de menos, a vantagem é das pretas.';
 
   @override
   String get imprecisaoTexto =>
@@ -2235,7 +2230,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get nadaFoiGravado => 'Nada foi gravado ainda.';
+  String get nadaFoiGravado => 'Nada foi gravado.';
 
   @override
   String get guardarMesmoAssim => 'Guardar mesmo assim';
@@ -2354,9 +2349,9 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       quantos,
       locale: localeName,
-      other: 'etapa $etapa · faltam uns $quantos',
-      one: 'etapa $etapa · falta 1',
-      zero: 'etapa $etapa',
+      other: 'Montagem · etapa $etapa · faltam uns $quantos',
+      one: 'Montagem · etapa $etapa · falta 1',
+      zero: 'Montagem · etapa $etapa',
     );
     return '$_temp0';
   }
@@ -3298,4 +3293,79 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get acaoAbrirPartida => 'Ao abrir uma partida no site';
+
+  @override
+  String antesEDepois(String antes, String depois) {
+    return '$antes → $depois';
+  }
+
+  @override
+  String avaliacaoDoLance(String perda) {
+    return 'Avaliação: $perda';
+  }
+
+  @override
+  String get avisoLevaMate => 'Leva mate';
+
+  @override
+  String get avisoPerdeOMate => 'Perde o mate';
+
+  @override
+  String naoERecomendado(String lance) {
+    return '$lance não é recomendado.';
+  }
+
+  @override
+  String get nadaFoiGravadoMelhores => 'Nada foi gravado. Melhores aqui:';
+
+  @override
+  String get naoEstavaAVista => 'Este lance não estava à vista nas sugestões.';
+
+  @override
+  String get esteLanceNaoFoiConferido =>
+      'Sem o Stockfish agora: este lance não foi conferido.';
+
+  @override
+  String get querGuardarNoRepertorio => 'Quer guardar no repertório?';
+
+  @override
+  String get outraLinha => 'outra linha';
+
+  @override
+  String get agoraOutraLinha => 'Agora, outra linha.';
+
+  @override
+  String get maisAdianteNestaLinha => 'Mais adiante, nesta linha.';
+
+  @override
+  String get asBrancasJogam => 'As brancas jogam…';
+
+  @override
+  String get asPretasJogam => 'As pretas jogam…';
+
+  @override
+  String treinoETipo(String tipo) {
+    return 'Treino · $tipo';
+  }
+
+  @override
+  String get repeticao => 'Repetição';
+
+  @override
+  String get aparencia => 'Aparência';
+
+  @override
+  String get tema => 'Tema';
+
+  @override
+  String get temaSubtitulo => 'De fábrica, claro.';
+
+  @override
+  String get temaClaro => 'Claro';
+
+  @override
+  String get temaEscuro => 'Escuro';
+
+  @override
+  String get temaDoCelular => 'Igual ao celular';
 }

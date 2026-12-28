@@ -4,28 +4,24 @@
 import 'dart:math';
 
 import 'package:drift/drift.dart' show DataClass;
-import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
-import 'package:icheckmate/dados/repositorio_da_arvore.dart';
-import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
-import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/comeco_da_montagem.dart';
 import 'package:icheckmate/dominio/montagem_do_repertorio.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/telas/montagem_controle.dart';
 
-import '../apoio/arvore_com_planos.dart';
 import '../apoio/arvore_de_teste.dart';
 import '../apoio/bancada_da_montagem.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/montagem_de_teste.dart';
 import '../apoio/motor_falso.dart';
+import '../apoio/ritmo_da_montagem.dart';
 
 const _pretas = CorDoRepertorio.pretas;
 
@@ -38,40 +34,6 @@ const _linhas = [
   'e4 c6 f4 d5',
 ];
 
-/// Um repertório com as [linhas] num banco novo, continuado de [de].
-Future<BancadaDaMontagem> _continuar(
-  List<String> linhas, {
-  String de = 'e4 c6',
-  CorDoRepertorio cor = _pretas,
-  BaseDeLances? base,
-  MotorFalso? motor,
-  bool comComentarios = false,
-}) async {
-  final banco = BancoDoApp(NativeDatabase.memory());
-  final arvores = RepositorioDaArvore(banco);
-  final id = await RepositorioDeRepertorios(banco)
-      .criar(nome: 'Meu', descricao: 'antigo', cor: cor);
-  for (final linha in linhas) {
-    await gravarLinhaComPlano(arvores, id, linha);
-  }
-  if (comComentarios) {
-    for (final l in (await arvores.lerArvore(id)).lances) {
-      if (!l.ehEspera) await arvores.gravarComentario(l.id, 'sobre ${l.san}');
-    }
-  }
-  return BancadaDaMontagem(
-    banco: banco,
-    base: base,
-    motor: motor,
-    comeco: ComecoDaMontagem(
-      nome: 'Meu',
-      cor: cor,
-      lances: linhaDaMontagem(de),
-      existente: (id: id, arvore: await arvores.lerArvore(id)),
-    ),
-  );
-}
-
 /// Todas as linhas das posições e dos lances, pelo id.
 Future<Map<int, DataClass>> _posicoes(BancoDoApp banco) async => {
   for (final p in await banco.select(banco.posicoes).get()) p.id: p,
@@ -81,6 +43,8 @@ Future<Map<int, DataClass>> _lances(BancoDoApp banco) async => {
 };
 
 void main() {
+  setUp(montarSemEspera);
+
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   late FlutterExceptionHandler? tratador;
   late void Function() desinstalar;
@@ -114,7 +78,7 @@ void main() {
       final feitas = <EscolhaDaTroca>{};
       for (var semente = 0; semente < 6; semente++) {
         final sorteio = Random(semente);
-        await comecar(await _continuar(_linhas, comComentarios: true));
+        await comecar(await continuarEm(_linhas, comComentarios: true));
         final banco = b.banco;
         final posicoes = await _posicoes(banco);
         final lances = await _lances(banco);
@@ -174,7 +138,7 @@ void main() {
     test(
       'a janela "Você já guardou" só vem para lance guardado agora',
       () async {
-        await comecar(await _continuar(['e4 c6 d4 d5']));
+        await comecar(await continuarEm(['e4 c6 d4 d5']));
         expect(b.onde, 'Nf3', reason: 'o 2. d4 já tem resposta');
         expect(b.controle.repertorioId, isNotNull);
         await b.guardar('d5');
@@ -184,6 +148,8 @@ void main() {
         b.resposta = EscolhaDaTroca.trocar;
         b.jogar('d6');
         await andar();
+        b.controle.guardarMesmoAssim();
+        await andar();
         expect(b.decisoes.single.antigo, '2… d5');
         expect(await b.em('Nf3'), ['d6']);
         expect(await b.em('d4'), ['d5']);
@@ -192,7 +158,9 @@ void main() {
     );
 
     test('a resposta que cai num ramo antigo entra com a dele', () async {
-      await comecar(await _continuar(['e4 c6 d4 d5 Nc3 dxe4', 'e4 c6 Nf3 d5']));
+      await comecar(
+        await continuarEm(['e4 c6 d4 d5 Nc3 dxe4', 'e4 c6 Nf3 d5']),
+      );
       while (b.onde != 'Nc3') {
         b.controle.pular();
         await andar();
@@ -205,7 +173,7 @@ void main() {
 
     test('com a etapa 1 completa, começa na 2', () async {
       await comecar(
-        await _continuar(['e4 c6 d4 g6', 'e4 c6 Nf3 d6', 'e4 c6 Nc3 g6']),
+        await continuarEm(['e4 c6 d4 g6', 'e4 c6 Nf3 d6', 'e4 c6 Nc3 g6']),
       );
       expect(b.controle.etapa, EtapaDaMontagem.segunda);
       expect(b.onde, 'd3');
@@ -244,7 +212,7 @@ void main() {
     });
 
     test('continuar não o muda', () async {
-      await comecar(await _continuar(['e4 c6 d4 d5'], de: 'e4 c6 d4 d5'));
+      await comecar(await continuarEm(['e4 c6 d4 d5'], de: 'e4 c6 d4 d5'));
       await b.guardar('Bf5');
       expect(b.controle.guardados, 1);
       expect(b.preferencias.comecoDaMontagem(b.controle.repertorioId!), isNull);
@@ -272,7 +240,7 @@ void main() {
 
     test('na posição inicial, sem lance antes', () async {
       await comecar(
-        await _continuar(
+        await continuarEm(
           const [],
           de: '',
           cor: CorDoRepertorio.brancas,
@@ -290,7 +258,7 @@ void main() {
 
   group('o lance que fecharia um círculo pelo caminho da pergunta', () {
     // Ver linhasDoCirculo: o 3. Ng1 ainda não daria erro na árvore gravada.
-    Future<BancadaDaMontagem> doCirculo(MotorFalso motor) => _continuar(
+    Future<BancadaDaMontagem> doCirculo(MotorFalso motor) => continuarEm(
       linhasDoCirculo,
       de: 'Nf3 e5 e4',
       cor: CorDoRepertorio.brancas,
