@@ -1,0 +1,72 @@
+# Níveis por rating (C02b1): sorteia partidas do Lichess, avalia cada uma com o
+# Stockfish do app e publica a tabela no branch niveis-por-rating
+# (niveis_por_rating.tsv, relatorio.md e ORIGEM.md). Só por botão: o Daniel
+# dispara e o chat confere o relatório. O roteiro fica em
+# ferramentas/niveis/rodar.sh.
+name: Níveis por rating
+
+on:
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: Mês das partidas (AAAA-MM)
+        required: true
+        default: '2026-11'
+      partidas_lidas:
+        description: Partidas lidas para o sorteio (10000 a 20000000; ensaio, 300000)
+        required: true
+        default: '3000000'
+      partidas_por_celula:
+        description: Partidas analisadas em cada ritmo e faixa (10 a 5000; ensaio, 20)
+        required: true
+        default: '1000'
+
+# Uma por vez; a que está rodando não é cancelada.
+concurrency:
+  group: niveis-por-rating
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  gerar:
+    runs-on: ubuntu-24.04
+    # Até 60 min de leitura e 230 de análise (rodar.sh); o resto é folga.
+    timeout-minutes: 350
+    permissions:
+      # Para publicar no branch niveis-por-rating.
+      contents: write
+    # As entradas só chegam ao shell como variáveis, nunca dentro do run.
+    env:
+      MES: ${{ inputs.mes }}
+      PARTIDAS_LIDAS: ${{ inputs.partidas_lidas }}
+      PARTIDAS_POR_CELULA: ${{ inputs.partidas_por_celula }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Conferir as entradas
+        run: bash ferramentas/niveis/conferir_entradas.sh
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # A mesma versão do android.yml.
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Sortear, avaliar e montar a tabela
+        run: bash ferramentas/niveis/rodar.sh "$RUNNER_TEMP/niveis"
+
+      - name: Pôr o relatório no resumo da execução
+        run: cat "$RUNNER_TEMP/niveis/publicar/relatorio.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar no branch niveis-por-rating
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash ferramentas/niveis/publicar.sh "$RUNNER_TEMP/niveis/publicar" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "Níveis por rating de ${MES} (${GITHUB_SHA::7})"

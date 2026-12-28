@@ -68,11 +68,30 @@ String textoDaResposta(List<int> bytes) {
 }
 
 /// Confere os lances desde a posição inicial. Lance ilegal lança.
-void conferirLances(List<String> sans) {
-  Position posicao = Chess.initial;
+void conferirLances(List<String> sans) => posicoesDaPartida(sans);
+
+/// As posições de uma partida, da inicial à última: uma a mais que os lances.
+/// Lance ilegal lança.
+List<Position> posicoesDaPartida(List<String> sans) {
+  final posicoes = <Position>[Chess.initial];
   for (final san in sans) {
-    final lance = posicao.parseSan(san);
+    final lance = posicoes.last.parseSan(san);
     if (lance == null) throw const FormatException('Lance ilegal na partida');
-    posicao = posicao.playUnchecked(lance);
+    posicoes.add(posicoes.last.playUnchecked(lance));
   }
+  return posicoes;
+}
+
+/// O `[%clk]` de cada lance, em centésimos; vazia se algum não tem.
+List<int> relogiosDosLances(List<PgnNodeData> lances) {
+  final relogios = <int>[];
+  for (final lance in lances) {
+    final relogio = (lance.comments ?? const [])
+        .map((c) => PgnComment.fromPgn(c).clock)
+        .nonNulls
+        .firstOrNull;
+    if (relogio == null) return const [];
+    relogios.add(relogio.inMilliseconds ~/ 10);
+  }
+  return relogios;
 }

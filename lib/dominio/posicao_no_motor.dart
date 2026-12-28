@@ -51,6 +51,15 @@ enum SituacaoNoMotor {
   );
 }
 
+/// A avaliação de quando o jogo acabou, sem o motor: o xeque-mate vale mate de
+/// quem o deu ([vez] é quem o levou); o empate, 0.0. Nula nas outras.
+Avaliacao? avaliacaoDoFim(SituacaoNoMotor situacao, Side vez) =>
+    switch (situacao) {
+      SituacaoNoMotor.xequeMate => Avaliacao.mate(vez == Side.white ? -1 : 1),
+      SituacaoNoMotor.empate => const Avaliacao.centipeoes(0),
+      SituacaoNoMotor.analisa || SituacaoNoMotor.naoAceita => null,
+    };
+
 /// A conferência do Position::set (position.cpp do multistockfish_light) que o
 /// dartchess não faz: até 8 peões, e as peças a mais só no lugar dos que
 /// faltam. O resto dela (reis, peões na 1ª e na 8ª, xeque em quem não joga,

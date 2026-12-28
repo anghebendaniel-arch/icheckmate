@@ -1,0 +1,28 @@
+[Event "Rated Blitz game"]
+[Site "https://lichess.org/inventada"]
+[White "nome_inventado_1"]
+[Black "nome_inventado_2"]
+[Result "1-0"]
+[UTCDate "2026.11.01"]
+[UTCTime "00:00:05"]
+[WhiteElo "1450"]
+[BlackElo "1599"]
+[TimeControl "180+2"]
+[Termination "Normal"]
+
+1. e4 { [%eval 0.18] [%clk 0:03:00] } 1... e5 { [%eval 0.2] [%clk 0:02:59] } 2. Nf3?! { [%eval 0.1] [%clk 0:02:58] } 2... Nc6 { [%eval 0.1] [%clk 0:02:55] } 1-0
+
+[Event "Rated Rapid game"]
+[White "nome_inventado_3"]
+[Black "nome_inventado_4"]
+[Result "1/2-1/2"]
+[UTCDate "2026.11.01"]
+[UTCTime "00:00:06"]
+[WhiteElo "2200"]
+[BlackElo "2399"]
+[WhiteTitle "FM"]
+[TimeControl "600+0"]
+[Termination "Time forfeit"]
+
+1. d4 { [%clk 0:10:00] } 1... d5 { [%clk 0:10:00] } 2. c4 { [%clk 0:09:58] } 2... e6 { [%clk 0:09:55] } 1/2-1/2
+

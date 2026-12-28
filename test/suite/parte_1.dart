@@ -1,4 +1,4 @@
-// tempo-medido: 163 s
+// tempo-medido: 183 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
@@ -79,6 +79,13 @@ import '../app/comparacao_das_partidas_test.dart'
 import '../dominio/saidas_do_repertorio_test.dart'
     as dominio_saidas_do_repertorio;
 import '../telas/setas_dos_lances_test.dart' as telas_setas_dos_lances;
+import '../dominio/medidas_da_partida_test.dart' as dominio_medidas_da_partida;
+import '../dominio/tabela_de_niveis_test.dart' as dominio_tabela_de_niveis;
+import '../ferramentas/entradas_dos_niveis_test.dart'
+    as ferramentas_entradas_dos_niveis;
+import '../ferramentas/niveis_test.dart' as ferramentas_niveis;
+import '../ferramentas/sorteio_dos_niveis_test.dart'
+    as ferramentas_sorteio_dos_niveis;
 
 void main() {
   group('app/arquivos_do_aparelho_test.dart', app_arquivos_do_aparelho.main);
@@ -178,4 +185,18 @@ void main() {
     dominio_saidas_do_repertorio.main,
   );
   group('telas/setas_dos_lances_test.dart', telas_setas_dos_lances.main);
+  group(
+    'dominio/medidas_da_partida_test.dart',
+    dominio_medidas_da_partida.main,
+  );
+  group('dominio/tabela_de_niveis_test.dart', dominio_tabela_de_niveis.main);
+  group(
+    'ferramentas/entradas_dos_niveis_test.dart',
+    ferramentas_entradas_dos_niveis.main,
+  );
+  group('ferramentas/niveis_test.dart', ferramentas_niveis.main);
+  group(
+    'ferramentas/sorteio_dos_niveis_test.dart',
+    ferramentas_sorteio_dos_niveis.main,
+  );
 }

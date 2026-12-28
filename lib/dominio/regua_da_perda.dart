@@ -27,6 +27,13 @@ enum Gravidade {
 /// longa.
 const corteDaSuspeita = 2.5;
 
+/// Quantas posições (nós) o motor olha em cada busca da análise completa e da
+/// tabela por rating (C02b1): `go nodes`, e não tempo, para o celular e o
+/// Actions darem o mesmo número. Na bancada, 30 mil acharam os mesmos erros que
+/// 1 s inteiro (79 e 83 em 660 lances). Mudou aqui, a tabela tem de ser gerada
+/// de novo: o leitor dela recusa a feita com outro número.
+const nosPorPosicao = 30000;
+
 /// A queda da chance de ganhar de [lado], em pontos de 0 a 100, da avaliação
 /// de [antes] do lance dele para a de [depois]; nunca negativa.
 double pontosPerdidos(Avaliacao antes, Avaliacao depois, {required Side lado}) {

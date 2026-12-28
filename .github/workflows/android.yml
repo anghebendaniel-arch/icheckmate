@@ -16,6 +16,7 @@ on:
       - 'site/**'
       - '.github/workflows/site.yml'
       - '.github/workflows/base-de-lances.yml'
+      - '.github/workflows/niveis-por-rating.yml'
   workflow_dispatch:
 
 # Dois envios seguidos ao main: o build antigo é cancelado.

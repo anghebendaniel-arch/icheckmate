@@ -103,7 +103,7 @@ PartidaLida? _lerPartida(Map<String, Object?> jogo, String nome) {
     meuBerserk: false,
     berserkDele: false,
     sans: sans,
-    relogios: _relogios(lances),
+    relogios: relogiosDosLances(lances),
   );
   return (partida: sans.length < minimoDeMeiosLances ? null : partida);
 }
@@ -150,17 +150,3 @@ FimDaPartida _fimDe(String deQuemPerdeu) => switch (deQuemPerdeu) {
   'abandoned' => FimDaPartida.saiu,
   _ => FimDaPartida.outro,
 };
-
-/// O `[%clk]` de cada lance, em centésimos; vazia se algum não tem.
-List<int> _relogios(List<PgnNodeData> lances) {
-  final relogios = <int>[];
-  for (final lance in lances) {
-    final relogio = (lance.comments ?? const [])
-        .map((c) => PgnComment.fromPgn(c).clock)
-        .nonNulls
-        .firstOrNull;
-    if (relogio == null) return const [];
-    relogios.add(relogio.inMilliseconds ~/ 10);
-  }
-  return relogios;
-}
