@@ -84,7 +84,7 @@ void main() {
     app.rede.porNoChessCom(partidasDeExemplo());
     expect(
       texto(tester, 'partidas-faixa-texto'),
-      'Suas aberturas, a teoria e o relógio',
+      'Veja onde você sai do repertório',
     );
     await tocar(tester, 'partidas-faixa');
     expect(find.byType(TelaDasContas), findsOneWidget);
@@ -409,7 +409,7 @@ void main() {
       await tocar(tester, 'aba-meus-treinos');
       expect(
         texto(tester, 'partidas-faixa-texto'),
-        'Suas aberturas, a teoria e o relógio',
+        'Veja onde você sai do repertório',
       );
       await tocar(tester, 'partidas-faixa');
       expect(find.byType(TelaDasContas), findsOneWidget);

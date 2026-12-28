@@ -107,7 +107,11 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
       preferencias: widget.preferencias,
       montagem: _montagem,
       carregarBaseDeLances: widget.carregarBaseDeLances,
+      carregarAberturas: widget.carregarAberturas,
+      motor: widget.motor,
       rotaDoEstudo: rotaDoEstudo,
+      fluxoDosTreinos: _fluxo,
+      abrirPagina: widget.abrirPagina,
     ).abrir(context),
   );
 

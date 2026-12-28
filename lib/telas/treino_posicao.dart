@@ -1,22 +1,19 @@
 import 'dart:async';
 
 import 'package:chessground/chessground.dart';
-import 'package:dartchess/dartchess.dart' show Move, Side;
 import 'package:material_ui/material_ui.dart';
 
 import '../app/relatar_erro.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/arvore.dart' show ultimoLanceJogado;
 import '../dominio/lances_para_rever.dart';
-import '../dominio/linha_do_estudo.dart';
-import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'avaliar_lance.dart';
 import 'campos_do_repertorio.dart';
-import 'conferir_selos.dart';
 import 'estudo_aviso.dart';
 import 'estudo_vista.dart';
 import 'nome_da_abertura.dart';
+import 'posicao_pecas.dart';
 import 'treino_fim.dart';
 import 'treino_item.dart';
 import 'treino_para_rever.dart';
@@ -92,14 +89,10 @@ class _TelaDaPosicaoState extends State<TelaDaPosicaoParaRever> {
     setState(() {});
   }
 
-  GameData _dadosDoTabuleiro() {
-    final ultimo = ultimoLanceJogado(_item.pergunta.lances);
-    return dadosDoTabuleiro(
-      _item.origem,
-      ultimo == null ? null : Move.parse(ultimo.uci),
-      aceita: false,
-    );
-  }
+  GameData _dadosDoTabuleiro() => dadosDaPosicao(
+    _item.origem,
+    ultimoLanceJogado(_item.pergunta.lances)?.uci,
+  );
 
   /// Só vale para o lance que os botões mostravam: dois toques rápidos andam um.
   void _andar(LanceParaRever de, int quanto) {
@@ -163,30 +156,13 @@ class _TelaDaPosicaoState extends State<TelaDaPosicaoParaRever> {
         if (saiu) _mensageiro.tirarAvisoDoEstudo();
       },
       child: ComAAvaliacao(
-        lista: _lista,
-        item: item,
+        avaliacoes: _lista.avaliacoes,
+        lance: item.paraAvaliar,
         builder: (context, r) => Scaffold(
-          appBar: AppBar(
-            leading: BackButton(
-              key: const Key('posicao-voltar'),
-              onPressed: () => fecharRota<void>(context),
-            ),
-            titleSpacing: 0,
-            title: Text(textos.posicaoNaLista(_lugar + 1, _total)),
-            actions: [
-              IconButton(
-                key: const Key('posicao-anterior'),
-                tooltip: textos.lanceAnteriorDaLista,
-                onPressed: _lugar == 0 ? null : () => _andar(item, -1),
-                icon: const Icon(Icons.chevron_left),
-              ),
-              IconButton(
-                key: const Key('posicao-proxima'),
-                tooltip: textos.proximoLanceDaLista,
-                onPressed: _lugar == _total - 1 ? null : () => _andar(item, 1),
-                icon: const Icon(Icons.chevron_right),
-              ),
-            ],
+          appBar: BarraDaPosicao(
+            lugar: _lugar,
+            total: _total,
+            aoAndar: (quanto) => _andar(item, quanto),
           ),
           // Embaixo de tudo, e os avisos por cima dele.
           bottomNavigationBar: SafeArea(
@@ -251,90 +227,36 @@ class _TelaDaPosicaoState extends State<TelaDaPosicaoParaRever> {
               posicaoInicial: item.pergunta.naInicial,
             ),
           ),
-          Center(child: _oTabuleiro(context, item, r)),
-          if (!item.pergunta.naInicial)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 2),
-              child: Text(
-                textoDoCaminho(item.pergunta.lances),
-                key: const Key('posicao-lances'),
-                style: letraPequena(context),
-              ),
-            ),
-          LinhaComTraco(
+          TabuleiroDaPosicao(
+            controle: _tabuleiro,
+            cor: _lista.repertorio.cor,
+            setas: setasParaRever(item, r),
+          ),
+          LancesDaPosicao(item.pergunta.lances.map((l) => l.san)),
+          LinhaDoLance(
             cor: corDasSetas,
-            child: _linha(context, item.numerado, textos.oDoSeuRepertorio),
+            lance: item.numerado,
+            oQueE: textos.oDoSeuRepertorio,
           ),
           if (item.daPessoa != null) ...[
             divisoria,
-            LinhaComTraco(
-              cor: corDoLanceDaPessoa(item, r),
-              child: _linha(
-                context,
-                item.jogado!,
-                item.guardado != null
-                    ? textos.agoraTambemNoSeuRepertorio
-                    : textos.oQueVoceJogou,
-                selo: item.guardado != null
-                    ? SeloVerde(textos.jaGuardado)
-                    : lance != null && r?.avaliacao != null
-                    ? SeloDoLance(lance, r!)
-                    : null,
-              ),
+            LinhaDoLance(
+              cor: corNoItem(item, r),
+              lance: item.jogado!,
+              oQueE: item.guardado != null
+                  ? textos.agoraTambemNoSeuRepertorio
+                  : textos.oQueVoceJogou,
+              selo: item.guardado != null
+                  ? SeloVerde(textos.jaGuardado)
+                  : lance != null && r?.avaliacao != null
+                  ? SeloDoLance(lance, r!)
+                  : null,
             ),
           ],
           if (lance != null && item.repete && ehBom(lance, r))
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
-              child: Text(
-                textos.lanceRepetePosicao,
-                key: const Key('posicao-repete'),
-                style: letraPequena(context),
-              ),
-            ),
+            const AvisoDeQueRepete(),
         ],
       ),
     );
   }
-
-  /// "3… c5 · o que você jogou" e o selo, que desce com a fonte grande.
-  Widget _linha(
-    BuildContext context,
-    String lance,
-    String oQueE, {
-    Widget? selo,
-  }) => Wrap(
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: 8,
-    runSpacing: 4,
-    children: [
-      Text.rich(
-        TextSpan(
-          text: lance,
-          style: letraDoLance(context),
-          children: [TextSpan(text: ' · $oQueE', style: letraPequena(context))],
-        ),
-      ),
-      ?selo,
-    ],
-  );
-
-  Widget _oTabuleiro(
-    BuildContext context,
-    LanceParaRever item,
-    LanceAvaliado? r,
-  ) =>
-      // Sem toque, também para não segurar a rolagem.
-      IgnorePointer(
-        child: Chessboard(
-          key: const Key('posicao-tabuleiro'),
-          size: MediaQuery.sizeOf(context).shortestSide,
-          controller: _tabuleiro,
-          orientation: _lista.repertorio.cor == CorDoRepertorio.pretas
-              ? Side.black
-              : Side.white,
-          shapes: setasParaRever(item, r),
-          onMove: (_, {viaDragAndDrop}) {},
-        ),
-      );
 }

@@ -14,6 +14,8 @@ import 'partidas_pecas.dart';
 import 'partidas_resumo_aberturas.dart';
 import 'partidas_resumo_relogio.dart';
 import 'partidas_textos.dart';
+import 'saidas_cartao.dart';
+import 'saidas_fluxo.dart';
 
 /// O resumo das partidas (C02a): resultado, aberturas, relógio e como a pessoa
 /// perdeu.
@@ -39,7 +41,7 @@ class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
     return ListenableBuilder(
-      listenable: _partidas,
+      listenable: Listenable.merge([_partidas, widget.fluxo.comparacao]),
       builder: (context, _) => Scaffold(
         appBar: AppBar(
           title: Text(textos.minhasPartidas),
@@ -95,6 +97,15 @@ class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
 
   List<Widget> _cartoes(AnaliseDasPartidas analise) => [
     _Resultado(analise),
+    if (!widget.fluxo.comparacao.falhou)
+      CartaoDoRepertorioNasPartidas(
+        retrato: widget.fluxo.comparacao.retrato,
+        aoVerPosicoes: () => widget.fluxo.abrirSaidas(context),
+        aoVerDemoras: () => widget.fluxo.abrirDemoras(context),
+        aoVerAberturas: analise.aberturas == null
+            ? null
+            : () => widget.fluxo.abrirAberturas(context),
+      ),
     if (analise.aberturas case final aberturas?)
       CartaoDasAberturas(
         aberturas: aberturas,
@@ -190,14 +201,7 @@ class _Resultado extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: cor,
-                      borderRadius: const BorderRadius.all(Radius.circular(2)),
-                    ),
-                  ),
+                  QuadradinhoDaCor(cor),
                   const SizedBox(width: 6),
                   Text(texto, style: estiloMiudo(context)),
                 ],

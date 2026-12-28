@@ -116,6 +116,20 @@ class BarraDoPlacar extends StatelessWidget {
   final Placar placar;
 
   @override
+  Widget build(BuildContext context) => BarraDePartes([
+    (placar.vitorias, corDaVitoria(context)),
+    (placar.empates, corDoEmpate(context)),
+    (placar.derrotas, corDaDerrota(context)),
+  ]);
+}
+
+/// As partes lado a lado, cada uma do tamanho do número dela.
+class BarraDePartes extends StatelessWidget {
+  const BarraDePartes(this.partes, {super.key});
+
+  final List<(int, Color)> partes;
+
+  @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: const BorderRadius.all(Radius.circular(5)),
     child: SizedBox(
@@ -123,11 +137,7 @@ class BarraDoPlacar extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (quantas, cor) in [
-            (placar.vitorias, corDaVitoria(context)),
-            (placar.empates, corDoEmpate(context)),
-            (placar.derrotas, corDaDerrota(context)),
-          ])
+          for (final (quantas, cor) in partes)
             if (quantas > 0)
               Expanded(
                 flex: quantas,
@@ -135,6 +145,23 @@ class BarraDoPlacar extends StatelessWidget {
               ),
         ],
       ),
+    ),
+  );
+}
+
+/// O da legenda de uma barra.
+class QuadradinhoDaCor extends StatelessWidget {
+  const QuadradinhoDaCor(this.cor, {super.key});
+
+  final Color cor;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 10,
+    height: 10,
+    decoration: BoxDecoration(
+      color: cor,
+      borderRadius: const BorderRadius.all(Radius.circular(2)),
     ),
   );
 }

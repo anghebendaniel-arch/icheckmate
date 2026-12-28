@@ -67,7 +67,12 @@ Future<void> _abrirOResumo(WidgetTester tester) async {
   await tocar(tester, 'partidas-faixa');
   // Os cálculos, noutro isolate, com as bases de verdade.
   await esperar(tester, chave('cartao-do-resultado'));
+  await _compararam(tester);
 }
+
+/// O repertório não tem lances: o cartão dele fica no quadro E (C03).
+Future<void> _compararam(WidgetTester tester) =>
+    esperar(tester, chave('nenhuma-passou'));
 
 Future<void> _rolarOResumo(WidgetTester tester, String c) async {
   await tester.scrollUntilVisible(
@@ -120,6 +125,7 @@ void cenariosDasPartidas() {
     rede.segurar.clear();
     await tocar(tester, 'buscar-partidas');
     await esperar(tester, chave('cartao-do-resultado'));
+    await _compararam(tester);
     expect(find.text('57%'), findsOneWidget);
     await capturar(tester, '122-minhas-partidas');
   });

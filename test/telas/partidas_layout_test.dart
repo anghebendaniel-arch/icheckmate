@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
@@ -13,6 +14,7 @@ import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/gravacao_da_montagem.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/erro_da_rede.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
@@ -21,10 +23,13 @@ import 'package:icheckmate/telas/configuracoes_partidas.dart';
 import 'package:icheckmate/telas/montagem_fluxo.dart';
 import 'package:icheckmate/telas/partidas_faixa.dart';
 import 'package:icheckmate/telas/partidas_fluxo.dart';
+import 'package:icheckmate/telas/saidas_item.dart';
+import 'package:icheckmate/telas/treinos_fluxo.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/lances_de_teste.dart';
 import '../apoio/motor_falso.dart';
+import '../apoio/partidas_com_repertorio.dart';
 import '../apoio/partidas_no_app.dart';
 import '../apoio/partidas_online_de_teste.dart';
 import '../apoio/roboto.dart';
@@ -40,12 +45,15 @@ class _Bancada {
   final banco = BancoDoApp(NativeDatabase.memory());
   final preferencias = Preferencias.emMemoria();
   final rede = RedeFalsa();
+  final motor = MotorFalso(responderTudo: true);
   late MinhasPartidas partidas;
+  late BuildContext _contexto;
 
   Future<void> abrir(
     WidgetTester tester,
     Brightness brilho, {
     PartidasGuardadas guardadas = const {},
+    List<RepertorioDoTeste> comRepertorios = const [],
   }) async {
     await carregarRoboto(tester);
     tester.view
@@ -69,21 +77,39 @@ class _Bancada {
       lances: () async => baseDaCaroKann(),
     ));
     final repertorios = RepositorioDeRepertorios(banco);
+    late final FluxoDaMontagem fluxoDaMontagem;
+    await tester.runAsync(() => criarRepertorios(banco, comRepertorios));
     final fluxo = FluxoDasPartidas(
       partidas: partidas,
       repertorios: repertorios,
       arvores: RepositorioDaArvore(banco),
       preferencias: preferencias,
-      montagem: FluxoDaMontagem(
+      montagem: fluxoDaMontagem = FluxoDaMontagem(
         gravacao: GravacaoDaMontagem(banco),
         preferencias: preferencias,
-        motor: MotorFalso(),
+        motor: motor,
         carregarAberturas: () async => aberturasDeVerdade,
         carregarBaseDeLances: () async => baseDaCaroKann(),
         rotaDoEstudo: _semEstudo,
       ),
       carregarBaseDeLances: () async => baseDaCaroKann(),
       rotaDoEstudo: _semEstudo,
+      carregarAberturas: () async => aberturasDeVerdade,
+      motor: motor,
+      abrirPagina: (_) async => throw StateError('não abre'),
+      fluxoDosTreinos: (repertorio) => FluxoDosTreinos(
+        _contexto,
+        repertorio: repertorio,
+        repertorios: repertorios,
+        arvores: RepositorioDaArvore(banco),
+        treinos: RepositorioDeTreinos(banco),
+        salvarArquivo: (_, _) async => false,
+        preferencias: preferencias,
+        motor: motor,
+        conferencias: Conferencias.emMemoria(),
+        carregarAberturas: () async => aberturasDeVerdade,
+        montarDaqui: fluxoDaMontagem.daqui,
+      ),
     );
     await tester.pumpWidget(
       MaterialApp(
@@ -99,15 +125,18 @@ class _Bancada {
         locale: const Locale('pt'),
         home: Scaffold(
           body: Builder(
-            builder: (context) => ListView(
-              children: [
-                FaixaDasPartidas(
-                  partidas: partidas,
-                  aoTocar: () => unawaited(fluxo.abrir(context)),
-                ),
-                ConfiguracoesDasPartidas(partidas: partidas),
-              ],
-            ),
+            builder: (context) {
+              _contexto = context;
+              return ListView(
+                children: [
+                  FaixaDasPartidas(
+                    partidas: partidas,
+                    aoTocar: () => unawaited(fluxo.abrir(context)),
+                  ),
+                  ConfiguracoesDasPartidas(partidas: partidas),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -246,6 +275,64 @@ void main() {
         await tocar(tester, 'abertura-Caro-Kann Defense');
         await _ateOFim(tester, chave('cartao-das-variantes'));
         expect(chave('botao-da-abertura').hitTestable(), findsOneWidget);
+        await b.fechar(tester);
+      });
+
+      testWidgets('o repertório nas partidas: o cartão, as listas, as três '
+          'posições e as partidas', (tester) async {
+        final b = _Bancada();
+        await b.abrir(
+          tester,
+          brilho,
+          guardadas: guardadasDe(partidasComRepertorio()),
+          comRepertorios: const [caroKannDasPartidas, italianaDasPartidas],
+        );
+        Future<void> voltar() async {
+          await tester.binding.handlePopRoute();
+          await esperar(tester);
+        }
+
+        Future<void> rolarETocar(Finder alvo) async {
+          await tester.scrollUntilVisible(
+            alvo,
+            150,
+            scrollable: find
+                .descendant(
+                  of: find.byType(Scaffold).hitTestable().last,
+                  matching: find.byType(Scrollable),
+                )
+                .last,
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(alvo);
+          await esperar(tester);
+        }
+
+        await tocar(tester, 'partidas-faixa');
+        await rolarETocar(chave('ver-as-posicoes'));
+        await _ateOFim(tester, chave('mostrar-de-uma-so'));
+        await tocar(tester, 'mostrar-de-uma-so');
+        await _ateOFim(tester, find.textContaining('1 partida').last);
+        await tester.tap(find.byType(ItemDaSaida).hitTestable().last);
+        await esperar(tester);
+        expect(chave('posicao-guardar').hitTestable(), findsOneWidget);
+        await tester.ensureVisible(chave('ver-as-partidas'));
+        await tocar(tester, 'ver-as-partidas');
+        expect(chave('partidas-da-posicao'), findsOneWidget);
+        await voltar();
+        await voltar();
+        await tocar(tester, 'ver-adversario');
+        await tester.tap(find.byType(ItemDaSaida).hitTestable().first);
+        await esperar(tester);
+        expect(chave('posicao-montar').hitTestable(), findsOneWidget);
+        await voltar();
+        await voltar();
+        await rolarETocar(chave('ver-demoras'));
+        await tester.tap(find.byType(ItemDaSaida).hitTestable().first);
+        await esperar(tester);
+        await tester.ensureVisible(chave('ver-as-partidas'));
+        await tocar(tester, 'ver-as-partidas');
+        expect(find.textContaining('pensou'), findsWidgets);
         await b.fechar(tester);
       });
     });

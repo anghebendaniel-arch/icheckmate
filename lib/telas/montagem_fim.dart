@@ -14,15 +14,16 @@ class FimDaEtapaDaMontagem extends StatelessWidget {
     required this.controle,
     required this.fim,
     required this.abrirEstudo,
-    this.doTreino = false,
+    this.origem = OrigemDaMontagem.estudo,
   });
 
   final ControleDaMontagem controle;
   final FimDaEtapa fim;
   final void Function({required bool treinar}) abrirEstudo;
 
-  /// "Voltar ao treino" no lugar de "Treinar agora" e "Ver no estudo" (T22).
-  final bool doTreino;
+  /// Fora do estudo, "Voltar ao treino" ou "Voltar às partidas" no lugar de
+  /// "Treinar agora" e "Ver no estudo" (T22, C03).
+  final OrigemDaMontagem origem;
 
   @override
   Widget build(BuildContext context) {
@@ -97,11 +98,15 @@ class FimDaEtapaDaMontagem extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        if (doTreino)
+        if (origem != OrigemDaMontagem.estudo)
           FilledButton(
-            key: const Key('montagem-voltar-ao-treino'),
+            key: const Key('montagem-voltar'),
             onPressed: () => abrirEstudo(treinar: false),
-            child: Text(textos.voltarAoTreino),
+            child: Text(
+              origem == OrigemDaMontagem.treino
+                  ? textos.voltarAoTreino
+                  : textos.voltarAsPartidas,
+            ),
           )
         else if (temRepertorio)
           FilledButton(
@@ -117,7 +122,7 @@ class FimDaEtapaDaMontagem extends StatelessWidget {
               textos.continuarNaEtapa(fim.acrescenta, proxima.numero),
             ),
           ),
-        if (temRepertorio && !doTreino)
+        if (temRepertorio && origem == OrigemDaMontagem.estudo)
           TextButton(
             key: const Key('montagem-ver-estudo'),
             onPressed: () => abrirEstudo(treinar: false),

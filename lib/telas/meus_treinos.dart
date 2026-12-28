@@ -6,6 +6,7 @@ import '../app/arquivos_do_aparelho.dart';
 import '../app/conferencias.dart';
 import '../app/minhas_partidas.dart';
 import '../app/motor_de_analise.dart';
+import '../app/pagina_no_navegador.dart';
 import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dados/erros_do_banco.dart';
@@ -46,6 +47,7 @@ class TelaMeusTreinos extends StatefulWidget {
     required this.gravacaoDaMontagem,
     required this.escolherArquivo,
     required this.salvarArquivo,
+    required this.abrirPagina,
     required this.preferencias,
     required this.motor,
     required this.conferencias,
@@ -61,6 +63,9 @@ class TelaMeusTreinos extends StatefulWidget {
   final GravacaoDaMontagem gravacaoDaMontagem;
   final EscolherArquivo escolherArquivo;
   final SalvarArquivo salvarArquivo;
+
+  /// Para abrir uma partida online no site (C03).
+  final AbrirPagina abrirPagina;
   final Preferencias preferencias;
   final MotorDeAnalise motor;
   final Conferencias conferencias;

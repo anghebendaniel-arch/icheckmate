@@ -1,4 +1,4 @@
-// tempo-medido: 182 s
+// tempo-medido: 177 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
@@ -65,6 +65,7 @@ import '../dominio/leitura_de_partidas_test.dart'
     as dominio_leitura_de_partidas;
 import '../dominio/analise_das_partidas_test.dart'
     as dominio_analise_das_partidas;
+import '../telas/saidas_no_app_test.dart' as telas_saidas_no_app;
 
 void main() {
   group('app/preferencias_test.dart', app_preferencias.main);
@@ -153,4 +154,5 @@ void main() {
     'dominio/analise_das_partidas_test.dart',
     dominio_analise_das_partidas.main,
   );
+  group('telas/saidas_no_app_test.dart', telas_saidas_no_app.main);
 }

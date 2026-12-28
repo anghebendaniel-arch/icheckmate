@@ -2535,7 +2535,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get minhasPartidas => 'Minhas partidas';
 
   @override
-  String get partidasSubtitulo => 'Suas aberturas, a teoria e o relógio';
+  String get partidasSubtitulo => 'Veja onde você sai do repertório';
 
   @override
   String contagemDePartidas(int quantidade) {
@@ -2570,7 +2570,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get contasTexto =>
-      'Ponha o seu nome de usuário. O app vê as suas aberturas, até onde vai a teoria e como você usa o relógio.';
+      'Ponha o seu nome de usuário. O app vê as suas aberturas, até onde vai a teoria e onde você sai do repertório.';
 
   @override
   String get opcional => 'Opcional';
@@ -2997,4 +2997,305 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get acaoApagarPartidas => 'Ao apagar as contas e as partidas';
+
+  @override
+  String get repertorioNasPartidas => 'SEU REPERTÓRIO NAS PARTIDAS';
+
+  @override
+  String get comparandoComOsRepertorios =>
+      'Comparando com os seus repertórios…';
+
+  @override
+  String partidasPassaram(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other:
+          '$quantidade partidas passaram por um repertório seu. Quem saiu dele primeiro:',
+      one: '1 partida passou por um repertório seu. Quem saiu dele primeiro:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saiuVoce => 'você';
+
+  @override
+  String get saiuAdversario => 'o adversário, sem resposta sua guardada';
+
+  @override
+  String get saiuNinguem => 'ninguém: a linha acabou';
+
+  @override
+  String get verAsPosicoes => 'Ver as posições';
+
+  @override
+  String get acertouMasDemorou => 'Você acertou, mas demorou';
+
+  @override
+  String emPosicoesDoRepertorio(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'em $quantidade posições do repertório',
+      one: 'em 1 posição do repertório',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nenhumaPassou =>
+      'Nenhuma partida passou por um repertório seu. Monte um a partir das aberturas que você mais joga.';
+
+  @override
+  String get verAsAberturas => 'Ver as aberturas';
+
+  @override
+  String get foraDoRepertorio => 'Fora do repertório';
+
+  @override
+  String foraDoRepertorioTantas(int quantidade) {
+    return 'Fora do repertório ($quantidade)';
+  }
+
+  @override
+  String voceSaiuTantas(int quantidade) {
+    return 'Você saiu ($quantidade)';
+  }
+
+  @override
+  String adversarioSaiuTantas(int quantidade) {
+    return 'O adversário saiu ($quantidade)';
+  }
+
+  @override
+  String soAsPartidasDe(String abertura) {
+    return 'Só as partidas de $abertura';
+  }
+
+  @override
+  String mostrarAsDeUmaSo(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Mostrar as $quantidade de uma partida só',
+      one: 'Mostrar a de uma partida só',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voceNaoSaiu => 'Você não saiu do repertório em nenhuma partida.';
+
+  @override
+  String get nenhumAdversarioSaiu =>
+      'Nenhum adversário saiu dos seus repertórios.';
+
+  @override
+  String umOuOutro(String um, String outro) {
+    return '$um ou $outro';
+  }
+
+  @override
+  String umEOutros(String um) {
+    return '$um e outros';
+  }
+
+  @override
+  String partidasEAUltima(int quantidade, String data) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade partidas · última $data',
+      one: '1 partida · $data',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String verAsPartidas(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Ver as $quantidade partidas',
+      one: 'Ver a partida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quandoFoiAUltima(int quantidade, String data) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'a última em $data',
+      one: 'em $data',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get treinarDaqui => 'Treinar daqui';
+
+  @override
+  String ladoJogouSemResposta(String lado, String lance) {
+    String _temp0 = intl.Intl.selectLogic(lado, {
+      'brancas': 'As brancas',
+      'other': 'As pretas',
+    });
+    return '$_temp0 jogaram $lance, e o seu repertório não tem resposta.';
+  }
+
+  @override
+  String ladoJogou(String lado, String lance) {
+    String _temp0 = intl.Intl.selectLogic(lado, {
+      'brancas': 'As brancas',
+      'other': 'As pretas',
+    });
+    return '$_temp0 jogaram $lance.';
+  }
+
+  @override
+  String voceJogouEOutros(String lance) {
+    return 'você jogou $lance e outros';
+  }
+
+  @override
+  String lanceEmTantas(String lance, int quantidade) {
+    return '$lance em $quantidade';
+  }
+
+  @override
+  String voceJogouOsDois(String um, String outro) {
+    return 'você jogou $um e $outro';
+  }
+
+  @override
+  String voceJogouEOutrosEm(String um, String outro, int quantidade) {
+    return 'você jogou $um, $outro e outros em $quantidade';
+  }
+
+  @override
+  String voceJogouEORepertorioTem(String jogado, String guardado) {
+    return 'Você jogou $jogado, e o repertório tem $guardado.';
+  }
+
+  @override
+  String voceJogouOLance(String lance) {
+    return 'Você jogou $lance.';
+  }
+
+  @override
+  String diaEHora(String dia, String hora) {
+    return '$dia, $hora';
+  }
+
+  @override
+  String ritmoETempo(String ritmo, String tempo) {
+    String _temp0 = intl.Intl.selectLogic(ritmo, {
+      'blitz': 'Blitz',
+      'rapida': 'Rápida',
+      'other': 'Clássica',
+    });
+    return '$_temp0 $tempo';
+  }
+
+  @override
+  String tempoEmMinutos(int minutos) {
+    return '$minutos min';
+  }
+
+  @override
+  String tempoComAcrescimo(String inicial, int acrescimo) {
+    return '$inicial+$acrescimo';
+  }
+
+  @override
+  String acabouComo(String fim) {
+    String _temp0 = intl.Intl.selectLogic(fim, {
+      'desistencia': 'desistência',
+      'mate': 'xeque-mate',
+      'tempo': 'no tempo',
+      'saiu': 'abandono',
+      'empate': 'empate',
+      'other': 'outro motivo',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String contraORating(int rating) {
+    return 'contra $rating';
+  }
+
+  @override
+  String letraDoResultado(String resultado) {
+    String _temp0 = intl.Intl.selectLogic(resultado, {
+      'vitoria': 'V',
+      'empate': 'E',
+      'other': 'D',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nomeDoResultado(String resultado) {
+    String _temp0 = intl.Intl.selectLogic(resultado, {
+      'vitoria': 'Vitória',
+      'empate': 'Empate',
+      'other': 'Derrota',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ondeVoceDemorou => 'Onde você demorou';
+
+  @override
+  String tantosSegundos(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: '$quantidade s',
+      zero: 'menos de 1 s',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String demorouMaisQueONormal(String tempo) {
+    return 'Você jogou o lance do repertório, mas pensou mais que o triplo do seu normal, que é de $tempo por lance.';
+  }
+
+  @override
+  String get demorouMaisQueONormalDoRitmo =>
+      'Você jogou o lance do repertório, mas pensou mais que o triplo do seu normal para o ritmo da partida.';
+
+  @override
+  String tempoEmGeral(String tempo) {
+    return '$tempo, em geral';
+  }
+
+  @override
+  String oSeuNormalE(String tempo) {
+    return 'o seu normal no repertório é $tempo';
+  }
+
+  @override
+  String get doRepertorioEVoceJogou => 'o do seu repertório, e você jogou';
+
+  @override
+  String pensouTanto(String tempo) {
+    return 'pensou $tempo';
+  }
+
+  @override
+  String get voltarAsPartidas => 'Voltar às partidas';
+
+  @override
+  String get acaoCompararComRepertorio =>
+      'Ao comparar as partidas com os repertórios';
+
+  @override
+  String get acaoAbrirPartida => 'Ao abrir uma partida no site';
 }

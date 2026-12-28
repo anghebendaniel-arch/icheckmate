@@ -3,12 +3,14 @@ import 'package:flutter/widgets.dart';
 
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
+import '../dominio/comeco_da_montagem.dart';
 import '../dominio/consulta_da_base.dart';
 import '../dominio/lances_para_rever.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/treino_feito.dart';
 import 'avaliacoes_do_treino.dart';
+import 'nome_da_abertura.dart' show nomeDaVariante;
 
 /// O que se faz com um lance para rever (T22). Funções, para as telas não
 /// conhecerem o banco. As que abrem outra tela terminam na volta dela.
@@ -30,9 +32,14 @@ class AcoesParaRever {
   /// Tira o lance desse id. [StateError] se não dá mais.
   final Future<void> Function(int id) desfazer;
 
-  /// "Montar daqui com ajuda", da posição em que a linha acaba, por cima da
-  /// tela desse contexto; nula onde não há montagem.
-  final Future<void> Function(BuildContext, ArvoreDoRepertorio, LinhaDoEstudo)?
+  /// "Montar daqui com ajuda", da posição em que os lances acabam, por cima da
+  /// tela desse contexto; nula onde não há montagem. Eles saem da posição
+  /// inicial, e os que a árvore não tem são gravados com a 1ª resposta (C03).
+  final Future<void> Function(
+    BuildContext,
+    ArvoreDoRepertorio,
+    List<LanceDaMontagem>,
+  )?
   montar;
 }
 
@@ -78,14 +85,11 @@ class ListaParaRever extends ChangeNotifier {
 
   void _calcular() {
     _itens = lancesParaRever(treino, arvore.value);
-    _nomes = {for (final item in _itens) item.id: _nome(item)};
+    _nomes = {
+      for (final item in _itens)
+        item.id: nomeDaVariante(base.value, item.chaves),
+    };
   }
-
-  String? _nome(LanceParaRever item) =>
-      switch (base.value?.daLinhaDeChaves(item.chaves)) {
-        null => null,
-        final a => a.ramificacao.isEmpty ? a.familia : a.ramificacao,
-      };
 
   void _aoMudar() {
     _calcular();
@@ -112,7 +116,11 @@ class ListaParaRever extends ChangeNotifier {
 
   Future<void> montar(BuildContext context, LanceParaRever item) => _sozinha(
     () => avaliacoes.cobertoPor(
-      () => acoes.montar!(context, arvore.value, item.paraMontar!),
+      () => acoes.montar!(
+        context,
+        arvore.value,
+        linhaDaArvore(arvore.value, item.paraMontar!.lances),
+      ),
     ),
   );
 

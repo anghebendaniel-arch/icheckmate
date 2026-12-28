@@ -3298,7 +3298,7 @@
   "@minhasPartidas": {
     "description": "Faixa e botão de Meus treinos, título das telas das partidas online e seção de Configurações (C02a)."
   },
-  "partidasSubtitulo": "Suas aberturas, a teoria e o relógio",
+  "partidasSubtitulo": "Veja onde você sai do repertório",
   "@partidasSubtitulo": {
     "description": "Embaixo do nome da faixa, sem partidas guardadas (C02a)."
   },
@@ -3347,7 +3347,7 @@
       }
     }
   },
-  "contasTexto": "Ponha o seu nome de usuário. O app vê as suas aberturas, até onde vai a teoria e como você usa o relógio.",
+  "contasTexto": "Ponha o seu nome de usuário. O app vê as suas aberturas, até onde vai a teoria e onde você sai do repertório.",
   "@contasTexto": {
     "description": "Tela das contas (C02a)."
   },
@@ -3891,5 +3891,417 @@
   "acaoApagarPartidas": "Ao apagar as contas e as partidas",
   "@acaoApagarPartidas": {
     "description": "Ação do Diagnóstico (C02a)."
+  },
+  "repertorioNasPartidas": "SEU REPERTÓRIO NAS PARTIDAS",
+  "@repertorioNasPartidas": {
+    "description": "Título do cartão, no resumo das partidas (C03)."
+  },
+  "comparandoComOsRepertorios": "Comparando com os seus repertórios…",
+  "@comparandoComOsRepertorios": {
+    "description": "No cartão, enquanto a 1ª comparação não chega (C03)."
+  },
+  "partidasPassaram": "{quantidade, plural, =1{1 partida passou por um repertório seu. Quem saiu dele primeiro:} other{{quantidade} partidas passaram por um repertório seu. Quem saiu dele primeiro:}}",
+  "@partidasPassaram": {
+    "description": "No cartão, antes da barra (C03).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "saiuVoce": "você",
+  "@saiuVoce": {
+    "description": "Linha do cartão, com o número à direita (C03)."
+  },
+  "saiuAdversario": "o adversário, sem resposta sua guardada",
+  "@saiuAdversario": {
+    "description": "Linha do cartão, com o número à direita (C03)."
+  },
+  "saiuNinguem": "ninguém: a linha acabou",
+  "@saiuNinguem": {
+    "description": "Linha do cartão, com o número à direita (C03)."
+  },
+  "verAsPosicoes": "Ver as posições",
+  "@verAsPosicoes": {
+    "description": "Botão do cartão (C03)."
+  },
+  "acertouMasDemorou": "Você acertou, mas demorou",
+  "@acertouMasDemorou": {
+    "description": "Linha do cartão que abre \"Onde você demorou\" (C03)."
+  },
+  "emPosicoesDoRepertorio": "{quantidade, plural, =1{em 1 posição do repertório} other{em {quantidade} posições do repertório}}",
+  "@emPosicoesDoRepertorio": {
+    "description": "Embaixo de \"Você acertou, mas demorou\" (C03).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "nenhumaPassou": "Nenhuma partida passou por um repertório seu. Monte um a partir das aberturas que você mais joga.",
+  "@nenhumaPassou": {
+    "description": "No cartão, sem nenhuma partida comparada (C03)."
+  },
+  "verAsAberturas": "Ver as aberturas",
+  "@verAsAberturas": {
+    "description": "Botão do cartão sem nenhuma partida comparada (C03)."
+  },
+  "foraDoRepertorio": "Fora do repertório",
+  "@foraDoRepertorio": {
+    "description": "Título da lista (C03)."
+  },
+  "foraDoRepertorioTantas": "Fora do repertório ({quantidade})",
+  "@foraDoRepertorioTantas": {
+    "description": "Botão de uma abertura, com o número de posições (C03).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "voceSaiuTantas": "Você saiu ({quantidade})",
+  "@voceSaiuTantas": {
+    "description": "Aba da lista, com o número de posições (C03).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "adversarioSaiuTantas": "O adversário saiu ({quantidade})",
+  "@adversarioSaiuTantas": {
+    "description": "Aba da lista, com o número de posições (C03).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "soAsPartidasDe": "Só as partidas de {abertura}",
+  "@soAsPartidasDe": {
+    "description": "Embaixo das abas, na lista aberta de uma abertura (C03).",
+    "placeholders": {
+      "abertura": {
+        "type": "String"
+      }
+    }
+  },
+  "mostrarAsDeUmaSo": "{quantidade, plural, =1{Mostrar a de uma partida só} other{Mostrar as {quantidade} de uma partida só}}",
+  "@mostrarAsDeUmaSo": {
+    "description": "Botão no fim da lista (C03).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "voceNaoSaiu": "Você não saiu do repertório em nenhuma partida.",
+  "@voceNaoSaiu": {
+    "description": "Aba vazia (C03)."
+  },
+  "nenhumAdversarioSaiu": "Nenhum adversário saiu dos seus repertórios.",
+  "@nenhumAdversarioSaiu": {
+    "description": "Aba vazia (C03)."
+  },
+  "umOuOutro": "{um} ou {outro}",
+  "@umOuOutro": {
+    "description": "Dois lances guardados na mesma posição: \"3… c5 ou Nf6\" (C03).",
+    "placeholders": {
+      "um": {
+        "type": "String"
+      },
+      "outro": {
+        "type": "String"
+      }
+    }
+  },
+  "umEOutros": "{um} e outros",
+  "@umEOutros": {
+    "description": "Um lance e mais de um além dele: \"3… c5 e outros\" (C03).",
+    "placeholders": {
+      "um": {
+        "type": "String"
+      }
+    }
+  },
+  "partidasEAUltima": "{quantidade, plural, =1{1 partida · {data}} other{{quantidade} partidas · última {data}}}",
+  "@partidasEAUltima": {
+    "description": "Num item da lista: \"7 partidas · última 14/12\" (C03).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      },
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "verAsPartidas": "{quantidade, plural, =1{Ver a partida} other{Ver as {quantidade} partidas}}",
+  "@verAsPartidas": {
+    "description": "Linha da posição que abre a lista das partidas (C03).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "quandoFoiAUltima": "{quantidade, plural, =1{em {data}} other{a última em {data}}}",
+  "@quandoFoiAUltima": {
+    "description": "Embaixo de \"Ver as 7 partidas\" (C03).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      },
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "treinarDaqui": "Treinar daqui",
+  "@treinarDaqui": {
+    "description": "Botão da posição (C03)."
+  },
+  "ladoJogouSemResposta": "{lado, select, brancas{As brancas} other{As pretas}} jogaram {lance}, e o seu repertório não tem resposta.",
+  "@ladoJogouSemResposta": {
+    "description": "Na posição em que o adversário saiu; o lance fica em negrito (C03).",
+    "placeholders": {
+      "lado": {
+        "type": "String"
+      },
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "ladoJogou": "{lado, select, brancas{As brancas} other{As pretas}} jogaram {lance}.",
+  "@ladoJogou": {
+    "description": "No alto da lista das partidas (C03).",
+    "placeholders": {
+      "lado": {
+        "type": "String"
+      },
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "voceJogouEOutros": "você jogou {lance} e outros",
+  "@voceJogouEOutros": {
+    "description": "Num item, com respostas diferentes à mesma posição (C03).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "lanceEmTantas": "{lance} em {quantidade}",
+  "@lanceEmTantas": {
+    "description": "Um lance e em quantas partidas: \"4… Nc6 em 4\" (C03).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      },
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "voceJogouOsDois": "você jogou {um} e {outro}",
+  "@voceJogouOsDois": {
+    "description": "\"você jogou 4… Nc6 em 4 e 4… e6 em 2\" (C03).",
+    "placeholders": {
+      "um": {
+        "type": "String"
+      },
+      "outro": {
+        "type": "String"
+      }
+    }
+  },
+  "voceJogouEOutrosEm": "você jogou {um}, {outro} e outros em {quantidade}",
+  "@voceJogouEOutrosEm": {
+    "description": "\"você jogou 4… Nc6 em 4, 4… e6 em 2 e outros em 1\" (C03).",
+    "placeholders": {
+      "um": {
+        "type": "String"
+      },
+      "outro": {
+        "type": "String"
+      },
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "voceJogouEORepertorioTem": "Você jogou {jogado}, e o repertório tem {guardado}.",
+  "@voceJogouEORepertorioTem": {
+    "description": "No alto da lista das partidas (C03).",
+    "placeholders": {
+      "jogado": {
+        "type": "String"
+      },
+      "guardado": {
+        "type": "String"
+      }
+    }
+  },
+  "voceJogouOLance": "Você jogou {lance}.",
+  "@voceJogouOLance": {
+    "description": "No alto da lista das partidas em que a pessoa demorou (C03).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "diaEHora": "{dia}, {hora}",
+  "@diaEHora": {
+    "description": "Quando a partida foi: \"14/12, 21:40\" (C03).",
+    "placeholders": {
+      "dia": {
+        "type": "String"
+      },
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
+  "ritmoETempo": "{ritmo, select, blitz{Blitz} rapida{Rápida} other{Clássica}} {tempo}",
+  "@ritmoETempo": {
+    "description": "\"Blitz 5 min\" (C03).",
+    "placeholders": {
+      "ritmo": {
+        "type": "String"
+      },
+      "tempo": {
+        "type": "String"
+      }
+    }
+  },
+  "tempoEmMinutos": "{minutos} min",
+  "@tempoEmMinutos": {
+    "description": "O tempo de uma partida sem acréscimo (C03).",
+    "placeholders": {
+      "minutos": {
+        "type": "int"
+      }
+    }
+  },
+  "tempoComAcrescimo": "{inicial}+{acrescimo}",
+  "@tempoComAcrescimo": {
+    "description": "O tempo de uma partida: \"3+2\" (C03).",
+    "placeholders": {
+      "inicial": {
+        "type": "String"
+      },
+      "acrescimo": {
+        "type": "int"
+      }
+    }
+  },
+  "acabouComo": "{fim, select, desistencia{desistência} mate{xeque-mate} tempo{no tempo} saiu{abandono} empate{empate} other{outro motivo}}",
+  "@acabouComo": {
+    "description": "Como a partida acabou (C03).",
+    "placeholders": {
+      "fim": {
+        "type": "String"
+      }
+    }
+  },
+  "contraORating": "contra {rating}",
+  "@contraORating": {
+    "description": "O rating do adversário de uma partida (C03).",
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "letraDoResultado": "{resultado, select, vitoria{V} empate{E} other{D}}",
+  "@letraDoResultado": {
+    "description": "Na bolinha da partida: vitória, empate ou derrota (C03).",
+    "placeholders": {
+      "resultado": {
+        "type": "String"
+      }
+    }
+  },
+  "nomeDoResultado": "{resultado, select, vitoria{Vitória} empate{Empate} other{Derrota}}",
+  "@nomeDoResultado": {
+    "description": "A bolinha da partida, para o leitor de tela (C03).",
+    "placeholders": {
+      "resultado": {
+        "type": "String"
+      }
+    }
+  },
+  "ondeVoceDemorou": "Onde você demorou",
+  "@ondeVoceDemorou": {
+    "description": "Título da lista (C03)."
+  },
+  "tantosSegundos": "{quantidade, plural, =0{menos de 1 s} other{{quantidade} s}}",
+  "@tantosSegundos": {
+    "description": "Um tempo em segundos inteiros (C03).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "demorouMaisQueONormal": "Você jogou o lance do repertório, mas pensou mais que o triplo do seu normal, que é de {tempo} por lance.",
+  "@demorouMaisQueONormal": {
+    "description": "No alto de \"Onde você demorou\", com um ritmo só (C03).",
+    "placeholders": {
+      "tempo": {
+        "type": "String"
+      }
+    }
+  },
+  "demorouMaisQueONormalDoRitmo": "Você jogou o lance do repertório, mas pensou mais que o triplo do seu normal para o ritmo da partida.",
+  "@demorouMaisQueONormalDoRitmo": {
+    "description": "No alto de \"Onde você demorou\", com mais de um ritmo (C03)."
+  },
+  "tempoEmGeral": "{tempo}, em geral",
+  "@tempoEmGeral": {
+    "description": "A mediana do tempo numa posição: \"14 s, em geral\" (C03).",
+    "placeholders": {
+      "tempo": {
+        "type": "String"
+      }
+    }
+  },
+  "oSeuNormalE": "o seu normal no repertório é {tempo}",
+  "@oSeuNormalE": {
+    "description": "Embaixo do tempo, na posição (C03).",
+    "placeholders": {
+      "tempo": {
+        "type": "String"
+      }
+    }
+  },
+  "doRepertorioEVoceJogou": "o do seu repertório, e você jogou",
+  "@doRepertorioEVoceJogou": {
+    "description": "Depois do lance, na posição em que a pessoa demorou (C03)."
+  },
+  "pensouTanto": "pensou {tempo}",
+  "@pensouTanto": {
+    "description": "No lugar de como a partida acabou (C03).",
+    "placeholders": {
+      "tempo": {
+        "type": "String"
+      }
+    }
+  },
+  "voltarAsPartidas": "Voltar às partidas",
+  "@voltarAsPartidas": {
+    "description": "Botão do fim da etapa da montagem aberta de uma posição das partidas (C03)."
+  },
+  "acaoCompararComRepertorio": "Ao comparar as partidas com os repertórios",
+  "@acaoCompararComRepertorio": {
+    "description": "Ação do Diagnóstico (C03)."
+  },
+  "acaoAbrirPartida": "Ao abrir uma partida no site",
+  "@acaoAbrirPartida": {
+    "description": "Ação do Diagnóstico (C03)."
   }
 }

@@ -3,6 +3,7 @@ library;
 
 import 'partida_online.dart';
 import 'repertorio.dart';
+import 'tempos_do_relogio.dart';
 
 /// "Nos 10 primeiros": do 2º ao 10º, porque o 1º lance não conta.
 const lancesDoComeco = 10;
@@ -40,8 +41,8 @@ class RelogioDasPartidas {
     final deles = _Tempos();
     for (final p in partidas) {
       final brancas = p.cor == CorDoRepertorio.brancas;
-      meus.somar(p, brancas ? 0 : 1, berserk: p.meuBerserk);
-      deles.somar(p, brancas ? 1 : 0, berserk: p.berserkDele);
+      meus.somar(p, brancas ? 0 : 1);
+      deles.somar(p, brancas ? 1 : 0);
     }
     return RelogioDasPartidas(
       derrotas: derrotas,
@@ -88,13 +89,11 @@ class _Tempos {
   double? get mediaDoComeco =>
       _lancesDoComeco == 0 ? null : _somaDoComeco / _lancesDoComeco / 100;
 
-  /// [primeiro]: 0 para as brancas, 1 para as pretas. Quem entra em berserk, no
-  /// Lichess, perde o acréscimo.
-  void somar(PartidaOnline p, int primeiro, {required bool berserk}) {
-    final acrescimo = berserk ? 0 : p.acrescimo * 100;
-    for (var i = primeiro + 2; i < p.relogios.length; i += 2) {
-      final gasto = p.relogios[i - 2] - p.relogios[i] + acrescimo;
-      final tempo = gasto < 0 ? 0 : gasto;
+  /// [primeiro]: 0 para as brancas, 1 para as pretas.
+  void somar(PartidaOnline p, int primeiro) {
+    for (var i = primeiro; i < p.relogios.length; i += 2) {
+      final tempo = tempoDoLance(p, i);
+      if (tempo == null) continue;
       _soma += tempo;
       _lances++;
       if (i ~/ 2 < lancesDoComeco) {

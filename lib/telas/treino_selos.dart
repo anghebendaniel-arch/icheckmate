@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../dominio/lances_a_conferir.dart';
-import '../dominio/lances_para_rever.dart';
 import '../dominio/regua_da_perda.dart';
 import '../l10n/app_localizations.dart';
 import 'avaliar_lance.dart';
@@ -14,11 +13,14 @@ import 'motor_barra.dart' show corDaSetaDoMotor;
 bool ehBom(ChaveDoLance lance, LanceAvaliado? r) =>
     r?.avaliacao != null && gravidadeDe(lance, r!) == null;
 
-/// A seta do lance da pessoa: verde se já está no repertório, vermelha se perde
+/// A seta do [lance] da pessoa, nulo se não se avalia: verde se já está no repertório, vermelha se perde
 /// vantagem; senão, também antes de a avaliação chegar, azul.
-Color corDoLanceDaPessoa(LanceParaRever item, LanceAvaliado? r) {
-  if (item.guardado != null) return corDasSetas;
-  final lance = item.paraAvaliar;
+Color corDoLanceDaPessoa(
+  ChaveDoLance? lance,
+  LanceAvaliado? r, {
+  required bool guardado,
+}) {
+  if (guardado) return corDasSetas;
   return lance == null || r == null || gravidadeDe(lance, r) == null
       ? corDaSetaDoMotor
       : corDaSetaDoQuePerde;

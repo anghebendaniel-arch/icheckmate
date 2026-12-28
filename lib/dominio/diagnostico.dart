@@ -46,6 +46,8 @@ enum AcaoDoApp {
   lerPartidas(AreaDoDiagnostico.partidas),
   gravarPartidas(AreaDoDiagnostico.partidas),
   apagarPartidas(AreaDoDiagnostico.partidas),
+  compararComRepertorio(AreaDoDiagnostico.partidas),
+  abrirPartida(AreaDoDiagnostico.partidas),
   abrirArquivo(AreaDoDiagnostico.outros),
   exportarPgn(AreaDoDiagnostico.outros),
   lerAreaDeTransferencia(AreaDoDiagnostico.outros),

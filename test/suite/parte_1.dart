@@ -1,4 +1,4 @@
-// tempo-medido: 183 s
+// tempo-medido: 163 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
@@ -74,6 +74,11 @@ import '../dominio/repertorio_da_abertura_test.dart'
 import '../telas/partidas_test.dart' as telas_partidas;
 import '../telas/partidas_aberturas_test.dart' as telas_partidas_aberturas;
 import '../telas/partidas_layout_test.dart' as telas_partidas_layout;
+import '../app/comparacao_das_partidas_test.dart'
+    as app_comparacao_das_partidas;
+import '../dominio/saidas_do_repertorio_test.dart'
+    as dominio_saidas_do_repertorio;
+import '../telas/setas_dos_lances_test.dart' as telas_setas_dos_lances;
 
 void main() {
   group('app/arquivos_do_aparelho_test.dart', app_arquivos_do_aparelho.main);
@@ -164,4 +169,13 @@ void main() {
   group('telas/partidas_test.dart', telas_partidas.main);
   group('telas/partidas_aberturas_test.dart', telas_partidas_aberturas.main);
   group('telas/partidas_layout_test.dart', telas_partidas_layout.main);
+  group(
+    'app/comparacao_das_partidas_test.dart',
+    app_comparacao_das_partidas.main,
+  );
+  group(
+    'dominio/saidas_do_repertorio_test.dart',
+    dominio_saidas_do_repertorio.main,
+  );
+  group('telas/setas_dos_lances_test.dart', telas_setas_dos_lances.main);
 }

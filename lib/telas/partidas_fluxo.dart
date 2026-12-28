@@ -4,11 +4,15 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/comparacao_das_partidas.dart';
 import '../app/minhas_partidas.dart';
+import '../app/motor_de_analise.dart';
+import '../app/pagina_no_navegador.dart';
 import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
+import '../dominio/aberturas.dart';
 import '../dominio/aberturas_das_partidas.dart';
 import '../dominio/base_de_lances.dart';
 import '../dominio/comeco_da_montagem.dart';
@@ -25,6 +29,7 @@ import 'partidas_abertura.dart';
 import 'partidas_aberturas.dart';
 import 'partidas_contas.dart';
 import 'partidas_resumo.dart';
+import 'treinos_fluxo.dart';
 
 /// O botão de uma abertura. [abrir] nulo: apagado. Termina quando a pessoa está
 /// de volta.
@@ -34,14 +39,18 @@ typedef BotaoDaAbertura = ({
 });
 
 class FluxoDasPartidas {
-  const FluxoDasPartidas({
+  FluxoDasPartidas({
     required this.partidas,
     required this.repertorios,
     required this.arvores,
     required this.preferencias,
     required this.montagem,
     required this.carregarBaseDeLances,
+    required this.carregarAberturas,
+    required this.motor,
     required this.rotaDoEstudo,
+    required this.fluxoDosTreinos,
+    required this.abrirPagina,
   });
 
   final MinhasPartidas partidas;
@@ -50,10 +59,26 @@ class FluxoDasPartidas {
   final Preferencias preferencias;
   final FluxoDaMontagem montagem;
   final Future<BaseDeLances> Function() carregarBaseDeLances;
+  final Future<BaseDeAberturas> Function() carregarAberturas;
+  final MotorDeAnalise motor;
   final Route<void> Function(int id, {required bool treinar}) rotaDoEstudo;
 
+  /// O estudo, o treino, guardar e a montagem de um repertório (C03).
+  final FluxoDosTreinos Function(Repertorio) fluxoDosTreinos;
+
+  /// O navegador, para a partida no site (C03).
+  final AbrirPagina abrirPagina;
+
+  /// As partidas comparadas com os repertórios (C03): trabalha enquanto a
+  /// [TelaDasPartidas] está aberta.
+  late final comparacao = ComparacaoDasPartidasAberta(
+    partidas: partidas,
+    repertorios: repertorios,
+    arvores: arvores,
+  );
+
   Future<void> abrir(BuildContext context) =>
-      _abrir(context, TelaDasPartidas(fluxo: this));
+      abrirTela(context, TelaDasPartidas(fluxo: this));
 
   /// Por cima do resumo: terminada a busca, fecha, e ele já é o novo.
   void abrirContas(BuildContext context) =>
@@ -62,7 +87,7 @@ class FluxoDasPartidas {
   void abrirAberturas(BuildContext context) {
     if (partidas.analise case final analise?) {
       unawaited(
-        _abrir(context, TelaDasAberturas(fluxo: this, analise: analise)),
+        abrirTela(context, TelaDasAberturas(fluxo: this, analise: analise)),
       );
     }
   }
@@ -72,14 +97,14 @@ class FluxoDasPartidas {
     AberturaJogada abertura,
     double media,
   ) => unawaited(
-    _abrir(
+    abrirTela(
       context,
       TelaDaAbertura(fluxo: this, abertura: abertura, media: media),
     ),
   );
 
   /// Dois toques rápidos abrem uma tela só.
-  static Future<void> _abrir(BuildContext context, Widget tela) async {
+  static Future<void> abrirTela(BuildContext context, Widget tela) async {
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => tela));
@@ -183,11 +208,13 @@ class _TelaDasPartidasState extends State<TelaDasPartidas> {
     super.initState();
     _escolher();
     _partidas.addListener(_aoMudar);
+    widget.fluxo.comparacao.comecar();
   }
 
   @override
   void dispose() {
     _partidas.removeListener(_aoMudar);
+    widget.fluxo.comparacao.parar();
     super.dispose();
   }
 

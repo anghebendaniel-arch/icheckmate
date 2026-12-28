@@ -19,15 +19,16 @@ import 'montagem_o_que_falta.dart';
 import 'montagem_outra_posicao.dart';
 import 'montagem_rating.dart';
 import 'montagem_tela.dart';
+import 'montagem_tipos.dart';
 
 /// Continua um repertório que já existe por cima da tela do contexto: o estudo
-/// dele ou, com [doTreino] (T22), a posição de um lance para rever. Termina
+/// dele ou, com outra [OrigemDaMontagem], a posição de onde se montou. Termina
 /// quando a pessoa está de volta a ela; `true`: para abrir a folha "Treinar",
 /// que só existe no estudo.
 typedef MontarDaqui = Future<bool> Function(
   BuildContext,
   ComecoDaMontagem, {
-  bool doTreino,
+  OrigemDaMontagem origem,
 });
 
 class FluxoDaMontagem {
@@ -103,7 +104,7 @@ class FluxoDaMontagem {
   Future<bool> daqui(
     BuildContext context,
     ComecoDaMontagem comeco, {
-    bool doTreino = false,
+    OrigemDaMontagem origem = OrigemDaMontagem.estudo,
   }) async {
     final caminho = _Caminho(context);
     var comTreino = false;
@@ -114,7 +115,7 @@ class FluxoDaMontagem {
         comTreino = treinar;
         caminho.voltar();
       },
-      doTreino: doTreino,
+      origem: origem,
     );
     await caminho.fim;
     return comTreino;
@@ -124,7 +125,7 @@ class FluxoDaMontagem {
     _Caminho caminho,
     ComecoDaMontagem comeco, {
     AbrirEstudo? aoAbrirEstudo,
-    bool doTreino = false,
+    OrigemDaMontagem origem = OrigemDaMontagem.estudo,
   }) => _comRating(
     caminho,
     comeco,
@@ -138,7 +139,7 @@ class FluxoDaMontagem {
           comeco,
           base,
           aoAbrirEstudo: aoAbrirEstudo,
-          doTreino: doTreino,
+          origem: origem,
         ),
       ),
     ),
@@ -167,7 +168,7 @@ class FluxoDaMontagem {
     ComecoDaMontagem comeco,
     BaseDeLances base, {
     AbrirEstudo? aoAbrirEstudo,
-    bool doTreino = false,
+    OrigemDaMontagem origem = OrigemDaMontagem.estudo,
   }) => caminho.noLugar(
     TelaDaMontagem(
       comeco: comeco,
@@ -177,7 +178,7 @@ class FluxoDaMontagem {
       motor: motor,
       preferencias: preferencias,
       carregarAberturas: carregarAberturas,
-      doTreino: doTreino,
+      origem: origem,
       aoAbrirEstudo:
           aoAbrirEstudo ??
           (id, {required treinar}) =>

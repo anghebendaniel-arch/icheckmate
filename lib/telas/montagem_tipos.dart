@@ -3,6 +3,10 @@ import '../dominio/lances_conferidos.dart';
 import '../dominio/regua_da_perda.dart';
 import '../dominio/sugestoes_da_montagem.dart';
 
+/// Para onde a montagem volta, e o que o fim da etapa oferece: o estudo, a
+/// posição de um lance para rever (T22) ou uma das partidas online (C03).
+enum OrigemDaMontagem { estudo, treino, partidas }
+
 /// O que a tela avisa embaixo.
 enum AvisoDaMontagem { repete, naoSalvou }
 

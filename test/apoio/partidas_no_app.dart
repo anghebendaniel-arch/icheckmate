@@ -1,5 +1,7 @@
 // O app com "Minhas partidas" (C02a) nos testes de tela: a rede falsa, as
 // partidas de exemplo e as bases que as telas pedem.
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/minhas_partidas.dart';
@@ -11,6 +13,7 @@ import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/saidas_do_repertorio.dart';
 
 import 'app_de_teste.dart';
 import 'arvore_com_planos.dart';
@@ -40,6 +43,23 @@ PartidasGuardadas guardadasDe(
   SiteDePartidas site = SiteDePartidas.chessCom,
 }) => {site: PartidasDaConta(nome: contaDeExemplo, partidas: partidas)};
 
+/// Grava os [repertorios], do mais antigo ao mais novo. Devolve os ids, pelo
+/// nome.
+Future<Map<String, int>> criarRepertorios(
+  BancoDoApp banco,
+  List<RepertorioDoTeste> repertorios,
+) async {
+  final ids = <String, int>{};
+  for (final (:nome, :cor, :linhas) in repertorios) {
+    final id = ids[nome] = await RepositorioDeRepertorios(banco)
+        .criar(nome: nome, descricao: '', cor: cor);
+    for (final linha in linhas) {
+      await gravarLinhaComPlano(RepositorioDaArvore(banco), id, linha);
+    }
+  }
+  return ids;
+}
+
 class AppComPartidas {
   AppComPartidas._({required this.guardadas, required FaixaDeRating? rating}) {
     if (rating != null) preferencias.ratingDosAdversarios = rating;
@@ -57,24 +77,20 @@ class AppComPartidas {
     List<RepertorioDoTeste> repertorios = const [caroKannDePretas],
     FaixaDeRating? rating = FaixaDeRating.de1400a1699,
     Future<BaseDeLances> Function()? baseDeLances,
+    MotorFalso? motor,
   }) async {
     telaDeCelular(tester);
     final app = AppComPartidas._(guardadas: guardadas, rating: rating);
-    await tester.runAsync(() async {
-      for (final (:nome, :cor, :linhas) in repertorios) {
-        final id = await RepositorioDeRepertorios(app.banco)
-            .criar(nome: nome, descricao: '', cor: cor);
-        app.ids[nome] = id;
-        for (final linha in linhas) {
-          await gravarLinhaComPlano(RepositorioDaArvore(app.banco), id, linha);
-        }
-      }
-    });
+    await tester.runAsync(
+      () async =>
+          app.ids.addAll(await criarRepertorios(app.banco, repertorios)),
+    );
     await abrirAppDeTeste(
       tester,
       banco: app.banco,
       base: aberturasDeVerdade,
-      motor: MotorFalso(responderTudo: true),
+      motor: app.motor = motor ?? MotorFalso(responderTudo: true),
+      abrirPagina: app._abrirPagina,
       preferencias: app.preferencias,
       registro: app.registro,
       partidas: app.partidas,
@@ -90,10 +106,34 @@ class AppComPartidas {
   final preferencias = Preferencias.emMemoria();
   final rede = RedeFalsa();
   final Map<String, int> ids = {};
+  late final MotorFalso motor;
+
+  /// As páginas abertas no navegador; com [erroDaPagina], ele não abre.
+  final List<Uri> paginas = [];
+  Object? erroDaPagina;
+
+  /// A comparação com os repertórios fica esperando até o completer.
+  Completer<void>? segurarComparacao;
+  bool comparacaoFalha = false;
+
+  Future<R> _naLinha<Q, R>(R Function(Q) conta, Q pedido) async {
+    if (pedido is PedidoDaComparacao) {
+      await segurarComparacao?.future;
+      if (comparacaoFalha) throw StateError('sem memória');
+    }
+    return conta(pedido);
+  }
+
+  Future<void> _abrirPagina(Uri pagina) async {
+    paginas.add(pagina);
+    if (erroDaPagina case final erro?) throw erro;
+  }
+
   late final partidas = MinhasPartidas.emMemoria(
     preferencias: preferencias,
     abrirConexao: rede.abrir,
     agora: hojeDosTestes,
     guardadas: guardadas,
+    foraDaTela: _naLinha,
   );
 }

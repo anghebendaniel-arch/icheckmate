@@ -10,6 +10,8 @@ import 'partidas_pecas.dart';
 import 'partidas_resumo_aberturas.dart';
 import 'partidas_teoria.dart';
 import 'partidas_textos.dart';
+import 'saidas_fluxo.dart';
+import 'treino_fim.dart' show BotoesDeBaixo;
 
 /// Uma abertura das partidas (C02a): os pontos, a teoria, as variantes e o botão
 /// que treina ou monta o repertório dela.
@@ -50,6 +52,7 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
   Future<void> _tocar(Future<void> Function(BuildContext) abrir) async {
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     await abrir(context);
+    unawaited(widget.fluxo.comparacao.refazer());
     if (!mounted) return;
     setState(() => _botao = null);
     await _decidir();
@@ -174,24 +177,44 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
 
   Widget _embaixo(AppLocalizations textos) {
     final botao = _botao;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-      child: Align(
-        alignment: Alignment.centerRight,
-        heightFactor: 1,
-        child: FilledButton(
-          key: const Key('botao-da-abertura'),
-          onPressed: switch (botao?.abrir) {
-            null => null,
-            final abrir => () => unawaited(_tocar(abrir)),
-          },
-          child: Text(
-            botao == null || botao.treina
-                ? textos.treinar
-                : textos.montarComAjuda,
+    return ListenableBuilder(
+      listenable: widget.fluxo.comparacao,
+      builder: (context, _) => BotoesDeBaixo(
+        children: [
+          if (_foraDoRepertorio case final quantas when quantas > 0)
+            OutlinedButton(
+              key: const Key('fora-do-repertorio'),
+              onPressed: () => unawaited(
+                _tocar(
+                  (context) => widget.fluxo.abrirSaidas(
+                    context,
+                    abertura: widget.abertura,
+                  ),
+                ),
+              ),
+              child: Text(textos.foraDoRepertorioTantas(quantas)),
+            ),
+          FilledButton(
+            key: const Key('botao-da-abertura'),
+            onPressed: switch (botao?.abrir) {
+              null => null,
+              final abrir => () => unawaited(_tocar(abrir)),
+            },
+            child: Text(
+              botao == null || botao.treina
+                  ? textos.treinar
+                  : textos.montarComAjuda,
+            ),
           ),
-        ),
+        ],
       ),
     );
+  }
+
+  int get _foraDoRepertorio {
+    final comparacao = widget.fluxo.comparacao;
+    return comparacao.falhou
+        ? 0
+        : comparacao.retrato?.posicoesDe(widget.abertura.enderecos) ?? 0;
   }
 }

@@ -3508,7 +3508,7 @@ abstract class AppLocalizations {
   /// Embaixo do nome da faixa, sem partidas guardadas (C02a).
   ///
   /// In pt, this message translates to:
-  /// **'Suas aberturas, a teoria e o relógio'**
+  /// **'Veja onde você sai do repertório'**
   String get partidasSubtitulo;
 
   /// "300 partidas" (C02a).
@@ -3550,7 +3550,7 @@ abstract class AppLocalizations {
   /// Tela das contas (C02a).
   ///
   /// In pt, this message translates to:
-  /// **'Ponha o seu nome de usuário. O app vê as suas aberturas, até onde vai a teoria e como você usa o relógio.'**
+  /// **'Ponha o seu nome de usuário. O app vê as suas aberturas, até onde vai a teoria e onde você sai do repertório.'**
   String get contasTexto;
 
   /// Dentro do campo vazio de uma conta (C02a).
@@ -4091,6 +4091,318 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ao apagar as contas e as partidas'**
   String get acaoApagarPartidas;
+
+  /// Título do cartão, no resumo das partidas (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'SEU REPERTÓRIO NAS PARTIDAS'**
+  String get repertorioNasPartidas;
+
+  /// No cartão, enquanto a 1ª comparação não chega (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Comparando com os seus repertórios…'**
+  String get comparandoComOsRepertorios;
+
+  /// No cartão, antes da barra (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 partida passou por um repertório seu. Quem saiu dele primeiro:} other{{quantidade} partidas passaram por um repertório seu. Quem saiu dele primeiro:}}'**
+  String partidasPassaram(int quantidade);
+
+  /// Linha do cartão, com o número à direita (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'você'**
+  String get saiuVoce;
+
+  /// Linha do cartão, com o número à direita (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'o adversário, sem resposta sua guardada'**
+  String get saiuAdversario;
+
+  /// Linha do cartão, com o número à direita (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'ninguém: a linha acabou'**
+  String get saiuNinguem;
+
+  /// Botão do cartão (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver as posições'**
+  String get verAsPosicoes;
+
+  /// Linha do cartão que abre "Onde você demorou" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você acertou, mas demorou'**
+  String get acertouMasDemorou;
+
+  /// Embaixo de "Você acertou, mas demorou" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{em 1 posição do repertório} other{em {quantidade} posições do repertório}}'**
+  String emPosicoesDoRepertorio(int quantidade);
+
+  /// No cartão, sem nenhuma partida comparada (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma partida passou por um repertório seu. Monte um a partir das aberturas que você mais joga.'**
+  String get nenhumaPassou;
+
+  /// Botão do cartão sem nenhuma partida comparada (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver as aberturas'**
+  String get verAsAberturas;
+
+  /// Título da lista (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Fora do repertório'**
+  String get foraDoRepertorio;
+
+  /// Botão de uma abertura, com o número de posições (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Fora do repertório ({quantidade})'**
+  String foraDoRepertorioTantas(int quantidade);
+
+  /// Aba da lista, com o número de posições (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você saiu ({quantidade})'**
+  String voceSaiuTantas(int quantidade);
+
+  /// Aba da lista, com o número de posições (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'O adversário saiu ({quantidade})'**
+  String adversarioSaiuTantas(int quantidade);
+
+  /// Embaixo das abas, na lista aberta de uma abertura (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Só as partidas de {abertura}'**
+  String soAsPartidasDe(String abertura);
+
+  /// Botão no fim da lista (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{Mostrar a de uma partida só} other{Mostrar as {quantidade} de uma partida só}}'**
+  String mostrarAsDeUmaSo(int quantidade);
+
+  /// Aba vazia (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não saiu do repertório em nenhuma partida.'**
+  String get voceNaoSaiu;
+
+  /// Aba vazia (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum adversário saiu dos seus repertórios.'**
+  String get nenhumAdversarioSaiu;
+
+  /// Dois lances guardados na mesma posição: "3… c5 ou Nf6" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{um} ou {outro}'**
+  String umOuOutro(String um, String outro);
+
+  /// Um lance e mais de um além dele: "3… c5 e outros" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{um} e outros'**
+  String umEOutros(String um);
+
+  /// Num item da lista: "7 partidas · última 14/12" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{1 partida · {data}} other{{quantidade} partidas · última {data}}}'**
+  String partidasEAUltima(int quantidade, String data);
+
+  /// Linha da posição que abre a lista das partidas (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{Ver a partida} other{Ver as {quantidade} partidas}}'**
+  String verAsPartidas(int quantidade);
+
+  /// Embaixo de "Ver as 7 partidas" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{em {data}} other{a última em {data}}}'**
+  String quandoFoiAUltima(int quantidade, String data);
+
+  /// Botão da posição (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinar daqui'**
+  String get treinarDaqui;
+
+  /// Na posição em que o adversário saiu; o lance fica em negrito (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{lado, select, brancas{As brancas} other{As pretas}} jogaram {lance}, e o seu repertório não tem resposta.'**
+  String ladoJogouSemResposta(String lado, String lance);
+
+  /// No alto da lista das partidas (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{lado, select, brancas{As brancas} other{As pretas}} jogaram {lance}.'**
+  String ladoJogou(String lado, String lance);
+
+  /// Num item, com respostas diferentes à mesma posição (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'você jogou {lance} e outros'**
+  String voceJogouEOutros(String lance);
+
+  /// Um lance e em quantas partidas: "4… Nc6 em 4" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{lance} em {quantidade}'**
+  String lanceEmTantas(String lance, int quantidade);
+
+  /// "você jogou 4… Nc6 em 4 e 4… e6 em 2" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'você jogou {um} e {outro}'**
+  String voceJogouOsDois(String um, String outro);
+
+  /// "você jogou 4… Nc6 em 4, 4… e6 em 2 e outros em 1" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'você jogou {um}, {outro} e outros em {quantidade}'**
+  String voceJogouEOutrosEm(String um, String outro, int quantidade);
+
+  /// No alto da lista das partidas (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você jogou {jogado}, e o repertório tem {guardado}.'**
+  String voceJogouEORepertorioTem(String jogado, String guardado);
+
+  /// No alto da lista das partidas em que a pessoa demorou (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você jogou {lance}.'**
+  String voceJogouOLance(String lance);
+
+  /// Quando a partida foi: "14/12, 21:40" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{dia}, {hora}'**
+  String diaEHora(String dia, String hora);
+
+  /// "Blitz 5 min" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{ritmo, select, blitz{Blitz} rapida{Rápida} other{Clássica}} {tempo}'**
+  String ritmoETempo(String ritmo, String tempo);
+
+  /// O tempo de uma partida sem acréscimo (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{minutos} min'**
+  String tempoEmMinutos(int minutos);
+
+  /// O tempo de uma partida: "3+2" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{inicial}+{acrescimo}'**
+  String tempoComAcrescimo(String inicial, int acrescimo);
+
+  /// Como a partida acabou (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{fim, select, desistencia{desistência} mate{xeque-mate} tempo{no tempo} saiu{abandono} empate{empate} other{outro motivo}}'**
+  String acabouComo(String fim);
+
+  /// O rating do adversário de uma partida (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'contra {rating}'**
+  String contraORating(int rating);
+
+  /// Na bolinha da partida: vitória, empate ou derrota (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{resultado, select, vitoria{V} empate{E} other{D}}'**
+  String letraDoResultado(String resultado);
+
+  /// A bolinha da partida, para o leitor de tela (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{resultado, select, vitoria{Vitória} empate{Empate} other{Derrota}}'**
+  String nomeDoResultado(String resultado);
+
+  /// Título da lista (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde você demorou'**
+  String get ondeVoceDemorou;
+
+  /// Um tempo em segundos inteiros (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =0{menos de 1 s} other{{quantidade} s}}'**
+  String tantosSegundos(int quantidade);
+
+  /// No alto de "Onde você demorou", com um ritmo só (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você jogou o lance do repertório, mas pensou mais que o triplo do seu normal, que é de {tempo} por lance.'**
+  String demorouMaisQueONormal(String tempo);
+
+  /// No alto de "Onde você demorou", com mais de um ritmo (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você jogou o lance do repertório, mas pensou mais que o triplo do seu normal para o ritmo da partida.'**
+  String get demorouMaisQueONormalDoRitmo;
+
+  /// A mediana do tempo numa posição: "14 s, em geral" (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'{tempo}, em geral'**
+  String tempoEmGeral(String tempo);
+
+  /// Embaixo do tempo, na posição (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'o seu normal no repertório é {tempo}'**
+  String oSeuNormalE(String tempo);
+
+  /// Depois do lance, na posição em que a pessoa demorou (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'o do seu repertório, e você jogou'**
+  String get doRepertorioEVoceJogou;
+
+  /// No lugar de como a partida acabou (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'pensou {tempo}'**
+  String pensouTanto(String tempo);
+
+  /// Botão do fim da etapa da montagem aberta de uma posição das partidas (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar às partidas'**
+  String get voltarAsPartidas;
+
+  /// Ação do Diagnóstico (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao comparar as partidas com os repertórios'**
+  String get acaoCompararComRepertorio;
+
+  /// Ação do Diagnóstico (C03).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao abrir uma partida no site'**
+  String get acaoAbrirPartida;
 }
 
 class _AppLocalizationsDelegate

@@ -83,6 +83,7 @@ class _Mesa {
           gravacaoDaMontagem: GravacaoDaMontagem(banco),
           escolherArquivo: () async => null,
           salvarArquivo: (_, _) async => false,
+          abrirPagina: (_) async {},
           preferencias: Preferencias.emMemoria(),
           motor: MotorFalso(),
           conferencias: Conferencias.emMemoria(),

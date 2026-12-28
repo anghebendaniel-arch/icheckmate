@@ -196,6 +196,7 @@ class AberturaJogada {
     required this.variantes,
     required this.emOutrasVariantes,
     required this.teoria,
+    required this.enderecos,
   });
 
   final String nome;
@@ -221,6 +222,9 @@ class AberturaJogada {
 
   /// Nula sem a base de lances.
   final TeoriaDaAbertura? teoria;
+
+  /// Os das partidas dela.
+  final Set<String> enderecos;
 }
 
 /// As aberturas com linha própria de uma cor, da mais jogada à menos.
@@ -303,6 +307,7 @@ AberturaJogada _abertura(
     variantes: variantes,
     emOutrasVariantes: outras,
     teoria: lances == null ? null : TeoriaDaAbertura.de(jogadas, lances),
+    enderecos: {for (final j in jogadas) j.partida.endereco},
   );
 }
 

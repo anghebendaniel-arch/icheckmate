@@ -29,6 +29,8 @@ PartidaOnline partida({
   CorDoRepertorio cor = CorDoRepertorio.brancas,
   ResultadoDaPartida resultado = ResultadoDaPartida.vitoria,
   FimDaPartida? fim,
+  RitmoDaPartida ritmo = RitmoDaPartida.blitz,
+  int segundosIniciais = 300,
   int acrescimo = 0,
   int ratingDele = 1200,
   bool meuBerserk = false,
@@ -49,8 +51,8 @@ PartidaOnline partida({
       (resultado == ResultadoDaPartida.empate
           ? FimDaPartida.empate
           : FimDaPartida.desistencia),
-  ritmo: RitmoDaPartida.blitz,
-  segundosIniciais: 300,
+  ritmo: ritmo,
+  segundosIniciais: segundosIniciais,
   acrescimo: acrescimo,
   meuRating: 1210,
   ratingDele: ratingDele,
@@ -115,7 +117,7 @@ List<PartidaOnline> partidasDeExemplo({String prefixo = 'ex'}) {
     ]) {
       for (var i = 0; i < quantas; i++) {
         final n = partidas.length;
-        final sans = _continuar(lances.split(' '), 34, n);
+        final sans = completarPartida(lances.split(' '), 34, n);
         partidas.add(
           partida(
             lances: sans.join(' '),
@@ -139,7 +141,7 @@ List<PartidaOnline> partidasDeExemplo({String prefixo = 'ex'}) {
 
 /// Completa a linha até [ate] meios-lances com lances legais quaisquer, sempre
 /// os mesmos para a mesma [semente].
-List<String> _continuar(List<String> sans, int ate, int semente) {
+List<String> completarPartida(List<String> sans, int ate, int semente) {
   final saida = [...sans];
   Position posicao = Chess.initial;
   for (final san in sans) {

@@ -423,7 +423,7 @@ void main() {
       await tester.tap(chave('posicao-montar'));
       await t.passar(0);
       expect(
-        [for (final l in t.montagens.single.lances) l.san].join(' '),
+        [for (final l in t.montagens.single) l.san].join(' '),
         '$_antes Bf5',
       );
       volta.complete();

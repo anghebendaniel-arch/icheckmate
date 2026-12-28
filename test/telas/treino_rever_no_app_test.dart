@@ -216,7 +216,7 @@ void main() {
     expect(find.text('Voltar ao treino'), findsOneWidget);
     expect(chave('montagem-treinar'), findsNothing);
     expect(chave('montagem-ver-estudo'), findsNothing);
-    await tocar(tester, 'montagem-voltar-ao-treino');
+    await tocar(tester, 'montagem-voltar');
     naPosicao();
 
     // O treino continua onde estava, e o que se montou está no repertório.

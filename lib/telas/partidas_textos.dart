@@ -6,6 +6,7 @@ import '../dominio/partida_online.dart';
 import '../dominio/placar.dart';
 import '../dominio/relogio_das_partidas.dart';
 import '../dominio/repertorio.dart';
+import '../dominio/saidas_do_repertorio.dart' show QuemSaiu;
 import '../l10n/app_localizations.dart';
 
 bool _claro(BuildContext context) =>
@@ -20,6 +21,14 @@ Color corDoEmpate(BuildContext context) =>
 
 Color corDaDerrota(BuildContext context) =>
     _claro(context) ? const Color(0xFFC62828) : const Color(0xFFF2A09A);
+
+/// Quem saiu do repertório, no cartão (C03).
+Color corDeQuemSaiu(BuildContext context, QuemSaiu quem) => switch (quem) {
+  QuemSaiu.voce =>
+    _claro(context) ? const Color(0xFFB26A00) : const Color(0xFFFFB866),
+  QuemSaiu.adversario => Theme.of(context).colorScheme.primary,
+  QuemSaiu.ninguem => corDoEmpate(context),
+};
 
 Color contornoDaFaixa(BuildContext context) =>
     _claro(context) ? const Color(0xFFE1D9EA) : const Color(0xFF49454F);
@@ -44,11 +53,13 @@ String diaDaPartida(DateTime data, {required bool comAno}) {
   return [dois(d.day), dois(d.month), if (comAno) dois(d.year)].join('/');
 }
 
-/// O dia da mais nova, com o ano se não for o de [agora].
-String diaDaMaisNova(List<PartidaOnline> partidas, DateTime agora) {
-  final data = partidas.first.data;
-  return diaDaPartida(data, comAno: data.toLocal().year != agora.year);
-}
+/// O dia da mais nova.
+String diaDaMaisNova(List<PartidaOnline> partidas, DateTime agora) =>
+    diaPerto(partidas.first.data, agora);
+
+/// Com o ano, se não for o de [agora].
+String diaPerto(DateTime data, DateTime agora) =>
+    diaDaPartida(data, comAno: data.toLocal().year != agora.year);
 
 /// "300 partidas · 01/10 a 16/12 · Chess.com".
 String periodoDasPartidas(

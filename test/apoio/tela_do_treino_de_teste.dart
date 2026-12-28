@@ -9,6 +9,7 @@ import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
+import 'package:icheckmate/dominio/consulta_da_base.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/rodada_do_treino.dart';
@@ -47,7 +48,7 @@ class TreinoDeTeste {
 
   /// "Montar daqui com ajuda": as linhas; sem [comMontagem], não há o botão.
   bool comMontagem = true;
-  final montagens = <LinhaDoEstudo>[];
+  final montagens = <List<LanceDaMontagem>>[];
   FutureOr<void> Function()? naMontagem;
 
   late final AcoesParaRever acoes = AcoesParaRever(
@@ -70,8 +71,8 @@ class TreinoDeTeste {
     },
     montar: !comMontagem
         ? null
-        : (context, arvore, linha) async {
-            montagens.add(linha);
+        : (context, arvore, lances) async {
+            montagens.add(lances);
             await naMontagem?.call();
           },
   );

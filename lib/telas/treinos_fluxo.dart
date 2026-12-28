@@ -23,6 +23,7 @@ import '../dominio/treino_antigo.dart';
 import 'conferir_lances.dart';
 import 'estudo.dart';
 import 'montagem_fluxo.dart' show MontarDaqui;
+import 'montagem_tipos.dart' show OrigemDaMontagem;
 import 'treino.dart';
 import 'treino_antigo.dart';
 import 'treino_guardar.dart';
@@ -142,7 +143,10 @@ class FluxoDosTreinos {
   }
 
   /// O que a lista de lances para rever faz com cada um (T22).
-  AcoesParaRever get _acoes => AcoesParaRever(
+  AcoesParaRever get _acoes => acoesPara(OrigemDaMontagem.treino);
+
+  /// O mesmo, com a montagem voltando para a [origem].
+  AcoesParaRever acoesPara(OrigemDaMontagem origem) => AcoesParaRever(
     abrirEstudo: _abrirEstudo,
     guardar: (lance) async => (await arvores.gravarLance(
       repertorio.id,
@@ -152,18 +156,36 @@ class FluxoDosTreinos {
     desfazer: arvores.apagarRamo,
     montar: switch (montarDaqui) {
       null => null,
-      final montar => (context, arvore, linha) => montar(
+      final montar => (context, arvore, lances) => montar(
         context,
         ComecoDaMontagem(
           nome: repertorio.nome,
           cor: repertorio.cor,
-          lances: linhaDaArvore(arvore, linha.lances),
+          lances: lances,
           existente: (id: repertorio.id, arvore: arvore),
         ),
-        doTreino: true,
+        origem: origem,
       ),
     },
   );
+
+  /// O treino de "Treinar daqui" (C03): da posição da [linha] em diante, com o
+  /// tamanho guardado; nulo sem lance a pedir.
+  RodadaDoTreino? daquiEmDiante(
+    ArvoreDoRepertorio arvore,
+    LinhaDoEstudo linha,
+  ) {
+    final sessao = SessaoDeTreino(
+      arvore,
+      repertorio.cor,
+      comeco: linha,
+      tamanho: preferencias.tamanho.lances,
+      sorteio: Random(),
+    );
+    return sessao.total == 0
+        ? null
+        : RodadaDoTreino(sessao, tipo: TipoDeTreino.daquiParaAFrente);
+  }
 
   /// A Revisão do dia do [repertorio], da posição inicial e com o tamanho
   /// guardado, com a árvore e as respostas de agora; nula sem lance a pedir.

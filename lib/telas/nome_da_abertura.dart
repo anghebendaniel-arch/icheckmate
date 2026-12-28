@@ -98,3 +98,10 @@ class _UmaLinha extends StatelessWidget {
     child: FittedBox(fit: BoxFit.scaleDown, child: child),
   );
 }
+
+/// A variante; sem ela, a família; sem nome ou sem a base, nada.
+String? nomeDaVariante(BaseDeAberturas? base, List<String> chaves) =>
+    switch (base?.daLinhaDeChaves(chaves)) {
+      null => null,
+      final a => a.ramificacao.isEmpty ? a.familia : a.ramificacao,
+    };

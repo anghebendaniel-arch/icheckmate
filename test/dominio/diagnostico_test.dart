@@ -25,6 +25,8 @@ void main() {
       AcaoDoApp.lerPartidas,
       AcaoDoApp.gravarPartidas,
       AcaoDoApp.apagarPartidas,
+      AcaoDoApp.compararComRepertorio,
+      AcaoDoApp.abrirPartida,
     ]) {
       expect(acao.area, AreaDoDiagnostico.partidas);
     }

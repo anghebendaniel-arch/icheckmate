@@ -91,6 +91,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               gravacaoDaMontagem: widget.gravacaoDaMontagem,
               escolherArquivo: widget.escolherArquivo,
               salvarArquivo: widget.salvarArquivo,
+              abrirPagina: widget.abrirPagina,
               preferencias: widget.preferencias,
               motor: widget.motor,
               conferencias: widget.conferencias,
