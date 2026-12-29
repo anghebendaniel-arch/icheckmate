@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import 'cartao_de_repertorio.dart';
 import 'prontos_cartao.dart';
 import 'prontos_rodape.dart';
+import 'tela_bloqueada.dart';
 
 /// Um repertório pronto (R05), em tela cheia: o que ele tem e, no rodapé,
 /// "Adicionar aos meus treinos" ou, se a pessoa já o tem, abrir o dela.
@@ -62,14 +63,16 @@ class _EstadoDoCurso extends State<TelaDoCurso> {
     final textos = AppLocalizations.of(context);
     final int id;
     try {
-      id = await adicionarCurso(
-        widget.curso,
-        origem: DefaultAssetBundle.of(context),
-        importacao: widget.importacao,
-        descricao: switch (widget.curso.origem) {
-          OrigemDoCurso.openRep => textos.descricaoDoOpenRep,
-          OrigemDoCurso.iCheckmate => textos.descricaoDoICheckmate,
-        },
+      id = await semSerCoberta(
+        () => adicionarCurso(
+          widget.curso,
+          origem: DefaultAssetBundle.of(context),
+          importacao: widget.importacao,
+          descricao: switch (widget.curso.origem) {
+            OrigemDoCurso.openRep => textos.descricaoDoOpenRep,
+            OrigemDoCurso.iCheckmate => textos.descricaoDoICheckmate,
+          },
+        ),
       );
     } catch (erro, pilha) {
       relatarErro(erro, pilha, AcaoDoApp.adicionarPronto);

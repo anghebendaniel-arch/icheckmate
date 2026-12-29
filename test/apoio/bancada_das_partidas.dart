@@ -8,6 +8,7 @@ import 'package:icheckmate/app/analise_completa.dart';
 import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/preferencias.dart';
+import 'package:icheckmate/app/servico_da_analise.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/gravacao_da_montagem.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
@@ -33,13 +34,18 @@ import 'treino_no_app.dart' show esperar;
 /// As telas de "Minhas partidas" com a Roboto de verdade, numa tela do tamanho,
 /// da fonte e das barras do sistema que o teste pedir.
 class BancadaDasPartidas {
-  BancadaDasPartidas({MotorFalso? motor})
-    : motor = motor ?? MotorFalso(responderTudo: true);
+  BancadaDasPartidas({
+    MotorFalso? motor,
+    this.servico = const SemServicoDaAnalise(),
+  }) : motor = motor ?? MotorFalso(responderTudo: true);
 
   final banco = BancoDoApp(NativeDatabase.memory());
   final preferencias = Preferencias.emMemoria();
   final rede = RedeFalsa();
   final MotorFalso motor;
+
+  /// O do Android para a análise (o padrão não liga).
+  final ServicoDaAnalise servico;
   late MinhasPartidas partidas;
   late AnaliseCompleta analise;
   late FluxoDasPartidas fluxo;
@@ -90,6 +96,7 @@ class BancadaDasPartidas {
       motor: motor,
       carregarTabela: () async =>
           semTabela ? throw StateError('sem o asset') : tabelaDaAnalise,
+      servico: servico,
     );
     fluxo = FluxoDasPartidas(
       partidas: partidas,

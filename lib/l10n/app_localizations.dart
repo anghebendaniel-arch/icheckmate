@@ -319,6 +319,18 @@ abstract class AppLocalizations {
   /// **'Desenho de Colin M. L. Burnett, licença GPL versão 2 ou posterior. https://www.gnu.org/licenses/gpl-2.0.txt'**
   String get pecasDoIconeLicenca;
 
+  /// Nome do ícone das notificações na lista da tela de licenças (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ícone das notificações (insights, Material Icons, do Google)'**
+  String get iconeDaNotificacaoNome;
+
+  /// Licença do ícone das notificações na tela de licenças (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'Licença Apache, versão 2.0. https://www.apache.org/licenses/LICENSE-2.0'**
+  String get iconeDaNotificacaoLicenca;
+
   /// Aviso depois de mover um repertório para a lixeira.
   ///
   /// In pt, this message translates to:
@@ -757,7 +769,7 @@ abstract class AppLocalizations {
   /// **'Copiar tudo'**
   String get copiarTudo;
 
-  /// Tela "Montar posição" (E03): botão que tira todas as peças.
+  /// Botão do Diagnóstico, que apaga os registros de erro, e de "Montar posição" (E03), que tira todas as peças.
   ///
   /// In pt, this message translates to:
   /// **'Limpar'**
@@ -4627,16 +4639,22 @@ abstract class AppLocalizations {
   /// **'Menos de 1 minuto.'**
   String get analiseMenosDeUmMinuto;
 
-  /// Quadro de antes de começar (C02b2).
+  /// Quadro de antes de começar (C02b3).
   ///
   /// In pt, this message translates to:
-  /// **'O app precisa ficar aberto. A análise continua enquanto você usa outras telas.'**
-  String get analiseComOAppAberto;
+  /// **'Pode sair do app. A análise continua em segundo plano, até com a tela apagada.'**
+  String get analisePodeSair;
 
-  /// Quadro de antes de começar (C02b2).
+  /// Quadro de antes de começar (C02b3).
   ///
   /// In pt, this message translates to:
-  /// **'Dá para parar e continuar depois. Nada se perde.'**
+  /// **'O celular avisa quando terminar. Enquanto isso, uma notificação mostra o andamento.'**
+  String get analiseAvisaNoFim;
+
+  /// Quadro de antes de começar (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'Dá para parar e continuar depois. Fechar o app na lista de recentes também para a análise; nada se perde.'**
   String get analiseDaParaParar;
 
   /// Quadro de antes de começar (C02b2).
@@ -4650,6 +4668,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Fica tudo no aparelho, sem internet.'**
   String get analiseNoAparelho;
+
+  /// Análise rodando, com o serviço do Android ligado (C02b3). falta: faltamUnsMinutos ou faltaMenosDeUmMinuto.
+  ///
+  /// In pt, this message translates to:
+  /// **'{falta}. Pode sair do app.'**
+  String faltaEPodeSair(String falta);
+
+  /// Notificação do andamento da análise (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'Analisando as suas partidas'**
+  String get notificacaoAnalisando;
+
+  /// Notificação do andamento da análise (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'{vistas} de {total} · faltam uns {minutos} minutos'**
+  String notificacaoFaltamMinutos(int vistas, int total, int minutos);
+
+  /// Notificação do andamento da análise (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'{vistas} de {total} · falta menos de 1 minuto'**
+  String notificacaoFaltaPouco(int vistas, int total);
+
+  /// Notificação do fim da análise, com o app fora da tela (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise pronta'**
+  String get notificacaoPronta;
+
+  /// Notificação do fim da análise, sem a tabela por rating (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'Abra o app para ver os seus números.'**
+  String get notificacaoProntaSemFrases;
+
+  /// Notificação de quando a análise para sem a pessoa pedir (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'A análise parou em {vistas} de {total}'**
+  String notificacaoParou(int vistas, int total);
+
+  /// Notificação de quando a análise para sem a pessoa pedir (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada se perdeu. Abra o app para continuar.'**
+  String get notificacaoParouTexto;
+
+  /// Nome do canal de notificação nas configurações do Android (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'Andamento da análise'**
+  String get canalDoAndamento;
+
+  /// Nome do canal de notificação nas configurações do Android (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise pronta'**
+  String get canalDaPronta;
+
+  /// Diagnóstico (C02b3).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao analisar em segundo plano'**
+  String get acaoAnalisarEmSegundoPlano;
 
   /// Botão do quadro das partidas novas (C02b2).
   ///

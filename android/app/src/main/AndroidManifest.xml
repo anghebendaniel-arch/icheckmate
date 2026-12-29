@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Só para buscar as partidas públicas do Chess.com e do Lichess, quando a pessoa toca (C02a). -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- A análise das partidas com o app fora da tela (C02b3): o serviço, a notificação dele e o processador acordado. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <!-- Backup automático do Android ligado: o banco vai para a conta Google da pessoa (decisão de 20/12, R01c). -->
     <application
         android:allowBackup="true"
@@ -29,6 +34,11 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Não faz a conta, que é do Dart: só impede o Android de congelar o app (C02b3). -->
+        <service
+            android:name=".ServicoDaAnalise"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

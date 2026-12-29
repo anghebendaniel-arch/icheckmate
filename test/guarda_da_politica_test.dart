@@ -1,7 +1,8 @@
 // Guarda da política de privacidade (POL-04): a página existe no endereço que
 // o app abre, e o que ela promete continua verdade (sem cookies nem contagem
-// de visitas; o app só com a permissão de internet, usada num arquivo só, que
-// pede só ao Chess.com e ao Lichess: C02a).
+// de visitas; o app só com as permissões que ela cita; a internet usada num
+// arquivo só, que pede só ao Chess.com e ao Lichess: C02a; e um serviço só, o da
+// análise em segundo plano: C02b3).
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -60,13 +61,23 @@ void main() {
     expect(problemas, isEmpty, reason: problemas.join('\n'));
   });
 
-  test('o app pede só a internet, e a página diz para quê', () {
+  test('o app pede só estas cinco permissões, e a página diz para quê', () {
     const motivo =
-        'A política (site/privacidade.html) diz que o app, também o de teste, '
-        'pede só a permissão de internet. Atualize a página, com a data, antes '
-        'de mudar o manifesto.';
+        'A política (site/privacidade.html) diz que permissões o app, também o '
+        'de teste, pede. Atualize a página, com a data, antes de mudar o '
+        'manifesto.';
     const internet = '"android.permission.INTERNET"';
-    expect(_permissoes('main'), [contains(internet)], reason: motivo);
+    expect(_permissoes('main'), [
+      for (final nome in [
+        'INTERNET',
+        // A análise das partidas com o app fora da tela.
+        'FOREGROUND_SERVICE',
+        'FOREGROUND_SERVICE_DATA_SYNC',
+        'POST_NOTIFICATIONS',
+        'WAKE_LOCK',
+      ])
+        contains('"android.permission.$nome"'),
+    ], reason: motivo);
     for (final tipo in ['debug', 'profile']) {
       expect(
         _permissoes(tipo),
@@ -84,9 +95,32 @@ void main() {
       'o que o Stockfish achou de cada posição',
       'as partidas baixadas e a análise delas, não',
       'As contas, as partidas e a análise delas:',
+      // A análise em segundo plano (C02b3).
+      'o app pede a permissão de notificações',
+      'com o app fora da tela',
+      'nada é enviado',
+      'Negar não impede a análise',
     ]) {
       expect(html, contains(citado));
     }
+    expect(html, isNot(contains('pede só a permissão de internet')));
+  });
+
+  test('um serviço só, o da análise, que outros apps não ligam', () {
+    final servicos = [
+      for (final tipo in ['main', 'debug', 'profile'])
+        for (final m in RegExp(r'<service\b[^>]*>').allMatches(
+          File('android/app/src/$tipo/AndroidManifest.xml').readAsStringSync(),
+        ))
+          m.group(0)!,
+    ];
+    expect(servicos, hasLength(1));
+    expect(servicos.single, contains('android:name=".ServicoDaAnalise"'));
+    expect(servicos.single, contains('android:exported="false"'));
+    expect(
+      servicos.single,
+      contains('android:foregroundServiceType="dataSync"'),
+    );
   });
 
   test('nada sem https no manifesto', () {

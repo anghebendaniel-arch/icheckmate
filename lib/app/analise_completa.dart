@@ -2,38 +2,27 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-import '../dominio/aberturas.dart';
 import '../dominio/analise_guardada.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/erro_do_motor.dart';
 import '../dominio/leitura_da_analise.dart';
-import '../dominio/leitura_de_partidas.dart';
 import '../dominio/medidas_da_partida.dart';
 import '../dominio/partida_online.dart';
 import '../dominio/tabela_de_niveis.dart';
+import '../l10n/app_localizations.dart';
+import '../telas/analise_avisos.dart' show canaisDaAnalise;
+import 'analise_em_segundo_plano.dart';
 import 'arquivo_da_analise.dart';
 import 'carregar_tabela_de_niveis.dart';
 import 'minhas_partidas.dart';
 import 'motor_de_analise.dart';
 import 'relatar_erro.dart';
+import 'servico_da_analise.dart';
+import 'situacao_da_analise.dart';
 import 'tela_acesa.dart';
+import 'telas_da_analise.dart';
 
-/// Em que pé está a análise completa: um por vez no quadro do alto.
-enum SituacaoDaAnalise {
-  /// O arquivo ainda é lido.
-  abrindo,
-
-  /// Menos de [minimoParaAnalisar] partidas.
-  poucas,
-  antes,
-  rodando,
-  parada,
-
-  /// Já terminou uma vez, e chegaram outras.
-  novas,
-  pronta,
-  falhou,
-}
+export 'situacao_da_analise.dart';
 
 /// O dono da análise completa (C02b2), um só para o app: o Stockfish vê as
 /// partidas de [MinhasPartidas.partidas], da mais nova para a mais velha, e sair
@@ -50,6 +39,9 @@ class AnaliseCompleta extends ChangeNotifier {
          arquivo: ArquivoDaAnalise(foraDaTela: MinhasPartidas.noutroIsolate),
          carregarTabela: carregarTabelaDeNiveisDosAssets,
          manterTelaAcesa: manterTelaAcesa,
+         servico: ServicoDaAnaliseNoAndroid(
+           canaisDaAnalise(lookupAppLocalizations(const Locale('pt'))),
+         ),
        );
 
   /// Sem arquivo (testes e cenários).
@@ -58,6 +50,7 @@ class AnaliseCompleta extends ChangeNotifier {
     required MotorDeAnalise motor,
     required Future<TabelaDeNiveis> Function() carregarTabela,
     ManterTelaAcesa manterTelaAcesa = _semTela,
+    ServicoDaAnalise servico = const SemServicoDaAnalise(),
     AnaliseGuardada guardada = nenhumaAnalise,
   }) : this(
          partidas: partidas,
@@ -68,6 +61,7 @@ class AnaliseCompleta extends ChangeNotifier {
          ),
          carregarTabela: carregarTabela,
          manterTelaAcesa: manterTelaAcesa,
+         servico: servico,
          guardada: guardada,
        );
 
@@ -77,10 +71,13 @@ class AnaliseCompleta extends ChangeNotifier {
     required this.motor,
     required this.arquivo,
     required this.carregarTabela,
-    required this.manterTelaAcesa,
+    required ManterTelaAcesa manterTelaAcesa,
+    this.servico = const SemServicoDaAnalise(),
     AnaliseGuardada guardada = nenhumaAnalise,
-  }) : _vistas = {...guardada.vistas},
+  }) : _telas = TelasDaAnalise(manterTelaAcesa: manterTelaAcesa),
+       _vistas = {...guardada.vistas},
        _terminouEm = guardada.terminouEm {
+    _fundo = AnaliseEmSegundoPlano(this, servico, aoMudar: _avisar);
     partidas.addListener(_aoMudarAsPartidas);
   }
 
@@ -93,7 +90,9 @@ class AnaliseCompleta extends ChangeNotifier {
   final MotorDeAnalise motor;
   final ArquivoDaAnalise arquivo;
   final Future<TabelaDeNiveis> Function() carregarTabela;
-  final ManterTelaAcesa manterTelaAcesa;
+  final ServicoDaAnalise servico;
+  final TelasDaAnalise _telas;
+  late final AnaliseEmSegundoPlano _fundo;
 
   // O que se sabe.
 
@@ -300,7 +299,8 @@ class AnaliseCompleta extends ChangeNotifier {
     _ligada = true;
     _falhou = false;
     _gravadoEm = partidas.agora();
-    // Em segundo plano quem para e volta é o motor; daqui, só guardar.
+    // Em segundo plano quem para e volta, se preciso, é o motor; daqui, só
+    // guardar.
     _ciclo = AppLifecycleListener(onHide: _gravar);
     unawaited(_rodar(_rodada = Object()));
     _mudou();
@@ -335,7 +335,7 @@ class AnaliseCompleta extends ChangeNotifier {
           return _pararDeRodar();
         }
         final TextoDaVista? texto;
-        if (_chavesDe(partida) case final chaves?) {
+        if (chavesDaPartida(partida) case final chaves?) {
           final pedido = motor.avaliarPartida(chaves);
           _emVista = (partida: partida, pedido: pedido);
           texto = await _ver(pedido);
@@ -353,17 +353,6 @@ class AnaliseCompleta extends ChangeNotifier {
       _emVista = null;
       _falhou = true;
       _pararDeRodar();
-    }
-  }
-
-  /// Nulas se algum lance não é legal: fica de fora.
-  static List<String>? _chavesDe(PartidaOnline partida) {
-    try {
-      return [
-        for (final p in posicoesDaPartida(partida.sans)) chaveDaPosicao(p),
-      ];
-    } on FormatException {
-      return null;
     }
   }
 
@@ -428,6 +417,7 @@ class AnaliseCompleta extends ChangeNotifier {
     _quantasVistas = 0;
     _terminouEm = null;
     _falhou = false;
+    _fundo.tirarAvisos();
     if (_ligada) {
       _pararDeRodar();
     } else {
@@ -436,34 +426,39 @@ class AnaliseCompleta extends ChangeNotifier {
     return arquivo.apagar();
   }
 
-  // A tela do aparelho.
+  // As telas dela, e o app fora da tela.
 
-  final Set<Object> _telas = {};
-  bool _acesa = false;
+  /// O serviço do Android está ligado: a análise segue fora do app (C02b3).
+  bool get podeSairDoApp => _fundo.ligado;
+
+  /// A pessoa tocou numa notificação. Quem abre a análise chama [atenderToque].
+  bool get toquePorAtender => _fundo.toquePorAtender;
+  void atenderToque() => _fundo.atenderToque();
+
+  /// Uma tela dela está na frente das outras.
+  bool get naFrente => _telas.naFrente;
 
   /// [tela], da análise, entrou na frente ou saiu dela. A do aparelho fica acesa
-  /// só com a análise rodando e uma delas na frente.
-  void telaNaFrente(Object tela, {required bool naFrente}) {
-    if (naFrente ? _telas.add(tela) : _telas.remove(tela)) {
-      // De uma tela a outra da análise, as duas avisam no mesmo quadro.
-      scheduleMicrotask(_acenderOuNao);
-    }
-  }
+  /// só com uma delas na frente e a análise rodando sem o serviço do Android.
+  void telaNaFrente(Object tela, {required bool naFrente}) => _telas.mudar(
+    tela,
+    naFrente: naFrente,
+    aoMudar: () {
+      _fundo.naFrente = _telas.naFrente;
+      _acenderOuNao();
+    },
+  );
 
-  void _acenderOuNao() {
-    final acesa = _ligada && _telas.isNotEmpty;
-    if (acesa == _acesa) return;
-    _acesa = acesa;
-    unawaited(
-      manterTelaAcesa(acesa: acesa).onError(
-        (Object erro, pilha) =>
-            relatarErro(erro, pilha, AcaoDoApp.manterTelaAcesa),
-      ),
-    );
-  }
+  void _acenderOuNao() =>
+      _telas.acenderOuNao(precisa: _ligada && _fundo.soNaTela);
 
   void _mudou() {
     _leitura = null;
+    _fundo.conferir();
+    _avisar();
+  }
+
+  void _avisar() {
     _acenderOuNao();
     notifyListeners();
   }
@@ -472,6 +467,7 @@ class AnaliseCompleta extends ChangeNotifier {
   void dispose() {
     partidas.removeListener(_aoMudarAsPartidas);
     _pararDeRodar();
+    _fundo.fechar();
     super.dispose();
   }
 }

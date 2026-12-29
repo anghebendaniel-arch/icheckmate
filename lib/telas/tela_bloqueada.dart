@@ -5,6 +5,23 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'campos_do_repertorio.dart' show fecharRota;
+
+/// Quantas telas não podem ser cobertas agora. O toque numa notificação da
+/// análise (C02b3) espera chegar a 0.
+final telasOcupadas = ValueNotifier<int>(0);
+
+/// Roda [gravar] sem que outra tela entre por cima da que o chamou: ela se fecha
+/// no fim, e coberta não se fecharia ([fecharRota]).
+Future<T> semSerCoberta<T>(Future<T> Function() gravar) async {
+  telasOcupadas.value++;
+  try {
+    return await gravar();
+  } finally {
+    telasOcupadas.value--;
+  }
+}
+
 /// Roda [fazer] com a tela coberta por uma rota transparente. Uma janela
 /// aberta em [fazer] fica por cima dela.
 ///
@@ -26,7 +43,7 @@ Future<T> comTelaBloqueada<T>(
   );
   unawaited(navegador.push(rota));
   try {
-    return await fazer(() => contando.value = true);
+    return await semSerCoberta(() => fazer(() => contando.value = true));
   } finally {
     if (rota.isActive) navegador.removeRoute(rota);
   }

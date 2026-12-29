@@ -20,6 +20,7 @@ import 'package:icheckmate/dominio/erro_da_tela_acesa.dart';
 import 'package:icheckmate/dominio/erro_de_arquivo.dart';
 import 'package:icheckmate/dominio/erro_de_pagina.dart';
 import 'package:icheckmate/dominio/erro_do_motor.dart';
+import 'package:icheckmate/dominio/erro_do_segundo_plano.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -238,6 +239,10 @@ void main() {
 
   test('ErroDaTelaAcesa: só o código (E06)', () {
     expect(mensagemTecnica(const ErroDaTelaAcesa('nao_mudou')), 'nao_mudou');
+  });
+
+  test('ErroDoSegundoPlano: só o código (C02b3)', () {
+    expect(mensagemTecnica(const ErroDoSegundoPlano('nao_ligou')), 'nao_ligou');
   });
 }
 

@@ -46,6 +46,8 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - (Android) O tipo `profile` é criado pelo plugin Gradle do Flutter com `initWith(debug)`; no `build.gradle.kts` dá para configurá-lo com `getByName("profile")` dentro de `buildTypes`.
 - (Android, TEC-08) Esse `initWith(debug)` também faz o CMake dos pacotes compilar em Debug, sem otimização: o Stockfish do APK de teste saía muitas vezes mais lento. Código nativo se confere no APK (procure o texto que só os asserts deixam), não pelo nome do tipo.
 - (Code, TEC-08) Com `dl.google.com` liberado no ambiente, a sessão instala o SDK e o NDK na pasta temporária e compila um pacote nativo numa cópia do projeto (`:<pacote>:externalNativeBuildProfile`). Erro 429 do Maven Central: troque-o num roteiro `-I` por `https://maven-central.storage-download.googleapis.com/maven2/`, com o portal do Gradle só para `org.gradle.*`.
+- (Code, C02b3) O mesmo caminho compila o Kotlin do app em 3 min (`:app:compileProfileKotlin`, `:app:lintProfile`), com o Gradle baixado de services.gradle.org e `android/local.properties` só na cópia.
+- (Android, C02b3) Serviço em primeiro plano ligado com o app na tela: `startService`, e a resposta ao Dart só no `onStartCommand`, depois do `startForeground`. Com `startForegroundService`, parar logo em seguida derruba o app.
 
 - (material_ui, R01) SnackBar com ação não some sozinho (`persist` padrão = `action != null`): passe `persist: false` quando o aviso tem prazo.
 - (drift, R01) Na versão 1, o `make-migrations` só exporta o JSON; os auxiliares do teste de esquema saem de `dart run drift_dev schema generate drift_schemas/banco/ test/drift/banco/generated/`.

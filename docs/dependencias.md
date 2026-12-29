@@ -38,6 +38,7 @@ Toda dependência de `dependencies` e de `dev_dependencies` do `pubspec.yaml` te
 | Base de aberturas do Lichess (chess-openings @48a8c0e) | — | CC0 | sim | nome da abertura pela posição (`assets/aberturas/`, origem em `ORIGEM.md`) |
 | Repertórios prontos (mje07/openrep @10aa162) | — | CC BY-SA 4.0 | sim | textos e linhas dos cursos (`assets/repertorios/`, origem em `ORIGEM.md`; 2 dos 10 são do iCheckmate, com a mesma licença) (R05) |
 | Peças cburnett do ícone (lichess-org/lila @d956509) | — | GPLv2+ | sim | desenho das peças do ícone do app (POL-02) |
+| Ícone insights (google/material-design-icons) | — | Apache-2.0 | sim (`res/drawable/notificacao_da_analise.xml`) | ícone das notificações da análise (C02b3) |
 | Partidas do Lichess (database.lichess.org, um mês) | — | CC0 | sim (`assets/lances/` e `assets/niveis/`) | contagem dos lances por faixa de rating na base de lances (`ferramentas/base_de_lances/ORIGEM.md`) (R09a); amostra sorteada para a tabela por rating da análise completa (`assets/niveis/ORIGEM.md`) (C02b1, C02b2) |
 | Transmissões do Lichess (database.lichess.org/broadcast) | — | CC BY-SA 4.0 | sim (`assets/lances/`) | contagem das partidas de mestres na base de lances, com crédito (R09a) |
 | Lista de aberturas do Scid (benini/scid @4a0d935) | — | GPL (sem número de versão; Shane Hudson) | sim (`assets/lances/`) | posições que são teoria na base de lances (R09a) |

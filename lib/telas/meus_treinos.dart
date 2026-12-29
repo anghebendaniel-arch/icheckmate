@@ -28,6 +28,7 @@ import 'importar_fluxo.dart';
 import 'menu_de_criar.dart';
 import 'meus_treinos_acoes.dart';
 import 'meus_treinos_estados.dart';
+import 'meus_treinos_toque.dart';
 import 'meus_treinos_treinos.dart';
 import 'partidas_faixa.dart';
 import 'prontos_fluxo.dart';
@@ -81,7 +82,7 @@ class TelaMeusTreinos extends StatefulWidget {
 }
 
 class _TelaMeusTreinosState extends State<TelaMeusTreinos>
-    with TreinosDosCartoes, AcoesDosCartoes {
+    with TreinosDosCartoes, AcoesDosCartoes, ToqueNaAnalise {
   late final Stream<List<Repertorio>> _ativos = widget.repertorios
       .observarAtivos()
       .handleError((Object erro, StackTrace pilha) {

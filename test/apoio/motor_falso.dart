@@ -118,6 +118,9 @@ class MotorFalso implements MotorDeAnalise {
   Future<void> desligarSemUso() async => vezesSemUso++;
 
   @override
+  bool segundoPlano = false;
+
+  @override
   Stream<ResultadoDoMotor> analisar(
     String chave, {
     required int linhas,

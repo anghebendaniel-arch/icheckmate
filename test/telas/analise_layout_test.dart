@@ -12,12 +12,15 @@ import '../apoio/analise_de_teste.dart';
 import '../apoio/bancada_das_partidas.dart';
 import '../apoio/motor_falso.dart';
 import '../apoio/partidas_no_app.dart';
+import '../apoio/servico_da_analise_falso.dart';
 import '../apoio/treino_no_app.dart' show chave, esperar, tocar;
 
 const _estreita = Size(320, 640);
 const _barra = 48.0;
 
+/// Com o serviço do Android ligado: o quadro do andamento é o mais comprido.
 BancadaDasPartidas _bancada({int? segurarDepoisDe}) => BancadaDasPartidas(
+  servico: ServicoDaAnaliseFalso(),
   motor: MotorFalso(
     responderTudo: true,
     centipeoes: centipeoesInventados,
@@ -71,6 +74,11 @@ void main() {
       await esperar(tester);
       await _ateOFim(tester, find.textContaining('sem internet'));
       await tocar(tester, 'analise-comecar');
+      await tester.scrollUntilVisible(
+        find.textContaining('Pode sair do app.'),
+        -100,
+        scrollable: find.byType(Scrollable).hitTestable().last,
+      );
       await _ateOFim(tester, chave('medida-relogio'));
       b.analise.parar();
       await esperar(tester);

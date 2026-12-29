@@ -1,8 +1,10 @@
 // Cenários da análise completa das partidas (C02b2): capturas 142 a 151, com o
 // motor falso, partidas inventadas (test/apoio/analise_de_teste.dart) e uma
 // tabela de teste; e analise_de_verdade, sem captura, com o Stockfish nativo e a
-// tabela de verdade. Chamados pelo main() de cenarios_test.dart. Do Android, usam
-// só o toque, o voltar, a captura e o Stockfish; nada é digitado.
+// tabela de verdade; e servico_de_verdade (C02b3), sem captura, com o serviço do
+// Android que segue com o app fora da tela. Nas capturas ele é falso, e está
+// ligado. Chamados pelo main() de cenarios_test.dart. Do Android, usam
+// só o toque, o voltar, a captura, o Stockfish e o serviço; nada é digitado.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,7 @@ import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/processo_do_stockfish.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
+import 'package:icheckmate/app/servico_da_analise.dart';
 import 'package:icheckmate/dominio/analise_guardada.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/escolhas_do_motor.dart';
@@ -29,6 +32,8 @@ import '../test/apoio/esperado_do_stockfish.dart';
 import '../test/apoio/motor_falso.dart';
 import '../test/apoio/partidas_do_stockfish.dart';
 import '../test/apoio/partidas_online_de_teste.dart';
+import '../test/apoio/servico_da_analise_falso.dart';
+import '../test/apoio/tabela_de_niveis_de_teste.dart';
 import 'apoio_dos_cenarios.dart';
 import 'cenarios_da_montagem.dart' show comRating;
 import 'cenarios_do_motor.dart' show ProcessoVigiado, ate;
@@ -81,11 +86,18 @@ Future<MotorFalso> _abrirOResumo(
     centipeoes: centipeoesInventados,
     partidasAteSegurar: segurarDepoisDe,
   );
+  final partidas = _comEstas(partidasDaAnalise(), preferencias);
   final app = await abrirApp(
     tester,
     preferencias: preferencias,
     motor: motor,
-    partidas: _comEstas(partidasDaAnalise(), preferencias),
+    partidas: partidas,
+    analise: AnaliseCompleta.emMemoria(
+      partidas: partidas,
+      motor: motor,
+      carregarTabela: () async => tabelaDaAnalise,
+      servico: ServicoDaAnaliseFalso(),
+    ),
   );
   await _tocarNaFaixa(tester, app);
   // Os cálculos, noutro isolate, com as bases de verdade.
@@ -149,6 +161,7 @@ void cenariosDaAnalise() {
         if (chave('regua-${medida.name}').evaluate().isNotEmpty) medida,
     ], isNotEmpty);
     expect(find.text('poucas partidas'), findsWidgets);
+    expect(find.textContaining('Pode sair do app.'), findsOneWidget);
     await capturar(tester, '144-analise-no-meio');
 
     await tocar(tester, 'analise-parar');
@@ -292,5 +305,50 @@ void cenariosDaAnalise() {
       desinstalar();
       await servico.fechar();
     }
+  });
+
+  testWidgets('servico_de_verdade', (tester) async {
+    // CT-213, sem captura: o serviço do Android liga, atualiza e desliga. Sem
+    // pedir a permissão, e com o app na tela: fora dela não há quadros, e o
+    // cenário travaria.
+    const servico = ServicoDaAnaliseNoAndroid((
+      andamento: 'Andamento da análise',
+      pronta: 'Análise pronta',
+    ));
+    AndamentoDaAnalise com(int vistas) => (
+      titulo: 'Analisando as suas partidas',
+      texto: '$vistas de 300',
+      vistas: vistas,
+      total: 300,
+      parar: 'Parar',
+      parou: (titulo: 'A análise parou em $vistas de 300', texto: ''),
+    );
+    // O Android tira o serviço da lista um instante depois.
+    Future<void> parado() async {
+      for (var i = 0; i < 50; i++) {
+        if (await servico.situacao() == 'parado') return;
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      fail('o serviço não parou');
+    }
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    addTearDown(servico.desligar);
+    await parado();
+    expect(await servico.ligar(com(1)), isTrue);
+    expect(await servico.situacao(), 'em_primeiro_plano');
+    await servico.atualizar(com(2));
+    expect(await servico.situacao(), 'em_primeiro_plano');
+    await servico.desligar();
+    await parado();
+    // Depois de parar, atualizar não o traz de volta.
+    await servico.atualizar(com(3));
+    await parado();
+
+    // Liga e desliga em seguida, antes de o Android responder.
+    final ligando = servico.ligar(com(4));
+    await servico.desligar();
+    expect(await ligando, isFalse);
+    await parado();
   });
 }

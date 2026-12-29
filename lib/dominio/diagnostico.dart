@@ -52,6 +52,7 @@ enum AcaoDoApp {
   gravarAnalise(AreaDoDiagnostico.partidas),
   apagarAnalise(AreaDoDiagnostico.partidas),
   abrirTabelaDeNiveis(AreaDoDiagnostico.partidas),
+  analisarEmSegundoPlano(AreaDoDiagnostico.partidas),
   abrirArquivo(AreaDoDiagnostico.outros),
   exportarPgn(AreaDoDiagnostico.outros),
   lerAreaDeTransferencia(AreaDoDiagnostico.outros),

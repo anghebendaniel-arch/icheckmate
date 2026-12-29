@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'importar_planos.dart';
 import 'importar_resumo.dart';
+import 'tela_bloqueada.dart';
 
 /// "Importar repertório" (P01b, P02), em tela cheia: o resumo do arquivo já
 /// lido, os planos a trocar (R08b), o nome, a descrição e a cor, com a sugerida
@@ -67,11 +68,13 @@ class _EstadoDaImportacao extends State<TelaDeImportar> {
       _falhou = false;
     });
     try {
-      final id = await widget.importacao.importar(
-        (_trocarPlanos ? widget.comPlanos[cor]?.lido : null) ?? widget.lido,
-        nome: _nome.text,
-        descricao: _descricao.text,
-        cor: cor,
+      final id = await semSerCoberta(
+        () => widget.importacao.importar(
+          (_trocarPlanos ? widget.comPlanos[cor]?.lido : null) ?? widget.lido,
+          nome: _nome.text,
+          descricao: _descricao.text,
+          cor: cor,
+        ),
       );
       if (mounted) fecharRota<int>(context, id);
     } catch (erro, pilha) {

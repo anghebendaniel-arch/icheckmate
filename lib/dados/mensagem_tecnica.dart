@@ -13,6 +13,7 @@ import '../dominio/erro_da_tela_acesa.dart';
 import '../dominio/erro_de_arquivo.dart';
 import '../dominio/erro_de_pagina.dart';
 import '../dominio/erro_do_motor.dart';
+import '../dominio/erro_do_segundo_plano.dart';
 import 'erros_do_banco.dart';
 
 /// Tamanho máximo da mensagem gravada.
@@ -62,6 +63,8 @@ String mensagemTecnica(Object erro) {
     ErroDePagina(:final codigo) => codigo,
     // Falha ao manter a tela acesa (E06): só o código curto.
     ErroDaTelaAcesa(:final codigo) => codigo,
+    // Falha do serviço da análise no Android (C02b3): só o código curto.
+    ErroDoSegundoPlano(:final codigo) => codigo,
     // Falha ao buscar partidas (C02a): só o código curto.
     ErroDaRede(:final codigo) => codigo,
     // Falha do Stockfish (E01): o código curto e o tipo do erro de origem.

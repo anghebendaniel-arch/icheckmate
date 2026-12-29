@@ -152,6 +152,14 @@
   "@pecasDoIconeLicenca": {
     "description": "Licença das peças do ícone na tela de licenças."
   },
+  "iconeDaNotificacaoNome": "Ícone das notificações (insights, Material Icons, do Google)",
+  "@iconeDaNotificacaoNome": {
+    "description": "Nome do ícone das notificações na lista da tela de licenças (C02b3)."
+  },
+  "iconeDaNotificacaoLicenca": "Licença Apache, versão 2.0. https://www.apache.org/licenses/LICENSE-2.0",
+  "@iconeDaNotificacaoLicenca": {
+    "description": "Licença do ícone das notificações na tela de licenças (C02b3)."
+  },
   "foiParaALixeira": "“{nome}” foi para a lixeira",
   "@foiParaALixeira": {
     "description": "Aviso depois de mover um repertório para a lixeira.",
@@ -574,7 +582,7 @@
   },
   "limpar": "Limpar",
   "@limpar": {
-    "description": "Botão do Diagnóstico: apaga os registros de erro."
+    "description": "Botão do Diagnóstico, que apaga os registros de erro, e de \"Montar posição\" (E03), que tira todas as peças."
   },
   "copiado": "Copiado.",
   "@copiado": {
@@ -1815,10 +1823,6 @@
   "virar": "Virar",
   "@virar": {
     "description": "Tela \"Montar posição\" (E03): botão que vira o tabuleiro."
-  },
-  "limpar": "Limpar",
-  "@limpar": {
-    "description": "Tela \"Montar posição\" (E03): botão que tira todas as peças."
   },
   "ajudaDeMontar": "Toque numa peça e nas casas, ou arraste com a mão. Nada é gravado.",
   "@ajudaDeMontar": {
@@ -4512,13 +4516,17 @@
   "@analiseMenosDeUmMinuto": {
     "description": "Quadro de antes de começar (C02b2)."
   },
-  "analiseComOAppAberto": "O app precisa ficar aberto. A análise continua enquanto você usa outras telas.",
-  "@analiseComOAppAberto": {
-    "description": "Quadro de antes de começar (C02b2)."
+  "analisePodeSair": "Pode sair do app. A análise continua em segundo plano, até com a tela apagada.",
+  "@analisePodeSair": {
+    "description": "Quadro de antes de começar (C02b3)."
   },
-  "analiseDaParaParar": "Dá para parar e continuar depois. Nada se perde.",
+  "analiseAvisaNoFim": "O celular avisa quando terminar. Enquanto isso, uma notificação mostra o andamento.",
+  "@analiseAvisaNoFim": {
+    "description": "Quadro de antes de começar (C02b3)."
+  },
+  "analiseDaParaParar": "Dá para parar e continuar depois. Fechar o app na lista de recentes também para a análise; nada se perde.",
   "@analiseDaParaParar": {
-    "description": "Quadro de antes de começar (C02b2)."
+    "description": "Quadro de antes de começar (C02b3)."
   },
   "analiseDasMaisNovas": "Começa pelas partidas mais novas, e o seu nível aparece no caminho.",
   "@analiseDasMaisNovas": {
@@ -4527,6 +4535,82 @@
   "analiseNoAparelho": "Fica tudo no aparelho, sem internet.",
   "@analiseNoAparelho": {
     "description": "Quadro de antes de começar (C02b2)."
+  },
+  "faltaEPodeSair": "{falta}. Pode sair do app.",
+  "@faltaEPodeSair": {
+    "description": "Análise rodando, com o serviço do Android ligado (C02b3). falta: faltamUnsMinutos ou faltaMenosDeUmMinuto.",
+    "placeholders": {
+      "falta": {
+        "type": "String"
+      }
+    }
+  },
+  "notificacaoAnalisando": "Analisando as suas partidas",
+  "@notificacaoAnalisando": {
+    "description": "Notificação do andamento da análise (C02b3)."
+  },
+  "notificacaoFaltamMinutos": "{vistas} de {total} · faltam uns {minutos} minutos",
+  "@notificacaoFaltamMinutos": {
+    "description": "Notificação do andamento da análise (C02b3).",
+    "placeholders": {
+      "vistas": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "minutos": {
+        "type": "int"
+      }
+    }
+  },
+  "notificacaoFaltaPouco": "{vistas} de {total} · falta menos de 1 minuto",
+  "@notificacaoFaltaPouco": {
+    "description": "Notificação do andamento da análise (C02b3).",
+    "placeholders": {
+      "vistas": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "notificacaoPronta": "Análise pronta",
+  "@notificacaoPronta": {
+    "description": "Notificação do fim da análise, com o app fora da tela (C02b3)."
+  },
+  "notificacaoProntaSemFrases": "Abra o app para ver os seus números.",
+  "@notificacaoProntaSemFrases": {
+    "description": "Notificação do fim da análise, sem a tabela por rating (C02b3)."
+  },
+  "notificacaoParou": "A análise parou em {vistas} de {total}",
+  "@notificacaoParou": {
+    "description": "Notificação de quando a análise para sem a pessoa pedir (C02b3).",
+    "placeholders": {
+      "vistas": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "notificacaoParouTexto": "Nada se perdeu. Abra o app para continuar.",
+  "@notificacaoParouTexto": {
+    "description": "Notificação de quando a análise para sem a pessoa pedir (C02b3)."
+  },
+  "canalDoAndamento": "Andamento da análise",
+  "@canalDoAndamento": {
+    "description": "Nome do canal de notificação nas configurações do Android (C02b3)."
+  },
+  "canalDaPronta": "Análise pronta",
+  "@canalDaPronta": {
+    "description": "Nome do canal de notificação nas configurações do Android (C02b3)."
+  },
+  "acaoAnalisarEmSegundoPlano": "Ao analisar em segundo plano",
+  "@acaoAnalisarEmSegundoPlano": {
+    "description": "Diagnóstico (C02b3)."
   },
   "analisarNovas": "Analisar",
   "@analisarNovas": {

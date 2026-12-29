@@ -168,6 +168,12 @@ void main() {
     }
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
+    // O ícone das notificações (C02b3, Apache 2.0).
+    await tester.scrollUntilVisible(
+      find.textContaining('Ícone das notificações (insights'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

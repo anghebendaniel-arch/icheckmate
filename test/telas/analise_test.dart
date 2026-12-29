@@ -4,6 +4,7 @@
 // começa, para e guarda, em analise_completa_test.dart.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
+import 'package:icheckmate/app/servico_da_analise.dart';
 import 'package:icheckmate/dominio/analise_guardada.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
@@ -19,6 +20,7 @@ import '../apoio/app_de_teste.dart';
 import '../apoio/motor_falso.dart';
 import '../apoio/partidas_no_app.dart';
 import '../apoio/partidas_online_de_teste.dart';
+import '../apoio/servico_da_analise_falso.dart';
 import '../apoio/treino_no_app.dart';
 
 List<PartidaOnline> _varias(
@@ -38,6 +40,7 @@ Future<AppComPartidas> _abrir(
   int? segurarDepoisDe,
   AnaliseGuardada analisadas = nenhumaAnalise,
   Object? erroDaTabela,
+  ServicoDaAnalise servico = const SemServicoDaAnalise(),
 }) async {
   final app = await AppComPartidas.abrir(
     tester,
@@ -49,6 +52,7 @@ Future<AppComPartidas> _abrir(
     ),
     analisadas: analisadas,
     erroDaTabela: erroDaTabela,
+    servico: servico,
   );
   await tocar(tester, 'partidas-faixa');
   return app;
@@ -120,6 +124,26 @@ void main() {
     );
     expect(texto(tester, 'analise-titulo'), '120 partidas');
     expect(texto(tester, 'analise-tempo'), 'Cerca de 6 minutos.');
+    for (final (icone, linha) in [
+      (
+        Icons.exit_to_app,
+        'Pode sair do app. A análise continua em segundo plano, até com a tela '
+            'apagada.',
+      ),
+      (
+        Icons.notifications_none,
+        'O celular avisa quando terminar. Enquanto isso, uma notificação mostra '
+            'o andamento.',
+      ),
+      (
+        Icons.pause,
+        'Dá para parar e continuar depois. Fechar o app na lista de recentes '
+            'também para a análise; nada se perde.',
+      ),
+    ]) {
+      expect(find.byIcon(icone), findsOneWidget);
+      expect(find.text(linha), findsOneWidget);
+    }
     expect(app.motor.partidasPedidas, isEmpty);
     expect(app.telaAcesa, isEmpty);
     expect(chave('cartao-das-medidas'), findsNothing);
@@ -269,6 +293,31 @@ void main() {
       );
     }
     leitor.dispose();
+    await fecharApp(tester, app.banco);
+  });
+
+  testWidgets('com o serviço do Android ligado: "Pode sair do app.", e a tela '
+      'do aparelho apaga normalmente', (tester) async {
+    final servico = ServicoDaAnaliseFalso();
+    final app = await _abrir(tester, segurarDepoisDe: 40, servico: servico);
+    await tocar(tester, 'cartao-da-analise');
+    await tocar(tester, 'analise-comecar');
+    expect(
+      texto(tester, 'analise-tempo'),
+      'Faltam uns 3 minutos. Pode sair do app.',
+    );
+    app.motor.soltarPartidas(70);
+    await esperar(tester);
+    expect(
+      texto(tester, 'analise-tempo'),
+      'Falta menos de 1 minuto. Pode sair do app.',
+    );
+    // "Parar" na notificação, com a tela aberta.
+    servico.pararPeloAndroid();
+    await esperar(tester);
+    expect(texto(tester, 'analise-titulo'), 'Parado em 110 de 120 partidas');
+    expect(find.textContaining('Pode sair do app.'), findsNothing);
+    expect(app.telaAcesa, isEmpty);
     await fecharApp(tester, app.banco);
   });
 

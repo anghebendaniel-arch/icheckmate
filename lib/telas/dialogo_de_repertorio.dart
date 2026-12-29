@@ -5,6 +5,7 @@ import '../dominio/diagnostico.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
+import 'tela_bloqueada.dart';
 
 /// Grava o que o diálogo confirmou (nome e descrição ainda sem limpar).
 typedef GravarRepertorio = Future<void> Function(
@@ -65,7 +66,9 @@ class _DialogoDeRepertorioState extends State<_DialogoDeRepertorio> {
       _falhou = false;
     });
     try {
-      await widget.gravar(_nome.text, _descricao.text, _cor);
+      await semSerCoberta(
+        () => widget.gravar(_nome.text, _descricao.text, _cor),
+      );
       // O diálogo não fecha durante a gravação (PopScope); aqui ainda está aberto.
       if (mounted) fecharRota<void>(context);
     } catch (erro, pilha) {

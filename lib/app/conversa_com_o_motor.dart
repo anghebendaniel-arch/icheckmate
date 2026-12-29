@@ -36,7 +36,7 @@ class PedidoAoMotor {
   /// A linha que acaba a resposta.
   final bool Function(String linha) acabou;
 
-  /// Quanto esperar por ela, com o app na tela.
+  /// Quanto esperar por ela, com o app acordado.
   final Duration prazo;
 
   /// As outras, só enquanto o pedido vale.
@@ -51,8 +51,9 @@ abstract interface class SituacaoDaConversa {
   /// Completa quando algo muda (pedido, desligar, segundo plano).
   Future<void> get mudou;
 
-  /// O app está na tela.
-  bool get visivel;
+  /// O Android não congela o app: ele está na tela, ou o serviço da análise está
+  /// ligado (C02b3).
+  bool get acordado;
 
   /// O motor vai fechar: não se espera por nada.
   bool get desligando;
@@ -132,10 +133,10 @@ class MotorAberto {
     };
     Timer? prazo;
     // Em segundo plano o Android pode congelar o app: o prazo só corre com ele
-    // na tela, e recomeça inteiro na volta.
+    // acordado, e recomeça inteiro na volta.
     void contar(Duration quanto) {
       prazo?.cancel();
-      prazo = !situacao.visivel
+      prazo = !situacao.acordado
           ? null
           : Timer(quanto, () => falhar(const ErroDoMotor.naoRespondeu()));
     }
@@ -143,13 +144,13 @@ class MotorAberto {
     try {
       pedido.comandos.forEach(escrever);
       contar(pedido.prazo);
-      var visivel = situacao.visivel;
+      var acordado = situacao.acordado;
       while (!fim.isCompleted) {
         await Future.any([fim.future, situacao.mudou]);
         if (fim.isCompleted) break;
         if (situacao.desligando) return false;
         if (serve() || parando) {
-          if (visivel != situacao.visivel) {
+          if (acordado != situacao.acordado) {
             contar(parando ? prazoDoMotor : pedido.prazo);
           }
         } else {
@@ -157,7 +158,7 @@ class MotorAberto {
           if (pedido.comStop) escrever('stop');
           contar(prazoDoMotor);
         }
-        visivel = situacao.visivel;
+        acordado = situacao.acordado;
       }
       await fim.future;
     } finally {

@@ -4,6 +4,8 @@
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
 import 'package:flutter_test/flutter_test.dart';
 
+import '../app/analise_em_segundo_plano_test.dart'
+    as app_analise_em_segundo_plano;
 import '../app/arquivos_do_aparelho_test.dart' as app_arquivos_do_aparelho;
 import '../app/comparacao_das_partidas_test.dart'
     as app_comparacao_das_partidas;
@@ -68,6 +70,7 @@ import '../guarda_dos_cenarios_test.dart' as guarda_dos_cenarios;
 import '../suite/entradas_test.dart' as suite_entradas;
 import '../telas/analise_medidas_test.dart' as telas_analise_medidas;
 import '../telas/analise_test.dart' as telas_analise;
+import '../telas/analise_toque_test.dart' as telas_analise_toque;
 import '../telas/barra_do_android_test.dart' as telas_barra_do_android;
 import '../telas/colar_test.dart' as telas_colar;
 import '../telas/conferir_lances_test.dart' as telas_conferir_lances;
@@ -211,4 +214,9 @@ void main() {
   group('telas/barra_do_android_test.dart', telas_barra_do_android.main);
   group('ferramentas/tabela_do_app_test.dart', ferramentas_tabela_do_app.main);
   group('dominio/analise_guardada_test.dart', dominio_analise_guardada.main);
+  group(
+    'app/analise_em_segundo_plano_test.dart',
+    app_analise_em_segundo_plano.main,
+  );
+  group('telas/analise_toque_test.dart', telas_analise_toque.main);
 }

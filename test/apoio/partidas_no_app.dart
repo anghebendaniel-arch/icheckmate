@@ -8,6 +8,7 @@ import 'package:icheckmate/app/analise_completa.dart';
 import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
+import 'package:icheckmate/app/servico_da_analise.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
@@ -73,7 +74,7 @@ class AppComPartidas {
   }
 
   /// Abre o app em Meus treinos, com os [repertorios], do mais antigo ao mais
-  /// novo.
+  /// novo. [servico]: o do Android para a análise (o padrão não liga).
   static Future<AppComPartidas> abrir(
     WidgetTester tester, {
     PartidasGuardadas guardadas = const {},
@@ -83,6 +84,7 @@ class AppComPartidas {
     MotorFalso? motor,
     AnaliseGuardada analisadas = nenhumaAnalise,
     Object? erroDaTabela,
+    ServicoDaAnalise servico = const SemServicoDaAnalise(),
   }) async {
     telaDeCelular(tester);
     final app = AppComPartidas._(guardadas: guardadas, rating: rating)
@@ -108,6 +110,7 @@ class AppComPartidas {
           null => tabelaDaAnalise,
         },
         manterTelaAcesa: ({required acesa}) async => app.telaAcesa.add(acesa),
+        servico: servico,
         guardada: analisadas,
       ),
       baseDeLances: baseDeLances ?? () async => baseDaCaroKann(),

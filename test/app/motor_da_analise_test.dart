@@ -14,6 +14,7 @@ import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/leitura_de_partidas.dart';
 
 import '../apoio/motor_falso.dart';
+import '../apoio/servico_da_analise_falso.dart' show sairDoApp, voltarAoApp;
 
 List<String> _chaves(String lances) => [
   for (final p in posicoesDaPartida(lances.split(' '))) chaveDaPosicao(p),
@@ -430,4 +431,58 @@ void main() {
       await b.fechar();
     },
   );
+
+  group('com o serviço do Android ligado (C02b3)', () {
+    testWidgets('a partida atravessa a ida e a volta, sem recomeçar', (
+      tester,
+    ) async {
+      final b = _Bancada(tester);
+      final vista = await comecar(b);
+      b.servico.segundoPlano = true;
+      sairDoApp();
+      expect(await b.comandos(), _semTrabalho);
+      expect(await b.responder(), _busca(_mateDoLouco[2]));
+      voltarAoApp();
+      expect(await b.comandos(), _semTrabalho);
+      expect(await b.responder(), _busca(_mateDoLouco[3]));
+      await b.responder();
+      expect(vista.fim, startsWith('35 e2e4 e7e5|-35 e2e4 e7e5|'));
+      await b.fechar();
+    });
+
+    testWidgets('com o app escondido, começa partidas, abre o motor e conta os '
+        'prazos', (tester) async {
+      final b = _Bancada(tester);
+      b.servico.segundoPlano = true;
+      sairDoApp();
+      final vista = await comecar(b);
+      await tester.pump(prazoDaPosicao);
+      await tester.pump();
+      expect(vista.fim, 'motor_nao_respondeu');
+      b.aberturaFalha = true;
+      final outra = _Vista(b, _mateDoLouco);
+      await tester.pump();
+      expect(outra.fim, 'motor_nao_abriu (StateError)');
+      voltarAoApp();
+      await b.fechar();
+    });
+
+    testWidgets('desligado com o app escondido, para; na volta, recomeça a '
+        'partida', (tester) async {
+      final b = _Bancada(tester);
+      final vista = await comecar(b);
+      b.servico.segundoPlano = true;
+      sairDoApp();
+      expect(await b.comandos(), _semTrabalho);
+      b.servico.segundoPlano = false;
+      expect(await b.comandos(), ['stop']);
+      await tester.pump(const Duration(minutes: 5));
+      expect(await b.responder(), _semTrabalho);
+      expect(vista.fim, isNull);
+      voltarAoApp();
+      expect(await b.comandos(), ['ucinewgame', 'isready']);
+      await terminar(b, vista);
+      await b.fechar();
+    });
+  });
 }

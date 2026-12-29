@@ -83,8 +83,23 @@ class FluxoDasPartidas {
     arvores: arvores,
   );
 
-  Future<void> abrir(BuildContext context) =>
-      abrirTela(context, TelaDasPartidas(fluxo: this));
+  /// A [TelaDasPartidas] deste fluxo.
+  Route<void>? _rota;
+  bool get naFrente => _rota?.isCurrent ?? false;
+
+  /// O toque numa notificação da análise (C02b3): a [TelaDasPartidas] a abre, uma
+  /// vez, assim que souber se há partidas.
+  final analisePedida = ValueNotifier(false);
+
+  /// [porCima]: também com outra tela aberta por cima da de [context].
+  Future<void> abrir(BuildContext context, {bool porCima = false}) async {
+    if (!porCima && !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    await Navigator.of(context).push(
+      _rota = MaterialPageRoute<void>(
+        builder: (_) => TelaDasPartidas(fluxo: this),
+      ),
+    );
+  }
 
   /// Por cima do resumo: terminada a busca, fecha, e ele já é o novo.
   void abrirContas(BuildContext context) =>
@@ -220,12 +235,15 @@ class _TelaDasPartidasState extends State<TelaDasPartidas> {
     super.initState();
     _escolher();
     _partidas.addListener(_aoMudar);
+    widget.fluxo.analisePedida.addListener(_abrirAnalise);
+    _abrirAnalise();
     widget.fluxo.comparacao.comecar();
   }
 
   @override
   void dispose() {
     _partidas.removeListener(_aoMudar);
+    widget.fluxo.analisePedida.removeListener(_abrirAnalise);
     widget.fluxo.comparacao.parar();
     super.dispose();
   }
@@ -235,7 +253,23 @@ class _TelaDasPartidasState extends State<TelaDasPartidas> {
   }
 
   void _aoMudar() {
-    if (_noResumo == null) setState(_escolher);
+    if (_noResumo != null) return;
+    setState(_escolher);
+    _abrirAnalise();
+  }
+
+  /// Sem partidas, ficam as contas, e o pedido não vale mais.
+  void _abrirAnalise() {
+    final FluxoDasPartidas(:analisePedida, :abrirAnalise) = widget.fluxo;
+    if (!analisePedida.value || _noResumo == null) return;
+    analisePedida.value = false;
+    if (!_noResumo!) return;
+    // Depois do 1º quadro do resumo.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) abrirAnalise(context);
+      })
+      ..ensureVisualUpdate();
   }
 
   @override

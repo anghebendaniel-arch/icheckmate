@@ -7,6 +7,7 @@ import '../dominio/diagnostico.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'motor_painel.dart';
+import 'tela_bloqueada.dart';
 
 /// Um lance do estudo com o que é preciso para comentá-lo (P03), fixado
 /// quando a tela o monta: a janela aberta por ele não relê a linha atual.
@@ -188,7 +189,7 @@ class _EstadoDaJanela extends State<_JanelaDoComentario> {
       _falhou = false;
     });
     try {
-      await widget.gravar(_texto.text);
+      await semSerCoberta(() => widget.gravar(_texto.text));
       // A janela não fecha durante a gravação (PopScope): ainda está aberta.
       if (mounted) fecharRota<void>(context);
     } catch (erro, pilha) {

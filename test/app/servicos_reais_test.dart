@@ -23,6 +23,7 @@ import 'package:icheckmate/app/processo_do_stockfish.dart';
 import 'package:icheckmate/app/rede_das_partidas.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
+import 'package:icheckmate/app/servico_da_analise.dart';
 import 'package:icheckmate/app/tela_acesa.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/dados/conexao.dart';
@@ -128,54 +129,61 @@ void main() {
     );
   });
 
-  test(
-    'o main.dart usa o arquivo e a tabela de verdade na análise completa, com '
-    'as mesmas partidas e o mesmo Stockfish das telas (C02b2)',
-    () async {
-      expect(
-        main,
-        contains(
-          'analise: AnaliseCompleta.doAparelho(\n'
-          '        partidas: partidas,\n'
-          '        motor: motor,\n'
-          '        manterTelaAcesa: conferencias.manterTelaAcesa,\n',
-        ),
-      );
-      expect('AnaliseCompleta.'.allMatches(main), hasLength(1));
-      TestWidgetsFlutterBinding.ensureInitialized();
-      final partidas = MinhasPartidas.doAparelho(
-        preferencias: Preferencias.emMemoria(),
-        lerVersao: lerVersaoDoAparelho,
-      );
-      final analise = AnaliseCompleta.doAparelho(
-        partidas: partidas,
-        motor: ServicoDoMotor(abrir: abrirStockfish),
-        manterTelaAcesa: manterTelaAcesaNoAparelho,
-      );
-      addTearDown(analise.dispose);
+  test('o main.dart usa o arquivo e a tabela de verdade na análise completa, com '
+      'as mesmas partidas e o mesmo Stockfish das telas (C02b2)', () async {
+    expect(
+      main,
+      contains(
+        'analise: AnaliseCompleta.doAparelho(\n'
+        '        partidas: partidas,\n'
+        '        motor: motor,\n'
+        '        manterTelaAcesa: conferencias.manterTelaAcesa,\n',
+      ),
+    );
+    expect('AnaliseCompleta.'.allMatches(main), hasLength(1));
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final partidas = MinhasPartidas.doAparelho(
+      preferencias: Preferencias.emMemoria(),
+      lerVersao: lerVersaoDoAparelho,
+    );
+    final analise = AnaliseCompleta.doAparelho(
+      partidas: partidas,
+      motor: ServicoDoMotor(abrir: abrirStockfish),
+      manterTelaAcesa: manterTelaAcesaNoAparelho,
+    );
+    addTearDown(analise.dispose);
 
-      // A tabela do asset abre, com os nós que o app usa.
-      final tabela = await analise.carregarTabela();
-      expect((tabela.mes, tabela.partidasPorCelula), ('2026-11', 1000));
-      final pubspec = File('pubspec.yaml').readAsStringSync();
-      expect(pubspec, contains('- $arquivoDaTabelaDeNiveis\n'));
-      expect(pubspec, isNot(contains('- assets/niveis/\n')));
+    // O serviço do Android, pelo canal do próprio app, com os nomes dos canais
+    // de notificação do .arb (C02b3).
+    expect(
+      analise.servico,
+      isA<ServicoDaAnaliseNoAndroid>().having((s) => s.canais, 'canais', (
+        andamento: 'Andamento da análise',
+        pronta: 'Análise pronta',
+      )),
+    );
 
-      // O arquivo, na pasta sem backup, e montado noutro isolate.
-      const canal = MethodChannel('app.icheckmate/pasta');
-      final pasta = Directory.systemTemp.createTempSync('no_backup');
-      addTearDown(() => pasta.deleteSync(recursive: true));
-      final mensageiro =
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            ..setMockMethodCallHandler(canal, (_) async => pasta.path);
-      addTearDown(() => mensageiro.setMockMethodCallHandler(canal, null));
-      await analise.arquivo.gravar(nenhumaAnalise);
-      expect(File('${pasta.path}/analise.json').existsSync(), isTrue);
-      _vezes = 0;
-      expect(await analise.arquivo.foraDaTela(_contar, 1), 1);
-      expect(_vezes, 0);
-    },
-  );
+    // A tabela do asset abre, com os nós que o app usa.
+    final tabela = await analise.carregarTabela();
+    expect((tabela.mes, tabela.partidasPorCelula), ('2026-11', 1000));
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec, contains('- $arquivoDaTabelaDeNiveis\n'));
+    expect(pubspec, isNot(contains('- assets/niveis/\n')));
+
+    // O arquivo, na pasta sem backup, e montado noutro isolate.
+    const canal = MethodChannel('app.icheckmate/pasta');
+    final pasta = Directory.systemTemp.createTempSync('no_backup');
+    addTearDown(() => pasta.deleteSync(recursive: true));
+    final mensageiro =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          ..setMockMethodCallHandler(canal, (_) async => pasta.path);
+    addTearDown(() => mensageiro.setMockMethodCallHandler(canal, null));
+    await analise.arquivo.gravar(nenhumaAnalise);
+    expect(File('${pasta.path}/analise.json').existsSync(), isTrue);
+    _vezes = 0;
+    expect(await analise.arquivo.foraDaTela(_contar, 1), 1);
+    expect(_vezes, 0);
+  });
 
   test('o main.dart usa a base de lances de verdade, a dos assets '
       '(R09b)', () async {

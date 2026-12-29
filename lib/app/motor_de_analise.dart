@@ -9,9 +9,11 @@ import '../dominio/posicao_no_motor.dart';
 import '../dominio/regua_da_perda.dart';
 import '../dominio/saida_do_motor.dart';
 import 'conversa_com_o_motor.dart';
+import 'pedido_de_partida.dart';
 import 'relatar_erro.dart';
 
 export 'conversa_com_o_motor.dart' show AbrirProcesso, ProcessoDoMotor;
+export 'pedido_de_partida.dart';
 
 /// Um resultado de [MotorDeAnalise.analisar], sempre com a posição pedida.
 class ResultadoDoMotor {
@@ -28,34 +30,6 @@ class ResultadoDoMotor {
 
   /// O cálculo acabou: é o último resultado.
   final bool terminou;
-}
-
-/// Uma partida avaliada inteira, e o tempo que o motor levou nela, sem as
-/// esperas.
-typedef PartidaAvaliada = ({List<PosicaoVista> posicoes, Duration gasto});
-
-/// O pedido de uma partida ([MotorDeAnalise.avaliarPartida]).
-class PedidoDePartida {
-  PedidoDePartida(this.chaves, {required this._aoCancelar});
-
-  /// As posições, da inicial à última.
-  final List<String> chaves;
-  final void Function(PedidoDePartida) _aoCancelar;
-  final _saida = Completer<PartidaAvaliada?>();
-
-  /// Nula se foi cancelado; acaba com um [ErroDoMotor] se o motor falhou.
-  Future<PartidaAvaliada?> get avaliada => _saida.future;
-  bool get acabou => _saida.isCompleted;
-
-  void entregar(PartidaAvaliada avaliada) => _saida.complete(avaliada);
-  void falhar(Object erro, StackTrace pilha) =>
-      _saida.completeError(erro, pilha);
-
-  void cancelar() {
-    if (acabou) return;
-    _saida.complete(null);
-    _aoCancelar(this);
-  }
 }
 
 /// O Stockfish para as telas (E01) e para a análise das partidas (C02b2). Um só
@@ -76,10 +50,16 @@ abstract interface class MotorDeAnalise {
   /// Avalia as posições de uma partida, em ordem, com a mesma conversa da tabela
   /// por rating (ferramentas/niveis/). Espera a vez: qualquer pedido de tela
   /// passa na frente, e ela só volta depois de [folgaDasTelas] sem nenhum;
-  /// interrompida, a partida recomeça do início. Em segundo plano, para. Uma por
-  /// vez: a nova cancela a anterior. Partida com posição que o motor não aceita
-  /// acaba com [ErroDoMotor.posicaoRecusada], sem chegar a ele.
+  /// interrompida, a partida recomeça do início. Em segundo plano, para, a não ser
+  /// com [segundoPlano]. Uma por vez: a nova cancela a anterior. Partida com
+  /// posição que o motor não aceita acaba com [ErroDoMotor.posicaoRecusada], sem
+  /// chegar a ele.
   PedidoDePartida avaliarPartida(List<String> chaves);
+
+  /// O serviço do Android está ligado (C02b3): com o app fora da tela, ele não é
+  /// congelado, e tudo corre como na tela. As telas param as buscas delas ao
+  /// sair.
+  set segundoPlano(bool permitido);
 
   /// Acaba com os pedidos das telas e fecha o motor. Com uma partida em curso
   /// ([avaliarPartida]), também na espera da vez, ele segue aberto, e o Future
@@ -100,10 +80,10 @@ const folgaDasTelas = Duration(seconds: 1);
 class ServicoDoMotor implements MotorDeAnalise, SituacaoDaConversa {
   ServicoDoMotor({required AbrirProcesso abrir}) : _abrirProcesso = abrir {
     _ciclo = AppLifecycleListener(
-      onHide: () => _mudarVisivel(false),
-      onShow: () => _mudarVisivel(true),
+      onHide: () => _mudarAcordado(() => _naTela = false),
+      onShow: () => _mudarAcordado(() => _naTela = true),
     );
-    visivel = switch (WidgetsBinding.instance.lifecycleState) {
+    _naTela = switch (WidgetsBinding.instance.lifecycleState) {
       AppLifecycleState.hidden ||
       AppLifecycleState.paused ||
       AppLifecycleState.detached => false,
@@ -114,11 +94,18 @@ class ServicoDoMotor implements MotorDeAnalise, SituacaoDaConversa {
   final AbrirProcesso _abrirProcesso;
   late final AppLifecycleListener _ciclo;
 
-  @override
-  late bool visivel;
+  late bool _naTela;
+  bool _segundoPlano = false;
 
-  /// Quantas vezes o app foi para o segundo plano.
-  int _saidas = 0;
+  @override
+  bool get acordado => _naTela || _segundoPlano;
+
+  @override
+  set segundoPlano(bool permitido) =>
+      _mudarAcordado(() => _segundoPlano = permitido);
+
+  /// Quantas vezes o app deixou de estar [acordado].
+  int _cochilos = 0;
 
   /// As telas que escutam, da mais antiga à mais nova: só a última analisa.
   final List<_Pedido> _pedidos = [];
@@ -128,7 +115,7 @@ class ServicoDoMotor implements MotorDeAnalise, SituacaoDaConversa {
 
   /// A espera depois do último pedido de tela; nula quando já passou.
   Timer? _folga;
-  bool get _vezDaPartida => _pedidos.isEmpty && _folga == null && visivel;
+  bool get _vezDaPartida => _pedidos.isEmpty && _folga == null && acordado;
 
   MotorAberto? _aberto;
   bool _trabalhando = false;
@@ -215,10 +202,11 @@ class ServicoDoMotor implements MotorDeAnalise, SituacaoDaConversa {
     await desligar();
   }
 
-  void _mudarVisivel(bool novo) {
-    if (novo == visivel) return;
-    visivel = novo;
-    if (!novo) _saidas++;
+  void _mudarAcordado(void Function() mudar) {
+    final antes = acordado;
+    mudar();
+    if (acordado == antes) return;
+    if (antes) _cochilos++;
     _avisar();
   }
 
@@ -313,12 +301,12 @@ class ServicoDoMotor implements MotorDeAnalise, SituacaoDaConversa {
   }
 
   /// Abre um motor. O prazo da abertura é do pacote e corre também com o app
-  /// congelado: se ela falha e o app passou pelo segundo plano, tenta de novo
+  /// congelado: se ela falha e o app não ficou [acordado], tenta de novo
   /// na volta, sem falha nenhuma. Nulo se ninguém mais o quer.
   Future<MotorAberto?> _abrir() async {
     while (true) {
-      final saidas = _saidas;
-      final estavaVisivel = visivel;
+      final cochilos = _cochilos;
+      final estavaAcordado = acordado;
       final aberto = MotorAberto();
       try {
         aberto.processo = await _abrirProcesso(
@@ -330,13 +318,13 @@ class ServicoDoMotor implements MotorDeAnalise, SituacaoDaConversa {
         return aberto;
       } catch (erro, pilha) {
         await _fecharOAberto();
-        if (estavaVisivel && visivel && saidas == _saidas) {
+        if (estavaAcordado && acordado && cochilos == _cochilos) {
           Error.throwWithStackTrace(
             erro is ErroDoMotor ? erro : ErroDoMotor.naoAbriu(erro.runtimeType),
             pilha,
           );
         }
-        while (!visivel && !desligando) {
+        while (!acordado && !desligando) {
           await mudou;
         }
         final ninguem =

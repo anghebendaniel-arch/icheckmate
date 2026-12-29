@@ -131,6 +131,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Desenho de Colin M. L. Burnett, licença GPL versão 2 ou posterior. https://www.gnu.org/licenses/gpl-2.0.txt';
 
   @override
+  String get iconeDaNotificacaoNome =>
+      'Ícone das notificações (insights, Material Icons, do Google)';
+
+  @override
+  String get iconeDaNotificacaoLicenca =>
+      'Licença Apache, versão 2.0. https://www.apache.org/licenses/LICENSE-2.0';
+
+  @override
   String foiParaALixeira(String nome) {
     return '“$nome” foi para a lixeira';
   }
@@ -3437,12 +3445,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get analiseMenosDeUmMinuto => 'Menos de 1 minuto.';
 
   @override
-  String get analiseComOAppAberto =>
-      'O app precisa ficar aberto. A análise continua enquanto você usa outras telas.';
+  String get analisePodeSair =>
+      'Pode sair do app. A análise continua em segundo plano, até com a tela apagada.';
+
+  @override
+  String get analiseAvisaNoFim =>
+      'O celular avisa quando terminar. Enquanto isso, uma notificação mostra o andamento.';
 
   @override
   String get analiseDaParaParar =>
-      'Dá para parar e continuar depois. Nada se perde.';
+      'Dá para parar e continuar depois. Fechar o app na lista de recentes também para a análise; nada se perde.';
 
   @override
   String get analiseDasMaisNovas =>
@@ -3450,6 +3462,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get analiseNoAparelho => 'Fica tudo no aparelho, sem internet.';
+
+  @override
+  String faltaEPodeSair(String falta) {
+    return '$falta. Pode sair do app.';
+  }
+
+  @override
+  String get notificacaoAnalisando => 'Analisando as suas partidas';
+
+  @override
+  String notificacaoFaltamMinutos(int vistas, int total, int minutos) {
+    return '$vistas de $total · faltam uns $minutos minutos';
+  }
+
+  @override
+  String notificacaoFaltaPouco(int vistas, int total) {
+    return '$vistas de $total · falta menos de 1 minuto';
+  }
+
+  @override
+  String get notificacaoPronta => 'Análise pronta';
+
+  @override
+  String get notificacaoProntaSemFrases =>
+      'Abra o app para ver os seus números.';
+
+  @override
+  String notificacaoParou(int vistas, int total) {
+    return 'A análise parou em $vistas de $total';
+  }
+
+  @override
+  String get notificacaoParouTexto =>
+      'Nada se perdeu. Abra o app para continuar.';
+
+  @override
+  String get canalDoAndamento => 'Andamento da análise';
+
+  @override
+  String get canalDaPronta => 'Análise pronta';
+
+  @override
+  String get acaoAnalisarEmSegundoPlano => 'Ao analisar em segundo plano';
 
   @override
   String get analisarNovas => 'Analisar';

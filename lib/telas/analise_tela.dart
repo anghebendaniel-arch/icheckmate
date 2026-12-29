@@ -147,7 +147,8 @@ class TelaDaAnalise extends StatelessWidget {
             ? textos.analiseMenosDeUmMinuto
             : textos.analiseCercaDe(minutos),
         linhas: [
-          (Icons.phone_android, textos.analiseComOAppAberto),
+          (Icons.exit_to_app, textos.analisePodeSair),
+          (Icons.notifications_none, textos.analiseAvisaNoFim),
           (Icons.pause, textos.analiseDaParaParar),
           (Icons.trending_up, textos.analiseDasMaisNovas),
           (Icons.lock, textos.analiseNoAparelho),
@@ -156,7 +157,7 @@ class TelaDaAnalise extends StatelessWidget {
       ),
       SituacaoDaAnalise.rodando => andamento(
         titulo: textos.partidasVistas(vistas, total),
-        embaixo: falta,
+        embaixo: _analise.podeSairDoApp ? textos.faltaEPodeSair(falta) : falta,
         botao: OutlinedButton(
           key: const Key('analise-parar'),
           onPressed: _analise.parar,
