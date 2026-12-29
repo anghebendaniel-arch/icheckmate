@@ -2559,11 +2559,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lichess => 'Lichess';
 
   @override
-  String doisNomes(String um, String outro) {
-    return '$um e $outro';
-  }
-
-  @override
   String get contasTexto =>
       'Ponha o seu nome de usuário. O app vê as suas aberturas, até onde vai a teoria e onde você sai do repertório.';
 
@@ -2653,13 +2648,34 @@ class AppLocalizationsPt extends AppLocalizations {
   String get suasContas => 'Suas contas';
 
   @override
-  String periodoDasPartidas(
-    String partidas,
-    String de,
-    String ate,
-    String sites,
-  ) {
-    return '$partidas · $de a $ate · $sites';
+  String suasPartidasMaisRecentes(int quantidade) {
+    return 'Suas $quantidade partidas mais recentes';
+  }
+
+  @override
+  String suasPartidas(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Suas $quantidade partidas',
+      one: 'Sua única partida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tantasDoSite(int quantidade, String site) {
+    return '$quantidade do $site';
+  }
+
+  @override
+  String todasDoSite(String site) {
+    return 'Todas do $site';
+  }
+
+  @override
+  String periodoDasPartidas(String de, String ate) {
+    return '$de a $ate';
   }
 
   @override
@@ -3410,7 +3426,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get analiseResumo =>
-      'O Stockfish olha cada lance, seu e do adversário, e mostra em que parte do jogo você está acima ou abaixo do seu rating.';
+      'O Stockfish olha cada lance, seu e do adversário, e mostra em que parte do jogo você está melhor ou pior que gente do seu rating.';
 
   @override
   String analiseCercaDe(int minutos) {
@@ -3485,11 +3501,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get semComparacaoPorRatingTexto =>
-      'Os seus números continuam aqui, sem o nível.';
+      'Os seus números continuam aqui, sem a comparação.';
 
   @override
-  String analisadas(String partidas, String de, String ate, String quando) {
-    return '$partidas · $de a $ate · analisadas $quando';
+  String analisadas(String periodo, String quando) {
+    return '$periodo · analisadas $quando';
   }
 
   @override
@@ -3513,8 +3529,18 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String fraseDaAberturaSemNivel(String como) {
+    return 'A sua abertura está **$como**.';
+  }
+
+  @override
   String fraseDosErrosGraves(String faixa) {
     return 'Você comete erros graves como **alguém de $faixa**.';
+  }
+
+  @override
+  String fraseDosErrosGravesSemNivel(String como) {
+    return 'Em erros graves, você está **$como**.';
   }
 
   @override
@@ -3564,15 +3590,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get piorQueONormal => 'pior que o normal';
 
   @override
-  String get acimaDoSeuRating => 'acima do seu rating';
-
-  @override
-  String get noSeuNivel => 'no seu nível';
-
-  @override
-  String get abaixoDoSeuRating => 'abaixo do seu rating';
-
-  @override
   String get etiquetaMelhor => 'Melhor que o normal';
 
   @override
@@ -3582,41 +3599,44 @@ class AppLocalizationsPt extends AppLocalizations {
   String get etiquetaPior => 'Pior que o normal';
 
   @override
-  String get etiquetaAcima => 'Acima do seu rating';
+  String get voceESeuRatingTitulo => 'VOCÊ E GENTE DO SEU RATING';
 
   @override
-  String get etiquetaNoNivel => 'No seu nível';
+  String get seusNumerosTitulo => 'SEUS NÚMEROS';
 
   @override
-  String get etiquetaAbaixo => 'Abaixo do seu rating';
+  String comparadoCom(int rating) {
+    return 'Comparado com quem tem $rating no Lichess, o seu rating.';
+  }
 
   @override
-  String get seuNivelTitulo => 'SEU NÍVEL';
+  String comparadoComEstimado(int rating) {
+    return 'Comparado com quem tem $rating no Lichess, o seu rating estimado.';
+  }
 
   @override
-  String get seuNivelTexto =>
-      'A faixa colorida é o rating de quem joga como você.';
+  String get legendaPior => 'pior';
 
   @override
-  String get escalaNoLichess => 'Rating no Lichess';
+  String get legendaNormal => 'normal';
 
   @override
-  String get legendaAcima => 'acima';
+  String get legendaMelhor => 'melhor';
 
   @override
-  String get legendaAbaixo => 'abaixo';
+  String get fasesDoJogo => 'Fases do jogo';
 
   @override
-  String get legendaSeuRating => 'seu rating';
+  String get momentosQueDecidem => 'Momentos que decidem';
 
   @override
-  String get legendaSeuRatingEstimado => 'seu rating, estimado';
+  String nivelDe(String faixa) {
+    return 'Nível de $faixa';
+  }
 
   @override
-  String get contraSeuRatingTitulo => 'CONTRA GENTE DO SEU RATING';
-
-  @override
-  String get legendaDoNormal => 'o normal de gente do seu rating';
+  String get margemNaRegua =>
+      'Na régua, a parte cinza é a margem: dentro dela, a diferença pode ser sorte.';
 
   @override
   String get medidaAbertura => 'Abertura';
@@ -3661,6 +3681,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get unidadeRelogio => 'de 100 com pouco tempo';
 
   @override
+  String get unidadeCurtaDosErrosGraves => 'em 100 lances';
+
+  @override
+  String get unidadeCurtaDe100 => 'de 100';
+
+  @override
   String numeroEUnidade(String numero, String unidade) {
     return '$numero $unidade';
   }
@@ -3671,14 +3697,20 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String aberturaNoNivel(String numero) {
-    return 'Gente do seu rating comete $numero erros em 100 lances. Você está jogando a abertura como eles.';
+  String normalDaAbertura(String numero) {
+    return 'Gente do seu rating comete $numero erros em 100 lances.';
   }
 
   @override
-  String errosGravesNoNivel(String numero) {
-    return 'Gente do seu rating comete $numero erros graves em 100 lances. Você está como eles.';
+  String get aberturaComoEles => 'Você está jogando a abertura como eles.';
+
+  @override
+  String normalDosErrosGraves(String numero) {
+    return 'Gente do seu rating comete $numero erros graves em 100 lances.';
   }
+
+  @override
+  String get errosGravesComoEles => 'Você está como eles.';
 
   @override
   String contaDoMeioJogo(int x, int n) {
@@ -3958,11 +3990,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'O mesmo Stockfish viu partidas do Lichess de gente de cada rating. O app põe os seus números ao lado dos delas.';
 
   @override
-  String get ajudaDaFaixa => 'A faixa';
+  String get ajudaDaRegua => 'A régua';
 
   @override
-  String get ajudaDaFaixaTexto =>
-      'É a margem: com mais partidas, fica mais estreita. Se a linha do seu rating passa por dentro dela, você está no seu nível.';
+  String get ajudaDaReguaTexto =>
+      'Direita é melhor, esquerda é pior. A parte cinza é a margem: dentro dela, você está no normal do seu rating. Com mais partidas, a margem diminui.';
+
+  @override
+  String get ajudaDoNivel => 'Nível';
+
+  @override
+  String get ajudaDoNivelTexto =>
+      'Só em abertura e erros graves: o rating de quem erra tanto quanto você.';
 
   @override
   String get ajudaDasPartes => 'Abertura, meio-jogo e final';
@@ -4001,5 +4040,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String linhaLidaSemComo(String nome, String numero) {
     return '$nome, $numero';
+  }
+
+  @override
+  String comoComNivel(String como, String faixa) {
+    return '$como, nível de $faixa';
   }
 }

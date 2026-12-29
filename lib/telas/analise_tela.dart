@@ -6,14 +6,13 @@ import '../dominio/leitura_da_analise.dart';
 import '../l10n/app_localizations.dart';
 import 'analise_ajuda.dart';
 import 'analise_frases.dart';
+import 'analise_medidas.dart';
 import 'analise_na_frente.dart';
-import 'analise_niveis.dart';
-import 'analise_normais.dart';
 import 'analise_textos.dart';
 import 'conferir_quadro.dart' show dataDaConferencia;
+import 'partidas_alto.dart';
 import 'partidas_fluxo.dart';
 import 'partidas_pecas.dart';
-import 'partidas_textos.dart';
 import 'quadro_do_andamento.dart';
 import 'treino_fim.dart' show BotoesDeBaixo;
 
@@ -70,14 +69,13 @@ class TelaDaAnalise extends StatelessWidget {
         _analise.terminouEm != null &&
         _analise.situacao != SituacaoDaAnalise.rodando;
     return [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-        child: Text(
-          _periodo(textos),
-          key: const Key('analise-periodo'),
-          style: estiloMiudo(context),
-        ),
+      AltoDasPartidas(
+        chave: 'analise-periodo',
+        partidas: fluxo.partidas.partidas,
+        agora: fluxo.partidas.agora(),
+        analisadas: _quando(textos),
       ),
+      const SizedBox(height: 8),
       if (_analise.semTabela)
         QuadroDoAndamento(
           prefixo: 'analise-sem-tabela',
@@ -90,11 +88,7 @@ class TelaDaAnalise extends StatelessWidget {
         if (jaTerminou)
           for (final frase in frasesDaAnalise(textos, leitura))
             FraseEmBloco(frase),
-        CartaoDosNiveis(
-          leitura: leitura,
-          aoAbrir: (medida) => fluxo.abrirMedida(context, medida),
-        ),
-        CartaoDosNormais(
+        CartaoDasMedidas(
           leitura: leitura,
           aoAbrir: (medida) => fluxo.abrirMedida(context, medida),
         ),
@@ -104,18 +98,12 @@ class TelaDaAnalise extends StatelessWidget {
 
   static const _margem = EdgeInsets.only(bottom: 10);
 
-  String _periodo(AppLocalizations textos) {
-    final partidas = fluxo.partidas.partidas;
-    final agora = fluxo.partidas.agora();
+  /// "hoje, 10:40"; nulo se não está pronta.
+  String? _quando(AppLocalizations textos) {
     final terminouEm = _analise.terminouEm;
     return _analise.situacao == SituacaoDaAnalise.pronta && terminouEm != null
-        ? periodoAnalisado(
-            textos,
-            partidas,
-            agora,
-            dataDaConferencia(textos, terminouEm, agora),
-          )
-        : periodoDasPartidas(textos, partidas, agora);
+        ? dataDaConferencia(textos, terminouEm, fluxo.partidas.agora())
+        : null;
   }
 
   Widget _cheio(String chave, String texto) => FilledButton(

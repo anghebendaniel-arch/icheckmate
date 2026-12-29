@@ -3326,18 +3326,6 @@
   "@lichess": {
     "description": "Nome do site (C02a)."
   },
-  "doisNomes": "{um} e {outro}",
-  "@doisNomes": {
-    "description": "\"Chess.com e Lichess\" (C02a).",
-    "placeholders": {
-      "um": {
-        "type": "String"
-      },
-      "outro": {
-        "type": "String"
-      }
-    }
-  },
   "contasTexto": "Ponha o seu nome de usuário. O app vê as suas aberturas, até onde vai a teoria e onde você sai do repertório.",
   "@contasTexto": {
     "description": "Tela das contas (C02a)."
@@ -3434,20 +3422,53 @@
   "@suasContas": {
     "description": "Dica do ícone das contas, no resumo, e item de Configurações (C02a)."
   },
-  "periodoDasPartidas": "{partidas} · {de} a {ate} · {sites}",
-  "@periodoDasPartidas": {
-    "description": "No alto do resumo; partidas é o contagemDePartidas (C02a).",
+  "suasPartidasMaisRecentes": "Suas {quantidade} partidas mais recentes",
+  "@suasPartidasMaisRecentes": {
+    "description": "No alto das duas telas, com o limite cheio (C02b5).",
     "placeholders": {
-      "partidas": {
-        "type": "String"
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "suasPartidas": "{quantidade, plural, =1{Sua única partida} other{Suas {quantidade} partidas}}",
+  "@suasPartidas": {
+    "description": "No alto das duas telas, com menos que o limite (C02b5).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
+  },
+  "tantasDoSite": "{quantidade} do {site}",
+  "@tantasDoSite": {
+    "description": "\"210 do Chess.com\", no alto das duas telas (C02b5).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
       },
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "todasDoSite": "Todas do {site}",
+  "@todasDoSite": {
+    "description": "No alto das duas telas, com partidas de um site só (C02b5).",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "periodoDasPartidas": "{de} a {ate}",
+  "@periodoDasPartidas": {
+    "description": "\"15/10 a 27/12\", no alto das duas telas (C02a, C02b5).",
+    "placeholders": {
       "de": {
         "type": "String"
       },
       "ate": {
-        "type": "String"
-      },
-      "sites": {
         "type": "String"
       }
     }
@@ -4474,7 +4495,7 @@
       }
     }
   },
-  "analiseResumo": "O Stockfish olha cada lance, seu e do adversário, e mostra em que parte do jogo você está acima ou abaixo do seu rating.",
+  "analiseResumo": "O Stockfish olha cada lance, seu e do adversário, e mostra em que parte do jogo você está melhor ou pior que gente do seu rating.",
   "@analiseResumo": {
     "description": "Quadro de antes de começar (C02b2)."
   },
@@ -4553,21 +4574,15 @@
   "@semComparacaoPorRating": {
     "description": "A tabela por rating não abriu (C02b2)."
   },
-  "semComparacaoPorRatingTexto": "Os seus números continuam aqui, sem o nível.",
+  "semComparacaoPorRatingTexto": "Os seus números continuam aqui, sem a comparação.",
   "@semComparacaoPorRatingTexto": {
     "description": "A tabela por rating não abriu (C02b2)."
   },
-  "analisadas": "{partidas} · {de} a {ate} · analisadas {quando}",
+  "analisadas": "{periodo} · analisadas {quando}",
   "@analisadas": {
-    "description": "No alto da análise pronta; partidas é o contagemDePartidas, e quando, hoje, 10:40 (C02b2).",
+    "description": "No alto da análise pronta; periodo é o periodoDasPartidas, e quando, hoje, 10:40 (C02b2, C02b5).",
     "placeholders": {
-      "partidas": {
-        "type": "String"
-      },
-      "de": {
-        "type": "String"
-      },
-      "ate": {
+      "periodo": {
         "type": "String"
       },
       "quando": {
@@ -4614,11 +4629,29 @@
       }
     }
   },
+  "fraseDaAberturaSemNivel": "A sua abertura está **{como}**.",
+  "@fraseDaAberturaSemNivel": {
+    "description": "A abertura foge do normal e não há nível (C02b5).",
+    "placeholders": {
+      "como": {
+        "type": "String"
+      }
+    }
+  },
   "fraseDosErrosGraves": "Você comete erros graves como **alguém de {faixa}**.",
   "@fraseDosErrosGraves": {
     "description": "O que está entre ** fica em negrito (C02b2).",
     "placeholders": {
       "faixa": {
+        "type": "String"
+      }
+    }
+  },
+  "fraseDosErrosGravesSemNivel": "Em erros graves, você está **{como}**.",
+  "@fraseDosErrosGravesSemNivel": {
+    "description": "Os erros graves fogem do normal e não há nível (C02b5).",
+    "placeholders": {
+      "como": {
         "type": "String"
       }
     }
@@ -4687,27 +4720,15 @@
   },
   "melhorQueONormal": "melhor que o normal",
   "@melhorQueONormal": {
-    "description": "Embaixo do número e nas frases (C02b2)."
+    "description": "Nas frases e no leitor de tela (C02b2)."
   },
   "noNormal": "no normal",
   "@noNormal": {
-    "description": "Embaixo do número (C02b2)."
+    "description": "Lido pelo leitor de tela (C02b2)."
   },
   "piorQueONormal": "pior que o normal",
   "@piorQueONormal": {
-    "description": "Embaixo do número e nas frases (C02b2)."
-  },
-  "acimaDoSeuRating": "acima do seu rating",
-  "@acimaDoSeuRating": {
-    "description": "Lido pelo leitor de tela (C02b2)."
-  },
-  "noSeuNivel": "no seu nível",
-  "@noSeuNivel": {
-    "description": "Legenda e leitor de tela (C02b2)."
-  },
-  "abaixoDoSeuRating": "abaixo do seu rating",
-  "@abaixoDoSeuRating": {
-    "description": "Lido pelo leitor de tela (C02b2)."
+    "description": "Nas frases e no leitor de tela (C02b2)."
   },
   "etiquetaMelhor": "Melhor que o normal",
   "@etiquetaMelhor": {
@@ -4721,53 +4742,64 @@
   "@etiquetaPior": {
     "description": "Etiqueta do detalhe (C02b2)."
   },
-  "etiquetaAcima": "Acima do seu rating",
-  "@etiquetaAcima": {
-    "description": "Etiqueta do detalhe (C02b2)."
+  "voceESeuRatingTitulo": "VOCÊ E GENTE DO SEU RATING",
+  "@voceESeuRatingTitulo": {
+    "description": "O cartão das medidas (C02b5)."
   },
-  "etiquetaNoNivel": "No seu nível",
-  "@etiquetaNoNivel": {
-    "description": "Etiqueta do detalhe (C02b2)."
+  "seusNumerosTitulo": "SEUS NÚMEROS",
+  "@seusNumerosTitulo": {
+    "description": "O cartão das medidas, sem a tabela por rating (C02b5)."
   },
-  "etiquetaAbaixo": "Abaixo do seu rating",
-  "@etiquetaAbaixo": {
-    "description": "Etiqueta do detalhe (C02b2)."
+  "comparadoCom": "Comparado com quem tem {rating} no Lichess, o seu rating.",
+  "@comparadoCom": {
+    "description": "No alto do cartão das medidas (C02b5).",
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
   },
-  "seuNivelTitulo": "SEU NÍVEL",
-  "@seuNivelTitulo": {
-    "description": "1º cartão da análise (C02b2)."
+  "comparadoComEstimado": "Comparado com quem tem {rating} no Lichess, o seu rating estimado.",
+  "@comparadoComEstimado": {
+    "description": "No alto do cartão das medidas, com o rating estimado pelo do Chess.com (C02b5).",
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
   },
-  "seuNivelTexto": "A faixa colorida é o rating de quem joga como você.",
-  "@seuNivelTexto": {
-    "description": "1º cartão da análise (C02b2)."
+  "legendaPior": "pior",
+  "@legendaPior": {
+    "description": "Em cima da régua, à esquerda (C02b5)."
   },
-  "escalaNoLichess": "Rating no Lichess",
-  "@escalaNoLichess": {
-    "description": "Em cima do eixo (C02b2)."
+  "legendaNormal": "normal",
+  "@legendaNormal": {
+    "description": "Em cima da régua, no meio (C02b5)."
   },
-  "legendaAcima": "acima",
-  "@legendaAcima": {
-    "description": "Legenda do 1º cartão (C02b2)."
+  "legendaMelhor": "melhor",
+  "@legendaMelhor": {
+    "description": "Em cima da régua, à direita (C02b5)."
   },
-  "legendaAbaixo": "abaixo",
-  "@legendaAbaixo": {
-    "description": "Legenda do 1º cartão (C02b2)."
+  "fasesDoJogo": "Fases do jogo",
+  "@fasesDoJogo": {
+    "description": "1º grupo de medidas (C02b5)."
   },
-  "legendaSeuRating": "seu rating",
-  "@legendaSeuRating": {
-    "description": "Legenda do tracejado (C02b2)."
+  "momentosQueDecidem": "Momentos que decidem",
+  "@momentosQueDecidem": {
+    "description": "2º grupo de medidas (C02b5)."
   },
-  "legendaSeuRatingEstimado": "seu rating, estimado",
-  "@legendaSeuRatingEstimado": {
-    "description": "Legenda do tracejado, só com conta do Chess.com (C02b2)."
+  "nivelDe": "Nível de {faixa}",
+  "@nivelDe": {
+    "description": "Embaixo da régua; faixa é o faixaDeRatings, faixaOuMenos ou faixaOuMais (C02b5).",
+    "placeholders": {
+      "faixa": {
+        "type": "String"
+      }
+    }
   },
-  "contraSeuRatingTitulo": "CONTRA GENTE DO SEU RATING",
-  "@contraSeuRatingTitulo": {
-    "description": "2º cartão da análise (C02b2)."
-  },
-  "legendaDoNormal": "o normal de gente do seu rating",
-  "@legendaDoNormal": {
-    "description": "Legenda do traço (C02b2)."
+  "margemNaRegua": "Na régua, a parte cinza é a margem: dentro dela, a diferença pode ser sorte.",
+  "@margemNaRegua": {
+    "description": "Detalhe de uma medida (C02b5)."
   },
   "medidaAbertura": "Abertura",
   "@medidaAbertura": {
@@ -4825,6 +4857,14 @@
   "@unidadeRelogio": {
     "description": "Depois do número (C02b2)."
   },
+  "unidadeCurtaDosErrosGraves": "em 100 lances",
+  "@unidadeCurtaDosErrosGraves": {
+    "description": "Depois do número, na linha dos erros graves (C02b5)."
+  },
+  "unidadeCurtaDe100": "de 100",
+  "@unidadeCurtaDe100": {
+    "description": "Depois do número, nas linhas de punir, converter e salvar (C02b5)."
+  },
   "numeroEUnidade": "{numero} {unidade}",
   "@numeroEUnidade": {
     "description": "3,9 erros em 100 lances (C02b2).",
@@ -4839,30 +4879,38 @@
   },
   "jogandoComo": "Você está jogando como alguém de {faixa} no Lichess.",
   "@jogandoComo": {
-    "description": "Detalhe de uma medida com nível, acima ou abaixo (C02b2).",
+    "description": "Detalhe de uma medida com nível, fora do normal (C02b2).",
     "placeholders": {
       "faixa": {
         "type": "String"
       }
     }
   },
-  "aberturaNoNivel": "Gente do seu rating comete {numero} erros em 100 lances. Você está jogando a abertura como eles.",
-  "@aberturaNoNivel": {
-    "description": "Detalhe da abertura, no nível (C02b2).",
+  "normalDaAbertura": "Gente do seu rating comete {numero} erros em 100 lances.",
+  "@normalDaAbertura": {
+    "description": "Detalhe da abertura, no normal ou sem nível (C02b5).",
     "placeholders": {
       "numero": {
         "type": "String"
       }
     }
   },
-  "errosGravesNoNivel": "Gente do seu rating comete {numero} erros graves em 100 lances. Você está como eles.",
-  "@errosGravesNoNivel": {
-    "description": "Detalhe dos erros graves, no nível (C02b2).",
+  "aberturaComoEles": "Você está jogando a abertura como eles.",
+  "@aberturaComoEles": {
+    "description": "Depois do normalDaAbertura, no normal (C02b5)."
+  },
+  "normalDosErrosGraves": "Gente do seu rating comete {numero} erros graves em 100 lances.",
+  "@normalDosErrosGraves": {
+    "description": "Detalhe dos erros graves, no normal ou sem nível (C02b5).",
     "placeholders": {
       "numero": {
         "type": "String"
       }
     }
+  },
+  "errosGravesComoEles": "Você está como eles.",
+  "@errosGravesComoEles": {
+    "description": "Depois do normalDosErrosGraves, no normal (C02b5)."
   },
   "contaDoMeioJogo": "Você errou {x} dos {n} lances de meio-jogo.",
   "@contaDoMeioJogo": {
@@ -5209,13 +5257,21 @@
   "@comoFuncionaAAnaliseTexto": {
     "description": "Folha do ? (C02b2)."
   },
-  "ajudaDaFaixa": "A faixa",
-  "@ajudaDaFaixa": {
-    "description": "Folha do ? (C02b2)."
+  "ajudaDaRegua": "A régua",
+  "@ajudaDaRegua": {
+    "description": "Folha do ? (C02b5)."
   },
-  "ajudaDaFaixaTexto": "É a margem: com mais partidas, fica mais estreita. Se a linha do seu rating passa por dentro dela, você está no seu nível.",
-  "@ajudaDaFaixaTexto": {
-    "description": "Folha do ? (C02b2)."
+  "ajudaDaReguaTexto": "Direita é melhor, esquerda é pior. A parte cinza é a margem: dentro dela, você está no normal do seu rating. Com mais partidas, a margem diminui.",
+  "@ajudaDaReguaTexto": {
+    "description": "Folha do ? (C02b5)."
+  },
+  "ajudaDoNivel": "Nível",
+  "@ajudaDoNivel": {
+    "description": "Folha do ? (C02b5)."
+  },
+  "ajudaDoNivelTexto": "Só em abertura e erros graves: o rating de quem erra tanto quanto você.",
+  "@ajudaDoNivelTexto": {
+    "description": "Folha do ? (C02b5)."
   },
   "ajudaDasPartes": "Abertura, meio-jogo e final",
   "@ajudaDasPartes": {
@@ -5272,6 +5328,18 @@
         "type": "String"
       },
       "numero": {
+        "type": "String"
+      }
+    }
+  },
+  "comoComNivel": "{como}, nível de {faixa}",
+  "@comoComNivel": {
+    "description": "O fim do que o leitor de tela diz de uma medida com nível (C02b5).",
+    "placeholders": {
+      "como": {
+        "type": "String"
+      },
+      "faixa": {
         "type": "String"
       }
     }

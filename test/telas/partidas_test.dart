@@ -114,7 +114,7 @@ void main() {
     expect(find.byType(TelaDasContas), findsNothing);
     expect(
       texto(tester, 'periodo-das-partidas'),
-      matches(r'^76 partidas · \d\d/10 a \d\d/12 · Chess\.com$'),
+      matches(r'^Suas 76 partidas\nTodas do Chess\.com\n\d\d/10 a \d\d/12$'),
     );
     await _voltar(tester);
     expect(
@@ -202,7 +202,7 @@ void main() {
       expect(find.byType(ResumoDasPartidas), findsOneWidget);
       expect(
         texto(tester, 'periodo-das-partidas'),
-        endsWith('· Chess.com e Lichess'),
+        contains('\n76 do Chess.com · 1 do Lichess\n'),
       );
       await fecharApp(tester, app.banco);
     },
@@ -304,7 +304,7 @@ void main() {
     expect(find.byType(TelaDasContas), findsNothing);
     expect(
       texto(tester, 'periodo-das-partidas'),
-      '2 partidas · 10/12 a 10/12 · Lichess',
+      'Suas 2 partidas\nTodas do Lichess\n10/12 a 10/12',
     );
     expect(app.partidas.contas, {_lichess: contaDeExemplo});
     expect(chave('cartao-do-resultado'), findsOneWidget);

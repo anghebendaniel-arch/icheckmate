@@ -66,6 +66,7 @@ import '../guarda_de_erros_test.dart' as guarda_de_erros;
 import '../guarda_do_apk_test.dart' as guarda_do_apk;
 import '../guarda_dos_cenarios_test.dart' as guarda_dos_cenarios;
 import '../suite/entradas_test.dart' as suite_entradas;
+import '../telas/analise_medidas_test.dart' as telas_analise_medidas;
 import '../telas/analise_test.dart' as telas_analise;
 import '../telas/barra_do_android_test.dart' as telas_barra_do_android;
 import '../telas/colar_test.dart' as telas_colar;
@@ -206,6 +207,7 @@ void main() {
   );
   group('telas/montagem_espera_test.dart', telas_montagem_espera.main);
   group('telas/analise_test.dart', telas_analise.main);
+  group('telas/analise_medidas_test.dart', telas_analise_medidas.main);
   group('telas/barra_do_android_test.dart', telas_barra_do_android.main);
   group('ferramentas/tabela_do_app_test.dart', ferramentas_tabela_do_app.main);
   group('dominio/analise_guardada_test.dart', dominio_analise_guardada.main);

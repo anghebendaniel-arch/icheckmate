@@ -18,8 +18,10 @@ import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dominio/analise_guardada.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/escolhas_do_motor.dart';
+import 'package:icheckmate/dominio/medidas_da_partida.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/telas/analise_linha.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/apoio/analise_de_teste.dart';
@@ -98,7 +100,8 @@ Future<void> _ateOFim(WidgetTester tester, String botao) async {
   await ate(
     tester,
     'o fim da análise',
-    () => textoDe(tester, 'analise-periodo').contains('analisadas hoje'),
+    // Um texto de várias partes: `textoDe` não o lê.
+    () => find.textContaining('analisadas hoje').evaluate().isNotEmpty,
   );
   await tester.pumpAndSettle();
 }
@@ -108,6 +111,12 @@ Future<void> _tocarRolando(WidgetTester tester, String nome) async {
   await tester.pumpAndSettle();
   await tocar(tester, nome);
 }
+
+/// Os de [icone] nas linhas do cartão das medidas.
+Finder _simbolos(IconData icone) => find.descendant(
+  of: find.byType(LinhaDaMedida),
+  matching: find.byIcon(icone),
+);
 
 Future<void> _voltar(WidgetTester tester) async {
   await tester.binding.handlePopRoute();
@@ -135,26 +144,25 @@ void cenariosDaAnalise() {
           chave('analise-parar').evaluate().isNotEmpty &&
           textoDe(tester, 'analise-titulo') == '40 de 120 partidas',
     );
+    expect([
+      for (final medida in MedidaDaPartida.values)
+        if (chave('regua-${medida.name}').evaluate().isNotEmpty) medida,
+    ], isNotEmpty);
+    expect(find.text('poucas partidas'), findsWidgets);
     await capturar(tester, '144-analise-no-meio');
 
     await tocar(tester, 'analise-parar');
     expect(textoDe(tester, 'analise-titulo'), 'Parado em 40 de 120 partidas');
     motor.partidasAteSegurar = null;
     await _ateOFim(tester, 'analise-continuar');
-    // Uma frase ruim e pelo menos uma boa; as três cores, pelos textos.
-    expect(find.byIcon(Icons.trending_up), findsWidgets);
-    expect(find.byIcon(Icons.trending_down), findsWidgets);
+    // Uma frase ruim e pelo menos uma boa, e os três símbolos no cartão.
+    for (final icone in [Icons.trending_up, Icons.check, Icons.trending_down]) {
+      expect(_simbolos(icone), findsWidgets);
+    }
     await capturar(tester, '145-analise-pronta');
 
-    await Scrollable.ensureVisible(tester.element(chave('cartao-dos-normais')));
+    await Scrollable.ensureVisible(tester.element(chave('grupo-momentos')));
     await tester.pumpAndSettle();
-    for (final como in [
-      'melhor que o normal',
-      'no normal',
-      'pior que o normal',
-    ]) {
-      expect(find.text(como), findsWidgets);
-    }
     await capturar(tester, '146-analise-pronta-embaixo');
 
     await _voltar(tester);

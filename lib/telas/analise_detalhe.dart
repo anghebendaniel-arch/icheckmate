@@ -6,6 +6,7 @@ import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'analise_comparacao.dart';
 import 'analise_na_frente.dart';
+import 'analise_regua.dart';
 import 'analise_textos.dart';
 import 'partidas_fluxo.dart';
 import 'partidas_pecas.dart';
@@ -91,6 +92,7 @@ class _CartaoDoNumero extends StatelessWidget {
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
     final MedidaLida(:medida, :total) = lida;
+    final naRegua = lida.lugarNaRegua != null;
     return CartaoDasPartidas(
       key: const Key('cartao-do-numero'),
       children: [
@@ -118,7 +120,7 @@ class _CartaoDoNumero extends StatelessWidget {
               ),
               key: const Key('medida-numero'),
             ),
-            if (etiquetaDaMedida(textos, lida) case final etiqueta?)
+            if (etiquetaDaMedida(textos, lida.comparacao) case final etiqueta?)
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -128,18 +130,37 @@ class _CartaoDoNumero extends StatelessWidget {
                   color: corDaComparacao(context, lida.comparacao),
                   borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
-                child: Text(
-                  etiqueta,
-                  key: const Key('medida-etiqueta'),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: corNaEtiqueta(context),
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      iconeDaComparacao(lida.comparacao!),
+                      size: 16,
+                      color: corNaEtiqueta(context),
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        etiqueta,
+                        key: const Key('medida-etiqueta'),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: corNaEtiqueta(context),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
           ],
         ),
+        if (naRegua) ...[
+          const SizedBox(height: 12),
+          const LegendaDaRegua(),
+          const SizedBox(height: 4),
+          ReguaDaComparacao(lida),
+        ],
         if (explicacaoDaMedida(textos, lida, rating) case final texto?)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -147,6 +168,15 @@ class _CartaoDoNumero extends StatelessWidget {
               texto,
               key: const Key('medida-explicacao'),
               style: const TextStyle(fontSize: 14, height: 1.35),
+            ),
+          ),
+        if (naRegua)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              textos.margemNaRegua,
+              key: const Key('medida-margem'),
+              style: estiloMiudo(context),
             ),
           ),
         const SizedBox(height: 12),

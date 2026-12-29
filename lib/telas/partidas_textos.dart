@@ -61,49 +61,43 @@ String diaDaMaisNova(List<PartidaOnline> partidas, DateTime agora) =>
 String diaPerto(DateTime data, DateTime agora) =>
     diaDaPartida(data, comAno: data.toLocal().year != agora.year);
 
-/// Os dias da mais velha e da mais nova, com o ano, se não for o de [agora].
-({String de, String ate}) _dias(List<PartidaOnline> partidas, DateTime agora) {
-  final (nova, velha) = (partidas.first.data, partidas.last.data);
-  final comAno = [nova, velha].any((d) => d.toLocal().year != agora.year);
-  return (
-    de: diaDaPartida(velha, comAno: comAno),
-    ate: diaDaPartida(nova, comAno: comAno),
-  );
+/// "Suas 300 partidas mais recentes"; com menos que o limite, "Suas 180
+/// partidas" (C02b5).
+String quantasPartidas(AppLocalizations textos, int quantas) =>
+    quantas < limiteDePartidas
+    ? textos.suasPartidas(quantas)
+    : textos.suasPartidasMaisRecentes(quantas);
+
+/// "210 do Chess.com · 90 do Lichess" ou "Todas do Lichess" (C02b5).
+String partidasDeCadaSite(
+  AppLocalizations textos,
+  List<PartidaOnline> partidas,
+) {
+  final contas = [
+    for (final site in SiteDePartidas.values)
+      (
+        nome: nomeDoSite(textos, site),
+        quantas: partidas.where((p) => p.site == site).length,
+      ),
+  ].where((c) => c.quantas > 0).toList();
+  return contas.length == 1
+      ? textos.todasDoSite(contas.single.nome)
+      : contas
+            .map((c) => textos.tantasDoSite(c.quantas, c.nome))
+            .reduce(textos.juntos);
 }
 
-/// "300 partidas · 01/10 a 16/12 · Chess.com".
+/// "15/10 a 27/12", com o ano, se não for o de [agora].
 String periodoDasPartidas(
   AppLocalizations textos,
   List<PartidaOnline> partidas,
   DateTime agora,
 ) {
-  final (:de, :ate) = _dias(partidas, agora);
-  final sites = [
-    for (final site in SiteDePartidas.values)
-      if (partidas.any((p) => p.site == site)) nomeDoSite(textos, site),
-  ];
+  final (nova, velha) = (partidas.first.data, partidas.last.data);
+  final comAno = [nova, velha].any((d) => d.toLocal().year != agora.year);
   return textos.periodoDasPartidas(
-    textos.contagemDePartidas(partidas.length),
-    de,
-    ate,
-    sites.length == 1 ? sites.single : textos.doisNomes(sites[0], sites[1]),
-  );
-}
-
-/// "300 partidas · 15/10 a 27/12 · analisadas hoje, 10:40" (C02b2); [quando]
-/// já em palavras.
-String periodoAnalisado(
-  AppLocalizations textos,
-  List<PartidaOnline> partidas,
-  DateTime agora,
-  String quando,
-) {
-  final (:de, :ate) = _dias(partidas, agora);
-  return textos.analisadas(
-    textos.contagemDePartidas(partidas.length),
-    de,
-    ate,
-    quando,
+    diaDaPartida(velha, comAno: comAno),
+    diaDaPartida(nova, comAno: comAno),
   );
 }
 

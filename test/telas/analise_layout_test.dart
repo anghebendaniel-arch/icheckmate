@@ -5,8 +5,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/medidas_da_partida.dart';
-import 'package:icheckmate/dominio/partida_online.dart';
-import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/telas/partidas_pecas.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,11 +12,9 @@ import '../apoio/analise_de_teste.dart';
 import '../apoio/bancada_das_partidas.dart';
 import '../apoio/motor_falso.dart';
 import '../apoio/partidas_no_app.dart';
-import '../apoio/partidas_online_de_teste.dart';
-import '../apoio/treino_no_app.dart' show chave, esperar, texto, tocar;
+import '../apoio/treino_no_app.dart' show chave, esperar, tocar;
 
 const _estreita = Size(320, 640);
-const _celular = Size(412, 915);
 const _barra = 48.0;
 
 BancadaDasPartidas _bancada({int? segurarDepoisDe}) => BancadaDasPartidas(
@@ -75,14 +71,14 @@ void main() {
       await esperar(tester);
       await _ateOFim(tester, find.textContaining('sem internet'));
       await tocar(tester, 'analise-comecar');
-      await _ateOFim(tester, find.textContaining('o normal de gente'));
+      await _ateOFim(tester, chave('medida-relogio'));
       b.analise.parar();
       await esperar(tester);
       b.motor.partidasAteSegurar = null;
       b.analise.comecar();
       await esperar(tester);
-      await _ateOFim(tester, find.textContaining('o normal de gente'));
-      final telaDaAnalise = tester.element(chave('cartao-dos-normais'));
+      await _ateOFim(tester, chave('medida-relogio'));
+      final telaDaAnalise = tester.element(chave('cartao-das-medidas'));
       for (final medida in MedidaDaPartida.values) {
         b.fluxo.abrirMedida(telaDaAnalise, medida);
         await esperar(tester);
@@ -99,104 +95,6 @@ void main() {
       await b.fechar(tester);
     });
   }
-
-  testWidgets(
-    'num celular comum: o eixo com as duas pontas, a linha no lugar do '
-    'rating e a coluna do nome com 164',
-    (tester) async {
-      final b = _bancada();
-      await b.abrir(
-        tester,
-        Brightness.light,
-        guardadas: guardadasDosDois(partidasDaAnalise()),
-        tamanho: _celular,
-        fonte: 1,
-      );
-      await b.analise.pedir();
-      b.analise.comecar();
-      await esperar(tester);
-      b.fluxo.abrirAnalise(b.contexto);
-      await esperar(tester);
-      for (final numero in ['1000', '1500', '2200']) {
-        expect(find.text(numero), findsOneWidget, reason: numero);
-      }
-      final linha = tester.getRect(chave('medida-abertura'));
-      final barra = tester.getRect(find.text('Rating no Lichess'));
-      expect(barra.left - linha.left, 164);
-      // 1500 fica a 5/12 da escala de 1000 a 2200.
-      final largura = linha.width - 164 - 24;
-      final doRating = tester.getCenter(chave('linha-do-rating')).dx;
-      expect(doRating, closeTo(barra.left + largura * 5 / 12, 0.1));
-      expect(
-        tester.getCenter(chave('rating-da-pessoa')).dx,
-        closeTo(doRating, 0.6),
-      );
-      // Atravessa as duas linhas.
-      final tracejado = tester.getRect(chave('linha-do-rating'));
-      expect(tracejado.top, lessThanOrEqualTo(linha.top));
-      expect(
-        tracejado.bottom,
-        greaterThanOrEqualTo(
-          tester.getRect(chave('medida-errosGraves')).bottom,
-        ),
-      );
-      expect(linha.height, 44);
-      await tester.ensureVisible(chave('medida-relogio'));
-      expect(tester.getSize(chave('medida-relogio')).height, 58);
-      await b.fechar(tester);
-    },
-  );
-
-  testWidgets('rating fora da escala: a linha encosta na ponta, com o número '
-      'certo no lugar dela; estimado, a legenda diz', (tester) async {
-    for (final (rating, estimado, some, fica) in [
-      (850, false, '1000', '2200'),
-      (2450, false, '2200', '1000'),
-      (3000, true, '2200', '1000'),
-    ]) {
-      final b = _bancada();
-      final partidas = [
-        for (final (n, p) in partidasDaAnalise(quantas: 40).indexed)
-          partida(
-            site: estimado ? SiteDePartidas.chessCom : SiteDePartidas.lichess,
-            lances: p.sans.join(' '),
-            data: p.data,
-            cor: n.isEven ? CorDoRepertorio.brancas : CorDoRepertorio.pretas,
-            meuRating: rating,
-          ),
-      ];
-      await b.abrir(
-        tester,
-        Brightness.light,
-        guardadas: guardadasDosDois(partidas),
-        tamanho: _celular,
-        fonte: 1,
-      );
-      await b.analise.pedir();
-      b.analise.comecar();
-      await esperar(tester);
-      b.fluxo.abrirAnalise(b.contexto);
-      await esperar(tester);
-      expect(
-        texto(tester, 'rating-da-pessoa'),
-        // 760 + 0,66 × 3000 = 2740.
-        estimado ? '2740' : '$rating',
-      );
-      expect(find.text(some), findsNothing);
-      expect(find.text(fica), findsOneWidget);
-      expect(
-        find.textContaining('seu rating, estimado', findRichText: true),
-        estimado ? findsOneWidget : findsNothing,
-      );
-      final linha = tester.getRect(chave('medida-abertura'));
-      final doRating = tester.getCenter(chave('linha-do-rating')).dx;
-      expect(
-        doRating,
-        closeTo(rating < 1000 ? linha.left + 164 : linha.right - 24, 0.1),
-      );
-      await b.fechar(tester);
-    }
-  });
 
   testWidgets('a barra do Android: o fim do resumo e da lista de aberturas '
       'fica acima dela', (tester) async {

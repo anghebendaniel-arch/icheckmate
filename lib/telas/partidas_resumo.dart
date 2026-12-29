@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../app/minhas_partidas.dart';
 import '../dominio/analise_das_partidas.dart';
 import '../dominio/busca_de_partidas.dart';
-import '../dominio/partida_online.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'analise_cartao.dart';
+import 'partidas_alto.dart';
 import 'partidas_avisos.dart';
 import 'partidas_fluxo.dart';
 import 'partidas_pecas.dart';
@@ -89,7 +89,11 @@ class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
           padding: margemDasListas(context),
           children: [
             switch (_partidas.andamento) {
-              null => _periodo(textos),
+              null => AltoDasPartidas(
+                chave: 'periodo-das-partidas',
+                partidas: _partidas.partidas,
+                agora: _partidas.agora(),
+              ),
               final andamento => _atualizando(textos, andamento),
             },
             const SizedBox(height: 8),
@@ -140,21 +144,6 @@ class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
     CartaoDoRelogio(analise.relogio),
     if (analise.comoPerdeu.isNotEmpty) CartaoDasDerrotas(analise.comoPerdeu),
   ];
-
-  /// Vazio só entre "Apagar" e a tela sair.
-  Widget _periodo(AppLocalizations textos) {
-    final List<PartidaOnline> lista = _partidas.partidas;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
-        lista.isEmpty
-            ? ''
-            : periodoDasPartidas(textos, lista, _partidas.agora()),
-        key: const Key('periodo-das-partidas'),
-        style: estiloMiudo(context),
-      ),
-    );
-  }
 
   Widget _atualizando(AppLocalizations textos, AndamentoDaBusca andamento) {
     final buscando = textos.buscandoNo(nomeDoSite(textos, andamento.site));

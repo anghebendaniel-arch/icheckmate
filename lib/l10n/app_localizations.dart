@@ -3535,12 +3535,6 @@ abstract class AppLocalizations {
   /// **'Lichess'**
   String get lichess;
 
-  /// "Chess.com e Lichess" (C02a).
-  ///
-  /// In pt, this message translates to:
-  /// **'{um} e {outro}'**
-  String doisNomes(String um, String outro);
-
   /// Tela das contas (C02a).
   ///
   /// In pt, this message translates to:
@@ -3631,16 +3625,35 @@ abstract class AppLocalizations {
   /// **'Suas contas'**
   String get suasContas;
 
-  /// No alto do resumo; partidas é o contagemDePartidas (C02a).
+  /// No alto das duas telas, com o limite cheio (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'{partidas} · {de} a {ate} · {sites}'**
-  String periodoDasPartidas(
-    String partidas,
-    String de,
-    String ate,
-    String sites,
-  );
+  /// **'Suas {quantidade} partidas mais recentes'**
+  String suasPartidasMaisRecentes(int quantidade);
+
+  /// No alto das duas telas, com menos que o limite (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{Sua única partida} other{Suas {quantidade} partidas}}'**
+  String suasPartidas(int quantidade);
+
+  /// "210 do Chess.com", no alto das duas telas (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade} do {site}'**
+  String tantasDoSite(int quantidade, String site);
+
+  /// No alto das duas telas, com partidas de um site só (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas do {site}'**
+  String todasDoSite(String site);
+
+  /// "15/10 a 27/12", no alto das duas telas (C02a, C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'{de} a {ate}'**
+  String periodoDasPartidas(String de, String ate);
 
   /// O resumo enquanto os cálculos não chegam (C02a).
   ///
@@ -4599,7 +4612,7 @@ abstract class AppLocalizations {
   /// Quadro de antes de começar (C02b2).
   ///
   /// In pt, this message translates to:
-  /// **'O Stockfish olha cada lance, seu e do adversário, e mostra em que parte do jogo você está acima ou abaixo do seu rating.'**
+  /// **'O Stockfish olha cada lance, seu e do adversário, e mostra em que parte do jogo você está melhor ou pior que gente do seu rating.'**
   String get analiseResumo;
 
   /// Quadro de antes de começar (C02b2).
@@ -4677,14 +4690,14 @@ abstract class AppLocalizations {
   /// A tabela por rating não abriu (C02b2).
   ///
   /// In pt, this message translates to:
-  /// **'Os seus números continuam aqui, sem o nível.'**
+  /// **'Os seus números continuam aqui, sem a comparação.'**
   String get semComparacaoPorRatingTexto;
 
-  /// No alto da análise pronta; partidas é o contagemDePartidas, e quando, hoje, 10:40 (C02b2).
+  /// No alto da análise pronta; periodo é o periodoDasPartidas, e quando, hoje, 10:40 (C02b2, C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'{partidas} · {de} a {ate} · analisadas {quando}'**
-  String analisadas(String partidas, String de, String ate, String quando);
+  /// **'{periodo} · analisadas {quando}'**
+  String analisadas(String periodo, String quando);
 
   /// Ratings em centenas (C02b2).
   ///
@@ -4710,11 +4723,23 @@ abstract class AppLocalizations {
   /// **'Você joga a abertura como **alguém de {faixa}**.'**
   String fraseDaAbertura(String faixa);
 
+  /// A abertura foge do normal e não há nível (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'A sua abertura está **{como}**.'**
+  String fraseDaAberturaSemNivel(String como);
+
   /// O que está entre ** fica em negrito (C02b2).
   ///
   /// In pt, this message translates to:
   /// **'Você comete erros graves como **alguém de {faixa}**.'**
   String fraseDosErrosGraves(String faixa);
+
+  /// Os erros graves fogem do normal e não há nível (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'Em erros graves, você está **{como}**.'**
+  String fraseDosErrosGravesSemNivel(String como);
 
   /// como é melhor que o normal ou pior que o normal (C02b2).
   ///
@@ -4764,41 +4789,23 @@ abstract class AppLocalizations {
   /// **'Ainda são poucas partidas para comparar.'**
   String get frasePoucas;
 
-  /// Embaixo do número e nas frases (C02b2).
+  /// Nas frases e no leitor de tela (C02b2).
   ///
   /// In pt, this message translates to:
   /// **'melhor que o normal'**
   String get melhorQueONormal;
 
-  /// Embaixo do número (C02b2).
+  /// Lido pelo leitor de tela (C02b2).
   ///
   /// In pt, this message translates to:
   /// **'no normal'**
   String get noNormal;
 
-  /// Embaixo do número e nas frases (C02b2).
+  /// Nas frases e no leitor de tela (C02b2).
   ///
   /// In pt, this message translates to:
   /// **'pior que o normal'**
   String get piorQueONormal;
-
-  /// Lido pelo leitor de tela (C02b2).
-  ///
-  /// In pt, this message translates to:
-  /// **'acima do seu rating'**
-  String get acimaDoSeuRating;
-
-  /// Legenda e leitor de tela (C02b2).
-  ///
-  /// In pt, this message translates to:
-  /// **'no seu nível'**
-  String get noSeuNivel;
-
-  /// Lido pelo leitor de tela (C02b2).
-  ///
-  /// In pt, this message translates to:
-  /// **'abaixo do seu rating'**
-  String get abaixoDoSeuRating;
 
   /// Etiqueta do detalhe (C02b2).
   ///
@@ -4818,77 +4825,71 @@ abstract class AppLocalizations {
   /// **'Pior que o normal'**
   String get etiquetaPior;
 
-  /// Etiqueta do detalhe (C02b2).
+  /// O cartão das medidas (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'Acima do seu rating'**
-  String get etiquetaAcima;
+  /// **'VOCÊ E GENTE DO SEU RATING'**
+  String get voceESeuRatingTitulo;
 
-  /// Etiqueta do detalhe (C02b2).
+  /// O cartão das medidas, sem a tabela por rating (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'No seu nível'**
-  String get etiquetaNoNivel;
+  /// **'SEUS NÚMEROS'**
+  String get seusNumerosTitulo;
 
-  /// Etiqueta do detalhe (C02b2).
+  /// No alto do cartão das medidas (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'Abaixo do seu rating'**
-  String get etiquetaAbaixo;
+  /// **'Comparado com quem tem {rating} no Lichess, o seu rating.'**
+  String comparadoCom(int rating);
 
-  /// 1º cartão da análise (C02b2).
+  /// No alto do cartão das medidas, com o rating estimado pelo do Chess.com (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'SEU NÍVEL'**
-  String get seuNivelTitulo;
+  /// **'Comparado com quem tem {rating} no Lichess, o seu rating estimado.'**
+  String comparadoComEstimado(int rating);
 
-  /// 1º cartão da análise (C02b2).
+  /// Em cima da régua, à esquerda (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'A faixa colorida é o rating de quem joga como você.'**
-  String get seuNivelTexto;
+  /// **'pior'**
+  String get legendaPior;
 
-  /// Em cima do eixo (C02b2).
+  /// Em cima da régua, no meio (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'Rating no Lichess'**
-  String get escalaNoLichess;
+  /// **'normal'**
+  String get legendaNormal;
 
-  /// Legenda do 1º cartão (C02b2).
+  /// Em cima da régua, à direita (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'acima'**
-  String get legendaAcima;
+  /// **'melhor'**
+  String get legendaMelhor;
 
-  /// Legenda do 1º cartão (C02b2).
+  /// 1º grupo de medidas (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'abaixo'**
-  String get legendaAbaixo;
+  /// **'Fases do jogo'**
+  String get fasesDoJogo;
 
-  /// Legenda do tracejado (C02b2).
+  /// 2º grupo de medidas (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'seu rating'**
-  String get legendaSeuRating;
+  /// **'Momentos que decidem'**
+  String get momentosQueDecidem;
 
-  /// Legenda do tracejado, só com conta do Chess.com (C02b2).
+  /// Embaixo da régua; faixa é o faixaDeRatings, faixaOuMenos ou faixaOuMais (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'seu rating, estimado'**
-  String get legendaSeuRatingEstimado;
+  /// **'Nível de {faixa}'**
+  String nivelDe(String faixa);
 
-  /// 2º cartão da análise (C02b2).
+  /// Detalhe de uma medida (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'CONTRA GENTE DO SEU RATING'**
-  String get contraSeuRatingTitulo;
-
-  /// Legenda do traço (C02b2).
-  ///
-  /// In pt, this message translates to:
-  /// **'o normal de gente do seu rating'**
-  String get legendaDoNormal;
+  /// **'Na régua, a parte cinza é a margem: dentro dela, a diferença pode ser sorte.'**
+  String get margemNaRegua;
 
   /// Nome da medida (C02b2).
   ///
@@ -4974,29 +4975,53 @@ abstract class AppLocalizations {
   /// **'de 100 com pouco tempo'**
   String get unidadeRelogio;
 
+  /// Depois do número, na linha dos erros graves (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'em 100 lances'**
+  String get unidadeCurtaDosErrosGraves;
+
+  /// Depois do número, nas linhas de punir, converter e salvar (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'de 100'**
+  String get unidadeCurtaDe100;
+
   /// 3,9 erros em 100 lances (C02b2).
   ///
   /// In pt, this message translates to:
   /// **'{numero} {unidade}'**
   String numeroEUnidade(String numero, String unidade);
 
-  /// Detalhe de uma medida com nível, acima ou abaixo (C02b2).
+  /// Detalhe de uma medida com nível, fora do normal (C02b2).
   ///
   /// In pt, this message translates to:
   /// **'Você está jogando como alguém de {faixa} no Lichess.'**
   String jogandoComo(String faixa);
 
-  /// Detalhe da abertura, no nível (C02b2).
+  /// Detalhe da abertura, no normal ou sem nível (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'Gente do seu rating comete {numero} erros em 100 lances. Você está jogando a abertura como eles.'**
-  String aberturaNoNivel(String numero);
+  /// **'Gente do seu rating comete {numero} erros em 100 lances.'**
+  String normalDaAbertura(String numero);
 
-  /// Detalhe dos erros graves, no nível (C02b2).
+  /// Depois do normalDaAbertura, no normal (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'Gente do seu rating comete {numero} erros graves em 100 lances. Você está como eles.'**
-  String errosGravesNoNivel(String numero);
+  /// **'Você está jogando a abertura como eles.'**
+  String get aberturaComoEles;
+
+  /// Detalhe dos erros graves, no normal ou sem nível (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'Gente do seu rating comete {numero} erros graves em 100 lances.'**
+  String normalDosErrosGraves(String numero);
+
+  /// Depois do normalDosErrosGraves, no normal (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está como eles.'**
+  String get errosGravesComoEles;
 
   /// Detalhe (C02b2).
   ///
@@ -5256,17 +5281,29 @@ abstract class AppLocalizations {
   /// **'O mesmo Stockfish viu partidas do Lichess de gente de cada rating. O app põe os seus números ao lado dos delas.'**
   String get comoFuncionaAAnaliseTexto;
 
-  /// Folha do ? (C02b2).
+  /// Folha do ? (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'A faixa'**
-  String get ajudaDaFaixa;
+  /// **'A régua'**
+  String get ajudaDaRegua;
 
-  /// Folha do ? (C02b2).
+  /// Folha do ? (C02b5).
   ///
   /// In pt, this message translates to:
-  /// **'É a margem: com mais partidas, fica mais estreita. Se a linha do seu rating passa por dentro dela, você está no seu nível.'**
-  String get ajudaDaFaixaTexto;
+  /// **'Direita é melhor, esquerda é pior. A parte cinza é a margem: dentro dela, você está no normal do seu rating. Com mais partidas, a margem diminui.'**
+  String get ajudaDaReguaTexto;
+
+  /// Folha do ? (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nível'**
+  String get ajudaDoNivel;
+
+  /// Folha do ? (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'Só em abertura e erros graves: o rating de quem erra tanto quanto você.'**
+  String get ajudaDoNivelTexto;
 
   /// Folha do ? (C02b2).
   ///
@@ -5327,6 +5364,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{nome}, {numero}'**
   String linhaLidaSemComo(String nome, String numero);
+
+  /// O fim do que o leitor de tela diz de uma medida com nível (C02b5).
+  ///
+  /// In pt, this message translates to:
+  /// **'{como}, nível de {faixa}'**
+  String comoComNivel(String como, String faixa);
 }
 
 class _AppLocalizationsDelegate

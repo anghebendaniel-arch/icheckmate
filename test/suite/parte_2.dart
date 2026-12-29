@@ -46,6 +46,7 @@ import '../guarda_de_tamanho_test.dart' as guarda_de_tamanho;
 import '../guarda_de_textos_test.dart' as guarda_de_textos;
 import '../guarda_do_dominio_test.dart' as guarda_do_dominio;
 import '../telas/analise_layout_test.dart' as telas_analise_layout;
+import '../telas/partidas_alto_test.dart' as telas_partidas_alto;
 import '../telas/conferir_controle_test.dart' as telas_conferir_controle;
 import '../telas/dialogo_de_repertorio_test.dart'
     as telas_dialogo_de_repertorio;
@@ -160,6 +161,7 @@ void main() {
   );
   group('telas/saidas_no_app_test.dart', telas_saidas_no_app.main);
   group('telas/analise_layout_test.dart', telas_analise_layout.main);
+  group('telas/partidas_alto_test.dart', telas_partidas_alto.main);
   group('app/analise_completa_test.dart', app_analise_completa.main);
   group('app/motor_da_analise_test.dart', app_motor_da_analise.main);
   group(

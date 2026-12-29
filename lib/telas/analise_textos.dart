@@ -18,6 +18,22 @@ Color corDaComparacao(BuildContext context, ComparacaoComORating? comparacao) =>
       _ => _doTema(context, 0xFF6F6A78, 0xFF9A94A3),
     };
 
+/// O fundo de uma das três partes da régua (C02b5).
+Color corDaParte(BuildContext context, ComparacaoComORating parte) =>
+    switch (parte) {
+      ComparacaoComORating.melhor => _doTema(context, 0xFFCFE6D0, 0xFF234427),
+      ComparacaoComORating.pior => _doTema(context, 0xFFF3DCB8, 0xFF4A3413),
+      _ => _doTema(context, 0xFFDCD8E0, 0xFF3D3A43),
+    };
+
+IconData iconeDaComparacao(ComparacaoComORating comparacao) =>
+    switch (comparacao) {
+      ComparacaoComORating.melhor => Icons.trending_up,
+      ComparacaoComORating.igual => Icons.check,
+      ComparacaoComORating.pior => Icons.trending_down,
+      ComparacaoComORating.poucas => Icons.hourglass_empty,
+    };
+
 /// O bloco de uma frase: o fundo, o círculo, o ícone nele e o trecho em negrito.
 ({Color fundo, Color circulo, Color icone, Color trecho}) coresDaFrase(
   BuildContext context,
@@ -83,12 +99,26 @@ String soONumero(
 
 /// "3,9 erros em 100 lances"; "–" sem nenhum caso.
 String numeroDaMedida(AppLocalizations textos, MedidaLida lida) =>
-    lida.total.taxa == null
-    ? textos.semPontos
-    : textos.numeroEUnidade(
-        numeroEm100(lida.medida, lida.total.taxa!),
-        unidadeDaMedida(textos, lida.medida),
-      );
+    _comUnidade(textos, lida, unidadeDaMedida(textos, lida.medida));
+
+/// O das linhas do cartão (C02b5): "6,6 em 100 lances", "58 de 100".
+String numeroCurto(AppLocalizations textos, MedidaLida lida) =>
+    _comUnidade(textos, lida, switch (lida.medida) {
+      MedidaDaPartida.errosGraves => textos.unidadeCurtaDosErrosGraves,
+      MedidaDaPartida.punir ||
+      MedidaDaPartida.converter ||
+      MedidaDaPartida.salvar => textos.unidadeCurtaDe100,
+      final outra => unidadeDaMedida(textos, outra),
+    });
+
+String _comUnidade(AppLocalizations textos, MedidaLida lida, String unidade) =>
+    switch (lida.total.taxa) {
+      null => textos.semPontos,
+      final taxa => textos.numeroEUnidade(
+        numeroEm100(lida.medida, taxa),
+        unidade,
+      ),
+    };
 
 /// "1800 a 2000", "1400 ou menos" ou "1900 ou mais".
 String faixaNaTela(AppLocalizations textos, FaixaDoNivel faixa, int rating) =>
@@ -110,34 +140,33 @@ String? comoEstaDoNormal(
 };
 
 /// A etiqueta do detalhe; nula sem comparação.
-String? etiquetaDaMedida(AppLocalizations textos, MedidaLida lida) =>
-    switch ((lida.comparacao, lida.medida.temNivel)) {
-      (ComparacaoComORating.melhor, true) => textos.etiquetaAcima,
-      (ComparacaoComORating.igual, true) => textos.etiquetaNoNivel,
-      (ComparacaoComORating.pior, true) => textos.etiquetaAbaixo,
-      (ComparacaoComORating.melhor, false) => textos.etiquetaMelhor,
-      (ComparacaoComORating.igual, false) => textos.etiquetaNormal,
-      (ComparacaoComORating.pior, false) => textos.etiquetaPior,
-      (ComparacaoComORating.poucas || null, _) => null,
-    };
+String? etiquetaDaMedida(
+  AppLocalizations textos,
+  ComparacaoComORating? comparacao,
+) => switch (comparacao) {
+  ComparacaoComORating.melhor => textos.etiquetaMelhor,
+  ComparacaoComORating.igual => textos.etiquetaNormal,
+  ComparacaoComORating.pior => textos.etiquetaPior,
+  ComparacaoComORating.poucas || null => null,
+};
 
-/// "Abertura, 3,9 erros em 100 lances, acima do seu rating".
-String linhaParaOLeitor(AppLocalizations textos, MedidaLida lida) {
+/// "Abertura, 3,9 erros em 100 lances, melhor que o normal, nível de 1800 a
+/// 2000".
+String linhaParaOLeitor(AppLocalizations textos, MedidaLida lida, int rating) {
   final nome = nomeDaMedida(textos, lida.medida);
   final numero = numeroDaMedida(textos, lida);
   final como = lida.poucas
       ? textos.poucasPartidas
-      : !lida.medida.temNivel
-      ? comoEstaDoNormal(textos, lida.comparacao)
-      : switch (lida.comparacao) {
-          ComparacaoComORating.melhor => textos.acimaDoSeuRating,
-          ComparacaoComORating.igual => textos.noSeuNivel,
-          ComparacaoComORating.pior => textos.abaixoDoSeuRating,
-          _ => null,
-        };
-  return como == null
-      ? textos.linhaLidaSemComo(nome, numero)
-      : textos.linhaLida(nome, numero, como);
+      : comoEstaDoNormal(textos, lida.comparacao);
+  if (como == null) return textos.linhaLidaSemComo(nome, numero);
+  final faixa = lida.faixa;
+  return textos.linhaLida(
+    nome,
+    numero,
+    faixa == null
+        ? como
+        : textos.comoComNivel(como, faixaNaTela(textos, faixa, rating)),
+  );
 }
 
 /// O que a tela diz em palavras; o que está entre ** vai em negrito.
@@ -157,7 +186,7 @@ List<FraseDaAnalise> frasesDaAnalise(
     return [
       (
         tom: ComparacaoComORating.igual,
-        icone: Icons.hourglass_empty,
+        icone: iconeDaComparacao(ComparacaoComORating.poucas),
         texto: textos.frasePoucas,
       ),
     ];
@@ -166,7 +195,7 @@ List<FraseDaAnalise> frasesDaAnalise(
     return [
       (
         tom: ComparacaoComORating.igual,
-        icone: Icons.check,
+        icone: iconeDaComparacao(ComparacaoComORating.igual),
         texto: textos.fraseNoNivel,
       ),
     ];
@@ -175,9 +204,7 @@ List<FraseDaAnalise> frasesDaAnalise(
     for (final lida in leitura.asQueFogem)
       (
         tom: lida.comparacao!,
-        icone: lida.comparacao == ComparacaoComORating.melhor
-            ? Icons.trending_up
-            : Icons.trending_down,
+        icone: iconeDaComparacao(lida.comparacao!),
         texto: _frase(textos, lida, leitura.rating.valor),
       ),
   ];
@@ -185,13 +212,19 @@ List<FraseDaAnalise> frasesDaAnalise(
 
 String _frase(AppLocalizations textos, MedidaLida lida, int rating) {
   final como = comoEstaDoNormal(textos, lida.comparacao)!;
+  final faixa = switch (lida.faixa) {
+    null => null,
+    final faixa => faixaNaTela(textos, faixa, rating),
+  };
   return switch (lida.medida) {
-    MedidaDaPartida.abertura => textos.fraseDaAbertura(
-      faixaNaTela(textos, lida.faixa!, rating),
-    ),
-    MedidaDaPartida.errosGraves => textos.fraseDosErrosGraves(
-      faixaNaTela(textos, lida.faixa!, rating),
-    ),
+    MedidaDaPartida.abertura =>
+      faixa == null
+          ? textos.fraseDaAberturaSemNivel(como)
+          : textos.fraseDaAbertura(faixa),
+    MedidaDaPartida.errosGraves =>
+      faixa == null
+          ? textos.fraseDosErrosGravesSemNivel(como)
+          : textos.fraseDosErrosGraves(faixa),
     MedidaDaPartida.meioJogo => textos.fraseDoMeioJogo(como),
     MedidaDaPartida.punir => textos.fraseDePunir(como),
     MedidaDaPartida.finalDaPartida => textos.fraseDoFinal(como),
@@ -215,12 +248,14 @@ String? explicacaoDaMedida(
   final ContagemDaMedida(somaX: x, somaN: n) = lida.total;
   if (lida.medida.temNivel) {
     if (normal == null) return null;
-    if (lida.foge) {
-      return textos.jogandoComo(faixaNaTela(textos, lida.faixa!, rating.valor));
+    final faixa = lida.faixa;
+    if (lida.foge && faixa != null) {
+      return textos.jogandoComo(faixaNaTela(textos, faixa, rating.valor));
     }
-    return lida.medida == MedidaDaPartida.abertura
-        ? textos.aberturaNoNivel(normal)
-        : textos.errosGravesNoNivel(normal);
+    final (doNormal, comoEles) = lida.medida == MedidaDaPartida.abertura
+        ? (textos.normalDaAbertura(normal), textos.aberturaComoEles)
+        : (textos.normalDosErrosGraves(normal), textos.errosGravesComoEles);
+    return lida.foge ? doNormal : textos.duasFrases(doNormal, comoEles);
   }
   if (n == 0) return null;
   final (conta, doNormal) = switch (lida.medida) {

@@ -52,6 +52,18 @@ ContagemDaMedida _casos({
 ContagemDaMedida _mil(int emCem, {int desvio = 5}) =>
     _casos(partidas: 5, x: emCem, n: 100, desvio: desvio);
 
+LeituraDaAnalise _ler(
+  Map<MedidaDaPartida, ContagemDaMedida> casos, {
+  TabelaDeNiveis? tabela,
+  int rating = 1500,
+}) => LeituraDaAnalise(_soma(casos), (
+  valor: rating,
+  estimado: false,
+), tabela ?? _tudoIgual);
+
+/// 30 em 100 até o rating de 900, e 1 a menos a cada 100 pontos, até 16.
+final _desce = TabelaDeNiveis.ler(tabelaDeTeste((_, _, f) => 0.3 - 0.02 * f));
+
 /// Todas as medidas com 20 em 100 em qualquer rating.
 final _tudoIgual = TabelaDeNiveis.ler(tabelaDeTeste((_, _, _) => 0.2));
 
@@ -160,18 +172,11 @@ void main() {
   });
 
   group('o que foge do normal', () {
-    LeituraDaAnalise ler(
-      Map<MedidaDaPartida, ContagemDaMedida> casos, {
-      TabelaDeNiveis? tabela,
-    }) => LeituraDaAnalise(_soma(casos), (
-      valor: 1500,
-      estimado: false,
-    ), tabela ?? _tudoIgual);
     Iterable<MedidaDaPartida> medidas(LeituraDaAnalise l) =>
         l.asQueFogem.map((m) => m.medida);
 
     test('no máximo 3, da que mais foge para a que menos foge', () {
-      final leitura = ler({
+      final leitura = _ler({
         MedidaDaPartida.meioJogo: _mil(26), // 6 a mais
         MedidaDaPartida.finalDaPartida: _mil(10), // 10 a menos
         MedidaDaPartida.punir: _mil(28), // 8 a mais
@@ -192,7 +197,7 @@ void main() {
         ],
       );
       // Conta a margem, não a diferença.
-      final larga = ler({
+      final larga = _ler({
         MedidaDaPartida.meioJogo: _mil(26),
         MedidaDaPartida.punir: _mil(28, desvio: 20),
       });
@@ -200,7 +205,7 @@ void main() {
     });
 
     test('empate: a ordem do enum', () {
-      final leitura = ler({
+      final leitura = _ler({
         MedidaDaPartida.relogio: _mil(10),
         MedidaDaPartida.punir: _mil(10),
         MedidaDaPartida.meioJogo: _mil(10),
@@ -212,19 +217,17 @@ void main() {
       ]);
     });
 
-    test('poucos casos, faixa larga demais ou sem a tabela: nada a dizer', () {
-      final poucas = ler({
+    test('poucos casos ou sem a tabela: nada a dizer', () {
+      final poucas = _ler({
         MedidaDaPartida.meioJogo: const ContagemDaMedida.daPartida(90, 100),
-        // Longe do normal, mas a tabela é igual em todos os ratings: a faixa
-        // seria a escala inteira.
-        MedidaDaPartida.abertura: _mil(22, desvio: 10),
+        MedidaDaPartida.abertura: const ContagemDaMedida.daPartida(90, 100),
       });
       expect(poucas.medidas[MedidaDaPartida.meioJogo]!.poucas, isTrue);
       expect(poucas.medidas[MedidaDaPartida.abertura]!.poucas, isTrue);
       expect(poucas.medidas[MedidaDaPartida.punir]!.poucas, isTrue);
       expect(poucas.asQueFogem, isEmpty);
       expect(poucas.soPoucas, isTrue);
-      expect(ler({MedidaDaPartida.relogio: _mil(20)}).soPoucas, isFalse);
+      expect(_ler({MedidaDaPartida.relogio: _mil(20)}).soPoucas, isFalse);
 
       final semTabela = LeituraDaAnalise(
         _soma({MedidaDaPartida.meioJogo: _mil(30)}),
@@ -270,6 +273,140 @@ void main() {
         expect(leitura.taxaDeQuemTem(lida, 1100), closeTo(0.3, 1e-9));
       },
     );
+  });
+
+  group('o nível ao lado da comparação', () {
+    // Com a margem de 0,6, uns 60 pontos de cada lado.
+    MedidaLida abertura(int emCem, int rating) => _ler(
+      {MedidaDaPartida.abertura: _mil(emCem, desvio: 1)},
+      rating: rating,
+      tabela: _desce,
+    ).medidas[MedidaDaPartida.abertura]!;
+
+    test('faixa larga demais: sem nível, e a comparação continua', () {
+      // 22 em 100 é a taxa de 1700; a margem de 3,2 dá uns 630 pontos.
+      for (final medida in [
+        MedidaDaPartida.abertura,
+        MedidaDaPartida.errosGraves,
+      ]) {
+        for (final (rating, comparacao) in [
+          (1300, ComparacaoComORating.melhor),
+          (1700, ComparacaoComORating.igual),
+          (2100, ComparacaoComORating.pior),
+        ]) {
+          final leitura = _ler(
+            {medida: _mil(22)},
+            rating: rating,
+            tabela: _desce,
+          );
+          final lida = leitura.medidas[medida]!;
+          expect(lida.comparacao, comparacao, reason: '$medida, $rating');
+          expect(lida.faixa, isNull);
+          expect(lida.lugarNaRegua, isNotNull);
+          expect(leitura.asQueFogem, hasLength(lida.foge ? 1 : 0));
+        }
+      }
+    });
+
+    test('fora da escala, só aparece o nível que concorda', () {
+      for (final (emCem, rating, comparacao, comNivel) in [
+        (35, 850, ComparacaoComORating.pior, false),
+        (25, 850, ComparacaoComORating.melhor, true),
+        (30, 850, ComparacaoComORating.igual, false),
+        (10, 2450, ComparacaoComORating.melhor, false),
+        (20, 2450, ComparacaoComORating.pior, true),
+        (16, 2450, ComparacaoComORating.igual, false),
+        // Nas pontas da escala, o normal ainda tem nível.
+        (29, 1000, ComparacaoComORating.igual, true),
+        (17, 2200, ComparacaoComORating.igual, true),
+      ]) {
+        final lida = abertura(emCem, rating);
+        expect(lida.comparacao, comparacao, reason: '$emCem, $rating');
+        expect(lida.faixa != null, comNivel, reason: '$emCem, $rating');
+        expect(lida.lugarNaRegua, isNotNull);
+      }
+    });
+  });
+
+  group('o lugar na régua', () {
+    double? lugar(MedidaDaPartida medida, ContagemDaMedida casos) =>
+        _ler({medida: casos}).medidas[medida]!.lugarNaRegua;
+    // Margem de 3,16 em volta de 20.
+    const margem = 3.1622776601683795;
+
+    test('à direita é melhor, também quando menos é melhor', () {
+      expect(
+        lugar(MedidaDaPartida.punir, _mil(25)),
+        closeTo((3 + 5 / margem) / 6, 1e-6),
+      );
+      expect(
+        lugar(MedidaDaPartida.punir, _mil(15)),
+        closeTo((3 - 5 / margem) / 6, 1e-6),
+      );
+      expect(
+        lugar(MedidaDaPartida.meioJogo, _mil(15)),
+        closeTo((3 + 5 / margem) / 6, 1e-6),
+      );
+      expect(
+        lugar(MedidaDaPartida.meioJogo, _mil(25)),
+        closeTo((3 - 5 / margem) / 6, 1e-6),
+      );
+      // No normal, dentro da parte do meio.
+      expect(
+        lugar(MedidaDaPartida.punir, _mil(22)),
+        closeTo((3 + 2 / margem) / 6, 1e-6),
+      );
+      expect(lugar(MedidaDaPartida.punir, _mil(20)), closeTo(0.5, 1e-6));
+    });
+
+    test('com 3 margens ou mais, encosta na ponta', () {
+      expect(lugar(MedidaDaPartida.punir, _mil(60)), 1);
+      expect(lugar(MedidaDaPartida.punir, _mil(2, desvio: 1)), 0);
+      expect(lugar(MedidaDaPartida.relogio, _mil(60)), 0);
+      expect(lugar(MedidaDaPartida.relogio, _mil(2, desvio: 1)), 1);
+    });
+
+    test('na folga da margem, a bolinha fica na parte da cor dela', () {
+      // 16 partidas de 200 casos, com 10 a mais ou a menos: margem de 2,5.
+      for (var x = 20; x < 180; x++) {
+        final casos = _casos(partidas: 8, x: x, n: 200, desvio: 10);
+        MedidaLida contra(double normal) => _ler(
+          {MedidaDaPartida.punir: casos},
+          tabela: TabelaDeNiveis.ler(tabelaDeTeste((_, _, _) => normal)),
+        ).medidas[MedidaDaPartida.punir]!;
+        final naMargem = contra(x / 200 - 0.025);
+        expect(naMargem.comparacao, ComparacaoComORating.igual);
+        expect(naMargem.lugarNaRegua, lessThanOrEqualTo(4 / 6));
+        expect(naMargem.lugarNaRegua, closeTo(4 / 6, 1e-6));
+        final umFio = contra(x / 200 - 0.025001);
+        expect(umFio.comparacao, ComparacaoComORating.melhor);
+        expect(umFio.lugarNaRegua, greaterThanOrEqualTo(4 / 6));
+      }
+    });
+
+    test('margem 0: no normal, o meio; fugindo, a ponta', () {
+      expect(lugar(MedidaDaPartida.punir, _mil(20, desvio: 0)), 0.5);
+      expect(lugar(MedidaDaPartida.punir, _mil(21, desvio: 0)), 1);
+      expect(lugar(MedidaDaPartida.meioJogo, _mil(21, desvio: 0)), 0);
+    });
+
+    test('com poucas ou sem a tabela, nenhum', () {
+      expect(
+        lugar(
+          MedidaDaPartida.meioJogo,
+          const ContagemDaMedida.daPartida(90, 100),
+        ),
+        isNull,
+      );
+      expect(lugar(MedidaDaPartida.meioJogo, ContagemDaMedida.vazia), isNull);
+      expect(
+        LeituraDaAnalise(_soma({MedidaDaPartida.meioJogo: _mil(30)}), (
+          valor: 1500,
+          estimado: false,
+        ), null).medidas[MedidaDaPartida.meioJogo]!.lugarNaRegua,
+        isNull,
+      );
+    });
   });
 
   test('os números: uma casa abaixo de 10; inteiros em punir, converter e '

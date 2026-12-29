@@ -31,7 +31,8 @@ class _Folha extends StatelessWidget {
       chaveDoEntendi: const Key('analise-entendi'),
       children: [
         for (final (nome, texto) in [
-          (textos.ajudaDaFaixa, textos.ajudaDaFaixaTexto),
+          (textos.ajudaDaRegua, textos.ajudaDaReguaTexto),
+          (textos.ajudaDoNivel, textos.ajudaDoNivelTexto),
           (textos.ajudaDasPartes, textos.ajudaDasPartesTexto),
           (textos.ajudaDosErrosGraves, textos.ajudaDosErrosGravesTexto),
           (textos.ajudaDeConverter, textos.ajudaDeConverterTexto),

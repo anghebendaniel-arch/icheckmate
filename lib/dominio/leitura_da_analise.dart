@@ -151,8 +151,8 @@ class MedidaLida {
   /// A cor, a etiqueta e a frase; nula sem a tabela.
   final ComparacaoComORating? comparacao;
 
-  /// Só nas medidas com nível, e quando há um: desenha a barra e dá os ratings
-  /// do texto.
+  /// O nível, só nas medidas que têm um; nula também se contradiz a
+  /// [comparacao] ([_queConcorda]).
   final FaixaDoNivel? faixa;
 
   bool get poucas => comparacao == ComparacaoComORating.poucas;
@@ -162,7 +162,37 @@ class MedidaLida {
 
   /// Quantas margens a taxa está longe do normal.
   double get fuga => (total.taxa! - normal!).abs() / total.margem!;
+
+  /// Onde a bolinha fica na régua, de 0 (pior) a 1 (melhor): cada terço dela
+  /// vale duas margens, e o do meio é o normal. Nulo sem o que comparar.
+  double? get lugarNaRegua {
+    if (comparacao == null || poucas) return null;
+    final aMais = total.taxa! - normal!;
+    // Sem margem, a fuga não é um número: o meio.
+    final parada = total.margem == 0 && !foge;
+    // A folga do arredondamento não leva a bolinha para a parte de outra cor.
+    final longe = parada
+        ? 0.0
+        : foge
+        ? fuga.clamp(1.0, 3.0)
+        : fuga.clamp(0.0, 1.0);
+    return (3 + ((aMais > 0) == medida.maisEMelhor ? longe : -longe)) / 6;
+  }
 }
+
+/// A [faixa], se não contradiz a [comparacao]: fora da escala da tabela, a conta
+/// do nível encosta na ponta e pode cair do lado errado do [rating] da pessoa.
+FaixaDoNivel? _queConcorda(
+  FaixaDoNivel faixa,
+  ComparacaoComORating? comparacao,
+  int rating,
+) => switch (comparacao) {
+  ComparacaoComORating.melhor when faixa.ate <= rating => null,
+  ComparacaoComORating.pior when faixa.de >= rating => null,
+  ComparacaoComORating.igual when rating < menorNivel || rating > maiorNivel =>
+    null,
+  _ => faixa,
+};
 
 /// Tudo o que as telas mostram, das partidas vistas até agora.
 class LeituraDaAnalise {
@@ -197,11 +227,10 @@ class LeituraDaAnalise {
       },
       pesos: casos.map((ritmo, c) => MapEntry(ritmo, c.somaN)),
       normal: normal?.normal,
-      // Faixa larga demais não diz nada: como se fossem poucas.
-      comparacao: medida.temNivel && normal != null && nivel is! FaixaDoNivel
-          ? ComparacaoComORating.poucas
-          : normal?.comparacao,
-      faixa: nivel is FaixaDoNivel ? nivel : null,
+      comparacao: normal?.comparacao,
+      faixa: nivel is FaixaDoNivel
+          ? _queConcorda(nivel, normal?.comparacao, rating.valor)
+          : null,
     );
   }
 

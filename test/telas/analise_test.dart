@@ -8,6 +8,8 @@ import 'package:icheckmate/dominio/analise_guardada.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/telas/analise_detalhe.dart';
+import 'package:icheckmate/telas/analise_frases.dart';
+import 'package:icheckmate/telas/analise_regua.dart';
 import 'package:icheckmate/telas/analise_tela.dart';
 import 'package:icheckmate/telas/partidas_aberturas.dart';
 import 'package:material_ui/material_ui.dart';
@@ -94,10 +96,6 @@ List<String> _textosDe(WidgetTester tester, String nome) => [
 Color? _corDe(WidgetTester tester, String nome) =>
     tester.widget<Text>(chave(nome)).style!.color;
 
-const _verde = Color(0xFF2E7D32);
-const _laranja = Color(0xFFB26A00);
-const _cinza = Color(0xFF6F6A78);
-
 void main() {
   testWidgets('do cartão ao fim: começar, no meio, parar, continuar e pronta', (
     tester,
@@ -118,13 +116,13 @@ void main() {
     expect(find.byType(TelaDaAnalise), findsOneWidget);
     expect(
       texto(tester, 'analise-periodo'),
-      '120 partidas · 15/10 a 27/12 · Chess.com e Lichess',
+      'Suas 120 partidas\n30 do Chess.com · 90 do Lichess\n15/10 a 27/12',
     );
     expect(texto(tester, 'analise-titulo'), '120 partidas');
     expect(texto(tester, 'analise-tempo'), 'Cerca de 6 minutos.');
     expect(app.motor.partidasPedidas, isEmpty);
     expect(app.telaAcesa, isEmpty);
-    expect(chave('cartao-dos-niveis'), findsNothing);
+    expect(chave('cartao-das-medidas'), findsNothing);
 
     await tocar(tester, 'analise-comecar');
     expect(chave('analise-comecar'), findsNothing);
@@ -134,8 +132,12 @@ void main() {
       tester.widget<LinearProgressIndicator>(chave('analise-barra')).value,
       40 / 120,
     );
-    expect(chave('cartao-dos-niveis'), findsOneWidget);
-    expect(find.byIcon(Icons.trending_up), findsNothing);
+    expect(chave('cartao-das-medidas'), findsOneWidget);
+    // Como na captura 144: já há régua, e ainda há poucas.
+    expect(find.byType(ReguaDaComparacao), findsWidgets);
+    expect(find.text('poucas partidas'), findsWidgets);
+    // As frases só no fim.
+    expect(find.byType(FraseEmBloco), findsNothing);
     expect(app.telaAcesa, [true]);
 
     // Sair não a para; o cartão conta.
@@ -174,8 +176,11 @@ void main() {
     expect(chave('analise-titulo'), findsNothing);
     expect(
       texto(tester, 'analise-periodo'),
-      '120 partidas · 15/10 a 27/12 · analisadas hoje, 12:00',
+      'Suas 120 partidas\n30 do Chess.com · 90 do Lichess\n15/10 a 27/12 · '
+      'analisadas hoje, 12:00',
     );
+    // Como o cenário do emulador espera o fim.
+    expect(find.textContaining('analisadas hoje'), findsOneWidget);
     expect(app.telaAcesa.last, isFalse);
     for (final frase in [
       'Você joga a abertura como alguém de 1700 a 2100.',
@@ -184,8 +189,19 @@ void main() {
     ]) {
       expect(find.text(frase, findRichText: true), findsOneWidget);
     }
-    expect(find.byIcon(Icons.trending_up), findsNWidgets(2));
-    expect(find.byIcon(Icons.trending_down), findsOneWidget);
+    expect(
+      [
+        for (final f in tester.widgetList<FraseEmBloco>(
+          find.byType(FraseEmBloco),
+        ))
+          f.frase.icone,
+      ],
+      unorderedEquals([
+        Icons.trending_up,
+        Icons.trending_up,
+        Icons.trending_down,
+      ]),
+    );
 
     // As mesmas frases no cartão.
     await _voltar(tester);
@@ -198,47 +214,51 @@ void main() {
     await fecharApp(tester, app.banco);
   });
 
-  testWidgets('os dois cartões: números, cores, "poucas partidas" e o que o '
+  testWidgets('o cartão das medidas: números, símbolos, "poucas partidas" e o que o '
       'leitor de tela diz', (tester) async {
     final app = await _abrir(tester);
     app.analise.comecar();
     await esperar(tester);
     await tocar(tester, 'cartao-da-analise');
-    await _rolarAte(tester, 'medida-errosGraves');
-    expect(texto(tester, 'numero-abertura'), '17 erros em 100 lances');
-    expect(texto(tester, 'rating-da-pessoa'), '1500');
-    expect(find.text('Rating no Lichess'), findsOneWidget);
-    Color corDaFaixa(String nome) =>
-        (tester.widget<DecoratedBox>(chave('faixa-$nome')).decoration
-                as BoxDecoration)
-            .color!;
-    expect(corDaFaixa('abertura'), _verde);
-    expect(corDaFaixa('errosGraves'), _cinza);
-    // A linha do rating passa por dentro da faixa cinza e por fora da verde.
-    final linha = tester.getCenter(chave('linha-do-rating')).dx;
-    final graves = tester.getRect(chave('faixa-errosGraves'));
-    expect(linha, inInclusiveRange(graves.left, graves.right));
-    expect(tester.getRect(chave('faixa-abertura')).left, greaterThan(linha));
-
     await _rolarAte(tester, 'medida-relogio');
-    expect(_textosDe(tester, 'cartao-dos-normais'), [
-      'CONTRA GENTE DO SEU RATING',
-      'Meio-jogo', '12 erros em 100 lances', 'no normal', //
-      'Final', '10 erros em 100 lances', 'melhor que o normal',
-      'Punir erros', '80 de 100 erros punidos', 'poucas partidas',
-      'Converter vantagem', '49 de 100 partidas vencidas', 'pior que o normal',
-      'Salvar posição perdida', '66 de 100 partidas salvas', 'no normal',
-      'Relógio', '2,4 de 100 com pouco tempo', 'pior que o normal',
-      'o normal de gente do seu rating',
+    expect(_textosDe(tester, 'cartao-das-medidas'), [
+      'VOCÊ E GENTE DO SEU RATING',
+      'Comparado com quem tem 1500 no Lichess, o seu rating.',
+      'pior', 'normal', 'melhor', //
+      'Fases do jogo',
+      'Abertura', '17 erros em 100 lances', 'Nível de 1700 a 2100', //
+      'Meio-jogo', '12 erros em 100 lances',
+      'Final', '10 erros em 100 lances',
+      'Momentos que decidem',
+      'Erros graves', '6,9 em 100 lances', 'Nível de 1400 a 1800', //
+      'Punir erros', '80 de 100', 'poucas partidas',
+      'Converter vantagem', '49 de 100',
+      'Salvar posição perdida', '66 de 100',
+      'Relógio', '2,4 de 100 com pouco tempo',
     ]);
-    expect(_corDe(tester, 'como-finalDaPartida'), _verde);
-    expect(_corDe(tester, 'como-converter'), _laranja);
-    expect(_corDe(tester, 'como-salvar'), _cinza);
+    for (final (nome, icone) in [
+      ('abertura', Icons.trending_up),
+      ('meioJogo', Icons.check),
+      ('finalDaPartida', Icons.trending_up),
+      ('errosGraves', Icons.check),
+      ('punir', Icons.hourglass_empty),
+      ('converter', Icons.trending_down),
+      ('salvar', Icons.check),
+      ('relogio', Icons.trending_down),
+    ]) {
+      expect(
+        tester.widget<Icon>(chave('simbolo-$nome')).icon,
+        icone,
+        reason: nome,
+      );
+    }
 
     final leitor = tester.ensureSemantics();
     for (final linha in [
-      'Abertura, 17 erros em 100 lances, acima do seu rating',
-      'Erros graves, 6,9 erros graves em 100 lances, no seu nível',
+      'Abertura, 17 erros em 100 lances, melhor que o normal, nível de 1700 a '
+          '2100',
+      'Erros graves, 6,9 erros graves em 100 lances, no normal, nível de 1400 '
+          'a 1800',
       'Converter vantagem, 49 de 100 partidas vencidas, pior que o normal',
       'Punir erros, 80 de 100 erros punidos, poucas partidas',
     ]) {
@@ -267,10 +287,22 @@ void main() {
 
     await abrirMedida('abertura');
     expect(find.widgetWithText(AppBar, 'Abertura'), findsOneWidget);
-    expect(texto(tester, 'medida-etiqueta'), 'Acima do seu rating');
+    expect(texto(tester, 'medida-etiqueta'), 'Melhor que o normal');
     expect(
       texto(tester, 'medida-explicacao'),
       'Você está jogando como alguém de 1700 a 2100 no Lichess.',
+    );
+    expect(_textosDe(tester, 'cartao-do-numero').sublist(1, 7), [
+      'Melhor que o normal',
+      'pior', 'normal', 'melhor', //
+      'Você está jogando como alguém de 1700 a 2100 no Lichess.',
+      'Na régua, a parte cinza é a margem: dentro dela, a diferença pode ser '
+          'sorte.',
+    ]);
+    // A régua na largura do cartão, menos a margem de dentro.
+    expect(
+      tester.getSize(chave('regua-abertura')).width,
+      tester.getSize(chave('cartao-do-numero')).width - 28,
     );
     expect(_textosDe(tester, 'medida-brancas').first, 'Brancas');
     expect(_textosDe(tester, 'medida-pretas').first, 'Pretas');
@@ -324,6 +356,8 @@ void main() {
 
     await abrirMedida('punir');
     expect(chave('medida-etiqueta'), findsNothing);
+    expect(chave('regua-punir'), findsNothing);
+    expect(chave('medida-margem'), findsNothing);
     expect(
       texto(tester, 'medida-explicacao'),
       'Ainda são poucas partidas para comparar.',
@@ -334,6 +368,11 @@ void main() {
 
     await tocar(tester, 'analise-ajuda');
     expect(find.text('Como funciona a análise'), findsOneWidget);
+    expect(find.textContaining('A régua', findRichText: true), findsOneWidget);
+    expect(
+      find.textContaining('Só em abertura e erros', findRichText: true),
+      findsOneWidget,
+    );
     await _rolarAteNaFolha(tester, 'analise-entendi');
     await tocar(tester, 'analise-entendi');
     expect(find.text('Como funciona a análise'), findsNothing);
@@ -349,6 +388,7 @@ void main() {
       await tocar(tester, 'analise-comecar');
       await _rolarAte(tester, 'medida-abertura');
       await tocar(tester, 'medida-abertura');
+      await _rolarAte(tester, 'o-que-conta');
       final antes = texto(tester, 'o-que-conta');
       app.motor.soltarPartidas(20);
       await esperar(tester);
@@ -397,10 +437,10 @@ void main() {
     expect(texto(tester, 'analise-tempo'), 'Menos de 1 minuto');
     expect(
       texto(tester, 'analise-periodo'),
-      '37 partidas · 19/12 a 26/12 · Chess.com',
+      'Suas 37 partidas\nTodas do Chess.com\n19/12 a 26/12',
     );
-    expect(find.byIcon(Icons.hourglass_empty), findsOneWidget);
-    expect(chave('cartao-dos-normais'), findsOneWidget);
+    expect(find.byType(FraseEmBloco), findsOneWidget);
+    expect(chave('cartao-das-medidas'), findsOneWidget);
 
     app.motor.falhar = true;
     await tocar(tester, 'analise-novas');
@@ -433,15 +473,17 @@ void main() {
     await tocar(tester, 'analise-comecar');
     expect(chave('analise-sem-tabela-titulo'), findsOneWidget);
     expect(find.byIcon(Icons.trending_up), findsNothing);
-    expect(_textosDe(tester, 'cartao-dos-niveis'), [
-      'SEU NÍVEL',
+    expect(_textosDe(tester, 'cartao-das-medidas').take(4), [
+      'SEUS NÚMEROS',
+      'Fases do jogo',
       'Abertura', '17 erros em 100 lances', //
-      'Erros graves', '6,9 erros graves em 100 lances',
     ]);
     expect(find.text('melhor que o normal'), findsNothing);
     await _rolarAte(tester, 'medida-converter');
     await tocar(tester, 'medida-converter');
     expect(chave('medida-etiqueta'), findsNothing);
+    expect(chave('regua-converter'), findsNothing);
+    expect(chave('medida-margem'), findsNothing);
     expect(
       texto(tester, 'medida-explicacao'),
       'Você venceu 33 das 68 partidas em que teve uma peça a mais.',
