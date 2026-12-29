@@ -3,7 +3,7 @@
 # Usado pelo .github/workflows/base-de-lances.yml; em outra máquina, precisa de
 # curl, zstd e Flutter:
 #
-#   MES=2026-11 PARTIDAS_POR_FAIXA=50000 CORTE=100000 \
+#   MES=2026-11 PARTIDAS_POR_FAIXA=20000 CORTE=50000 \
 #     bash ferramentas/base_de_lances/rodar.sh <pasta de trabalho, ainda sem existir>
 #
 # Deixa em <pasta>/publicar: base_de_lances.bin, base_completa.bin,
@@ -16,8 +16,9 @@ aqui="$(cd "$(dirname "$0")" && pwd)"
 lichess="${LICHESS:-https://database.lichess.org}"
 scid="${SCID:-https://raw.githubusercontent.com/benini/scid/4a0d935680980ef135db089d7292bac18f76b1ca/scid.eco}"
 scid_sha256=acd73837668a0791aa4d1b174fdfe8b19efa361ac2437b45735b397b0e20c4a7
-# O job tem 340 min: 200 de leitura deixam folga para o resto.
-minutos_de_leitura=200
+# Quando o job começou, em segundos (sem isso, agora): daí sai quanto tempo há
+# para a leitura.
+inicio_do_job="${INICIO_DO_JOB:-$(date +%s)}"
 
 bash "$aqui/conferir_entradas.sh"
 
@@ -112,6 +113,9 @@ echo "${#meses[@]} meses baixados."
 rm -r "${pasta:?}/meses"
 
 echo "== Partidas comuns, em fluxo"
+minutos_de_leitura="$(bash "$aqui/minutos_de_leitura.sh" "$inicio_do_job" "$(date +%s)")" ||
+  falhar "Não sobrou tempo para ler as partidas comuns: o começo demorou demais."
+echo "Leitura de até $minutos_de_leitura min."
 # Sem --retry: o curl recomeçaria do início no meio do cano.
 set +e
 "${baixar[@]}" "$comuns" |
@@ -135,7 +139,7 @@ ferramenta montar --pasta="$pasta" --scid="$pasta/scid.eco" --mes="$MES" \
   echo
   echo "## Esta execução"
   echo
-  echo "- Partidas comuns: $MES, lidas até a parada \"$parada\"; até $PARTIDAS_POR_FAIXA por faixa."
+  echo "- Partidas comuns: $MES, lidas por $(cat "$pasta/comuns.tempo") até a parada \"$parada\"; até $PARTIDAS_POR_FAIXA por faixa."
   echo "- Transmissões: 2020-01 a $MES (${#meses[@]} meses)."
   echo "- Corte da base do app: 1 em $CORTE; o da completa: 1 em 300000."
   echo "- Ferramenta: commit $(git rev-parse HEAD)."

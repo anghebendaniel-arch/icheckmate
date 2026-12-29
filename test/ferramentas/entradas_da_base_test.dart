@@ -1,5 +1,5 @@
-// As entradas do workflow "Base de lances" são conferidas antes de qualquer
-// download (R09a).
+// O que o workflow "Base de lances" confere e calcula antes de ler: as entradas
+// (R09a) e quanto tempo há para a leitura (R12).
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -39,5 +39,39 @@ void main() {
       expect(codigo, 1, reason: n);
       expect(texto, contains('corte tem de ser um número de 1000 a 300000'));
     }
+  });
+
+  test('a leitura: até 300 min, ou até faltarem 20 para o limite do job', () {
+    (int, String) minutos(int segundosPassados) {
+      const inicio = 1767000000;
+      final r = Process.runSync('bash', [
+        'ferramentas/base_de_lances/minutos_de_leitura.sh',
+        '$inicio',
+        '${inicio + segundosPassados}',
+      ]);
+      return (r.exitCode, (r.stdout as String).trim());
+    }
+
+    expect(minutos(0), (0, '300'));
+    expect(minutos(30 * 60), (0, '300'));
+    expect(minutos(30 * 60 + 1), (0, '299')); // o minuto começado conta
+    expect(minutos(100 * 60), (0, '230'));
+    expect(minutos(329 * 60), (0, '1'));
+    expect(minutos(330 * 60), (1, ''));
+    expect(minutos(400 * 60), (1, ''));
+  });
+
+  test('o limite do job é o mesmo no workflow e na conta da leitura', () {
+    String numero(String arquivo, String antes) => RegExp(
+      '^ *$antes(\\d+)\$',
+      multiLine: true,
+    ).firstMatch(File(arquivo).readAsStringSync())![1]!;
+    expect(
+      numero('.github/workflows/base-de-lances.yml', 'timeout-minutes: '),
+      numero(
+        'ferramentas/base_de_lances/minutos_de_leitura.sh',
+        'limite_do_job=',
+      ),
+    );
   });
 }

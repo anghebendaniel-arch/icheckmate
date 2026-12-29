@@ -32,7 +32,7 @@ void cenariosDeRever() {
       tester,
       motor: _motor(),
       preferencias: Preferencias.emMemoria()
-        ..ratingDosAdversarios = FaixaDeRating.de1400a1699,
+        ..ratingDosAdversarios = FaixaDeRating.de1400a1599,
     );
     final id = await criarCaroKann(app);
     await esperar(tester, find.text('Caro-Kann'));

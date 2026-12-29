@@ -39,7 +39,7 @@ class MontagemDeTeste {
   MontagemDeTeste(
     BaseDeLances base,
     String nome, {
-    FaixaDeRating faixa = FaixaDeRating.de1400a1699,
+    FaixaDeRating faixa = FaixaDeRating.de1400a1599,
   }) : this.de(
          base,
          ComecoDaMontagem.daLista(aberturaDeNome(nome)),
@@ -50,7 +50,7 @@ class MontagemDeTeste {
   MontagemDeTeste.de(
     BaseDeLances base,
     this.comeco, {
-    FaixaDeRating faixa = FaixaDeRating.de1400a1699,
+    FaixaDeRating faixa = FaixaDeRating.de1400a1599,
   }) : arvore = comeco.existente?.arvore ?? ArvoreDoRepertorio.vazia {
     montagem = MontagemDoRepertorio(
       consulta: ConsultaDaBase(base, faixa),

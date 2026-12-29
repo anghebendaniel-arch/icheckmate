@@ -12,20 +12,18 @@ String textoDaParte(AppLocalizations textos, double parte) => parte < 0.01
     : textos.porCento((parte * 100).round());
 
 String nomeDaFaixa(AppLocalizations textos, FaixaDeRating faixa) =>
-    switch (faixa) {
-      FaixaDeRating.ate1399 => textos.ratingAte1400,
-      FaixaDeRating.de1400a1699 => textos.ratingDe1400,
-      FaixaDeRating.de1700a1999 => textos.ratingDe1700,
-      FaixaDeRating.de2000 => textos.ratingDe2000,
+    switch (faixa.noLichess) {
+      (de: null, :final ate) => textos.ratingAte(ate!),
+      (:final de?, ate: null) => textos.ratingOuMais(de),
+      (:final de?, :final ate?) => textos.ratingEntre(de, ate),
     };
 
-/// "entre adversários [de 1400 a 1700]".
+/// "entre adversários [de 1400 a 1600]".
 String adversariosDaFaixa(AppLocalizations textos, FaixaDeRating faixa) =>
-    switch (faixa) {
-      FaixaDeRating.ate1399 => textos.adversariosAte1400,
-      FaixaDeRating.de1400a1699 => textos.adversariosDe1400,
-      FaixaDeRating.de1700a1999 => textos.adversariosDe1700,
-      FaixaDeRating.de2000 => textos.adversariosDe2000,
+    switch (faixa.noLichess) {
+      (de: null, :final ate) => textos.ratingAte(ate!),
+      (:final de?, ate: null) => textos.adversariosOuMais(de),
+      (:final de?, :final ate?) => textos.adversariosEntre(de, ate),
     };
 
 String nomeDoEstilo(AppLocalizations textos, EstiloDaAbertura estilo) =>

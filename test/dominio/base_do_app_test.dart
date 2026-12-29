@@ -139,7 +139,7 @@ void main() {
   group('a lista de aberturas', () {
     List<String> nomes(CorDoRepertorio cor, [String pesquisa = '']) => [
       for (final (grupo, aberturas) in aberturasNaLista(
-        ConsultaDaBase(base, FaixaDeRating.de1400a1699),
+        ConsultaDaBase(base, FaixaDeRating.de1400a1599),
         cor,
         pesquisa: pesquisa,
       )) ...[grupo.name, for (final a in aberturas) a.abertura.nome],
@@ -184,7 +184,7 @@ void main() {
     test('a parte é a do último lance, na posição de antes dele', () {
       final caro = [
         for (final (_, lista) in aberturasNaLista(
-          ConsultaDaBase(base, FaixaDeRating.de1400a1699),
+          ConsultaDaBase(base, FaixaDeRating.de1400a1599),
           CorDoRepertorio.pretas,
         ))
           ...lista,

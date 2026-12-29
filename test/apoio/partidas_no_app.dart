@@ -79,7 +79,7 @@ class AppComPartidas {
     WidgetTester tester, {
     PartidasGuardadas guardadas = const {},
     List<RepertorioDoTeste> repertorios = const [caroKannDePretas],
-    FaixaDeRating? rating = FaixaDeRating.de1400a1699,
+    FaixaDeRating? rating = FaixaDeRating.de1400a1599,
     Future<BaseDeLances> Function()? baseDeLances,
     MotorFalso? motor,
     AnaliseGuardada analisadas = nenhumaAnalise,

@@ -215,19 +215,25 @@ void main() {
       final p = await Preferencias.abrir(arquivo);
       expect(p.ratingDosAdversarios, isNull, reason: texto);
     }
+    // De antes da R12: vale a faixa mais parecida, e nada é regravado.
+    const antigo = '{"rating_dos_adversarios":"2000-ou-mais"}';
+    arquivo.writeAsStringSync(antigo);
     final preferencias = await Preferencias.abrir(arquivo);
+    expect(preferencias.ratingDosAdversarios, FaixaDeRating.de2000a2199);
+    await preferencias.gravado;
+    expect(arquivo.readAsStringSync(), antigo);
     var avisos = 0;
     preferencias.aoMudarORating.addListener(() => avisos++);
-    preferencias.ratingDosAdversarios = FaixaDeRating.de1700a1999;
+    preferencias.ratingDosAdversarios = FaixaDeRating.de1800a1999;
     await preferencias.gravado;
     expect(avisos, 1);
     expect(
       jsonDecode(arquivo.readAsStringSync()),
-      containsPair('rating_dos_adversarios', '1700-2000'),
+      containsPair('rating_dos_adversarios', '1800-2000'),
     );
     expect(
       (await Preferencias.abrir(arquivo)).ratingDosAdversarios,
-      FaixaDeRating.de1700a1999,
+      FaixaDeRating.de1800a1999,
     );
     expect(registro.erros, isEmpty);
   });

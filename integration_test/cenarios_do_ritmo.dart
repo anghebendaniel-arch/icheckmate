@@ -24,7 +24,7 @@ Future<void> _aCaroKann(WidgetTester tester, {RitmoDaMontagem? ritmo}) async {
   await abrirApp(
     tester,
     motor: motorDaMontagem(),
-    preferencias: comRating(FaixaDeRating.de1400a1699),
+    preferencias: comRating(FaixaDeRating.de1400a1599),
     ritmo: ritmo ?? RitmoDaMontagem.semEspera,
   );
   await abrirALista(tester);

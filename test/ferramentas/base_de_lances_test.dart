@@ -81,7 +81,7 @@ class _ContaSimples {
         posicao = feito.destino;
         caminho = '$caminho $san'.trim();
         _somar(chaveDaPosicao(posicao), faixa, caminho);
-        ((lances[antes] ??= {})[feito.uci] ??= List.filled(4, 0))[faixa]++;
+        ((lances[antes] ??= {})[feito.uci] ??= List.filled(7, 0))[faixa]++;
       }
     }
   }
@@ -91,13 +91,13 @@ class _ContaSimples {
   final caminhos = <String, Set<String>>{};
 
   void _somar(String chave, int faixa, String caminho) {
-    (posicoes[chave] ??= List.filled(4, 0))[faixa]++;
+    (posicoes[chave] ??= List.filled(7, 0))[faixa]++;
     (caminhos[chave] ??= {}).add(caminho);
   }
 }
 
 void main() {
-  final partidas = partidasDeTeste(1500);
+  final partidas = partidasDeTeste(3000);
   final conta = _ContaSimples(partidas);
   final contagem = _contar(partidas);
   final totais = _totais(contagem.contadas);
@@ -105,7 +105,7 @@ void main() {
 
   List<int> partidasDe(Montagem m, String chave) {
     final i = m.posicoes.procurar(resumoDaChave(chave));
-    return [for (var f = 0; f < 4; f++) i < 0 ? 0 : m.posicoes.partidas(i, f)];
+    return [for (var f = 0; f < 7; f++) i < 0 ? 0 : m.posicoes.partidas(i, f)];
   }
 
   test('sem o corte de memória, posição por posição, a conta é a mesma', () {
@@ -144,7 +144,7 @@ void main() {
     for (final MapEntry(key: chave, value: exato) in conta.posicoes.entries) {
       final achado = partidasDe(m, chave);
       var perda = 0;
-      for (var f = 0; f < 4; f++) {
+      for (var f = 0; f < 7; f++) {
         expect(achado[f], lessThanOrEqualTo(exato[f]), reason: chave);
         perda += exato[f] - achado[f];
       }
@@ -242,7 +242,7 @@ void main() {
   test('dois resumos de 64 bits com os mesmos 48 de cima: falha', () {
     PosicaoParaGravar com(int resumo) => PosicaoParaGravar(
       resumo64: resumo,
-      partidas: [9, 0, 0, 0],
+      partidas: [9, 0, 0, 0, 0, 0, 0],
       mestres: 0,
       marcas: 0,
     );
@@ -251,7 +251,7 @@ void main() {
     expect(posicoes.indice(0x123456789abc0001), 0);
     expect(posicoes.indice(0x123456789abc0002), 1);
     expect(posicoes.indice(0x123456789abc0001), 0);
-    final t = _totais([9, 0, 0, 0]);
+    final t = _totais([9, 0, 0, 0, 0, 0, 0]);
     expect(
       () => escreverBase(
         [com(0x123456789abc0001), com(5 << 16), com(0x123456789abc0002)],
@@ -285,12 +285,15 @@ void main() {
     expect(m.recusadasNasComuns, 1);
     expect(m.exemplosRecusados, ['e4 e5 Ke3']);
     expect(m.posicoes.quantas, 4);
-    final escolhidas = m.escolher(_totais([0, 1000, 0, 0]), corteDaCompleta);
+    final escolhidas = m.escolher(
+      _totais([0, 0, 1000, 0, 0, 0, 0]),
+      corteDaCompleta,
+    );
     final depoisDeE5 = escolhidas.singleWhere(
       (p) => p.resumo64 == resumoDaChave(_chave('e4 e5')),
     );
-    expect(depoisDeE5.partidas[1], 1000);
-    expect(depoisDeE5.lances.values.single[1], 999);
+    expect(depoisDeE5.partidas[2], 1000);
+    expect(depoisDeE5.lances.values.single[2], 999);
     final inicial = escolhidas.singleWhere(
       (p) => p.resumo64 == resumoDaChave(chaveInicial),
     );
@@ -299,9 +302,9 @@ void main() {
   });
 
   test('o que entra: corte com 5 partidas, mestres, listas e lances de 1%', () {
-    final t = _totais([1000, 0, 0, 0], mestres: 120000);
+    final t = _totais([1000, 0, 0, 0, 0, 0, 1000], mestres: 120000);
     bool entra(int n, {int mestres = 0, bool lista = false, int corte = 100}) =>
-        entraNaBase([n, 0, 0, 0], mestres, lista, t, corte);
+        entraNaBase([0, 0, 0, 0, 0, 0, n], mestres, lista, t, corte);
     expect([entra(9), entra(10)], [false, true]);
     expect([entra(4, corte: 1000), entra(5, corte: 1000)], [false, true]);
     expect([entra(0, mestres: 1), entra(0, mestres: 2)], [false, true]);
@@ -313,13 +316,13 @@ void main() {
         [
           PosicaoParaGravar(
             resumo64: resumoDaChave(chaveInicial),
-            partidas: [1000, 100, 0, 0],
+            partidas: [1000, 0, 0, 0, 0, 0, 100],
             mestres: 0,
             marcas: 0,
             lances: {
-              lance('e2e4'): [10, 0, 0, 0],
-              lance('d2d4'): [9, 1, 0, 0], // 0,9% e 1 partida só
-              lance('c2c4'): [0, 2, 0, 0],
+              lance('e2e4'): [10, 0, 0, 0, 0, 0, 0],
+              lance('d2d4'): [9, 0, 0, 0, 0, 0, 1], // 0,9% e 1 partida só
+              lance('c2c4'): [0, 0, 0, 0, 0, 0, 2],
             },
           ),
         ],
@@ -333,8 +336,8 @@ void main() {
           l.uci: l.partidasPorFaixa,
       },
       {
-        'e2e4': [10, 0, 0, 0], // o zero fica guardado
-        'c2c4': [0, 2, 0, 0],
+        'e2e4': [10, 0, 0, 0, 0, 0, 0],
+        'c2c4': [0, 0, 0, 0, 0, 0, 2],
       },
     );
   });
@@ -357,11 +360,11 @@ void main() {
     expect(() => linhasDoScid('A00 "x" 1.e4'), throwsFormatException);
 
     final m = _montar(
-      ArvoreDeContagem(faixas: 4),
+      ArvoreDeContagem(faixas: 7),
       doScid: doScid,
       doLichess: doLichess,
     );
-    final t = _totais([0, 0, 0, 0]);
+    final t = _totais([0, 0, 0, 0, 0, 0, 0]);
     final base = BaseDeLances.abrir(escreverBase(m.escolher(t, 10), t, 10));
     (bool, bool) marcas(String linha) {
       final p = base.daChave(_chave(linha))!;
@@ -414,7 +417,22 @@ void main() {
         picoDaMontagem: 1500000,
       ),
     );
-    expect(texto, contains('parou pelo limite de tempo'));
+    expect(texto, contains('parou pelo limite de tempo, depois de 1 min 1 s.'));
+    for (final faixa in [
+      'abaixo de 1200',
+      '1200 a 1399',
+      '1400 a 1599',
+      '1600 a 1799',
+      '1800 a 1999',
+      '2000 a 2199',
+      '2200 ou mais',
+    ]) {
+      expect(texto, contains('| Contadas, $faixa |'));
+    }
+    for (final corte in ['30.000', '40.000', '50.000', '100.000']) {
+      expect(texto, contains('| (só o tamanho) | $corte |'));
+    }
+    expect(texto, isNot(contains('A base do app passou')));
     expect(texto, contains('| Fora: com BOT | 7 | 7 |'));
     expect(texto, contains('| Nós | 1.234.567 |'));
     expect(texto, contains('não encheu'));

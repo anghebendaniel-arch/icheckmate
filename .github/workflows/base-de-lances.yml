@@ -12,13 +12,13 @@ on:
         required: true
         default: '2026-11'
       partidas_por_faixa:
-        description: Partidas em cada faixa de rating (1000 a 10000000; ensaio, 50000)
+        description: Partidas em cada faixa de rating (1000 a 10000000; ensaio, 20000)
         required: true
         default: '5000000'
       corte:
-        description: Entra a posição de 1 em cada tantas partidas (1000 a 300000)
+        description: Entra a posição de 1 em cada tantas partidas (1000 a 300000; a do app, 50000)
         required: true
-        default: '100000'
+        default: '50000'
 
 # Uma por vez; a que está rodando não é cancelada.
 concurrency:
@@ -30,8 +30,9 @@ permissions: {}
 jobs:
   gerar:
     runs-on: ubuntu-24.04
-    # Até 200 min são de leitura (rodar.sh); o resto é folga.
-    timeout-minutes: 340
+    # Até 300 min são de leitura, ou menos, se faltarem 20 para este limite
+    # (minutos_de_leitura.sh, que repete o número).
+    timeout-minutes: 350
     permissions:
       # Para publicar no branch base-de-lances.
       contents: write
@@ -41,6 +42,9 @@ jobs:
       PARTIDAS_POR_FAIXA: ${{ inputs.partidas_por_faixa }}
       CORTE: ${{ inputs.corte }}
     steps:
+      - name: Anotar a hora do começo
+        run: echo "INICIO_DO_JOB=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v6
 
       - name: Conferir as entradas

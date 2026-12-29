@@ -2708,21 +2708,35 @@
   "@ratingFicaGuardado": {
     "description": "Embaixo das faixas de rating (R09b)."
   },
-  "ratingAte1400": "até 1400",
-  "@ratingAte1400": {
-    "description": "Faixa de rating (R09b)."
+  "ratingAte": "até {rating}",
+  "@ratingAte": {
+    "description": "A 1ª faixa de rating, sozinha ou depois de \"entre adversários\" (R12).",
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
   },
-  "ratingDe1400": "1400–1700",
-  "@ratingDe1400": {
-    "description": "Faixa de rating (R09b)."
+  "ratingEntre": "{de}–{ate}",
+  "@ratingEntre": {
+    "description": "Faixa de rating (R12).",
+    "placeholders": {
+      "de": {
+        "type": "int"
+      },
+      "ate": {
+        "type": "int"
+      }
+    }
   },
-  "ratingDe1700": "1700–2000",
-  "@ratingDe1700": {
-    "description": "Faixa de rating (R09b)."
-  },
-  "ratingDe2000": "2000+",
-  "@ratingDe2000": {
-    "description": "Faixa de rating (R09b)."
+  "ratingOuMais": "{rating}+",
+  "@ratingOuMais": {
+    "description": "A última faixa de rating (R12).",
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
   },
   "ratingDosAdversarios": "Rating dos adversários",
   "@ratingDosAdversarios": {
@@ -2962,21 +2976,26 @@
       }
     }
   },
-  "adversariosAte1400": "até 1400",
-  "@adversariosAte1400": {
-    "description": "Fim da frase do fim da etapa (R09b)."
+  "adversariosEntre": "de {de} a {ate}",
+  "@adversariosEntre": {
+    "description": "Depois de \"entre adversários\" (R12).",
+    "placeholders": {
+      "de": {
+        "type": "int"
+      },
+      "ate": {
+        "type": "int"
+      }
+    }
   },
-  "adversariosDe1400": "de 1400 a 1700",
-  "@adversariosDe1400": {
-    "description": "Fim da frase do fim da etapa (R09b)."
-  },
-  "adversariosDe1700": "de 1700 a 2000",
-  "@adversariosDe1700": {
-    "description": "Fim da frase do fim da etapa (R09b)."
-  },
-  "adversariosDe2000": "de 2000 ou mais",
-  "@adversariosDe2000": {
-    "description": "Fim da frase do fim da etapa (R09b)."
+  "adversariosOuMais": "de {rating} ou mais",
+  "@adversariosOuMais": {
+    "description": "Depois de \"entre adversários\", a última faixa (R12).",
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      }
+    }
   },
   "pulados": "{quantidade, plural, =0{{quantidade} pulados} =1{1 pulado} other{{quantidade} pulados}}",
   "@pulados": {

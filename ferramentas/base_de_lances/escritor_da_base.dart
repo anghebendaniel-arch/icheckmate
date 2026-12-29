@@ -138,14 +138,20 @@ Uint8List escreverBase(
     for (var f = 0; f < posicao.partidas.length; f++) {
       if (posicao.partidas[f] > 0) marcas |= FormatoDaBase.marcaDaFaixa0 << f;
     }
-    corpo.u8(marcas);
+    corpo.u16(marcas);
     posicao.partidas.where((n) => n > 0).forEach(corpo.variavel);
     if (posicao.mestres > 0) corpo.variavel(posicao.mestres);
     for (final codigo in posicao.lances.keys.toList()..sort()) {
       final partidas = posicao.lances[codigo]!;
       if (!_lanceEntra(partidas, posicao.partidas)) continue;
-      corpo.u16(codigo);
-      partidas.forEach(corpo.variavel);
+      var faixas = 0;
+      for (var f = 0; f < partidas.length; f++) {
+        if (partidas[f] > 0) faixas |= 1 << f;
+      }
+      corpo
+        ..u16(codigo)
+        ..u8(faixas);
+      partidas.where((n) => n > 0).forEach(corpo.variavel);
       lances++;
     }
     registros
@@ -168,7 +174,6 @@ Uint8List escreverBase(
     ..u16(mes)
     ..u32(totais.data);
   FaixaDeRating.limites.forEach(arquivo.u16);
-  arquivo.u16(0);
   totais.partidas.forEach(arquivo.u32);
   arquivo
     ..u32(totais.mestres)
