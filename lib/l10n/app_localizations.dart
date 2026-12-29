@@ -2971,29 +2971,23 @@ abstract class AppLocalizations {
   /// **'Fica guardado. Para mudar depois: Configurações.'**
   String get ratingFicaGuardado;
 
-  /// Faixa de rating (R09b).
+  /// A 1ª faixa de rating, sozinha ou depois de "entre adversários" (R12).
   ///
   /// In pt, this message translates to:
-  /// **'até 1400'**
-  String get ratingAte1400;
+  /// **'até {rating}'**
+  String ratingAte(int rating);
 
-  /// Faixa de rating (R09b).
+  /// Faixa de rating (R12).
   ///
   /// In pt, this message translates to:
-  /// **'1400–1700'**
-  String get ratingDe1400;
+  /// **'{de}–{ate}'**
+  String ratingEntre(int de, int ate);
 
-  /// Faixa de rating (R09b).
+  /// A última faixa de rating (R12).
   ///
   /// In pt, this message translates to:
-  /// **'1700–2000'**
-  String get ratingDe1700;
-
-  /// Faixa de rating (R09b).
-  ///
-  /// In pt, this message translates to:
-  /// **'2000+'**
-  String get ratingDe2000;
+  /// **'{rating}+'**
+  String ratingOuMais(int rating);
 
   /// Item e janela de Configurações (R09b).
   ///
@@ -3199,29 +3193,17 @@ abstract class AppLocalizations {
   /// **'Você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa}.'**
   String oQueAEtapaCobre(int quantas, String faixa);
 
-  /// Fim da frase do fim da etapa (R09b).
+  /// Depois de "entre adversários" (R12).
   ///
   /// In pt, this message translates to:
-  /// **'até 1400'**
-  String get adversariosAte1400;
+  /// **'de {de} a {ate}'**
+  String adversariosEntre(int de, int ate);
 
-  /// Fim da frase do fim da etapa (R09b).
+  /// Depois de "entre adversários", a última faixa (R12).
   ///
   /// In pt, this message translates to:
-  /// **'de 1400 a 1700'**
-  String get adversariosDe1400;
-
-  /// Fim da frase do fim da etapa (R09b).
-  ///
-  /// In pt, this message translates to:
-  /// **'de 1700 a 2000'**
-  String get adversariosDe1700;
-
-  /// Fim da frase do fim da etapa (R09b).
-  ///
-  /// In pt, this message translates to:
-  /// **'de 2000 ou mais'**
-  String get adversariosDe2000;
+  /// **'de {rating} ou mais'**
+  String adversariosOuMais(int rating);
 
   /// No fim da etapa (R09b).
   ///

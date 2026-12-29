@@ -2122,16 +2122,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Fica guardado. Para mudar depois: Configurações.';
 
   @override
-  String get ratingAte1400 => 'até 1400';
+  String ratingAte(int rating) {
+    return 'até $rating';
+  }
 
   @override
-  String get ratingDe1400 => '1400–1700';
+  String ratingEntre(int de, int ate) {
+    return '$de–$ate';
+  }
 
   @override
-  String get ratingDe1700 => '1700–2000';
-
-  @override
-  String get ratingDe2000 => '2000+';
+  String ratingOuMais(int rating) {
+    return '$rating+';
+  }
 
   @override
   String get ratingDosAdversarios => 'Rating dos adversários';
@@ -2288,16 +2291,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get adversariosAte1400 => 'até 1400';
+  String adversariosEntre(int de, int ate) {
+    return 'de $de a $ate';
+  }
 
   @override
-  String get adversariosDe1400 => 'de 1400 a 1700';
-
-  @override
-  String get adversariosDe1700 => 'de 1700 a 2000';
-
-  @override
-  String get adversariosDe2000 => 'de 2000 ou mais';
+  String adversariosOuMais(int rating) {
+    return 'de $rating ou mais';
+  }
 
   @override
   String pulados(int quantidade) {

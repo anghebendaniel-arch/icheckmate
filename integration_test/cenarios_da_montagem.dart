@@ -253,7 +253,7 @@ void cenariosDaMontagem() {
     await abrirApp(
       tester,
       motor: motorDaMontagem(),
-      preferencias: comRating(FaixaDeRating.ate1399),
+      preferencias: comRating(FaixaDeRating.de1200a1399),
     );
     await abrirALista(tester);
     await escolherAbertura(tester, 'd4 d5');
@@ -283,7 +283,7 @@ void cenariosDaMontagem() {
     await abrirApp(
       tester,
       motor: motorDaMontagem(),
-      preferencias: comRating(FaixaDeRating.de1400a1699),
+      preferencias: comRating(FaixaDeRating.de1400a1599),
     );
     await abrirALista(tester);
     await escolherAbertura(tester, 'e4 c6');
@@ -327,7 +327,7 @@ void cenariosDaMontagem() {
         tester,
         motor: servico,
         registro: registro,
-        preferencias: comRating(FaixaDeRating.de1400a1699),
+        preferencias: comRating(FaixaDeRating.de1400a1599),
         ritmo: const RitmoDaMontagem(),
       );
       await abrirALista(tester);

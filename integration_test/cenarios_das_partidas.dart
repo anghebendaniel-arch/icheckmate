@@ -36,7 +36,7 @@ Future<(RedeFalsa, MinhasPartidas)> _abrir(
   PartidasGuardadas guardadas = const {},
 }) async {
   final rede = RedeFalsa();
-  final Preferencias preferencias = comRating(FaixaDeRating.de1400a1699)
+  final Preferencias preferencias = comRating(FaixaDeRating.de1400a1599)
     ..guardarContas({
       for (final MapEntry(key: site, value: conta) in guardadas.entries)
         site: conta.nome,

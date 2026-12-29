@@ -20,7 +20,7 @@ Future<(AppDoCenario, int)> _comRepertorio(WidgetTester tester) async {
   final app = await abrirApp(
     tester,
     motor: motorDaMontagem(),
-    preferencias: comRating(FaixaDeRating.de1400a1699),
+    preferencias: comRating(FaixaDeRating.de1400a1599),
   );
   final id = await app.repertorios.criar(
     nome: _nome,
@@ -44,7 +44,7 @@ void cenariosDeContinuar() {
     final app = await abrirApp(
       tester,
       motor: motorDaMontagem(),
-      preferencias: comRating(FaixaDeRating.de1400a1699),
+      preferencias: comRating(FaixaDeRating.de1400a1599),
     );
     await tocar(tester, 'criar-repertorio');
     await tocar(tester, 'menu-montar-com-ajuda');

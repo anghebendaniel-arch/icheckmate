@@ -80,7 +80,7 @@ Future<MotorFalso> _abrirOResumo(
   WidgetTester tester, {
   int? segurarDepoisDe,
 }) async {
-  final preferencias = comRating(FaixaDeRating.de1400a1699);
+  final preferencias = comRating(FaixaDeRating.de1400a1599);
   final motor = MotorFalso(
     responderTudo: true,
     centipeoes: centipeoesInventados,

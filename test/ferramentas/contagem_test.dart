@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icheckmate/dominio/base_de_lances.dart';
 
 import '../../ferramentas/base_de_lances/arvore_de_contagem.dart';
 import '../../ferramentas/base_de_lances/contagem.dart';
@@ -73,7 +72,7 @@ void main() {
     final contagem = _comuns();
     final r = _lerArquivo(contagem, 'comuns.pgn');
     expect(r.lidas, 17);
-    expect(r.contadas, [3, 2, 1, 2]);
+    expect(r.contadas, [0, 3, 2, 1, 0, 1, 1]);
     expect(r.descartes, {
       Descarte.rapidaDemais: 2,
       Descarte.correspondencia: 1,
@@ -84,13 +83,13 @@ void main() {
     });
     expect(r.parada, Parada.fim);
     final caminhos = _caminhos(contagem.arvore);
-    expect(caminhos['e4 e5'], [2, 1, 0, 0]);
+    expect(caminhos['e4 e5'], [0, 2, 1, 0, 0, 0, 0]);
     // Os sinais saíram ("Nc6?!", "c5!?"), e as variantes não contaram.
-    expect(caminhos['e4 e5 Nf3 Nc6'], [2, 1, 0, 0]);
-    expect(caminhos['e4 c5 Nf3 d6'], [0, 1, 1, 0]);
+    expect(caminhos['e4 e5 Nf3 Nc6'], [0, 2, 1, 0, 0, 0, 0]);
+    expect(caminhos['e4 c5 Nf3 d6'], [0, 0, 1, 1, 0, 0, 0]);
     expect(caminhos.keys.where((c) => c.startsWith('e4 e5 f4')), isEmpty);
     // A última partida, sem linha em branco depois.
-    expect(caminhos['d4 d5 c4 e6'], [0, 0, 0, 1]);
+    expect(caminhos['d4 d5 c4 e6'], [0, 0, 0, 0, 0, 0, 1]);
   });
 
   test('CRLF e pedaços de qualquer tamanho dão a mesma conta', () {
@@ -158,26 +157,11 @@ void main() {
     ]);
   });
 
-  test('limites do ritmo e das faixas', () {
+  test('limites do ritmo', () {
     expect(segundosDoRitmo('180+0'), 180);
     expect(segundosDoRitmo('60+3'), 180);
     expect(segundosDoRitmo('-'), isNull);
     expect(segundosDoRitmo(''), isNull);
-    expect(
-      [
-        for (final (a, b) in [
-          (1399, 1399),
-          (1399, 1400),
-          (1400, 1400),
-          (1699, 1700),
-          (1700, 1700),
-          (1999, 2000),
-          (1950, 2050),
-        ])
-          FaixaDeRating.dosRatings(a, b).index,
-      ],
-      [0, 0, 1, 1, 2, 2, 3],
-    );
   });
 
   group('parada', () {
@@ -203,18 +187,20 @@ void main() {
         for (final rating in [1000, 1000, 1000, 1500, 1500, 1800, 2100])
           de(rating),
         for (final rating in [1800, 2100]) de(rating),
+        for (final rating in [1200, 1200, 1700, 1700, 2199, 2200, 2200])
+          de(rating),
         for (var i = 0; i < 50; i++) de(1500),
       ]);
       expect(r.parada, Parada.cota);
-      expect(r.contadas, [2, 2, 2, 2]);
-      expect(r.lidas, 9);
-      expect(r.descartes, {Descarte.faixaCheia: 1});
+      expect(r.contadas, [2, 2, 2, 2, 2, 2, 2]);
+      expect(r.lidas, 16);
+      expect(r.descartes, {Descarte.faixaCheia: 2});
     });
 
     test('no fim, com faixa que não encheu', () {
       final r = ler(_comuns(porFaixa: 2), [de(1000), de(1000), de(1500)]);
       expect(r.parada, Parada.fim);
-      expect(r.contadas, [2, 1, 0, 0]);
+      expect(r.contadas, [2, 0, 1, 0, 0, 0, 0]);
     });
 
     test('pelo tempo, guardando o que já contou', () {
@@ -226,7 +212,7 @@ void main() {
       );
       final r = ler(contagem, [for (var i = 0; i < 100; i++) de(1500)]);
       expect(r.parada, Parada.tempo);
-      expect(r.contadas[1], inInclusiveRange(1, 99));
+      expect(r.contadas[2], inInclusiveRange(1, 99));
     });
   });
 

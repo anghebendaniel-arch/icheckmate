@@ -35,7 +35,7 @@ Future<List<Uri>> _abrirOResumo(WidgetTester tester) async {
       await gravarLinha(app.arvores, id, linha);
     }
   }
-  final preferencias = comRating(FaixaDeRating.de1400a1699)
+  final preferencias = comRating(FaixaDeRating.de1400a1599)
     ..guardarContas({SiteDePartidas.chessCom: contaDeExemplo});
   final paginas = <Uri>[];
   await abrirApp(

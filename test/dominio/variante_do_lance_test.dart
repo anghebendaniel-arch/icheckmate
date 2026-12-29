@@ -56,11 +56,30 @@ void main() {
   test('o texto gravado do rating nunca muda de nome; outro: sem escolha', () {
     expect(
       [for (final f in FaixaDeRating.values) f.texto],
-      ['ate-1400', '1400-1700', '1700-2000', '2000-ou-mais'],
+      [
+        'ate-1200', '1200-1400', '1400-1600', '1600-1800', '1800-2000', //
+        '2000-2200', '2200-ou-mais',
+      ],
     );
     for (final f in FaixaDeRating.values) {
       expect(faixaDoTexto(f.texto), f);
     }
+    // Os de antes da R12.
+    expect(
+      [
+        for (final antigo in [
+          'ate-1400', '1400-1700', '1700-2000', '2000-ou-mais', //
+        ])
+          faixaDoTexto(antigo),
+      ],
+      [
+        FaixaDeRating.de1200a1399,
+        FaixaDeRating.de1400a1599,
+        FaixaDeRating.de1800a1999,
+        FaixaDeRating.de2000a2199,
+      ],
+    );
+    expect(ratingDeFabrica, FaixaDeRating.de1400a1599);
     for (final outro in [null, '', '1400', 3]) {
       expect(faixaDoTexto(outro), isNull);
     }

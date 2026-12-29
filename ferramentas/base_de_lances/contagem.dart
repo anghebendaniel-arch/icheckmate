@@ -176,7 +176,7 @@ abstract class Contagem implements OuvinteDePartidas {
   }
 }
 
-/// Partidas comuns do Lichess: quatro faixas, com cota em cada uma.
+/// Partidas comuns do Lichess: sete faixas, com cota em cada uma.
 class ContagemDasComuns extends Contagem {
   ContagemDasComuns({
     required this.porFaixa,

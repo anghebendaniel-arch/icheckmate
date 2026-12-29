@@ -31,7 +31,7 @@ import '../apoio/treino_no_app.dart' show chave, esperar, jogar, tocar;
 
 const _brancas = CorDoRepertorio.brancas;
 const _pretas = CorDoRepertorio.pretas;
-const _faixa = FaixaDeRating.de1400a1699;
+const _faixa = FaixaDeRating.de1400a1599;
 const _baixa = Size(320, 640);
 
 final _aberturas = BaseDeAberturas.deTsv(const [

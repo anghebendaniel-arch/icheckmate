@@ -22,7 +22,7 @@ BaseDeAberturas baseDeAberturasDeVerdade() => BaseDeAberturas.deTsv([
 ]);
 
 /// [respostas]: da posição (em SAN; '' é a inicial) para as partidas de cada
-/// lance, iguais nas quatro faixas. A posição a que um lance leva entra com as
+/// lance, iguais nas sete faixas. A posição a que um lance leva entra com as
 /// partidas dele. Todas as posições das linhas de [teoria] são teoria.
 BaseDeLances baseDeLancesPequena(
   Map<String, Map<String, int>> respostas, {
@@ -41,7 +41,7 @@ BaseDeLances baseDeLancesPequena(
         FormatoDaBase.codigoDoLance(
           normalizarLance(posicao, posicao.parseSan(san)!)!.uci,
         ): List.filled(
-          4,
+          FaixaDeRating.values.length,
           n,
         ),
     };
@@ -63,7 +63,10 @@ BaseDeLances baseDeLancesPequena(
       for (final chave in {...partidas.keys, ...deTeoria})
         PosicaoParaGravar(
           resumo64: resumoDaChave(chave),
-          partidas: List.filled(4, partidas[chave] ?? 0),
+          partidas: List.filled(
+            FaixaDeRating.values.length,
+            partidas[chave] ?? 0,
+          ),
           mestres: 0,
           marcas: deTeoria.contains(chave) ? FormatoDaBase.marcaDoScid : 0,
           lances: lances[chave],
@@ -72,7 +75,7 @@ BaseDeLances baseDeLancesPequena(
     const Totais(
       mes: '2026-11',
       data: 20261227,
-      partidas: [100000, 100000, 100000, 100000],
+      partidas: [100000, 100000, 100000, 100000, 100000, 100000, 100000],
       mestres: 1000,
     ),
     50000,

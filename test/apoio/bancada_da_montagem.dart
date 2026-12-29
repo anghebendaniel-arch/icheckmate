@@ -65,7 +65,7 @@ class BancadaDaMontagem {
   late final controle = ControleDaMontagem(
     comeco: comeco,
     base: base,
-    faixa: FaixaDeRating.de1400a1699,
+    faixa: FaixaDeRating.de1400a1599,
     gravacao: GravacaoDaMontagem(banco),
     motor: motor,
     preferencias: preferencias,

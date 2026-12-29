@@ -66,7 +66,7 @@ Future<_App> _abrir(
 }) async {
   telaDeCelular(tester);
   final preferencias = Preferencias.emMemoria();
-  if (comRating) preferencias.ratingDosAdversarios = FaixaDeRating.de1400a1699;
+  if (comRating) preferencias.ratingDosAdversarios = FaixaDeRating.de1400a1599;
   final (banco, id) = (await tester.runAsync(() async {
     final banco = BancoDoApp(NativeDatabase.memory());
     final id = await RepositorioDeRepertorios(banco)
@@ -194,7 +194,7 @@ void main() {
       expect(find.text('Pretas, a partir de 1. e4 c6'), findsOneWidget);
       expect(find.text('2 lances seus guardados'), findsOneWidget);
       expect(
-        find.text('Entre adversários de 1400 a 1700 no Lichess.'),
+        find.text('Entre adversários de 1400 a 1600 no Lichess.'),
         findsOneWidget,
       );
       expect(_faltas(tester), [
@@ -547,7 +547,7 @@ void main() {
       expect(nome(tester), 'Accelerated London System');
       expect(
         texto(tester, 'outra-partidas'),
-        '27 mil partidas na faixa 1400–1700 · etapa 1, uns 2 lances',
+        '27 mil partidas na faixa 1400–1600 · etapa 1, uns 2 lances',
       );
       await tocar(tester, 'outra-comecar');
       expect(find.text('Brancas, com 1. d4 Nf6 2. Bf4'), findsOneWidget);

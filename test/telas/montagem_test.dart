@@ -72,7 +72,7 @@ Future<_App> _abrir(
   if (tester.view.physicalSize.width > 1080) telaDeCelular(tester);
   motor ??= _motor();
   preferencias ??= Preferencias.emMemoria()
-    ..ratingDosAdversarios = FaixaDeRating.de1400a1699;
+    ..ratingDosAdversarios = FaixaDeRating.de1400a1599;
   final banco = await abrirAppDeTeste(
     tester,
     base: _aberturas,
@@ -175,13 +175,13 @@ void main() {
     expect(find.byType(TelaDoRating), findsOneWidget);
     expect(find.text('Pretas, com 1. e4 c6'), findsOneWidget);
     expect(
-      tester.widget<ChoiceChip>(chave('rating-1400-1700')).selected,
+      tester.widget<ChoiceChip>(chave('rating-1400-1600')).selected,
       isTrue,
     );
-    await tocar(tester, 'rating-1700-2000');
+    await tocar(tester, 'rating-1800-2000');
     expect(app.preferencias.ratingDosAdversarios, isNull);
     await tocar(tester, 'rating-comecar');
-    expect(app.preferencias.ratingDosAdversarios, FaixaDeRating.de1700a1999);
+    expect(app.preferencias.ratingDosAdversarios, FaixaDeRating.de1800a1999);
 
     // A pergunta.
     expect(find.byType(TelaDaMontagem), findsOneWidget);
@@ -230,7 +230,7 @@ void main() {
     expect(
       find.text(
         'Você já tem resposta para o que aparece em 1 de cada 20 partidas ou '
-        'mais, entre adversários de 1700 a 2000.',
+        'mais, entre adversários de 1800 a 2000.',
       ),
       findsOneWidget,
     );
@@ -677,10 +677,10 @@ void main() {
     await tocar(tester, 'aba-configuracoes');
     expect(find.text('Ainda não escolhido'), findsOneWidget);
     await tocar(tester, 'rating-dos-adversarios');
-    expect(find.text('2000+'), findsOneWidget);
-    await tocar(tester, 'rating-ate-1400');
-    expect(find.text('até 1400, no Lichess'), findsOneWidget);
-    expect(app.preferencias.ratingDosAdversarios, FaixaDeRating.ate1399);
+    expect(find.text('2200+'), findsOneWidget);
+    await tocar(tester, 'rating-1200-1400');
+    expect(find.text('1200–1400, no Lichess'), findsOneWidget);
+    expect(app.preferencias.ratingDosAdversarios, FaixaDeRating.de1200a1399);
     await fecharApp(tester, app.banco);
   });
 

@@ -7,13 +7,14 @@
 /// 1. Cabeçalho de [FormatoDaBase.tamanhoDoCabecalho] bytes, nesta ordem:
 ///    assinatura (8 bytes), versão (u16), posições por bloco (u16), tamanho
 ///    do arquivo, posições, lances e blocos (u32 cada), ano (u16), mês (u16),
-///    data AAAAMMDD (u32), os 3 limites das faixas (u16) e 2 bytes livres,
-///    partidas das 4 faixas, partidas de mestres e corte (u32 cada).
+///    data AAAAMMDD (u32), os 6 limites das faixas (u16 cada), partidas das 7
+///    faixas, partidas de mestres e corte (u32 cada).
 /// 2. Índice: para cada bloco, o resumo da 1ª posição (6 bytes) e onde ela
 ///    começa, contado do fim do índice (u32).
 /// 3. Posições em ordem crescente de resumo: resumo (6 bytes), tamanho do
-///    resto (variável), marcas (1 byte), as contagens que as marcas dizem que
-///    existem (variáveis) e os lances: código (u16) e 4 contagens (variáveis).
+///    resto (variável), marcas (u16), as contagens que as marcas dizem que
+///    existem (variáveis) e os lances: código (u16), as faixas com partidas
+///    (1 byte, a faixa 0 no bit de baixo) e só as contagens delas (variáveis).
 library;
 
 import 'dart:typed_data';
@@ -23,9 +24,9 @@ import 'arvore.dart' show chaveInicial;
 /// O que o leitor e a ferramenta que escreve precisam saber igual.
 abstract final class FormatoDaBase {
   static const assinatura = [0x69, 0x43, 0x6B, 0x4C, 0x61, 0x6E, 0x63, 0x65];
-  static const versao = 1;
+  static const versao = 2;
   static const posicoesPorBloco = 64;
-  static const tamanhoDoCabecalho = 68;
+  static const tamanhoDoCabecalho = 84;
   static const tamanhoNoIndice = 10;
 
   static const marcaDoLichess = 1;
@@ -70,18 +71,32 @@ int resumoDaChave(String chave) {
 /// O resumo que vai no arquivo: os 48 bits de cima do de 64.
 int resumoCurto(int resumo64) => resumo64 >>> 16;
 
-/// Faixa de rating da partida: a média dos dois jogadores.
+/// Faixa de rating da partida: a média dos dois jogadores, no Lichess.
 enum FaixaDeRating {
-  ate1399,
-  de1400a1699,
-  de1700a1999,
-  de2000;
+  ate1199,
+  de1200a1399,
+  de1400a1599,
+  de1600a1799,
+  de1800a1999,
+  de2000a2199,
+  de2200;
 
-  /// Onde começam a 2ª, a 3ª e a 4ª faixas.
-  static const limites = [1400, 1700, 2000];
+  /// Onde começam a 2ª faixa e as seguintes, na escala do Lichess, a da base...
+  static const limites = [1200, 1400, 1600, 1800, 2000, 2200];
+
+  /// ... e na do Chess.com. A equivalência é aproximada.
+  static const limitesNoChessCom = [700, 1000, 1300, 1600, 1900, 2200];
+
+  PontasDaFaixa get noLichess => _pontas(limites);
+  PontasDaFaixa get noChessCom => _pontas(limitesNoChessCom);
+
+  PontasDaFaixa _pontas(List<int> limites) => (
+    de: index == 0 ? null : limites[index - 1],
+    ate: index == limites.length ? null : limites[index],
+  );
 
   static FaixaDeRating dosRatings(int brancas, int pretas) {
-    final soma = brancas + pretas; // sem dividir: 1399,5 é da 1ª faixa
+    final soma = brancas + pretas; // sem dividir: 1199,5 é da 1ª faixa
     var faixa = 0;
     while (faixa < limites.length && soma >= 2 * limites[faixa]) {
       faixa++;
@@ -89,6 +104,10 @@ enum FaixaDeRating {
     return values[faixa];
   }
 }
+
+/// Onde a faixa começa e onde começa a seguinte. [de] nula, a primeira; [ate]
+/// nula, a última.
+typedef PontasDaFaixa = ({int? de, int? ate});
 
 /// Um lance de uma posição, com as partidas em cada faixa.
 class LanceDaBase {
@@ -231,11 +250,11 @@ class BaseDeLances {
   /// Dia em que a base foi feita, como número AAAAMMDD.
   int get data => _u32(32);
 
-  int partidasDaFaixa(FaixaDeRating faixa) => _u32(44 + 4 * faixa.index);
-  int get partidasDeMestres => _u32(60);
+  int partidasDaFaixa(FaixaDeRating faixa) => _u32(48 + 4 * faixa.index);
+  int get partidasDeMestres => _u32(76);
 
   /// Entrou a posição jogada em 1 de cada [corte] partidas de alguma faixa.
-  int get corte => _u32(64);
+  int get corte => _u32(80);
 
   /// A posição desta chave (`chaveDaPosicao`), ou nulo se não está na base.
   PosicaoNaBase? daChave(String chave) {
@@ -283,25 +302,22 @@ class BaseDeLances {
     cursor.onde += 6;
     final tamanho = cursor.variavel();
     final fim = cursor.onde + tamanho;
-    final marcas = _bytes[cursor.onde++];
-    final partidas = [
-      for (var f = 0; f < FaixaDeRating.values.length; f++)
-        marcas & (FormatoDaBase.marcaDaFaixa0 << f) != 0
-            ? cursor.variavel()
-            : 0,
-    ];
+    final marcas = _u16(cursor.onde);
+    cursor.onde += 2;
+    final partidas = _porFaixa(cursor, marcas ~/ FormatoDaBase.marcaDaFaixa0);
     final mestres = marcas & FormatoDaBase.marcaDeMestres != 0
         ? cursor.variavel()
         : 0;
     final lances = <LanceDaBase>[];
     while (cursor.onde < fim) {
       final codigo = _u16(cursor.onde);
-      cursor.onde += 2;
+      final faixas = _bytes[cursor.onde + 2];
+      cursor.onde += 3;
       lances.add(
-        LanceDaBase(FormatoDaBase.lanceDoCodigo(codigo), [
-          for (var f = 0; f < FaixaDeRating.values.length; f++)
-            cursor.variavel(),
-        ]),
+        LanceDaBase(
+          FormatoDaBase.lanceDoCodigo(codigo),
+          _porFaixa(cursor, faixas),
+        ),
       );
     }
     return PosicaoNaBase(
@@ -313,6 +329,12 @@ class BaseDeLances {
       lances: lances,
     );
   }
+
+  /// Uma contagem por faixa: só as que têm o bit em [faixas] estão no arquivo.
+  static List<int> _porFaixa(_Cursor cursor, int faixas) => [
+    for (var f = 0; f < FaixaDeRating.values.length; f++)
+      faixas & (1 << f) != 0 ? cursor.variavel() : 0,
+  ];
 
   /// A posição desta chave é teoria? A inicial sempre é.
   bool ehTeoria(String chave) {

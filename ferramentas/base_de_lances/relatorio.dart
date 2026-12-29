@@ -20,8 +20,8 @@ const linhasDeConferencia = [
 ];
 
 const _cortesDaTeoria = [15000, 20000, 28000, 40000, 60000];
-const _cortesDoTamanho = [50000, 100000, 200000];
-const _avisoDoApp = 15000000;
+const _cortesDoTamanho = [30000, 40000, 50000, 100000];
+const _avisoDoApp = 9000000;
 
 /// O GitHub recusa arquivo de 100 MB no git.
 const limiteParaPublicar = 95000000;
@@ -29,10 +29,13 @@ const limiteParaPublicar = 95000000;
 const _respostasDepoisDe = ['', 'e4', 'd4', 'd4 d5 Bf4'];
 
 const _nomesDasFaixas = [
-  'abaixo de 1400',
-  '1400 a 1699',
-  '1700 a 1999',
-  '2000 ou mais',
+  'abaixo de 1200',
+  '1200 a 1399',
+  '1400 a 1599',
+  '1600 a 1799',
+  '1800 a 1999',
+  '2000 a 2199',
+  '2200 ou mais',
 ];
 
 /// Que lista conta como teoria, além dos mestres.
@@ -83,7 +86,8 @@ String milhar(int n) =>
 String _mega(int bytes) =>
     '${(bytes / 1000000).toStringAsFixed(2).replaceAll('.', ',')} MB';
 
-String _tempo(int segundos) =>
+/// 12062 → "201 min 2 s".
+String tempoPorExtenso(int segundos) =>
     segundos < 60 ? '$segundos s' : '${segundos ~/ 60} min ${segundos % 60} s';
 
 String _porCento(double parte) =>
@@ -122,7 +126,7 @@ void _avisos(
 ) {
   final avisos = [
     if (doApp.length > _avisoDoApp)
-      'A base do app passou de 15 MB: ${_mega(doApp.length)}.',
+      'A base do app passou de 9 MB: ${_mega(doApp.length)}.',
     if (completa.length > limiteParaPublicar)
       'A base completa passou de 95 MB (${_mega(completa.length)}) e não foi '
           'publicada.',
@@ -173,8 +177,8 @@ void _leituras(StringBuffer r, DadosDoRelatorio dados) {
     )
     ..writeln('| Nós | ${milhar(comuns.nos)} | ${milhar(mestres.nos)} |')
     ..writeln(
-      '| Tempo de leitura | ${_tempo(comuns.milissegundos ~/ 1000)} | '
-      '${_tempo(mestres.milissegundos ~/ 1000)} |',
+      '| Tempo de leitura | ${tempoPorExtenso(comuns.milissegundos ~/ 1000)} | '
+      '${tempoPorExtenso(mestres.milissegundos ~/ 1000)} |',
     )
     ..writeln(
       '| Pico de memória | ${_mega(comuns.picoDeMemoria)} | '
@@ -183,13 +187,13 @@ void _leituras(StringBuffer r, DadosDoRelatorio dados) {
     ..writeln()
     ..writeln(
       'A leitura das comuns parou ${switch (comuns.parada) {
-        Parada.cota => 'pela cota: as quatro faixas encheram',
+        Parada.cota => 'pela cota: as sete faixas encheram',
         Parada.tempo => 'pelo limite de tempo',
         Parada.fim => 'no fim do arquivo',
-      }}.',
+      }}, depois de ${tempoPorExtenso(comuns.milissegundos ~/ 1000)}.',
     )
     ..writeln(
-      'Montagem: ${_tempo(dados.segundosDaMontagem)}, pico de '
+      'Montagem: ${tempoPorExtenso(dados.segundosDaMontagem)}, pico de '
       '${_mega(dados.picoDaMontagem)}, ${milhar(dados.posicoesVistas)} '
       'posições vistas.',
     );

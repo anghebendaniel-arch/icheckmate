@@ -8,7 +8,7 @@
 ///   falha se não derem os números esperados.
 /// - `mestres --saida=PASTA`: lê as transmissões da entrada padrão.
 /// - `comuns --saida=PASTA --por-faixa=N [--minutos=N]`: lê as partidas comuns
-///   da entrada padrão.
+///   da entrada padrão, por até 300 minutos sem --minutos.
 /// - `montar --pasta=PASTA --scid=ARQUIVO --mes=AAAA-MM --por-faixa=N
 ///   --corte=N [--data=AAAAMMDD]`: escreve base_completa.bin,
 ///   base_de_lances.bin e relatorio.md.
@@ -41,7 +41,7 @@ void main(List<String> argumentos) {
           'comuns',
           ContagemDasComuns(
             porFaixa: opcoes.numero('por-faixa'),
-            limite: Duration(minutes: opcoes.numero('minutos', 200)),
+            limite: Duration(minutes: opcoes.numero('minutos', 300)),
           ),
           opcoes,
         );
@@ -116,7 +116,8 @@ void _conferirListas(_Opcoes opcoes) {
 }
 
 /// Lê a entrada padrão e deixa em --saida a árvore, os números e, em
-/// `<nome>.parada`, por que parou (cota, tempo ou fim), para o rodar.sh.
+/// `<nome>.parada` e `<nome>.tempo`, por que parou (cota, tempo ou fim) e quanto
+/// leu, para o rodar.sh.
 void _ler(String nome, Contagem contagem, _Opcoes opcoes) {
   final saida = opcoes.texto('saida');
   final entrada = File('/dev/stdin').openSync();
@@ -125,6 +126,8 @@ void _ler(String nome, Contagem contagem, _Opcoes opcoes) {
   contagem.arvore.gravar('$saida/$nome.arvore');
   File('$saida/$nome.json').writeAsStringSync(jsonEncode(resultado.paraJson()));
   File('$saida/$nome.parada').writeAsStringSync(resultado.parada.name);
+  File('$saida/$nome.tempo')
+      .writeAsStringSync(tempoPorExtenso(resultado.milissegundos ~/ 1000));
   final tempo = resultado.milissegundos + 1;
   final porSegundo = resultado.lidas * 1000 ~/ tempo;
   stdout.writeln(
