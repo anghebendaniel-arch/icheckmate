@@ -44,6 +44,8 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - O chat não baixa artefato do Actions (o download vai para um servidor que a rede dele não alcança): o que ele precisa conferir vai para um branch ou para a pré-release (TEC-02b).
 - (Flutter 3.50) O Material saiu do SDK para o pacote `material_ui` (`flutter/material.dart` está obsoleto). Use `package:material_ui/material_ui.dart` e os delegates de `AppLocalizations.localizationsDelegates`, que já trazem a `GlobalMaterialLocalizations` do `material_ui`; a do `flutter_localizations` é de outro tipo e a tela não a acha.
 - (Android) O tipo `profile` é criado pelo plugin Gradle do Flutter com `initWith(debug)`; no `build.gradle.kts` dá para configurá-lo com `getByName("profile")` dentro de `buildTypes`.
+- (Android, TEC-08) Esse `initWith(debug)` também faz o CMake dos pacotes compilar em Debug, sem otimização: o Stockfish do APK de teste saía muitas vezes mais lento. Código nativo se confere no APK (procure o texto que só os asserts deixam), não pelo nome do tipo.
+- (Code, TEC-08) Com `dl.google.com` liberado no ambiente, a sessão instala o SDK e o NDK na pasta temporária e compila um pacote nativo numa cópia do projeto (`:<pacote>:externalNativeBuildProfile`). Erro 429 do Maven Central: troque-o num roteiro `-I` por `https://maven-central.storage-download.googleapis.com/maven2/`, com o portal do Gradle só para `org.gradle.*`.
 
 - (material_ui, R01) SnackBar com ação não some sozinho (`persist` padrão = `action != null`): passe `persist: false` quando o aviso tem prazo.
 - (drift, R01) Na versão 1, o `make-migrations` só exporta o JSON; os auxiliares do teste de esquema saem de `dart run drift_dev schema generate drift_schemas/banco/ test/drift/banco/generated/`.

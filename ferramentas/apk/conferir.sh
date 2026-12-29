@@ -82,6 +82,16 @@ sabores=$(achar '/libmultistockfish_(chess|variant)[.]so$')
 if [ -n "$sabores" ]; then
   falha "há sabor do Stockfish que o app não usa: $sabores"
 fi
+# Só os asserts deixam na biblioteca o caminho dos fontes do Stockfish; com
+# -DNDEBUG (android/stockfish_otimizado.cmake) ele não aparece.
+stockfish=lib/$processador/libmultistockfish_light.so
+if tem "$stockfish"; then
+  if ! unzip -p "$apk" "$stockfish" > "$pasta/stockfish.so"; then
+    falha "não consegui tirar $stockfish do APK."
+  elif grep -qaF 'StockfishLight/src/' "$pasta/stockfish.so"; then
+    falha "o Stockfish foi compilado sem otimização (modo Debug): a análise fica muitas vezes mais lenta."
+  fi
+fi
 
 # Peças: 12 em 4 densidades, só do conjunto que o app usa; nenhum tabuleiro.
 pecas=0

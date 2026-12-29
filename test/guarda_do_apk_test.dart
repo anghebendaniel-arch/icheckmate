@@ -98,6 +98,33 @@ void main() {
     );
   });
 
+  test('o Stockfish vai otimizado em todo tipo de compilação', () {
+    expect(
+      File('android/stockfish_otimizado.cmake').readAsLinesSync(),
+      contains('set(CMAKE_BUILD_TYPE Release)'),
+      reason: 'Sem isto o Stockfish do APK de teste sai sem otimização.',
+    );
+    final raiz = File('android/build.gradle.kts')
+        .readAsStringSync()
+        .replaceAll(RegExp('//.*'), '');
+    final trecho = RegExp(
+      r'if \(name == "multistockfish_light"\) \{(.*?)\n    \}',
+      dotAll: true,
+    ).firstMatch(raiz)?.group(1);
+    expect(
+      trecho,
+      allOf(
+        isNotNull,
+        contains('cmake.arguments +='),
+        contains('-DCMAKE_PROJECT_multistockfish_light_library_INCLUDE='),
+        contains('rootProject.file("stockfish_otimizado.cmake")'),
+      ),
+      reason:
+          'O android/build.gradle.kts tem de passar o '
+          'stockfish_otimizado.cmake ao CMake do multistockfish_light.',
+    );
+  });
+
   test('o versionCode é o do pubspec também com --split-per-abi', () {
     expect(
       File('android/gradle.properties').readAsLinesSync(),

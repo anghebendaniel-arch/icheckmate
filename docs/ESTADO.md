@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 28/12/2026 por C02b2+R09e. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 29/12/2026 por TEC-08. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -16,8 +16,7 @@ Banco na versão 4 desde a T06: depois de instalar o APK atual, um anterior não
 | --- | --- | --- | --- | --- |
 | R01+POL-01 e R02b+R03+A01 | 31339dc e 3bec63e | Meus treinos, banco e licenças; estudo do repertório | ok 19/12 e 22/12 | CT-022 (os da R01 estão cobertos por ele e pelo CT-045) |
 | POL-02 e POL-04 | 37ba4e9 e c14a3bc | Ícone do app; política de privacidade publicada e item em Configurações | ok 22/12 e 25/12 | CT-023, CT-024; CT-130 |
-| A03+R02d+R07 | 99d1159 | Tabuleiro livre e bifurcações | ok 22/12 | CT-029 |
-| TEC-03+TEC-06 | 9f6373e | Diagnóstico e cache do Actions | ok 22/12 | CT-035 |
+| A03+R02d+R07 e TEC-03+TEC-06 | 99d1159 e 9f6373e | Tabuleiro livre e bifurcações; Diagnóstico e cache do Actions | ok 22/12 | CT-029; CT-035 |
 | P03 | f294db0 | Comentário por lance | ok 22/12 | CT-045 |
 | P01b+P02+P03c | 3b87bb4 | Importar PGN | ok 23/12 | CT-050, CT-051 |
 | P04+P01c e P05 | 34e9e5f e d5f4960 | Exportar PGN e canal de arquivos; colar FEN ou PGN | ok 23/12 | CT-058 a CT-060; CT-066 a CT-068 |
@@ -33,15 +32,16 @@ Banco na versão 4 desde a T06: depois de instalar o APK atual, um anterior não
 | T22 | ff17b21 | Aviso no lance fora do repertório e tratar no fim do treino | ok 27/12 | CT-170 |
 | C02a | 23deb33 | Minhas partidas: contas, resultado, relógio, aberturas e teoria | ok 27/12 | busca com contas de verdade e sem internet ok 28/12 (CT-178); falta comparar 3 partidas com o site |
 | R09d+T03b+TEC-07 | 01a7f4f | Ritmo da montagem e aviso "não é recomendado"; treino mais calmo; tema claro de fábrica | ok 28/12 | CT-187 a CT-191 e CT-194 |
-| C02b2+R09e | (commit desta sprint; ver git log) | Análise completa das partidas, com o Stockfish em cada lance e o nível por rating; fim das listas acima da barra do Android; nome da abertura em "Agora, outra linha." | esperando: 142 a 152 e `analise_de_verdade`; mudam 128, 138 e as do resumo das partidas | CT-195 a CT-202 |
+| C02b2+R09e | aa25432 | Análise completa das partidas e nível por rating; fim das listas acima da barra do Android; nome da abertura em "Agora, outra linha." | 142 a 152, 128 e 138 ok 29/12; `analise_de_verdade` vermelha pela falta de otimização, corrigida na TEC-08 | CT-195 a CT-202, com o APK da TEC-08 |
+| TEC-08 | (commit desta sprint; ver git log) | Stockfish compilado com otimização em todo APK; o Actions recusa o APK se ele voltar a sair sem ela | esperando: `analise_de_verdade` verde; capturas iguais | CT-195 (minutos da análise) com o APK novo |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
 | --- | --- | --- | --- | --- |
-| 1 | R12 | Medalhas do repertório (regras aprovadas pelo Daniel em 28/12, em claude/referencia-R12-medalhas.md, no Project do chat; falta o mockup) | a definir | |
-| 2 | C02b3 | Análise em segundo plano, com notificação | a definir | |
+| 1 | C02b3 | Análise em segundo plano, com notificação; na frente da R12 (decisão do Daniel, 29/12). A análise esquenta o aparelho (Daniel, 29/12): medir com o APK da TEC-08 e decidir se ela pausa com o celular quente | a definir | |
+| 2 | R12 | Medalhas do repertório (regras aprovadas pelo Daniel em 28/12, em claude/referencia-R12-medalhas.md, no Project do chat; falta o mockup) | a definir | |
 | 3 | C02b4 | "O que descobrimos" (cruzamentos) | a definir | |
-| 4 | C02c | Treinar os próprios erros | a definir | |
+| 4 | C02c | Em duas (aprovado em 28/12): c1, motivos táticos no detalhe de "Punir erros", conferidos com os exercícios do Lichess (CC0); c2, treinar os próprios erros; falta o mockup | a definir | |
 | 5 | R10 e T21, uma sprint cada | Descobrir a abertura; táticas da abertura | a definir | |
 | 6 | R11 + R13 | Tela inicial com quadrados; Assistente: caminho guiado, com uma dica por tela e "Seu próximo passo" na aba Início (aprovado em 28/12; pesquisa em claude/referencia-R13-assistente.md, no Project do chat; falta o mockup) | a definir | |
 Depois: A02+R04 (explorador do Lichess, buraco e poda), com mockup antes; correções da rodada de testes no celular (adiada pelo Daniel em 25/12, por falta de tempo; o roteiro de fumaça está pronto desde 25/12, claude/fumaca-teste-25-12.md, no Project do chat, e roda com o APK mais novo do main: falta o Daniel ter tempo); V2 e V3 no doc de escopo.
