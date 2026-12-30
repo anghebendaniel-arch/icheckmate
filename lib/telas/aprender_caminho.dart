@@ -2,10 +2,13 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../dominio/andamento_da_abertura.dart';
 import '../dominio/niveis_da_abertura.dart';
 import '../l10n/app_localizations.dart';
 import 'aprender_bolinha.dart';
 import 'aprender_pecas.dart';
+import 'medalha.dart';
+import 'medida_do_texto.dart';
 
 const _porFileira = 4;
 
@@ -14,8 +17,24 @@ const _calha = 14.0;
 const _raio = 12.0;
 const _entreFileiras = 14.0;
 
+const _alturaDaMedalha = 80.0;
+
+/// O que a fileira da medalha ganha em cima: a fita sobe mais que uma bolinha.
+const _daFita = 26.0;
+
+/// O centro do disco da medalha fica na altura do centro das bolinhas.
+const _acimaDaMedalha =
+    _daFita + alturaDoAnel / 2 - _alturaDaMedalha * Medalha.centro;
+
+const _daProva = TextStyle(
+  fontSize: 11.4,
+  height: 1.2,
+  letterSpacing: 0,
+  fontWeight: FontWeight.w600,
+);
+
 /// As variantes de um nível em serpentina (R14): a 1ª fileira da esquerda para a
-/// direita, a 2ª ao contrário, até o círculo com a peça do nível.
+/// direita, a 2ª ao contrário, até a medalha do nível, que é a prova (R12b).
 class CaminhoDasVariantes extends StatelessWidget {
   const CaminhoDasVariantes(
     this.variantes, {
@@ -28,9 +47,11 @@ class CaminhoDasVariantes extends StatelessWidget {
 
   final List<VarianteDoNivel> variantes;
   final AndamentoDaAbertura andamento;
-  final VarianteDoNivel escolhida;
+  final EscolhaDaAbertura escolhida;
   final GlobalKey chaveDaEscolhida;
-  final ValueChanged<VarianteDoNivel> aoEscolher;
+  final ValueChanged<EscolhaDaAbertura> aoEscolher;
+
+  NivelDaAbertura get _nivel => variantes.first.nivel;
 
   /// Quantas cabem numa fileira sem partir nenhuma palavra.
   int _quantasCabem(BuildContext context, double largura) {
@@ -38,6 +59,10 @@ class CaminhoDasVariantes extends StatelessWidget {
     var maior = tamanhoDaBolinha;
     for (final v in variantes) {
       maior = max(maior, larguraMinimaDaBolinha(context, textos, v));
+    }
+    for (final palavra in textos.provaFeita.split(' ')) {
+      final texto = TextSpan(text: palavra, style: _daProva);
+      maior = max(maior, medirTexto(context, texto).width);
     }
     return min(_porFileira, max(1, largura ~/ (maior + entreBolinhas)));
   }
@@ -48,12 +73,11 @@ class CaminhoDasVariantes extends StatelessWidget {
       final largura = espaco.maxWidth - 2 * _calha;
       final porFileira = _quantasCabem(context, largura);
       final daCelula = largura / porFileira;
-      final nivel = variantes.first.nivel;
-      // As variantes e o círculo do nível.
+      // As variantes e a prova.
       final quantos = variantes.length + 1;
       final fileiras = (quantos / porFileira).ceil();
       bool feito(int i) => i == variantes.length
-          ? andamento.completo(nivel)
+          ? andamento.temMedalha(_nivel)
           : andamento.feita(variantes[i]);
       return Column(
         children: [
@@ -84,9 +108,9 @@ class CaminhoDasVariantes extends StatelessWidget {
     required bool ultima,
     required bool Function(int) feito,
   }) {
-    // Sozinho na última fileira, o círculo do nível fica no meio.
-    final soOCirculo = primeiro == variantes.length;
-    double centro(int i) => soOCirculo
+    // Sozinha na última fileira, a medalha fica no meio.
+    final soAMedalha = primeiro == variantes.length;
+    double centro(int i) => soAMedalha
         ? _calha + daCelula * porFileira / 2
         : _calha + daCelula * ((aoContrario ? porFileira - 1 - i : i) + 0.5);
     bool verde(int i) => feito(i) && feito(i + 1);
@@ -96,12 +120,16 @@ class CaminhoDasVariantes extends StatelessWidget {
         SizedBox(
           width: daCelula,
           child: i == variantes.length
-              ? _circulo(context)
-              : _bolinha(context, i),
+              ? _prova(context)
+              : Padding(
+                  padding: EdgeInsets.only(top: ultima ? _daFita : 0),
+                  child: _bolinha(context, i),
+                ),
         ),
     ];
     return CustomPaint(
       painter: _Linhas(
+        altura: (ultima ? _daFita : 0) + alturaDoAnel / 2,
         centros: [for (var i = 0; i < itens; i++) centro(i)],
         verdes: [
           for (var i = primeiro; i < primeiro + itens - 1; i++) verde(i),
@@ -119,7 +147,7 @@ class CaminhoDasVariantes extends StatelessWidget {
           _calha,
           ultima ? 4 : _entreFileiras,
         ),
-        child: soOCirculo
+        child: soAMedalha
             ? Center(child: celulas.single)
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,34 +161,65 @@ class CaminhoDasVariantes extends StatelessWidget {
 
   Widget _bolinha(BuildContext context, int i) {
     final v = variantes[i];
-    final ehEscolhida = v.nivel == escolhida.nivel && v.nome == escolhida.nome;
+    final ehEscolhida = switch (escolhida) {
+      VarianteEscolhida(:final variante) =>
+        v.nivel == variante.nivel && v.nome == variante.nome,
+      ProvaEscolhida() => false,
+    };
     final bolinha = BolinhaDaVariante(
       v,
       key: Key('variante-${v.nivel.name}-$i'),
       feita: andamento.feita(v),
       jaSabida: v.jaSabida(andamento.treinados),
-      aVez: identical(v, andamento.porFazer),
+      aVez: switch (andamento.aVez) {
+        VarianteEscolhida(:final variante) => identical(v, variante),
+        ProvaEscolhida() || null => false,
+      },
       escolhida: ehEscolhida,
-      aoTocar: () => aoEscolher(v),
+      aoTocar: () => aoEscolher(VarianteEscolhida(v)),
     );
     return ehEscolhida
         ? KeyedSubtree(key: chaveDaEscolhida, child: bolinha)
         : bolinha;
   }
 
-  Widget _circulo(BuildContext context) {
-    final nivel = variantes.first.nivel;
-    return ExcludeSemantics(
-      child: SizedBox(
-        height: alturaDoAnel,
-        child: Center(
-          child: CirculoDoNivel(
-            pecaDoNivel(nivel),
-            completo: andamento.completo(nivel),
-            lado: 48,
-          ),
+  Widget _prova(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    final ganha = andamento.temMedalha(_nivel);
+    final ehEscolhida =
+        escolhida is ProvaEscolhida && escolhida.nivel == _nivel;
+    void tocar() => aoEscolher(ProvaEscolhida(_nivel));
+    final prova = Semantics(
+      button: true,
+      selected: ehEscolhida,
+      child: GestureDetector(
+        key: Key('prova-${_nivel.name}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: tocar,
+        child: Column(
+          children: [
+            const SizedBox(height: _acimaDaMedalha),
+            Medalha(
+              _nivel,
+              altura: _alturaDaMedalha,
+              ganha: ganha,
+              escolhida: ehEscolhida,
+            ),
+            Text(
+              ganha ? textos.provaFeita : textos.provaCurta,
+              textAlign: TextAlign.center,
+              style: _daProva.copyWith(
+                color: ganha ? corDoFeito(context) : null,
+              ),
+            ),
+          ],
         ),
       ),
+    );
+    return MergeSemantics(
+      child: ehEscolhida
+          ? KeyedSubtree(key: chaveDaEscolhida, child: prova)
+          : prova,
     );
   }
 }
@@ -170,6 +229,7 @@ class CaminhoDasVariantes extends StatelessWidget {
 /// vizinha na divisa das duas, sem medir altura nenhuma.
 class _Linhas extends CustomPainter {
   const _Linhas({
+    required this.altura,
     required this.centros,
     required this.verdes,
     required this.aoContrario,
@@ -178,6 +238,9 @@ class _Linhas extends CustomPainter {
     required this.cor,
     required this.corDoFeito,
   });
+
+  /// A dos centros, contada do alto da fileira.
+  final double altura;
 
   /// Na ordem do caminho.
   final List<double> centros;
@@ -196,7 +259,7 @@ class _Linhas extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const y = alturaDoAnel / 2;
+    final y = altura;
     Paint pincel(bool verde) => Paint()
       ..color = verde ? corDoFeito : cor
       ..style = PaintingStyle.stroke

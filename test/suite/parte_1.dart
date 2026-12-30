@@ -1,4 +1,4 @@
-// tempo-medido: 183 s
+// tempo-medido: 267 s
 // Parte da suíte de testes (padrão do iCan, TEC-16): um processo carrega
 // vários arquivos de teste. Arquivo novo entra na parte de menor
 // tempo-medido (test/suite/entradas_test.dart diz as duas linhas).
@@ -48,6 +48,7 @@ import '../dominio/montagem_presa_na_base_test.dart'
 import '../dominio/niveis_da_abertura_test.dart' as dominio_niveis_da_abertura;
 import '../dominio/nome_da_importacao_test.dart' as dominio_nome_da_importacao;
 import '../dominio/posicao_no_motor_test.dart' as dominio_posicao_no_motor;
+import '../dominio/prova_test.dart' as dominio_prova;
 import '../dominio/ramo_mais_fraco_test.dart' as dominio_ramo_mais_fraco;
 import '../dominio/relembrar_test.dart' as dominio_relembrar;
 import '../dominio/repertorio_da_abertura_test.dart'
@@ -97,6 +98,7 @@ import '../telas/partidas_aberturas_test.dart' as telas_partidas_aberturas;
 import '../telas/partidas_layout_test.dart' as telas_partidas_layout;
 import '../telas/partidas_test.dart' as telas_partidas;
 import '../telas/prontos_layout_test.dart' as telas_prontos_layout;
+import '../telas/prova_tela_test.dart' as telas_prova_tela;
 import '../telas/relembrar_test.dart' as telas_relembrar;
 import '../telas/revisao_do_dia_test.dart' as telas_revisao_do_dia;
 import '../telas/setas_dos_lances_test.dart' as telas_setas_dos_lances;
@@ -162,6 +164,7 @@ void main() {
     dominio_niveis_da_abertura.main,
   );
   group('dominio/posicao_no_motor_test.dart', dominio_posicao_no_motor.main);
+  group('dominio/prova_test.dart', dominio_prova.main);
   group('dominio/ramo_mais_fraco_test.dart', dominio_ramo_mais_fraco.main);
   group('dominio/relembrar_test.dart', dominio_relembrar.main);
   group('dominio/repertorio_test.dart', dominio_repertorio.main);
@@ -194,6 +197,7 @@ void main() {
   );
   group('telas/meus_treinos_casos_test.dart', telas_meus_treinos_casos.main);
   group('telas/montar_posicao_test.dart', telas_montar_posicao.main);
+  group('telas/prova_tela_test.dart', telas_prova_tela.main);
   group('telas/relembrar_test.dart', telas_relembrar.main);
   group('telas/revisao_do_dia_test.dart', telas_revisao_do_dia.main);
   group('telas/tabela_do_rating_test.dart', telas_tabela_do_rating.main);

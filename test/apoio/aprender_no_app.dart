@@ -19,8 +19,7 @@ import 'arvore_de_teste.dart';
 import 'lances_de_teste.dart';
 import 'motor_falso.dart';
 import 'ritmo_da_montagem.dart';
-import 'treino_no_app.dart'
-    show chave, esperar, jogar, telaDeCelular, tocar;
+import 'treino_no_app.dart' show chave, esperar, jogar, telaDeCelular, tocar;
 
 import 'ritmo_do_resultado.dart';
 
@@ -42,7 +41,8 @@ class AprenderNoApp {
 }
 
 /// [linhas]: um repertório de pretas "Meu", com elas; [emAprender]: a linha de
-/// partida dele, em UCI. [semPosicoes]: o repertório existe, vazio.
+/// partida dele, em UCI. [semPosicoes]: o repertório existe, vazio. [preparar]:
+/// o que entra no banco e nas preferências antes de o app abrir.
 Future<AprenderNoApp> abrirEmAprender(
   WidgetTester tester, {
   List<String> linhas = const [],
@@ -50,7 +50,9 @@ Future<AprenderNoApp> abrirEmAprender(
   bool comRating = true,
   bool semPosicoes = false,
   Future<BaseDeLances> Function()? base,
+  BaseDeAberturas? nomes,
   bool resultadoNaHora = true,
+  Future<void> Function(BancoDoApp, Preferencias)? preparar,
 }) async {
   telaDeCelular(tester);
   montarSemEspera();
@@ -59,6 +61,7 @@ Future<AprenderNoApp> abrirEmAprender(
   if (comRating) preferencias.ratingDosAdversarios = FaixaDeRating.de1400a1599;
   final banco = (await tester.runAsync(() async {
     final banco = BancoDoApp(NativeDatabase.memory());
+    await preparar?.call(banco, preferencias);
     if (linhas.isEmpty && !semPosicoes) return banco;
     final id = await RepositorioDeRepertorios(banco)
         .criar(nome: 'Meu', descricao: '', cor: CorDoRepertorio.pretas);
@@ -71,7 +74,7 @@ Future<AprenderNoApp> abrirEmAprender(
   await abrirAppDeTeste(
     tester,
     banco: banco,
-    base: aberturasDaCaroKann,
+    base: nomes ?? aberturasDaCaroKann,
     motor: MotorFalso(responderTudo: true),
     preferencias: preferencias,
     baseDeLances: base ?? () async => baseDaCaroKann(),

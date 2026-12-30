@@ -27,4 +27,8 @@ enum TipoDeTreino {
 
   /// Os lances de uma variante de Aprender num nível (R14).
   variante,
+
+  /// A prova de um nível de Aprender (R12b), com o nome do nível ("latao") em
+  /// `desde`: a medalha dele sai daqui.
+  prova,
 }

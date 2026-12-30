@@ -4156,7 +4156,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'bronze': 'Bronze',
       'prata': 'Prata',
       'ouro': 'Ouro',
-      'other': 'Platina',
+      'platina': 'Platina',
+      'other': 'Diamante',
     });
     return '$_temp0';
   }
@@ -4164,21 +4165,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String nivelAteOLance(String nivel, int lance) {
     return '$nivel · até o lance $lance';
-  }
-
-  @override
-  String get nivelCompleto => 'Completo';
-
-  @override
-  String apareceAoCompletar(String nivel) {
-    String _temp0 = intl.Intl.selectLogic(nivel, {
-      'latao': 'o latão',
-      'bronze': 'o bronze',
-      'prata': 'a prata',
-      'ouro': 'o ouro',
-      'other': 'a platina',
-    });
-    return 'Aparece quando você completar $_temp0';
   }
 
   @override
@@ -4359,4 +4345,245 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get treinoCompleto => 'Treino completo';
+
+  @override
+  String apareceAoGanhar(String nivel) {
+    String _temp0 = intl.Intl.selectLogic(nivel, {
+      'latao': 'o latão',
+      'bronze': 'o bronze',
+      'prata': 'a prata',
+      'ouro': 'o ouro',
+      'other': 'a platina',
+    });
+    return 'Aparece quando você ganhar $_temp0';
+  }
+
+  @override
+  String provaDoNivel(String nivel) {
+    String _temp0 = intl.Intl.selectLogic(nivel, {
+      'latao': 'do latão',
+      'bronze': 'do bronze',
+      'prata': 'da prata',
+      'ouro': 'do ouro',
+      'other': 'da platina',
+    });
+    return 'Prova $_temp0';
+  }
+
+  @override
+  String get provaCurta => 'Prova';
+
+  @override
+  String get provaFeita => 'Prova feita';
+
+  @override
+  String get faltaAProva => 'Falta a prova';
+
+  @override
+  String get nivelConquistado => 'Conquistado';
+
+  @override
+  String medalhaDoNivel(String nivel, String ganha) {
+    String _temp0 = intl.Intl.selectLogic(nivel, {
+      'latao': 'Medalha de latão',
+      'bronze': 'Medalha de bronze',
+      'prata': 'Medalha de prata',
+      'ouro': 'Medalha de ouro',
+      'platina': 'Medalha de platina',
+      'other': 'Medalha de diamante',
+    });
+    String _temp1 = intl.Intl.selectLogic(ganha, {
+      'sim': 'ganha',
+      'other': 'por ganhar',
+    });
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String comoEAProva(int total, int minimo) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total posições misturadas, sem dica. Passa com $minimo.',
+      one: '1 posição, sem dica. Passa com $minimo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String faltamParaAProva(int quantas) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantas,
+      locale: localeName,
+      other: 'Faltam $quantas variantes para a prova.',
+      one: 'Falta 1 variante para a prova.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jaGanhouAMedalha => 'Você já ganhou esta medalha.';
+
+  @override
+  String fazerAProva(String nivel) {
+    String _temp0 = intl.Intl.selectLogic(nivel, {
+      'latao': 'do latão',
+      'bronze': 'do bronze',
+      'prata': 'da prata',
+      'ouro': 'do ouro',
+      'other': 'da platina',
+    });
+    return 'Fazer a prova $_temp0';
+  }
+
+  @override
+  String get fazerDeNovo => 'Fazer de novo';
+
+  @override
+  String get medalhasNome =>
+      'Peças das medalhas (jogo cburnett, de Colin M. L. Burnett)';
+
+  @override
+  String get medalhasLicenca =>
+      'As medalhas foram desenhadas para o iCheckmate. As peças nelas são as do jogo cburnett, de Colin M. L. Burnett, com a licença GPL, versão 2 ou posterior (entre outras). https://www.gnu.org/licenses/gpl-3.0.html';
+
+  @override
+  String perguntaNDeM(int n, int total) {
+    return '$n de $total';
+  }
+
+  @override
+  String certasNaProva(int quantas) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantas,
+      locale: localeName,
+      other: '$quantas certas',
+      one: '1 certa',
+      zero: '$quantas certas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String perguntaFalada(int n, int total, String certas) {
+    return 'Pergunta $n de $total, $certas';
+  }
+
+  @override
+  String get valeOPrimeiroLance => 'Vale o primeiro lance que você fizer.';
+
+  @override
+  String get naoSei => 'Não sei';
+
+  @override
+  String eraOLance(String lance) {
+    return 'Era $lance.';
+  }
+
+  @override
+  String get provaCompleta => 'Prova completa';
+
+  @override
+  String get fecharAProva => 'Fechar a prova';
+
+  @override
+  String get sairDaProva => 'Sair da prova?';
+
+  @override
+  String get sairDaProvaTexto =>
+      'Ela recomeça do zero. O que você já respondeu vale na Revisão do dia.';
+
+  @override
+  String get continuarAProva => 'Continuar a prova';
+
+  @override
+  String get sair => 'Sair';
+
+  @override
+  String ganhouAMedalha(String medalha) {
+    return '$medalha!';
+  }
+
+  @override
+  String notaNaProva(int certas, int total, String nome) {
+    return '$certas de $total na prova · $nome';
+  }
+
+  @override
+  String proximaMedalha(String nivel) {
+    String _temp0 = intl.Intl.selectLogic(nivel, {
+      'latao': 'latão',
+      'bronze': 'bronze',
+      'prata': 'prata',
+      'ouro': 'ouro',
+      'other': 'platina',
+    });
+    return 'Próxima: $_temp0';
+  }
+
+  @override
+  String legendaVariantes(int quantas) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantas,
+      locale: localeName,
+      other: 'variantes',
+      one: 'variante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String legendaLancesNovos(int quantos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantos,
+      locale: localeName,
+      other: 'lances novos',
+      one: 'lance novo',
+      zero: 'lances novos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lanceDeNumero(int numero) {
+    return 'lance $numero';
+  }
+
+  @override
+  String get ateOndeVai => 'até onde vai';
+
+  @override
+  String comecarONivel(String nivel) {
+    String _temp0 = intl.Intl.selectLogic(nivel, {
+      'latao': 'o latão',
+      'bronze': 'o bronze',
+      'prata': 'a prata',
+      'ouro': 'o ouro',
+      'other': 'a platina',
+    });
+    return 'Começar $_temp0';
+  }
+
+  @override
+  String passaCom(int minimo) {
+    return 'Passa com $minimo. Os lances errados voltam na Revisão do dia.';
+  }
+
+  @override
+  String get medalhaContinuaSua =>
+      'A medalha continua sua. Os lances errados voltam na Revisão do dia.';
+
+  @override
+  String repetirOsNLances(int quantos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantos,
+      locale: localeName,
+      other: 'Repetir os $quantos lances',
+      one: 'Repetir o lance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fazerAProvaDeNovo => 'Fazer a prova de novo';
 }

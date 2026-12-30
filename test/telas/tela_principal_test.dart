@@ -186,6 +186,12 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    // As peças das medalhas (R12b, GPL).
+    await tester.scrollUntilVisible(
+      find.textContaining('Peças das medalhas (jogo cburnett'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

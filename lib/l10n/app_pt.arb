@@ -5507,9 +5507,9 @@
   "@primeiroLance": {
     "description": "A variante que é a própria posição de partida (R14)."
   },
-  "nomeDoNivel": "{nivel, select, latao{Latão} bronze{Bronze} prata{Prata} ouro{Ouro} other{Platina}}",
+  "nomeDoNivel": "{nivel, select, latao{Latão} bronze{Bronze} prata{Prata} ouro{Ouro} platina{Platina} other{Diamante}}",
   "@nomeDoNivel": {
-    "description": "Os cinco níveis de uma abertura (R14).",
+    "description": "Os cinco níveis de uma abertura (R14) e a medalha de diamante (R12b).",
     "placeholders": {
       "nivel": {
         "type": "String"
@@ -5525,19 +5525,6 @@
       },
       "lance": {
         "type": "int"
-      }
-    }
-  },
-  "nivelCompleto": "Completo",
-  "@nivelCompleto": {
-    "description": "No alto do cartão de um nível (R14)."
-  },
-  "apareceAoCompletar": "Aparece quando você completar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}",
-  "@apareceAoCompletar": {
-    "description": "Num nível coberto (R14).",
-    "placeholders": {
-      "nivel": {
-        "type": "String"
       }
     }
   },
@@ -5810,5 +5797,273 @@
   "treinoCompleto": "Treino completo",
   "@treinoCompleto": {
     "description": "No lugar da frase, antes do resultado (R14b)."
+  },
+  "apareceAoGanhar": "Aparece quando você ganhar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}",
+  "@apareceAoGanhar": {
+    "description": "Num nível coberto (R12b).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      }
+    }
+  },
+  "provaDoNivel": "Prova {nivel, select, latao{do latão} bronze{do bronze} prata{da prata} ouro{do ouro} other{da platina}}",
+  "@provaDoNivel": {
+    "description": "O título da prova, no cartão de baixo, no alto dela e em \"Treinos anteriores\" (R12b).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      }
+    }
+  },
+  "provaCurta": "Prova",
+  "@provaCurta": {
+    "description": "Embaixo da medalha por ganhar, no fim do caminho de um nível (R12b)."
+  },
+  "provaFeita": "Prova feita",
+  "@provaFeita": {
+    "description": "Embaixo da medalha ganha, no fim do caminho de um nível (R12b)."
+  },
+  "faltaAProva": "Falta a prova",
+  "@faltaAProva": {
+    "description": "No alto do cartão de um nível completo e sem medalha (R12b)."
+  },
+  "nivelConquistado": "Conquistado",
+  "@nivelConquistado": {
+    "description": "No alto do cartão de um nível com medalha (R12b)."
+  },
+  "medalhaDoNivel": "{nivel, select, latao{Medalha de latão} bronze{Medalha de bronze} prata{Medalha de prata} ouro{Medalha de ouro} platina{Medalha de platina} other{Medalha de diamante}}, {ganha, select, sim{ganha} other{por ganhar}}",
+  "@medalhaDoNivel": {
+    "description": "Leitor de tela (R12b).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      },
+      "ganha": {
+        "type": "String"
+      }
+    }
+  },
+  "comoEAProva": "{total, plural, =1{1 posição, sem dica. Passa com {minimo}.} other{{total} posições misturadas, sem dica. Passa com {minimo}.}}",
+  "@comoEAProva": {
+    "description": "No cartão de baixo, com a prova de um nível completo (R12b).",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "minimo": {
+        "type": "int"
+      }
+    }
+  },
+  "faltamParaAProva": "{quantas, plural, =1{Falta 1 variante para a prova.} other{Faltam {quantas} variantes para a prova.}}",
+  "@faltamParaAProva": {
+    "description": "No cartão de baixo, com a prova de um nível por completar (R12b).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      }
+    }
+  },
+  "jaGanhouAMedalha": "Você já ganhou esta medalha.",
+  "@jaGanhouAMedalha": {
+    "description": "No cartão de baixo, com a prova de um nível com medalha (R12b)."
+  },
+  "fazerAProva": "Fazer a prova {nivel, select, latao{do latão} bronze{do bronze} prata{da prata} ouro{do ouro} other{da platina}}",
+  "@fazerAProva": {
+    "description": "Botão do cartão de baixo (R12b).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      }
+    }
+  },
+  "fazerDeNovo": "Fazer de novo",
+  "@fazerDeNovo": {
+    "description": "Botão da prova de um nível com medalha (R12b)."
+  },
+  "medalhasNome": "Peças das medalhas (jogo cburnett, de Colin M. L. Burnett)",
+  "@medalhasNome": {
+    "description": "Nome do desenho das medalhas na lista da tela de licenças (R12b)."
+  },
+  "medalhasLicenca": "As medalhas foram desenhadas para o iCheckmate. As peças nelas são as do jogo cburnett, de Colin M. L. Burnett, com a licença GPL, versão 2 ou posterior (entre outras). https://www.gnu.org/licenses/gpl-3.0.html",
+  "@medalhasLicenca": {
+    "description": "Licença do desenho das medalhas na tela de licenças (R12b)."
+  },
+  "perguntaNDeM": "{n} de {total}",
+  "@perguntaNDeM": {
+    "description": "No alto da prova, à esquerda (R12b).",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "certasNaProva": "{quantas, plural, =0{{quantas} certas} =1{1 certa} other{{quantas} certas}}",
+  "@certasNaProva": {
+    "description": "No alto da prova, à direita (R12b).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      }
+    }
+  },
+  "perguntaFalada": "Pergunta {n} de {total}, {certas}",
+  "@perguntaFalada": {
+    "description": "Leitor de tela, no alto da prova (R12b).",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "certas": {
+        "type": "String"
+      }
+    }
+  },
+  "valeOPrimeiroLance": "Vale o primeiro lance que você fizer.",
+  "@valeOPrimeiroLance": {
+    "description": "Embaixo da pergunta da prova (R12b)."
+  },
+  "naoSei": "Não sei",
+  "@naoSei": {
+    "description": "Botão da prova: conta como errado (R12b)."
+  },
+  "eraOLance": "Era {lance}.",
+  "@eraOLance": {
+    "description": "Na prova, depois de um erro ou de \"Não sei\", com a seta do lance (R12b).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "provaCompleta": "Prova completa",
+  "@provaCompleta": {
+    "description": "No lugar da frase, antes do resultado (R12b)."
+  },
+  "fecharAProva": "Fechar a prova",
+  "@fecharAProva": {
+    "description": "Dica do ✕ da prova (R12b)."
+  },
+  "sairDaProva": "Sair da prova?",
+  "@sairDaProva": {
+    "description": "Título da janela (R12b)."
+  },
+  "sairDaProvaTexto": "Ela recomeça do zero. O que você já respondeu vale na Revisão do dia.",
+  "@sairDaProvaTexto": {
+    "description": "Texto da janela \"Sair da prova?\" (R12b)."
+  },
+  "continuarAProva": "Continuar a prova",
+  "@continuarAProva": {
+    "description": "Botão da janela \"Sair da prova?\" (R12b)."
+  },
+  "sair": "Sair",
+  "@sair": {
+    "description": "Botão da janela \"Sair da prova?\" (R12b)."
+  },
+  "ganhouAMedalha": "{medalha}!",
+  "@ganhouAMedalha": {
+    "description": "Título do resultado da prova: \"Latão!\" (R12b).",
+    "placeholders": {
+      "medalha": {
+        "type": "String"
+      }
+    }
+  },
+  "notaNaProva": "{certas} de {total} na prova · {nome}",
+  "@notaNaProva": {
+    "description": "Embaixo do título do resultado; o nome é o do repertório (R12b).",
+    "placeholders": {
+      "certas": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "proximaMedalha": "Próxima: {nivel, select, latao{latão} bronze{bronze} prata{prata} ouro{ouro} other{platina}}",
+  "@proximaMedalha": {
+    "description": "No resultado da prova (R12b).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      }
+    }
+  },
+  "legendaVariantes": "{quantas, plural, =1{variante} other{variantes}}",
+  "@legendaVariantes": {
+    "description": "Embaixo do número, no resultado da prova (R12b).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      }
+    }
+  },
+  "legendaLancesNovos": "{quantos, plural, =0{lances novos} =1{lance novo} other{lances novos}}",
+  "@legendaLancesNovos": {
+    "description": "Embaixo do número, no resultado da prova (R12b).",
+    "placeholders": {
+      "quantos": {
+        "type": "int"
+      }
+    }
+  },
+  "lanceDeNumero": "lance {numero}",
+  "@lanceDeNumero": {
+    "description": "No resultado da prova, em cima de \"até onde vai\" (R12b).",
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "ateOndeVai": "até onde vai",
+  "@ateOndeVai": {
+    "description": "Embaixo de \"lance 7\", no resultado da prova (R12b)."
+  },
+  "comecarONivel": "Começar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}",
+  "@comecarONivel": {
+    "description": "Botão do resultado da prova (R12b).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      }
+    }
+  },
+  "passaCom": "Passa com {minimo}. Os lances errados voltam na Revisão do dia.",
+  "@passaCom": {
+    "description": "No resultado da prova que não passou (R12b).",
+    "placeholders": {
+      "minimo": {
+        "type": "int"
+      }
+    }
+  },
+  "medalhaContinuaSua": "A medalha continua sua. Os lances errados voltam na Revisão do dia.",
+  "@medalhaContinuaSua": {
+    "description": "No resultado da prova refeita que não passou (R12b)."
+  },
+  "repetirOsNLances": "{quantos, plural, =1{Repetir o lance} other{Repetir os {quantos} lances}}",
+  "@repetirOsNLances": {
+    "description": "Botão do resultado da prova que não passou (R12b).",
+    "placeholders": {
+      "quantos": {
+        "type": "int"
+      }
+    }
+  },
+  "fazerAProvaDeNovo": "Fazer a prova de novo",
+  "@fazerAProvaDeNovo": {
+    "description": "Botão do resultado da prova que não passou (R12b)."
   }
 }

@@ -9,7 +9,9 @@ import '../app/relatar_erro.dart';
 import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_repertorios.dart';
 import '../dados/repositorio_de_treinos.dart';
+import '../dados/treinados_do_repertorio.dart';
 import '../dominio/aberturas.dart';
+import '../dominio/andamento_da_abertura.dart';
 import '../dominio/arvore.dart';
 import '../dominio/base_de_lances.dart';
 import '../dominio/comeco_da_montagem.dart';
@@ -150,7 +152,11 @@ class ContasDeAprender extends ChangeNotifier {
       partida: mapa?.montagem.comeco.caminho ?? _linhaDe(partida),
       andamento: mapa == null || treinados == null
           ? null
-          : AndamentoDaAbertura(mapa, treinados[r.id]?.lances ?? const {}),
+          : AndamentoDaAbertura(
+              mapa,
+              treinados[r.id]?.lances ?? const {},
+              medalhas: treinados[r.id]?.medalhas ?? const {},
+            ),
       temTreinos: treinados?[r.id]?.temTreinos ?? false,
     );
   }

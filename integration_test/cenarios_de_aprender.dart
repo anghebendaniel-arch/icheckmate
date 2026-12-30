@@ -1,22 +1,20 @@
-// Cenários da aba Aprender (R14), 154 a 161, com a base de lances do app e o
+// Cenários da aba Aprender (R14), 154 a 161 (relembrar e a prova, 162 a 169:
+// cenarios_da_prova.dart), com a base de lances do app e o
 // motor falso de cenarios_da_montagem.dart. Chamados pelo main() de
 // cenarios_test.dart. Do Android, usam só o toque, a rolagem, o voltar e a
 // captura; o que já foi aprendido entra pelo banco, sem toques.
 import 'package:chessground/chessground.dart';
-import 'package:dartchess/dartchess.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
 import 'package:icheckmate/app/carregar_base_de_lances.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dados/banco.dart';
-import 'package:icheckmate/dominio/aberturas.dart' show chaveDaPosicao;
-import 'package:icheckmate/dominio/arvore.dart';
-import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/niveis_da_abertura.dart';
+import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 import 'package:icheckmate/telas/aprender_bolinha.dart';
-import 'package:icheckmate/telas/aprender_variante.dart';
+import 'package:icheckmate/telas/medalha.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/apoio/aprender_de_teste.dart';
@@ -27,13 +25,17 @@ import 'cenarios_do_motor.dart' show ate;
 /// 1000 a 1300 no Chess.com.
 const _faixa = FaixaDeRating.de1400a1599;
 
-/// O app com o que cada abertura já tem feito, na aba Aprender.
-Future<List<int>> _comAberturas(
+/// O app com o que cada abertura já tem feito, e as [provas] em que passou, na aba
+/// Aprender.
+Future<List<int>> comAberturas(
   WidgetTester tester,
-  Map<String, int Function(MapaDosNiveis)> aberturas,
-) async {
+  Map<String, int Function(MapaDosNiveis)> aberturas, {
+  Map<String, Set<NivelDaAbertura>> provas = const {},
+}) async {
   final banco = BancoDoApp(NativeDatabase.memory());
-  final preferencias = Preferencias.emMemoria();
+  // Em 3x: são muitas perguntas, e o tempo do emulador é contado.
+  final preferencias = Preferencias.emMemoria()
+    ..velocidade = VelocidadeDoTreino.tresVezes;
   final base = await carregarBaseDeLancesDosAssets();
   final nomes = await carregarAberturasDosAssets();
   final ids = [
@@ -45,6 +47,7 @@ Future<List<int>> _comAberturas(
         base: base,
         aberturas: nomes,
         feitas: feitas,
+        provas: provas[nome] ?? const {},
         faixa: _faixa,
       ),
   ];
@@ -68,53 +71,62 @@ Future<List<int>> _comAberturas(
   return ids;
 }
 
-/// Espera os níveis da abertura e as imagens das peças.
-Future<void> _esperarOsNiveis(WidgetTester tester) async {
+/// Espera os níveis da abertura e as medalhas.
+Future<void> esperarOsNiveis(WidgetTester tester) async {
   await esperar(tester, find.byType(BolinhaDaVariante));
-  await esperar(tester, find.byType(CartaoDaVariante));
+  await esperar(tester, chave('aprender-nome'));
+  await esperarAsMedalhas(tester);
 }
 
-/// Joga o treino inteiro, sempre com o lance guardado na posição.
-Future<void> _treinar(WidgetTester tester, ArvoreDoRepertorio arvore) async {
-  bool tem(String nome) => chave(nome).evaluate().isNotEmpty;
-  GameData jogo() =>
-      tester.widget<Chessboard>(chave('treino-tabuleiro')).controller.game;
-  bool minhaVez() =>
-      tem('treino-tabuleiro') && jogo().playerSide != PlayerSide.none;
-  String? antes;
-  while (true) {
+/// Espera as medalhas à vista aparecerem.
+Future<void> esperarAsMedalhas(WidgetTester tester) =>
+    ate(tester, 'as medalhas', () {
+      final imagens = tester.widgetList<RawImage>(
+        find.descendant(
+          of: find.byType(Medalha),
+          matching: find.byType(RawImage),
+        ),
+      );
+      return imagens.isNotEmpty && imagens.every((i) => i.image != null);
+    });
+
+/// Joga de memória na tela da montagem, antes do lance novo (R14b).
+Future<void> relembrar(WidgetTester tester, List<String> ucis) async {
+  for (final uci in ucis) {
     await ate(
       tester,
-      'a vez ou o fim',
+      'a vez de $uci',
       () =>
-          tem('fim-titulo') ||
-          tem('treino-seguir') ||
-          minhaVez() && jogo().fen != antes,
+          tester
+              .widget<Chessboard>(chave('montagem-tabuleiro'))
+              .controller
+              .game
+              .playerSide !=
+          PlayerSide.none,
     );
     await tester.pumpAndSettle();
-    if (tem('fim-titulo')) return;
-    if (tem('treino-seguir')) {
-      await tocar(tester, 'treino-seguir');
-      continue;
-    }
-    antes = jogo().fen;
-    final aqui = chaveDaPosicao(Chess.fromSetup(Setup.parseFen(antes)));
-    final uci = arvore.guardadosEm(aqui).first.uci;
     await jogar(
       tester,
       uci.substring(0, 2),
       uci.substring(2, 4),
-      tabuleiro: 'treino-tabuleiro',
+      tabuleiro: 'montagem-tabuleiro',
       pretasEmbaixo: true,
     );
   }
 }
 
+/// Toca [c] depois de rolar até ele.
+Future<void> verETocar(WidgetTester tester, String c) async {
+  await tester.ensureVisible(chave(c));
+  await tester.pumpAndSettle();
+  await tocar(tester, c);
+}
+
 void cenariosDeAprender() {
-  testWidgets('154-aprender-vazia, 155-aprender-abertura, '
-      '156-aprender-montagem e 157-aprender-variante-feita', (tester) async {
-    // CT-220, CT-221 e CT-222.
-    final app = await abrirApp(
+  testWidgets('154-aprender-vazia, 155-aprender-abertura e '
+      '156-aprender-montagem', (tester) async {
+    // CT-220, CT-221 e CT-230.
+    await abrirApp(
       tester,
       motor: motorDaMontagem(),
       preferencias: comRating(_faixa),
@@ -138,7 +150,7 @@ void cenariosDeAprender() {
     await tocar(tester, 'aprender-nova');
     await esperar(tester, chave('montagem-pretas'));
     await escolherAbertura(tester, 'e4 c6');
-    await _esperarOsNiveis(tester);
+    await esperarOsNiveis(tester);
     expect(chave('nivel-latao'), findsOneWidget);
     expect(chave('variante-latao-2'), findsOneWidget);
     expect(chave('variante-latao-3'), findsNothing);
@@ -146,35 +158,41 @@ void cenariosDeAprender() {
 
     final nome = textoDe(tester, 'aprender-nome');
     await tocar(tester, 'aprender-treinar');
-    await esperar(tester, chave('montagem-pergunta'));
+    await esperar(tester, chave('relembrar-mostrar'));
+    await relembrar(tester, ['c7c6']);
+    await esperar(tester, chave('montagem-lance-novo'));
     expect(textoDe(tester, 'montagem-etapa'), startsWith('$nome · falta'));
     await capturar(tester, '156-aprender-montagem');
+  });
 
-    for (var i = 0; i < 8; i++) {
-      if (chave('montagem-tabuleiro').evaluate().isEmpty) break;
-      await tocarNoPrimeiroMais(tester);
-    }
-    await esperar(tester, chave('treino-tabuleiro'));
-    final id = (await app.repertorios.observarAtivos().first).single.id;
-    await _treinar(tester, await app.arvores.lerArvore(id));
-    await tocar(tester, 'fim-concluir');
-    await _esperarOsNiveis(tester);
-    await ate(
-      tester,
-      'a bolinha feita',
-      () => tester.widget<BolinhaDaVariante>(chave('variante-latao-0')).feita,
+  testWidgets('157-aprender-variante-feita', (tester) async {
+    // CT-222.
+    final ids = await comAberturas(tester, {'Caro-Kann Defense': (_) => 1});
+    await tocar(tester, 'aprender-${ids.single}');
+    await esperarOsNiveis(tester);
+    expect(
+      tester.widget<BolinhaDaVariante>(chave('variante-latao-0')).feita,
+      isTrue,
     );
-    await tester.pumpAndSettle();
-    expect(textoDe(tester, 'aprender-nome'), isNot(nome));
+    expect(
+      tester.widget<BolinhaDaVariante>(chave('variante-latao-1')).escolhida,
+      isTrue,
+    );
     await capturar(tester, '157-aprender-variante-feita');
   });
 
   testWidgets('158-aprender-nivel-seguinte', (tester) async {
     // CT-224.
-    final ids = await _comAberturas(tester, {'Caro-Kann Defense': asDoLatao});
+    final ids = await comAberturas(
+      tester,
+      {'Caro-Kann Defense': asDoLatao},
+      provas: {
+        'Caro-Kann Defense': {NivelDaAbertura.latao},
+      },
+    );
     await tocar(tester, 'aprender-${ids.single}');
-    await _esperarOsNiveis(tester);
-    expect(find.text('Completo'), findsOneWidget);
+    await esperarOsNiveis(tester);
+    expect(textoDe(tester, 'nivel-direita-latao'), 'Conquistado');
     expect(chave('nivel-bronze'), findsOneWidget);
     expect(chave('nivel-coberto-prata'), findsOneWidget);
     expect(
@@ -192,17 +210,24 @@ void cenariosDeAprender() {
   ]) {
     testWidgets(nome, (tester) async {
       if (escuro) temaEscuro(tester);
-      final ids = await _comAberturas(tester, {
-        'London System': (mapa) => asDoLatao(mapa) + 2,
-        'Italian Game': (_) => 0,
-        'Caro-Kann Defense': (_) => 1,
-      });
+      final ids = await comAberturas(
+        tester,
+        {
+          'London System': (mapa) => asDoLatao(mapa) + 2,
+          'Italian Game': (_) => 0,
+          'Caro-Kann Defense': (_) => 1,
+        },
+        provas: {
+          'London System': {NivelDaAbertura.latao},
+        },
+      );
       expect(find.text('Por começar'), findsOneWidget);
+      await esperarAsMedalhas(tester);
       if (!escuro) return capturar(tester, nome);
       await tester.ensureVisible(chave('aprender-${ids.first}'));
       await tester.pumpAndSettle();
       await tocar(tester, 'aprender-${ids.first}');
-      await _esperarOsNiveis(tester);
+      await esperarOsNiveis(tester);
       await capturar(tester, nome);
     });
   }

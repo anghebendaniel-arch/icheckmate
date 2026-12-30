@@ -67,5 +67,13 @@ flutter:
     # Repertórios prontos (OpenRep e iCheckmate, CC BY-SA 4.0); origem em
     # assets/repertorios/ORIGEM.md.
     - assets/repertorios/
+    # Medalhas de Aprender (R12b), com as peças do cburnett (GPL); origem em
+    # assets/medalhas/ORIGEM.md, que não vai no APK.
+    - assets/medalhas/latao.webp
+    - assets/medalhas/bronze.webp
+    - assets/medalhas/prata.webp
+    - assets/medalhas/ouro.webp
+    - assets/medalhas/platina.webp
+    - assets/medalhas/diamante.webp
     # Ícones do treino, desenhados para o app (ferramentas/icones_do_treino).
     - assets/icones/

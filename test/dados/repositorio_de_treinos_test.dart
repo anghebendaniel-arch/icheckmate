@@ -9,10 +9,12 @@ import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dados/repositorio_de_treinos.dart';
+import 'package:icheckmate/dados/treinados_do_repertorio.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/datas_do_treino.dart';
 import 'package:icheckmate/dominio/gravador_do_treino.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
+import 'package:icheckmate/dominio/niveis_da_abertura.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/revisao_do_dia.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
@@ -656,4 +658,89 @@ void main() {
     expect(lidos[rep]!.lances, {id('c6'), id('d5')});
     expect(lidos.keys, isNot(contains(outro)));
   });
+
+  test(
+    'a medalha (R12b) sai da prova gravada: a que passou, a interrompida com '
+    'acertos que bastam, a que não passou; trocar lance não a tira, e a '
+    'lixeira a devolve',
+    () async {
+      final outro = await criar('Outro', CorDoRepertorio.pretas, ['e4 e5']);
+      // A resposta guarda só o id do lance, e cada um entra uma vez no treino.
+      final um = arvore.lances.firstWhere((l) => l.san == 'c6');
+      LanceDaArvore lance(int i) => i == 0
+          ? um
+          : LanceDaArvore(
+              id: 9000 + i,
+              dePosicaoId: um.dePosicaoId,
+              paraPosicaoId: um.paraPosicaoId,
+              uci: um.uci,
+              san: um.san,
+              ordem: i,
+            );
+      Future<void> prova(
+        NivelDaAbertura nivel, {
+        required int certos,
+        required int errados,
+        required int pedidos,
+      }) async {
+        final gravador = treinos.comecar(
+          rep,
+          tipo: TipoDeTreino.prova,
+          comeco: LinhaDoEstudo.inicial,
+          rotulo: nivel.name,
+        );
+        for (var i = 0; i < certos + errados; i++) {
+          await gravador.responder(
+            LanceTreinado(
+              lance: lance(i),
+              indice: 1,
+              resultado: i < certos
+                  ? ResultadoDoLance.certo
+                  : ResultadoDoLance.errado,
+            ),
+            linhas: pedidos,
+            pedidos: pedidos,
+          );
+        }
+      }
+
+      Future<Set<NivelDaAbertura>?> medalhas() async =>
+          (await treinos.lerTreinados())[rep]?.medalhas;
+
+      await prova(NivelDaAbertura.latao, certos: 7, errados: 3, pedidos: 10);
+      expect(await medalhas(), isEmpty);
+      await prova(NivelDaAbertura.latao, certos: 8, errados: 0, pedidos: 10);
+      await prova(NivelDaAbertura.prata, certos: 3, errados: 1, pedidos: 4);
+      await prova(NivelDaAbertura.ouro, certos: 2, errados: 0, pedidos: 2);
+      expect(await medalhas(), {NivelDaAbertura.latao, NivelDaAbertura.ouro});
+      // Não passar depois não a tira, e um treino comum com o mesmo nome não a dá.
+      await prova(NivelDaAbertura.latao, certos: 0, errados: 10, pedidos: 10);
+      final comum = treinos.comecar(
+        rep,
+        tipo: TipoDeTreino.variante,
+        comeco: LinhaDoEstudo.inicial,
+        rotulo: NivelDaAbertura.bronze.name,
+      );
+      await comum.responder(
+        LanceTreinado(lance: um, indice: 1, resultado: ResultadoDoLance.certo),
+        linhas: 1,
+        pedidos: 1,
+      );
+      expect(await medalhas(), {NivelDaAbertura.latao, NivelDaAbertura.ouro});
+
+      // Todos os lances apagados do repertório: as respostas e a medalha ficam.
+      await banco.customStatement(
+        'DELETE FROM lances WHERE repertorio_id = $rep',
+      );
+      expect(await medalhas(), {NivelDaAbertura.latao, NivelDaAbertura.ouro});
+      expect((await treinos.lerTreinados())[outro], isNull);
+
+      await repertorios.moverParaALixeira(rep);
+      await repertorios.desfazerLixeira(rep);
+      expect(await medalhas(), hasLength(2));
+      // Na lista, com o nível no lugar do lance.
+      final daLista = (await treinos.lerTreinos(rep)).last;
+      expect((daLista.tipo, daLista.desde), (TipoDeTreino.prova, 'latao'));
+    },
+  );
 }

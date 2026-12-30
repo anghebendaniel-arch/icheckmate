@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
@@ -9,8 +10,10 @@ import '../dominio/arvore.dart';
 import '../dominio/comeco_da_montagem.dart';
 import '../dominio/conta_dos_niveis.dart';
 import '../dominio/diagnostico.dart';
+import '../dominio/linha_do_estudo.dart';
 import '../dominio/montagem_do_repertorio.dart';
 import '../dominio/niveis_da_abertura.dart';
+import '../dominio/prova.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/rodada_do_treino.dart';
 import '../dominio/sessao_da_variante.dart';
@@ -23,6 +26,7 @@ import 'caminho_de_telas.dart';
 import 'cartao_menu.dart';
 import 'montagem_fluxo.dart';
 import 'montagem_textos.dart';
+import 'prova_tela.dart';
 import 'tela_bloqueada.dart';
 import 'treinos_fluxo.dart';
 
@@ -204,6 +208,56 @@ class FluxoDeAprender {
         },
       );
     }
+    await contas.atualizar();
+  }
+
+  /// A prova de um nível completo (R12b). "Repetir os N" põe o treino deles no
+  /// lugar dela, e o fim dele volta à tela da abertura.
+  Future<void> fazerAProva(
+    BuildContext context,
+    int id,
+    NivelDaAbertura nivel,
+  ) async {
+    // O estudo pode ter mudado a árvore há um instante.
+    await contas.atualizar();
+    final abertura = contas.abertura(id);
+    final andamento = abertura?.andamento;
+    if (abertura == null || andamento == null || !context.mounted) return;
+    if (!andamento.completo(nivel) || quantasNaProva(andamento, nivel) == 0) {
+      return;
+    }
+    final r = abertura.repertorio;
+    final treinos = fluxoDosTreinos(r);
+    Future<void>? repeticao;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TelaDaProva(
+          repertorio: r,
+          andamento: andamento,
+          nivel: nivel,
+          velocidade: contas.preferencias.velocidade,
+          comecar: () => contas.treinos.comecar(
+            id,
+            tipo: TipoDeTreino.prova,
+            comeco: LinhaDoEstudo.inicial,
+            rotulo: nivel.name,
+          ),
+          repetir: (errados) => repeticao = treinos.abrirTreino(
+            RodadaDoTreino(
+              SessaoDeTreino(
+                andamento.mapa.arvore,
+                r.cor,
+                alvos: errados,
+                sorteio: Random(),
+              ),
+              tipo: TipoDeTreino.repeticao,
+            ),
+            noLugar: true,
+          ),
+        ),
+      ),
+    );
+    await repeticao;
     await contas.atualizar();
   }
 }

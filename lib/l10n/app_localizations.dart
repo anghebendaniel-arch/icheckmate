@@ -5515,10 +5515,10 @@ abstract class AppLocalizations {
   /// **'Primeiro lance'**
   String get primeiroLance;
 
-  /// Os cinco níveis de uma abertura (R14).
+  /// Os cinco níveis de uma abertura (R14) e a medalha de diamante (R12b).
   ///
   /// In pt, this message translates to:
-  /// **'{nivel, select, latao{Latão} bronze{Bronze} prata{Prata} ouro{Ouro} other{Platina}}'**
+  /// **'{nivel, select, latao{Latão} bronze{Bronze} prata{Prata} ouro{Ouro} platina{Platina} other{Diamante}}'**
   String nomeDoNivel(String nivel);
 
   /// No alto do cartão de um nível (R14).
@@ -5526,18 +5526,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{nivel} · até o lance {lance}'**
   String nivelAteOLance(String nivel, int lance);
-
-  /// No alto do cartão de um nível (R14).
-  ///
-  /// In pt, this message translates to:
-  /// **'Completo'**
-  String get nivelCompleto;
-
-  /// Num nível coberto (R14).
-  ///
-  /// In pt, this message translates to:
-  /// **'Aparece quando você completar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}'**
-  String apareceAoCompletar(String nivel);
 
   /// Legenda do ícone de pessoas, na tela de uma abertura (R14).
   ///
@@ -5747,6 +5735,234 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Treino completo'**
   String get treinoCompleto;
+
+  /// Num nível coberto (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece quando você ganhar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}'**
+  String apareceAoGanhar(String nivel);
+
+  /// O título da prova, no cartão de baixo, no alto dela e em "Treinos anteriores" (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Prova {nivel, select, latao{do latão} bronze{do bronze} prata{da prata} ouro{do ouro} other{da platina}}'**
+  String provaDoNivel(String nivel);
+
+  /// Embaixo da medalha por ganhar, no fim do caminho de um nível (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Prova'**
+  String get provaCurta;
+
+  /// Embaixo da medalha ganha, no fim do caminho de um nível (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Prova feita'**
+  String get provaFeita;
+
+  /// No alto do cartão de um nível completo e sem medalha (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta a prova'**
+  String get faltaAProva;
+
+  /// No alto do cartão de um nível com medalha (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Conquistado'**
+  String get nivelConquistado;
+
+  /// Leitor de tela (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{nivel, select, latao{Medalha de latão} bronze{Medalha de bronze} prata{Medalha de prata} ouro{Medalha de ouro} platina{Medalha de platina} other{Medalha de diamante}}, {ganha, select, sim{ganha} other{por ganhar}}'**
+  String medalhaDoNivel(String nivel, String ganha);
+
+  /// No cartão de baixo, com a prova de um nível completo (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{total, plural, =1{1 posição, sem dica. Passa com {minimo}.} other{{total} posições misturadas, sem dica. Passa com {minimo}.}}'**
+  String comoEAProva(int total, int minimo);
+
+  /// No cartão de baixo, com a prova de um nível por completar (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantas, plural, =1{Falta 1 variante para a prova.} other{Faltam {quantas} variantes para a prova.}}'**
+  String faltamParaAProva(int quantas);
+
+  /// No cartão de baixo, com a prova de um nível com medalha (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já ganhou esta medalha.'**
+  String get jaGanhouAMedalha;
+
+  /// Botão do cartão de baixo (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Fazer a prova {nivel, select, latao{do latão} bronze{do bronze} prata{da prata} ouro{do ouro} other{da platina}}'**
+  String fazerAProva(String nivel);
+
+  /// Botão da prova de um nível com medalha (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Fazer de novo'**
+  String get fazerDeNovo;
+
+  /// Nome do desenho das medalhas na lista da tela de licenças (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Peças das medalhas (jogo cburnett, de Colin M. L. Burnett)'**
+  String get medalhasNome;
+
+  /// Licença do desenho das medalhas na tela de licenças (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'As medalhas foram desenhadas para o iCheckmate. As peças nelas são as do jogo cburnett, de Colin M. L. Burnett, com a licença GPL, versão 2 ou posterior (entre outras). https://www.gnu.org/licenses/gpl-3.0.html'**
+  String get medalhasLicenca;
+
+  /// No alto da prova, à esquerda (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{n} de {total}'**
+  String perguntaNDeM(int n, int total);
+
+  /// No alto da prova, à direita (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantas, plural, =0{{quantas} certas} =1{1 certa} other{{quantas} certas}}'**
+  String certasNaProva(int quantas);
+
+  /// Leitor de tela, no alto da prova (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunta {n} de {total}, {certas}'**
+  String perguntaFalada(int n, int total, String certas);
+
+  /// Embaixo da pergunta da prova (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale o primeiro lance que você fizer.'**
+  String get valeOPrimeiroLance;
+
+  /// Botão da prova: conta como errado (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não sei'**
+  String get naoSei;
+
+  /// Na prova, depois de um erro ou de "Não sei", com a seta do lance (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Era {lance}.'**
+  String eraOLance(String lance);
+
+  /// No lugar da frase, antes do resultado (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Prova completa'**
+  String get provaCompleta;
+
+  /// Dica do ✕ da prova (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar a prova'**
+  String get fecharAProva;
+
+  /// Título da janela (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da prova?'**
+  String get sairDaProva;
+
+  /// Texto da janela "Sair da prova?" (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela recomeça do zero. O que você já respondeu vale na Revisão do dia.'**
+  String get sairDaProvaTexto;
+
+  /// Botão da janela "Sair da prova?" (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar a prova'**
+  String get continuarAProva;
+
+  /// Botão da janela "Sair da prova?" (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair'**
+  String get sair;
+
+  /// Título do resultado da prova: "Latão!" (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{medalha}!'**
+  String ganhouAMedalha(String medalha);
+
+  /// Embaixo do título do resultado; o nome é o do repertório (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{certas} de {total} na prova · {nome}'**
+  String notaNaProva(int certas, int total, String nome);
+
+  /// No resultado da prova (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima: {nivel, select, latao{latão} bronze{bronze} prata{prata} ouro{ouro} other{platina}}'**
+  String proximaMedalha(String nivel);
+
+  /// Embaixo do número, no resultado da prova (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantas, plural, =1{variante} other{variantes}}'**
+  String legendaVariantes(int quantas);
+
+  /// Embaixo do número, no resultado da prova (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantos, plural, =0{lances novos} =1{lance novo} other{lances novos}}'**
+  String legendaLancesNovos(int quantos);
+
+  /// No resultado da prova, em cima de "até onde vai" (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'lance {numero}'**
+  String lanceDeNumero(int numero);
+
+  /// Embaixo de "lance 7", no resultado da prova (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'até onde vai'**
+  String get ateOndeVai;
+
+  /// Botão do resultado da prova (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}'**
+  String comecarONivel(String nivel);
+
+  /// No resultado da prova que não passou (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Passa com {minimo}. Os lances errados voltam na Revisão do dia.'**
+  String passaCom(int minimo);
+
+  /// No resultado da prova refeita que não passou (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'A medalha continua sua. Os lances errados voltam na Revisão do dia.'**
+  String get medalhaContinuaSua;
+
+  /// Botão do resultado da prova que não passou (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantos, plural, =1{Repetir o lance} other{Repetir os {quantos} lances}}'**
+  String repetirOsNLances(int quantos);
+
+  /// Botão do resultado da prova que não passou (R12b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Fazer a prova de novo'**
+  String get fazerAProvaDeNovo;
 }
 
 class _AppLocalizationsDelegate

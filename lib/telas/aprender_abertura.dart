@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../dominio/andamento_da_abertura.dart';
 import '../dominio/niveis_da_abertura.dart';
 import '../dominio/nome_da_variante.dart';
 import '../dominio/repertorio.dart';
@@ -10,13 +11,14 @@ import 'aprender_aba.dart' show textoDaFalha;
 import 'aprender_contas.dart';
 import 'aprender_fluxo.dart';
 import 'aprender_nivel.dart';
+import 'aprender_prova.dart';
 import 'aprender_variante.dart';
 import 'meus_treinos_estados.dart' show TextoNoCentro;
 import 'titulo_da_barra.dart';
 
 /// Uma abertura de Aprender (R14): um cartão por nível, com as variantes num
-/// caminho, e embaixo a variante escolhida. Ninguém tocou em nenhuma: a escolhida
-/// é a primeira por fazer.
+/// caminho até a prova (R12b), e embaixo a variante ou a prova escolhida. Ninguém
+/// tocou em nenhuma: a escolhida é a da vez.
 class TelaDaAbertura extends StatefulWidget {
   const TelaDaAbertura({super.key, required this.id, required this.fluxo});
 
@@ -30,8 +32,8 @@ class TelaDaAbertura extends StatefulWidget {
 class _TelaDaAberturaState extends State<TelaDaAbertura> {
   ContasDeAprender get _contas => widget.fluxo.contas;
 
-  /// A que a pessoa tocou, até um treino ou o estudo.
-  ({NivelDaAbertura nivel, NomeDaVariante nome})? _tocada;
+  /// A que a pessoa tocou, até um treino ou o estudo; sem nome, a prova.
+  ({NivelDaAbertura nivel, NomeDaVariante? nome})? _tocada;
 
   /// Os níveis que ela descobriu, enquanto a tela estiver aberta.
   final Set<NivelDaAbertura> _descobertos = {};
@@ -42,7 +44,7 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
   final _daEscolhida = GlobalKey();
 
   /// A última que a rolagem foi buscar.
-  (NivelDaAbertura, NomeDaVariante)? _buscada;
+  ({NivelDaAbertura nivel, NomeDaVariante? nome})? _buscada;
 
   @override
   void initState() {
@@ -58,17 +60,33 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
 
   void _aoMudar() => setState(() {});
 
-  VarianteDoNivel? _escolhida(AndamentoDaAbertura andamento) {
-    final tocada = _tocada;
+  static ({NivelDaAbertura nivel, NomeDaVariante? nome}) _qual(
+    EscolhaDaAbertura escolha,
+  ) => (
+    nivel: escolha.nivel,
+    nome: switch (escolha) {
+      VarianteEscolhida(:final variante) => variante.nome,
+      ProvaEscolhida() => null,
+    },
+  );
+
+  EscolhaDaAbertura _escolhida(AndamentoDaAbertura andamento) {
     final mapa = andamento.mapa;
-    return (tocada == null ? null : mapa.variante(tocada.nivel, tocada.nome)) ??
-        andamento.porFazer ??
-        mapa.todas.lastOrNull;
+    return switch (_tocada) {
+          (:final nivel, nome: null) when mapa.variantes[nivel]!.isNotEmpty =>
+            ProvaEscolhida(nivel),
+          (:final nivel, :final nome?) => switch (mapa.variante(nivel, nome)) {
+            final v? => VarianteEscolhida(v),
+            null => null,
+          },
+          _ => null,
+        } ??
+        andamento.aVez!;
   }
 
   /// Leva a escolhida para a tela, quando ela muda sem um toque.
-  void _buscar(VarianteDoNivel escolhida) {
-    final esta = (escolhida.nivel, escolhida.nome);
+  void _buscar(EscolhaDaAbertura escolhida) {
+    final esta = _qual(escolhida);
     if (_buscada == esta) return;
     _buscada = esta;
     final tocada = _tocada != null;
@@ -144,10 +162,11 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
 
   Widget _niveis(BuildContext context, AndamentoDaAbertura andamento) {
     final textos = AppLocalizations.of(context);
-    final escolhida = _escolhida(andamento)!;
+    final escolhida = _escolhida(andamento);
     // Escolhida num nível que voltou a ficar coberto: ele fica aberto.
     bool aberto(NivelDaAbertura n) =>
         n == andamento.atual ||
+        andamento.temMedalha(n) ||
         n == escolhida.nivel ||
         andamento.completo(n) ||
         _descobertos.contains(n);
@@ -174,9 +193,7 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
                         andamento: andamento,
                         escolhida: escolhida,
                         chaveDaEscolhida: _daEscolhida,
-                        aoEscolher: (v) => setState(
-                          () => _tocada = (nivel: v.nivel, nome: v.nome),
-                        ),
+                        aoEscolher: (e) => setState(() => _tocada = _qual(e)),
                       )
                     else
                       NivelCoberto(
@@ -192,15 +209,26 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
           ),
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: espaco.maxHeight / 2),
-            child: CartaoDaVariante(
-              escolhida,
-              andamento: andamento,
-              aoTreinar: () => unawaited(
-                _fazer(
-                  () => widget.fluxo.treinar(context, widget.id, escolhida),
+            child: switch (escolhida) {
+              VarianteEscolhida(:final variante) => CartaoDaVariante(
+                variante,
+                andamento: andamento,
+                aoTreinar: () => unawaited(
+                  _fazer(
+                    () => widget.fluxo.treinar(context, widget.id, variante),
+                  ),
                 ),
               ),
-            ),
+              ProvaEscolhida(:final nivel) => CartaoDaProva(
+                nivel,
+                andamento: andamento,
+                aoFazer: () => unawaited(
+                  _fazer(
+                    () => widget.fluxo.fazerAProva(context, widget.id, nivel),
+                  ),
+                ),
+              ),
+            },
           ),
         ],
       ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../dominio/andamento_da_abertura.dart';
 import '../dominio/niveis_da_abertura.dart';
 import '../l10n/app_localizations.dart';
 import 'aprender_caminho.dart';
@@ -7,7 +8,7 @@ import 'aprender_pecas.dart';
 import 'relevo.dart';
 
 /// Um nível da abertura (R14): "Latão · até o lance 4", quantas variantes já
-/// foram feitas e o caminho delas.
+/// foram feitas ou o que falta para a medalha (R12b) e o caminho delas.
 class CartaoDoNivel extends StatelessWidget {
   const CartaoDoNivel(
     this.nivel, {
@@ -20,18 +21,27 @@ class CartaoDoNivel extends StatelessWidget {
 
   final NivelDaAbertura nivel;
   final AndamentoDaAbertura andamento;
-  final VarianteDoNivel escolhida;
+  final EscolhaDaAbertura escolhida;
   final GlobalKey chaveDaEscolhida;
-  final ValueChanged<VarianteDoNivel> aoEscolher;
+  final ValueChanged<EscolhaDaAbertura> aoEscolher;
 
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
     final variantes = andamento.mapa.variantes[nivel]!;
-    final completo = andamento.completo(nivel);
-    final ultimo = variantes
-        .map((v) => v.ultimoLance)
-        .reduce((a, b) => a > b ? a : b);
+    final cores = Theme.of(context).colorScheme;
+    final (aDireita, cor) = switch (andamento.completo(nivel)) {
+      true when andamento.temMedalha(nivel) => (
+        textos.nivelConquistado,
+        corDoFeito(context),
+      ),
+      true => (textos.faltaAProva, cores.primary),
+      // Também com a medalha, se um lance trocado o reabriu.
+      false => (
+        textos.variantesFeitas(andamento.feitasEm(nivel), variantes.length),
+        null,
+      ),
+    };
     return DecoratedBox(
       key: Key('nivel-${nivel.name}'),
       decoration: relevoDoCartao(context),
@@ -39,43 +49,41 @@ class CartaoDoNivel extends StatelessWidget {
         padding: const EdgeInsets.all(9),
         child: Column(
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(width: 3),
-                Expanded(
-                  child: Text.rich(
-                    _comNomeForte(
-                      textos.nivelAteOLance(
+            LayoutBuilder(
+              builder: (context, espaco) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(width: 3),
+                  Expanded(
+                    child: Text.rich(
+                      _comNomeForte(
+                        textos.nivelAteOLance(
+                          textos.nomeDoNivel(nivel.name),
+                          andamento.ultimoLance(nivel),
+                        ),
                         textos.nomeDoNivel(nivel.name),
-                        ultimo,
                       ),
-                      textos.nomeDoNivel(nivel.name),
-                    ),
-                    style: const TextStyle(fontSize: 14),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    completo
-                        ? textos.nivelCompleto
-                        : textos.variantesFeitas(
-                            andamento.feitasEm(nivel),
-                            variantes.length,
-                          ),
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      fontSize: 12.6,
-                      fontWeight: completo ? FontWeight.w600 : null,
-                      color: completo
-                          ? corDoFeito(context)
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
+                      style: const TextStyle(fontSize: 14),
                     ),
                   ),
-                ),
-                const SizedBox(width: 3),
-              ],
+                  const SizedBox(width: 8),
+                  // O título fica com o que sobra; só a letra grande chega à metade.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: espaco.maxWidth / 2),
+                    child: Text(
+                      aDireita,
+                      key: Key('nivel-direita-${nivel.name}'),
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 12.6,
+                        fontWeight: cor == null ? null : FontWeight.w600,
+                        color: cor ?? cores.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                ],
+              ),
             ),
             const SizedBox(height: 10),
             CaminhoDasVariantes(
@@ -165,7 +173,7 @@ class NivelCoberto extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          textos.apareceAoCompletar(depoisDe.name),
+                          textos.apareceAoGanhar(depoisDe.name),
                           style: TextStyle(
                             fontSize: 12,
                             height: 1.25,

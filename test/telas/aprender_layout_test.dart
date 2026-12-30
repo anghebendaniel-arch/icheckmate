@@ -11,6 +11,7 @@ import 'package:icheckmate/dados/gravacao_da_montagem.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dados/repositorio_de_treinos.dart';
+import 'package:icheckmate/dominio/andamento_da_abertura.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/consulta_da_base.dart';
 import 'package:icheckmate/dominio/conta_dos_niveis.dart';
@@ -19,6 +20,7 @@ import 'package:icheckmate/dominio/niveis_da_abertura.dart';
 import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
 import 'package:icheckmate/telas/aprender_aba.dart';
 import 'package:icheckmate/telas/aprender_bolinha.dart';
@@ -26,15 +28,18 @@ import 'package:icheckmate/telas/aprender_cartao.dart';
 import 'package:icheckmate/telas/aprender_contas.dart';
 import 'package:icheckmate/telas/aprender_fluxo.dart';
 import 'package:icheckmate/telas/aprender_nivel.dart';
+import 'package:icheckmate/telas/aprender_prova.dart';
 import 'package:icheckmate/telas/aprender_trilho.dart';
 import 'package:icheckmate/telas/aprender_variante.dart';
 import 'package:icheckmate/telas/montagem_fluxo.dart';
+import 'package:icheckmate/telas/treino_tipo.dart';
 import 'package:icheckmate/telas/treinos_fluxo.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/lances_de_teste.dart';
 import '../apoio/montagem_de_teste.dart';
 import '../apoio/motor_falso.dart';
+import '../apoio/niveis_de_teste.dart' show andamentoCompleto;
 import '../apoio/ritmo_da_montagem.dart';
 import '../apoio/roboto.dart';
 import '../apoio/treino_no_app.dart' show chave, esperar, jogar, tocar;
@@ -148,7 +153,7 @@ Widget _nivel(AndamentoDaAbertura andamento, NivelDaAbertura nivel) =>
       child: CartaoDoNivel(
         nivel,
         andamento: andamento,
-        escolhida: andamento.mapa.variantes[nivel]!.first,
+        escolhida: VarianteEscolhida(andamento.mapa.variantes[nivel]!.first),
         chaveDaEscolhida: GlobalKey(),
         aoEscolher: (_) {},
       ),
@@ -246,7 +251,7 @@ void main() {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 320),
           child: CartaoDaVariante(
-            andamento.porFazer!,
+            andamento.mapa.todas.first,
             andamento: andamento,
             aoTreinar: () {},
           ),
@@ -257,6 +262,41 @@ void main() {
     final botao = tester.getRect(chave('aprender-treinar'));
     expect(botao.bottom, lessThanOrEqualTo(640));
     expect(botao.height, greaterThanOrEqualTo(46));
+  });
+
+  testWidgets('o cartão de baixo com a prova, a 320 com a letra a 2,0', (
+    tester,
+  ) async {
+    final andamento = AndamentoDaAbertura(_mapa('Caro-Kann Defense'), const {});
+    for (final medalhas in [
+      <NivelDaAbertura>{},
+      {NivelDaAbertura.platina},
+    ]) {
+      await _mostrar(
+        tester,
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 320),
+            child: CartaoDaProva(
+              NivelDaAbertura.platina,
+              andamento: AndamentoDaAbertura(
+                andamento.mapa,
+                const {},
+                medalhas: medalhas,
+              ),
+              aoFazer: () {},
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Prova da platina'), findsOneWidget);
+      expect(
+        tester.getRect(chave('aprender-fazer-prova')).bottom,
+        lessThanOrEqualTo(640),
+      );
+      expect(find.text('Faltam 7 variantes para a prova.'), findsOneWidget);
+    }
   });
 
   testWidgets('o cartão da lista e o nível coberto a 320 com a letra a 2,0; o '
@@ -305,8 +345,24 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Aparece quando você completar o bronze'), findsOneWidget);
+    expect(find.text('Aparece quando você ganhar o bronze'), findsOneWidget);
     expect(TrilhoDosNiveis.cheios(andamento), 0);
+    // Até a última ganha, em sequência, mais a parte feita do atual: as cinco do
+    // bronze, e a prova conta como mais uma.
+    AndamentoDaAbertura com(Set<NivelDaAbertura> medalhas) => andamentoCompleto(
+      _lances,
+      _nomes,
+      partida: 'e4 c6',
+      ate: NivelDaAbertura.bronze,
+      medalhas: medalhas,
+    );
+    const ouro = NivelDaAbertura.ouro;
+    expect(TrilhoDosNiveis.cheios(com({ouro})), 3 / 4);
+    expect(
+      TrilhoDosNiveis.cheios(com({NivelDaAbertura.latao, ouro})),
+      1 + 5 / 6,
+    );
+    expect(TrilhoDosNiveis.cheios(com({...NivelDaAbertura.values})), 5);
   });
 
   for (final brilho in Brightness.values) {
@@ -400,6 +456,30 @@ void main() {
       await tester.runAsync(banco.close);
     });
   }
+
+  test('os nomes dos níveis, com o artigo de cada um', () async {
+    final textos = await AppLocalizations.delegate.load(const Locale('pt'));
+    expect(
+      [
+        for (final n in NivelDaAbertura.values)
+          // Como em "Treinos anteriores".
+          textoDoTipoDeTreino(textos, TipoDeTreino.prova, n.name),
+      ],
+      [
+        'Prova do latão',
+        'Prova do bronze',
+        'Prova da prata',
+        'Prova do ouro',
+        'Prova da platina',
+      ],
+    );
+    expect(textos.fazerAProva('platina'), 'Fazer a prova da platina');
+    expect(textos.comecarONivel('ouro'), 'Começar o ouro');
+    expect(
+      textos.apareceAoGanhar('prata'),
+      'Aparece quando você ganhar a prata',
+    );
+  });
 
   test('a chance por extenso', () async {
     final textos = await AppLocalizations.delegate.load(const Locale('pt'));

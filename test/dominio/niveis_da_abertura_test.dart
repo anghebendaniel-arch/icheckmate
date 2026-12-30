@@ -7,6 +7,7 @@ import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/consulta_da_base.dart';
 import 'package:icheckmate/dominio/lance_treinado.dart';
+import 'package:icheckmate/dominio/andamento_da_abertura.dart';
 import 'package:icheckmate/dominio/niveis_da_abertura.dart';
 import 'package:icheckmate/dominio/nome_da_variante.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
@@ -151,23 +152,33 @@ void main() {
     });
   });
 
-  test('um nível sem nenhuma variante conta como completo', () {
-    final m = mapaDe(
-      baseDeLancesPequena(const {
-        'e4 c6': {'d4': 970, 'a4': 30},
-        'e4 c6 d4': {'d5': 970},
-        'e4 c6 a4': {'d5': 30},
-      }),
-      BaseDeAberturas.deTsv(const []),
-      partida: 'e4 c6',
-      arvore: arvoreCom(['e4 c6 d4 d5']),
-    );
-    expect(m.niveis, [_latao, _prata]);
-    final andamento = AndamentoDaAbertura(m, {idDe(m.arvore, 'e4 c6 d4 d5')});
-    expect(andamento.completo(_bronze), isTrue);
-    expect(andamento.atual, _prata);
-    expect(andamento.porFazer!.nomeNaTela, '2. a4');
-  });
+  test(
+    'um nível sem nenhuma variante conta como completo e é pulado, sem prova',
+    () {
+      final m = mapaDe(
+        baseDeLancesPequena(const {
+          'e4 c6': {'d4': 970, 'a4': 30},
+          'e4 c6 d4': {'d5': 970},
+          'e4 c6 a4': {'d5': 30},
+        }),
+        BaseDeAberturas.deTsv(const []),
+        partida: 'e4 c6',
+        arvore: arvoreCom(['e4 c6 d4 d5']),
+      );
+      expect(m.niveis, [_latao, _prata]);
+      final andamento = AndamentoDaAbertura(
+        m,
+        {idDe(m.arvore, 'e4 c6 d4 d5')},
+        medalhas: const {_latao},
+      );
+      expect(andamento.completo(_bronze), isTrue);
+      expect(andamento.atual, _prata);
+      expect(
+        (andamento.aVez! as VarianteEscolhida).variante.nomeNaTela,
+        '2. a4',
+      );
+    },
+  );
 
   test('o cartão da variante: profundidade, peça que chegou e os lances', () {
     final m = mapaDe(

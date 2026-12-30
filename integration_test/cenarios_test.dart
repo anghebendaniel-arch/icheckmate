@@ -44,6 +44,7 @@ import '../test/apoio/treinos_de_teste.dart';
 import 'apoio_dos_cenarios.dart';
 import 'cenarios_da_analise.dart';
 import 'cenarios_da_montagem.dart';
+import 'cenarios_da_prova.dart';
 import 'cenarios_da_revisao.dart';
 import 'cenarios_das_partidas.dart';
 import 'cenarios_das_saidas.dart';
@@ -773,6 +774,9 @@ void main() {
 
   // A aba Aprender (R14): 154 a 161.
   cenariosDeAprender();
+
+  // Relembrar, a parada, a prova e as medalhas (R14b e R12b): 162 a 169.
+  cenariosDaProva();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

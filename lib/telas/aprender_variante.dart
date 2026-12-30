@@ -1,16 +1,17 @@
 import 'package:dartchess/dartchess.dart' show Move;
 import 'package:material_ui/material_ui.dart';
 
+import '../dominio/andamento_da_abertura.dart';
 import '../dominio/linha_do_estudo.dart' show lanceNumerado;
 import '../dominio/niveis_da_abertura.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/sessao_da_variante.dart';
 import '../dominio/sugestoes_da_montagem.dart';
 import '../l10n/app_localizations.dart';
+import 'aprender_moldura.dart';
 import 'cartao_de_repertorio.dart' show MiniTabuleiro;
 import 'montagem_etiquetas.dart';
 import 'montagem_textos.dart';
-import 'relevo.dart';
 
 /// "Aparece em 19 de cada 100 partidas desta abertura."; abaixo de 2%, "em 1 de
 /// cada 120".
@@ -23,7 +24,7 @@ String textoDaChance(AppLocalizations textos, double chance) {
 }
 
 /// O cartão de baixo de uma abertura (R14): a variante escolhida e o botão que a
-/// treina. Com pouca altura, o que está em cima do botão rola.
+/// treina.
 class CartaoDaVariante extends StatelessWidget {
   const CartaoDaVariante(
     this.variante, {
@@ -41,49 +42,13 @@ class CartaoDaVariante extends StatelessWidget {
     final textos = AppLocalizations.of(context);
     final feita = andamento.feita(variante);
     final botao = feita ? FilledButton.tonal : FilledButton.new;
-    final relevo = relevoDoCartao(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: relevo.color,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-        boxShadow: [
-          for (final s in relevo.boxShadow!)
-            BoxShadow(
-              color: s.color,
-              blurRadius: s.blurRadius,
-              offset: -s.offset,
-            ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  // Outra variante começa do alto.
-                  key: ValueKey((variante.nivel, variante.nome)),
-                  child: _corpo(context, textos, feita: feita),
-                ),
-              ),
-              const SizedBox(height: 10),
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: 46,
-                  minWidth: double.infinity,
-                ),
-                child: botao(
-                  key: const Key('aprender-treinar'),
-                  onPressed: aoTreinar,
-                  child: Text(feita ? textos.treinarDeNovo : textos.treinar),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return MolduraDeBaixo(
+      chave: (variante.nivel, variante.nome),
+      corpo: _corpo(context, textos, feita: feita),
+      botao: botao(
+        key: const Key('aprender-treinar'),
+        onPressed: aoTreinar,
+        child: Text(feita ? textos.treinarDeNovo : textos.treinar),
       ),
     );
   }
@@ -107,18 +72,14 @@ class CartaoDaVariante extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: DefaultTextStyle.merge(
-            style: const TextStyle(fontSize: 12.4, height: 1.3),
+            style: textoNoCartaoDeBaixo,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   nomeDaVariante(textos, variante),
                   key: const Key('aprender-nome'),
-                  style: const TextStyle(
-                    fontSize: 16.5,
-                    height: 1.2,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: nomeNoCartaoDeBaixo,
                 ),
                 if (variante.semNomeProprio)
                   Text(

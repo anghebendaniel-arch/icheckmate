@@ -13,6 +13,7 @@ import 'package:icheckmate/dominio/conta_dos_niveis.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/montagem_do_repertorio.dart';
 import 'package:icheckmate/dominio/niveis_da_abertura.dart';
+import 'package:icheckmate/dominio/prova.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
 
@@ -20,7 +21,7 @@ import 'montagem_de_teste.dart';
 
 /// A abertura [nome] da lista em Aprender, com as primeiras variantes [feitas]:
 /// guarda a 1ª sugestão em cada posição delas e a responde certo num treino.
-/// Devolve o id.
+/// [provas]: os níveis com a prova passada, 10 de 12 (R12b). Devolve o id.
 Future<int> prepararEmAprender(
   BancoDoApp banco,
   Preferencias preferencias,
@@ -28,6 +29,7 @@ Future<int> prepararEmAprender(
   required BaseDeLances base,
   required BaseDeAberturas aberturas,
   required int Function(MapaDosNiveis) feitas,
+  Set<NivelDaAbertura> provas = const {},
   FaixaDeRating faixa = FaixaDeRating.de1400a1599,
 }) async {
   final abertura = aberturaDeNome(nome);
@@ -68,7 +70,8 @@ Future<int> prepararEmAprender(
     for (final l in arvore.lances)
       if (arvore.ehDaCor(l, abertura.cor)) l,
   ];
-  final gravador = RepositorioDeTreinos(banco).comecar(
+  final treinos = RepositorioDeTreinos(banco);
+  final gravador = treinos.comecar(
     id,
     tipo: TipoDeTreino.variante,
     comeco: LinhaDoEstudo.inicial,
@@ -81,9 +84,32 @@ Future<int> prepararEmAprender(
       linhas: escolhidas.length,
     );
   }
+  for (final nivel in provas) {
+    final prova = treinos.comecar(
+      id,
+      tipo: TipoDeTreino.prova,
+      comeco: LinhaDoEstudo.inicial,
+      rotulo: nivel.name,
+    );
+    for (final (i, l) in meus.take(perguntasDaProva).indexed) {
+      await prova.responder(
+        LanceTreinado(
+          lance: l,
+          indice: 0,
+          resultado: i < 10 ? ResultadoDoLance.certo : ResultadoDoLance.errado,
+        ),
+        pedidos: perguntasDaProva,
+        linhas: perguntasDaProva,
+      );
+    }
+  }
   return id;
 }
 
 /// Quantas variantes o latão tem.
 int asDoLatao(MapaDosNiveis mapa) =>
     mapa.variantes[NivelDaAbertura.latao]!.length;
+
+/// Quantas variantes há até o [nivel], com ele.
+int Function(MapaDosNiveis) ateONivel(NivelDaAbertura nivel) =>
+    (mapa) => mapa.todas.where((v) => v.nivel.index <= nivel.index).length;

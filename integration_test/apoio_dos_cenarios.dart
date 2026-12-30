@@ -28,6 +28,7 @@ import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/tema_do_app.dart';
+import 'package:icheckmate/telas/efeito_do_resultado.dart';
 import 'package:icheckmate/telas/icone_do_treino.dart';
 import 'package:icheckmate/telas/montagem_espera.dart';
 import 'package:integration_test/integration_test.dart';
@@ -36,6 +37,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/apoio/arvore_de_teste.dart';
 import '../test/apoio/motor_falso.dart';
 import '../test/apoio/ritmo_da_montagem.dart';
+import '../test/apoio/ritmo_do_resultado.dart';
 import '../test/apoio/tabela_de_niveis_de_teste.dart';
 
 // Preparado na 1ª linha do main(), antes de qualquer testWidgets. Variável de
@@ -183,7 +185,8 @@ typedef AppDoCenario = ({
 /// online vazias e sem rede (ou [partidas]: nenhum cenário acessa a internet), a
 /// análise completa delas em memória, com uma tabela por rating inventada (ou
 /// [analise], com o mesmo motor e as mesmas partidas), e "Montar com ajuda" sem a
-/// espera entre as perguntas (ou no [ritmo]); devolve o banco e os repositórios
+/// espera entre as perguntas (ou no [ritmo]), os resultados sem a parada nem o
+/// movimento (ou no [resultado]); devolve o banco e os repositórios
 /// para preparar dados. O app sai da tela e o banco fecha no fim do cenário.
 Future<AppDoCenario> abrirApp(
   WidgetTester tester, {
@@ -198,8 +201,10 @@ Future<AppDoCenario> abrirApp(
   MinhasPartidas? partidas,
   AnaliseCompleta? analise,
   RitmoDaMontagem ritmo = RitmoDaMontagem.semEspera,
+  RitmoDoResultado resultado = RitmoDoResultado.semEspera,
 }) async {
   montarNoRitmo(ritmo);
+  resultadoNoRitmo(resultado);
   registrarLicencas();
   _registrarLicencasDosPacotes();
   final asPreferencias = preferencias ?? Preferencias.emMemoria();

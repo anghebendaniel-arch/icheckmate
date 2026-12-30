@@ -1,5 +1,6 @@
 // Os níveis de Aprender (R14) numa base pequena ou na do app, sem tela.
 import 'package:icheckmate/dominio/aberturas.dart';
+import 'package:icheckmate/dominio/andamento_da_abertura.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
@@ -59,3 +60,34 @@ List<String> resumoDoNivel(MapaDosNiveis mapa, NivelDaAbertura nivel) => [
     '${v.nomeNaTela} ${(v.chance * 100).round()}% '
         '${v.primeiroLance}-${v.ultimoLance}',
 ];
+
+/// Com a 1ª sugestão guardada em todas as posições até [ate], e todas treinadas.
+AndamentoDaAbertura andamentoCompleto(
+  BaseDeLances base,
+  BaseDeAberturas aberturas, {
+  required String partida,
+  CorDoRepertorio cor = CorDoRepertorio.pretas,
+  NivelDaAbertura ate = NivelDaAbertura.latao,
+  Set<NivelDaAbertura> medalhas = const {},
+}) {
+  final consulta = ConsultaDaBase(base, FaixaDeRating.de1400a1599);
+  MapaDosNiveis mapa(ArvoreDoRepertorio arvore) => mapaDe(
+    base,
+    aberturas,
+    partida: partida,
+    cor: cor,
+    arvore: arvore,
+    consulta: consulta,
+  );
+  final arvore = mapa(arvoreCom([partida])).todas
+      .where((v) => v.nivel.index <= ate.index)
+      .expand((v) => v.posicoes)
+      .fold(
+        arvoreCom([partida]),
+        (arvore, p) => arvore.comLances([...p.posicao.caminho, ?p.sugerido]),
+      );
+  return AndamentoDaAbertura(mapa(arvore), {
+    for (final l in arvore.lances)
+      if (arvore.ehDaCor(l, cor)) l.id,
+  }, medalhas: medalhas);
+}

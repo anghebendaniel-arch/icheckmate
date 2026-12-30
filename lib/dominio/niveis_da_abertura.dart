@@ -217,37 +217,3 @@ class MapaDosNiveis {
         for (final l in p.posicao.caminho) (origem: l.origem, uci: l.uci),
   };
 }
-
-/// O [mapa] com o que a pessoa já treinou.
-class AndamentoDaAbertura {
-  AndamentoDaAbertura(this.mapa, this.treinados);
-
-  final MapaDosNiveis mapa;
-
-  /// Os ids dos lances treinados.
-  final Set<int> treinados;
-
-  bool feita(VarianteDoNivel v) => v.feita(treinados);
-
-  late final int total = mapa.todas.length;
-  late final int feitas = mapa.todas.where(feita).length;
-
-  /// Arredondada para baixo.
-  int get porCento => total == 0 ? 0 : feitas * 100 ~/ total;
-
-  int feitasEm(NivelDaAbertura nivel) =>
-      mapa.variantes[nivel]!.where(feita).length;
-
-  /// Um nível sem nenhuma variante conta como completo.
-  bool completo(NivelDaAbertura nivel) =>
-      feitasEm(nivel) == mapa.variantes[nivel]!.length;
-
-  /// O primeiro por completar; nulo com tudo feito.
-  late final NivelDaAbertura? atual = NivelDaAbertura.values
-      .where((n) => !completo(n))
-      .firstOrNull;
-
-  /// A primeira variante por fazer.
-  VarianteDoNivel? get porFazer =>
-      mapa.todas.where((v) => !feita(v)).firstOrNull;
-}

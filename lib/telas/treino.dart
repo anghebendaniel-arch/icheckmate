@@ -345,7 +345,8 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
         base == null ||
             rodada.tipo == TipoDeTreino.repeticao ||
             rodada.tipo == TipoDeTreino.ramoMaisFraco ||
-            rodada.tipo == TipoDeTreino.variante
+            rodada.tipo == TipoDeTreino.variante ||
+            rodada.tipo == TipoDeTreino.prova
         ? null
         : RamoMaisFraco.de(paraRever, base);
     return CorpoDoFim(
