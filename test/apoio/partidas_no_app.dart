@@ -142,8 +142,12 @@ class AppComPartidas {
   Completer<void>? segurarComparacao;
   bool comparacaoFalha = false;
 
+  /// Quantas comparações já começaram.
+  int comparacoes = 0;
+
   Future<R> _naLinha<Q, R>(R Function(Q) conta, Q pedido) async {
     if (pedido is PedidoDaComparacao) {
+      comparacoes++;
       await segurarComparacao?.future;
       if (comparacaoFalha) throw StateError('sem memória');
     }

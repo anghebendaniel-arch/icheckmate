@@ -2962,14 +2962,26 @@ abstract class AppLocalizations {
   /// Embaixo da pergunta do rating (R09b).
   ///
   /// In pt, this message translates to:
-  /// **'No Lichess. É ele que decide quais respostas do adversário aparecem.'**
+  /// **'Veja na coluna do site em que você joga. É ele que decide quais respostas do adversário aparecem.'**
   String get ratingExplicacao;
 
   /// Embaixo das faixas de rating (R09b).
   ///
   /// In pt, this message translates to:
-  /// **'Fica guardado. Para mudar depois: Configurações.'**
+  /// **'A conta entre os dois sites é aproximada. Fica guardado; para mudar depois: Configurações.'**
   String get ratingFicaGuardado;
+
+  /// Etiqueta da faixa de rating da própria pessoa (R12).
+  ///
+  /// In pt, this message translates to:
+  /// **'a sua'**
+  String get aSuaFaixa;
+
+  /// "1000–1300 no Chess.com"; faixa é o ratingEntre, ratingAte ou ratingOuMais, ou, no leitor de tela, faixaDeRatings ou faixaOuMais (R12).
+  ///
+  /// In pt, this message translates to:
+  /// **'{faixa} no {site}'**
+  String faixaNoSite(String faixa, String site);
 
   /// A 1ª faixa de rating, sozinha ou depois de "entre adversários" (R12).
   ///
@@ -2994,12 +3006,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Rating dos adversários'**
   String get ratingDosAdversarios;
-
-  /// Embaixo do item de Configurações (R09b).
-  ///
-  /// In pt, this message translates to:
-  /// **'{faixa}, no Lichess'**
-  String ratingNoLichess(String faixa);
 
   /// Embaixo do item de Configurações, sem escolha (R09b).
   ///
@@ -3190,7 +3196,7 @@ abstract class AppLocalizations {
   /// No fim da etapa (R09b).
   ///
   /// In pt, this message translates to:
-  /// **'Você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa}.'**
+  /// **'Você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa} no Lichess.'**
   String oQueAEtapaCobre(int quantas, String faixa);
 
   /// Depois de "entre adversários" (R12).
@@ -3316,7 +3322,7 @@ abstract class AppLocalizations {
   /// No meio de partidasDaPosicao, sem rating escolhido (R09c).
   ///
   /// In pt, this message translates to:
-  /// **'na faixa {faixa}'**
+  /// **'na faixa {faixa} do Lichess'**
   String naFaixaDe(String faixa);
 
   /// Quantidade de partidas (R09c).
@@ -3424,7 +3430,7 @@ abstract class AppLocalizations {
   /// No lugar da lista do que falta (R09c).
   ///
   /// In pt, this message translates to:
-  /// **'Nada falta aqui: você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa}.'**
+  /// **'Nada falta aqui: você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa} no Lichess.'**
   String nadaFaltaAqui(int quantas, String faixa);
 
   /// No lugar da lista do que falta (R09c).
@@ -3487,35 +3493,23 @@ abstract class AppLocalizations {
   /// **'De cada 100 partidas nesta posição, {quantas} seguiram por aqui.'**
   String quantoEJogadoTexto(int quantas);
 
-  /// Faixa e botão de Meus treinos, título das telas das partidas online e seção de Configurações (C02a).
+  /// Seção de Configurações das partidas online (C02a).
   ///
   /// In pt, this message translates to:
   /// **'Minhas partidas'**
   String get minhasPartidas;
 
-  /// Embaixo do nome da faixa, sem partidas guardadas (C02a).
+  /// Botão da barra de baixo e título da aba (C02d).
   ///
   /// In pt, this message translates to:
-  /// **'Veja onde você sai do repertório'**
-  String get partidasSubtitulo;
+  /// **'Análise'**
+  String get analise;
 
   /// "300 partidas" (C02a).
   ///
   /// In pt, this message translates to:
   /// **'{quantidade, plural, =0{{quantidade} partidas} =1{1 partida} other{{quantidade} partidas}}'**
   String contagemDePartidas(int quantidade);
-
-  /// Embaixo do nome da faixa; partidas é o contagemDePartidas (C02a).
-  ///
-  /// In pt, this message translates to:
-  /// **'{partidas}, até {data}'**
-  String partidasAte(String partidas, String data);
-
-  /// A faixa durante uma busca (C02a).
-  ///
-  /// In pt, this message translates to:
-  /// **'Buscando partidas…'**
-  String get buscandoPartidas;
 
   /// Nome do site (C02a).
   ///
@@ -4054,7 +4048,7 @@ abstract class AppLocalizations {
   /// Aviso em Configurações, depois da busca (C02a).
   ///
   /// In pt, this message translates to:
-  /// **'{quantidade, plural, =0{{quantidade} partidas prontas. Veja em Meus treinos.} =1{1 partida pronta. Veja em Meus treinos.} other{{quantidade} partidas prontas. Veja em Meus treinos.}}'**
+  /// **'{quantidade, plural, =0{{quantidade} partidas prontas. Veja em Análise.} =1{1 partida pronta. Veja em Análise.} other{{quantidade} partidas prontas. Veja em Análise.}}'**
   String partidasProntas(int quantidade);
 
   /// Aviso em Configurações, depois da busca (C02a).
@@ -4744,7 +4738,7 @@ abstract class AppLocalizations {
   /// Quadro do alto, com menos de 20 (C02b2).
   ///
   /// In pt, this message translates to:
-  /// **'A análise começa com {minimo}. Jogue mais e toque em atualizar, em Minhas partidas.'**
+  /// **'A análise começa com {minimo}. Jogue mais e toque em atualizar, em Análise.'**
   String analiseComecaCom(int minimo);
 
   /// A tabela por rating não abriu (C02b2).

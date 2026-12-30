@@ -95,8 +95,15 @@ enum FaixaDeRating {
     ate: index == limites.length ? null : limites[index],
   );
 
-  static FaixaDeRating dosRatings(int brancas, int pretas) {
-    final soma = brancas + pretas; // sem dividir: 1199,5 é da 1ª faixa
+  static FaixaDeRating dosRatings(int brancas, int pretas) =>
+      _daSoma(brancas + pretas, limites);
+
+  /// A de um rating só, na escala dos [limites] dados.
+  static FaixaDeRating daEscala(int rating, List<int> limites) =>
+      _daSoma(2 * rating, limites);
+
+  /// De dois ratings somados, sem dividir: 1199,5 é da 1ª faixa.
+  static FaixaDeRating _daSoma(int soma, List<int> limites) {
     var faixa = 0;
     while (faixa < limites.length && soma >= 2 * limites[faixa]) {
       faixa++;

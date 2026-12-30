@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/licencas.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/telas/configuracoes.dart';
+import 'package:icheckmate/telas/partidas_aba.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
@@ -21,13 +22,21 @@ String _titulo(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('abre em Meus treinos; as 3 abas, com o "voltar"', (
+  testWidgets('abre em Meus treinos; as 4 abas, com o "voltar"', (
     tester,
   ) async {
     final banco = await abrirAppDeTeste(tester);
     expect(_titulo(tester), 'Meus treinos');
     expect(find.text('Tabuleiro livre'), findsOneWidget);
     expect(find.text('Configurações'), findsOneWidget);
+
+    expect(find.byType(AbaDaAnalise, skipOffstage: false), findsNothing);
+    await tester.tap(_chave('aba-analise'));
+    await tester.pumpAndSettle();
+    expect(_titulo(tester), 'Análise');
+    expect(find.byType(BackButton).hitTestable(), findsNothing);
+    expect(await _voltar(tester), isTrue);
+    expect(_titulo(tester), 'Meus treinos');
 
     await tester.tap(_chave('aba-tabuleiro-livre'));
     await tester.pumpAndSettle();

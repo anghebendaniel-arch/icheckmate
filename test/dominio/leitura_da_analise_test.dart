@@ -1,6 +1,7 @@
 // O que a análise completa diz da pessoa (C02b2): o rating dela, as centenas, o
 // que foge do normal, os números e o lugar de "você" nas barras.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/leitura_da_analise.dart';
 import 'package:icheckmate/dominio/medidas_da_partida.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
@@ -127,6 +128,54 @@ void main() {
         estimado: false,
       ));
       expect(ratingDaPessoa(const []), isNull);
+    });
+  });
+
+  group('a faixa da pessoa em "Rating dos adversários"', () {
+    test('na escala do site dela, com as bordas, sem converter', () {
+      for (final (rating, chessCom, lichess) in [
+        (699, FaixaDeRating.ate1199, FaixaDeRating.ate1199),
+        (700, FaixaDeRating.de1200a1399, FaixaDeRating.ate1199),
+        (999, FaixaDeRating.de1200a1399, FaixaDeRating.ate1199),
+        (1000, FaixaDeRating.de1400a1599, FaixaDeRating.ate1199),
+        (1199, FaixaDeRating.de1400a1599, FaixaDeRating.ate1199),
+        (1200, FaixaDeRating.de1400a1599, FaixaDeRating.de1200a1399),
+        (1300, FaixaDeRating.de1600a1799, FaixaDeRating.de1200a1399),
+        (1400, FaixaDeRating.de1600a1799, FaixaDeRating.de1400a1599),
+        (1600, FaixaDeRating.de1800a1999, FaixaDeRating.de1600a1799),
+        (1899, FaixaDeRating.de1800a1999, FaixaDeRating.de1800a1999),
+        (1900, FaixaDeRating.de2000a2199, FaixaDeRating.de1800a1999),
+        (2199, FaixaDeRating.de2000a2199, FaixaDeRating.de2000a2199),
+        (2200, FaixaDeRating.de2200, FaixaDeRating.de2200),
+      ]) {
+        expect(faixaDaPessoa(_de(_chessCom, 1, rating)), chessCom);
+        expect(faixaDaPessoa(_de(_lichess, 1, rating)), lichess);
+      }
+      // Convertido, 1250 nas rápidas viraria 1620: a faixa seguinte.
+      final rapidas = _de(_chessCom, 2, 1250, _rapida);
+      expect(ratingDaPessoa(rapidas)!.valor, 1620);
+      expect(faixaDaPessoa(rapidas), FaixaDeRating.de1400a1599);
+    });
+
+    test('com os dois sites, a mesma escolha do rating; sem partidas, '
+        'nula', () {
+      expect(
+        faixaDaPessoa([..._de(_chessCom, 50, 900), ..._de(_lichess, 10, 1810)]),
+        FaixaDeRating.de1800a1999,
+      );
+      expect(
+        faixaDaPessoa([..._de(_chessCom, 2, 900), ..._de(_lichess, 9, 1810)]),
+        FaixaDeRating.de1200a1399,
+      );
+      expect(
+        faixaDaPessoa([
+          ..._de(_chessCom, 2, 900),
+          ..._de(_chessCom, 3, 1350, _rapida),
+        ]),
+        FaixaDeRating.de1600a1799,
+        reason: 'o ritmo mais jogado',
+      );
+      expect(faixaDaPessoa(const []), isNull);
     });
   });
 

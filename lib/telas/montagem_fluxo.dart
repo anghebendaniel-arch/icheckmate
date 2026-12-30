@@ -6,12 +6,14 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/minhas_partidas.dart';
 import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../dados/gravacao_da_montagem.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/base_de_lances.dart';
 import '../dominio/comeco_da_montagem.dart';
+import '../dominio/leitura_da_analise.dart' show faixaDaPessoa;
 import '../dominio/rating_dos_adversarios.dart';
 import '../dominio/repertorio.dart';
 import 'montagem_escolher.dart';
@@ -38,6 +40,7 @@ class FluxoDaMontagem {
     required this.gravacao,
     required this.motor,
     required this.preferencias,
+    required this.partidas,
     required this.rotaDoEstudo,
   });
 
@@ -46,6 +49,9 @@ class FluxoDaMontagem {
   final GravacaoDaMontagem gravacao;
   final MotorDeAnalise motor;
   final Preferencias preferencias;
+
+  /// Para a faixa de rating da pessoa (R12).
+  final MinhasPartidas partidas;
   final Route<void> Function(int id, {required bool treinar}) rotaDoEstudo;
 
   /// O lado da última vez, até o app fechar.
@@ -155,6 +161,7 @@ class FluxoDaMontagem {
     caminho.porCima(
       TelaDoRating(
         comeco: comeco,
+        daPessoa: faixaDaPessoa(partidas.partidas),
         aoComecar: (faixa) {
           preferencias.ratingDosAdversarios = faixa;
           seguir();

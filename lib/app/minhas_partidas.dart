@@ -285,9 +285,15 @@ class MinhasPartidas extends ChangeNotifier {
     if (!buscando) _tentadas = null;
   }
 
+  /// Quantas vezes a pessoa apagou tudo: a aba Análise volta às contas, com os
+  /// campos vazios, quando este número muda.
+  int get vezesApagadas => _vezesApagadas;
+  int _vezesApagadas = 0;
+
   /// Os nomes, as partidas e os avisos. Busca em curso é cancelada antes.
   Future<void> apagar() async {
     cancelar();
+    _vezesApagadas++;
     _avisos = const [];
     _tentadas = null;
     _trocar(const {});

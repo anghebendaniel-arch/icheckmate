@@ -54,7 +54,7 @@ Future<AppComPartidas> _abrir(
     erroDaTabela: erroDaTabela,
     servico: servico,
   );
-  await tocar(tester, 'partidas-faixa');
+  await tocar(tester, 'aba-analise');
   return app;
 }
 
@@ -110,10 +110,10 @@ void main() {
       'Avaliação detalhada do seu perfil',
       'Análise em profundidade com o Stockfish',
     ]);
-    // Logo abaixo de RESULTADO.
+    // O 1º dos cartões, com RESULTADO logo abaixo (C02d).
     expect(
-      tester.getRect(chave('cartao-da-analise')).top -
-          tester.getRect(chave('cartao-do-resultado')).bottom,
+      tester.getRect(chave('cartao-do-resultado')).top -
+          tester.getRect(chave('cartao-da-analise')).bottom,
       inInclusiveRange(0, 12),
     );
     await tocar(tester, 'cartao-da-analise');
@@ -455,8 +455,7 @@ void main() {
     expect(texto(tester, 'analise-titulo'), 'Só 18 partidas');
     expect(
       texto(tester, 'analise-tempo'),
-      'A análise começa com 20. Jogue mais e toque em atualizar, em Minhas '
-      'partidas.',
+      'A análise começa com 20. Jogue mais e toque em atualizar, em Análise.',
     );
     expect(find.byType(FilledButton), findsNothing);
     await fecharApp(tester, app.banco);

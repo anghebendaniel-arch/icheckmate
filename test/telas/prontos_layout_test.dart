@@ -163,12 +163,12 @@ void main() {
         tester,
         (_, _) => Scaffold(
           appBar: AppBar(),
-          body: SemRepertorios(aoVerProntos: () {}, aoVerPartidas: () {}),
+          body: SemRepertorios(aoVerProntos: () {}),
         ),
         tamanho: tamanho,
         fonte: fonte,
       );
-      await _rolarAoFim(tester, chave('ver-partidas'), tamanho.height);
+      await _rolarAoFim(tester, chave('ver-prontos'), tamanho.height);
       await _mostrar(
         tester,
         _lista,
@@ -202,9 +202,7 @@ void main() {
     await carregarRoboto(tester);
     await _mostrar(
       tester,
-      (_, _) => Scaffold(
-        body: SemRepertorios(aoVerProntos: () {}, aoVerPartidas: () {}),
-      ),
+      (_, _) => Scaffold(body: SemRepertorios(aoVerProntos: () {})),
       tamanho: const Size(411, 850),
     );
     final coluna = tester.getRect(

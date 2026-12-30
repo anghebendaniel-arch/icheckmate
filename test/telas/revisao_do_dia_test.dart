@@ -96,6 +96,7 @@ class _Mesa {
           analise: analiseVazia(),
           carregarAberturas: () async => baseDeTeste,
           carregarBaseDeLances: () async => baseDeLancesDeTeste,
+          aoEscolherAnalise: () {},
         ),
       ),
     );

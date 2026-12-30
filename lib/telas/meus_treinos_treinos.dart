@@ -95,58 +95,36 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
     gravacao: widget.gravacaoDaMontagem,
     motor: widget.motor,
     preferencias: widget.preferencias,
+    partidas: widget.partidas,
     rotaDoEstudo: rotaDoEstudo,
   );
 
-  /// Os caminhos de "Minhas partidas" abertos: o toque numa notificação põe mais
-  /// um por cima de outra tela (C02b3).
-  final List<FluxoDasPartidas> _partidasAbertas = [];
+  /// O que a aba Análise abre (C02d): um só no app.
+  late final FluxoDasPartidas fluxoDasPartidas = FluxoDasPartidas(
+    partidas: widget.partidas,
+    analise: widget.analise,
+    repertorios: widget.repertorios,
+    arvores: widget.arvores,
+    preferencias: widget.preferencias,
+    montagem: _montagem,
+    carregarBaseDeLances: widget.carregarBaseDeLances,
+    carregarAberturas: widget.carregarAberturas,
+    motor: widget.motor,
+    rotaDoEstudo: rotaDoEstudo,
+    fluxoDosTreinos: _fluxo,
+    abrirPagina: widget.abrirPagina,
+    abrirPorCima: abrirPorCima,
+  );
 
-  /// As partidas online (C02a).
-  Future<void> verPartidas() =>
-      _abrirPartidas((fluxo) => abrirPorCima(() => fluxo.abrir(context)));
-
-  /// A análise completa, por cima do que estiver aberto (C02b3). Com "Minhas
-  /// partidas" na frente, só ela.
-  Future<void> verAnalise() async {
-    for (final fluxo in _partidasAbertas) {
-      if (!fluxo.naFrente) continue;
-      fluxo.analisePedida.value = true;
-      return;
-    }
-    await _abrirPartidas((fluxo) async {
-      fluxo.analisePedida.value = true;
-      Future<void> abrir() => fluxo.abrir(context, porCima: true);
-      if (!_telaAberta) return abrirPorCima(abrir);
-      await abrir();
-      // A de baixo relê os treinos quando sair.
-      if (mounted && !_telaAberta) await _lerTreinos();
-    });
-  }
-
-  Future<void> _abrirPartidas(
-    Future<void> Function(FluxoDasPartidas) abrir,
-  ) async {
-    final fluxo = FluxoDasPartidas(
-      partidas: widget.partidas,
-      analise: widget.analise,
-      repertorios: widget.repertorios,
-      arvores: widget.arvores,
-      preferencias: widget.preferencias,
-      montagem: _montagem,
-      carregarBaseDeLances: widget.carregarBaseDeLances,
-      carregarAberturas: widget.carregarAberturas,
-      motor: widget.motor,
-      rotaDoEstudo: rotaDoEstudo,
-      fluxoDosTreinos: _fluxo,
-      abrirPagina: widget.abrirPagina,
-    );
-    _partidasAbertas.add(fluxo);
-    try {
-      await abrir(fluxo);
-    } finally {
-      _partidasAbertas.remove(fluxo);
-    }
+  /// A análise completa, por cima do que estiver aberto (C02b3): a trava de uma
+  /// tela por vez não vale. [naAba]: por cima da aba Análise.
+  Future<void> verAnalise({required bool naAba}) async {
+    Future<void> abrir() =>
+        fluxoDasPartidas.abrirAnalisePorCima(context, naAba: naAba);
+    if (!_telaAberta) return abrirPorCima(abrir);
+    await abrir();
+    // A de baixo relê os treinos quando sair.
+    if (mounted && !_telaAberta) await _lerTreinos();
   }
 
   Future<void> montarComAjuda() => abrirPorCima(() => _montagem.abrir(context));

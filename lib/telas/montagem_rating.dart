@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'montagem_partes.dart';
 import 'montagem_textos.dart';
+import 'tabela_do_rating.dart';
 import 'treino_fim.dart';
 
 /// "Qual é o rating dos seus adversários?" (R09b): só na 1ª montagem.
@@ -14,10 +15,14 @@ class TelaDoRating extends StatefulWidget {
   const TelaDoRating({
     super.key,
     required this.comeco,
+    required this.daPessoa,
     required this.aoComecar,
   });
 
   final ComecoDaMontagem comeco;
+
+  /// A faixa dela nas partidas guardadas, que já vem marcada; nula sem partidas.
+  final FaixaDeRating? daPessoa;
   final ValueChanged<FaixaDeRating> aoComecar;
 
   @override
@@ -25,7 +30,7 @@ class TelaDoRating extends StatefulWidget {
 }
 
 class _TelaDoRatingState extends State<TelaDoRating> {
-  FaixaDeRating _faixa = ratingDeFabrica;
+  late FaixaDeRating _faixa = widget.daPessoa ?? ratingDeFabrica;
 
   void _comecar() {
     if (ModalRoute.of(context)?.isCurrent ?? false) widget.aoComecar(_faixa);
@@ -70,18 +75,10 @@ class _TelaDoRatingState extends State<TelaDoRating> {
                   const SizedBox(height: 6),
                   Text(textos.ratingExplicacao, style: pequeno),
                   const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      for (final faixa in FaixaDeRating.values)
-                        ChoiceChip(
-                          key: Key('rating-${faixa.texto}'),
-                          label: Text(nomeDaFaixa(textos, faixa)),
-                          selected: faixa == _faixa,
-                          onSelected: (_) => setState(() => _faixa = faixa),
-                        ),
-                    ],
+                  TabelaDoRating(
+                    marcada: _faixa,
+                    daPessoa: widget.daPessoa,
+                    aoEscolher: (faixa) => setState(() => _faixa = faixa),
                   ),
                   const SizedBox(height: 10),
                   Text(textos.ratingFicaGuardado, style: pequeno),

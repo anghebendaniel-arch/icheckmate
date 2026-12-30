@@ -46,7 +46,7 @@ Future<AppComPartidas> _abrir(
     motor: motor,
     baseDeLances: baseDeLances == null ? null : () async => baseDeLances,
   );
-  await tocar(tester, repertorios.isEmpty ? 'ver-partidas' : 'partidas-faixa');
+  await tocar(tester, 'aba-analise');
   return app;
 }
 
@@ -225,7 +225,7 @@ void main() {
     );
     final segura = app.segurarComparacao = Completer();
     app.comparacaoFalha = true;
-    await tocar(tester, 'partidas-faixa');
+    await tocar(tester, 'aba-analise');
     expect(texto(tester, 'comparando'), 'Comparando com os seus repertórios…');
     final doTeste = FlutterError.onError;
     FlutterError.onError = (_) {};

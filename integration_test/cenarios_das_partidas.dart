@@ -1,4 +1,4 @@
-// Cenários de "Minhas partidas" (C02a): capturas 120 a 127, com a rede falsa e
+// Cenários de "Minhas partidas" (C02a): capturas 120 a 127 e 153, com a rede falsa e
 // partidas inventadas, e pasta_sem_backup, com o canal de verdade. Chamados pelo
 // main() de cenarios_test.dart. Nenhum acessa a internet; as contas e a leitura
 // rodam noutro isolate, como no app.
@@ -12,6 +12,7 @@ import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/telas/tabela_do_rating.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/apoio/motor_falso.dart';
@@ -54,17 +55,17 @@ Future<(RedeFalsa, MinhasPartidas)> _abrir(
     motor: MotorFalso(responderTudo: true),
     partidas: partidas,
   );
-  await app.repertorios.criar(
+  final id = await app.repertorios.criar(
     nome: 'Abert. Inglesa',
     descricao: '',
     cor: CorDoRepertorio.brancas,
   );
-  await esperar(tester, chave('partidas-faixa'));
+  await esperar(tester, chave('cartao-$id'));
   return (rede, partidas);
 }
 
 Future<void> _abrirOResumo(WidgetTester tester) async {
-  await tocar(tester, 'partidas-faixa');
+  await tocar(tester, 'aba-analise');
   // Os cálculos, noutro isolate, com as bases de verdade.
   await esperar(tester, chave('cartao-do-resultado'));
   await _compararam(tester);
@@ -108,9 +109,12 @@ void cenariosDasPartidas() {
     // CT-171 e CT-172.
     final (rede, partidas) = await _abrir(tester);
     rede.porNoChessCom(partidasDeExemplo());
-    await tocar(tester, 'partidas-faixa');
+    await tocar(tester, 'aba-analise');
     await digitar(tester, chave('conta-chess_com'), contaDeExemplo);
     await fecharTeclado(tester);
+    // CT-216: em cima da barra, com os quatro botões.
+    expect(chave('buscar-partidas').hitTestable(), findsOneWidget);
+    expect(find.byType(BackButton).hitTestable(), findsNothing);
     await capturar(tester, '120-contas-das-partidas');
 
     final novembro = enderecoDoMes(2026, 11);
@@ -130,10 +134,18 @@ void cenariosDasPartidas() {
     await capturar(tester, '122-minhas-partidas');
   });
 
-  testWidgets('123-minhas-partidas-embaixo, 124-suas-aberturas e '
-      '125-uma-abertura', (tester) async {
-    // CT-174 e CT-175.
+  testWidgets('153-rating-em-configuracoes, 123-minhas-partidas-embaixo, '
+      '124-suas-aberturas e 125-uma-abertura', (tester) async {
+    // CT-214, CT-174 e CT-175.
     await _abrir(tester, guardadas: _guardadas());
+    await tocar(tester, 'aba-configuracoes');
+    await rolarConfiguracoes(tester, 'rating-dos-adversarios');
+    await tocar(tester, 'rating-dos-adversarios');
+    expect(find.byType(LinhaDoRating), findsNWidgets(7));
+    expect(chave('rating-a-sua').hitTestable(), findsOneWidget);
+    await capturar(tester, '153-rating-em-configuracoes');
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
     await _abrirOResumo(tester);
     await _rolarOResumo(tester, 'cartao-das-derrotas');
     await tester.drag(chave('resumo-das-partidas'), const Offset(0, -600));
@@ -169,7 +181,7 @@ void cenariosDasPartidas() {
   testWidgets('126-nome-nao-existe', (tester) async {
     // CT-173.
     final (_, partidas) = await _abrir(tester);
-    await tocar(tester, 'partidas-faixa');
+    await tocar(tester, 'aba-analise');
     await digitar(tester, chave('conta-chess_com'), 'nome_que_nao_existe');
     await fecharTeclado(tester);
     await tocar(tester, 'buscar-partidas');
@@ -192,6 +204,13 @@ void cenariosDasPartidas() {
     await tocar(tester, 'apagar-partidas-sim');
     await esperar(tester, find.text('Nenhuma conta'));
     expect((partidas.total, partidas.contas.length), (0, 0));
+    // CT-218.
+    await tocar(tester, 'aba-analise');
+    expect(
+      tester.widget<TextField>(chave('conta-chess_com')).controller!.text,
+      isEmpty,
+    );
+    expect(chave('resumo-das-partidas'), findsNothing);
   });
 
   testWidgets('pasta_sem_backup', (tester) async {

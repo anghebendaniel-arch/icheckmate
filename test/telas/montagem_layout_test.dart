@@ -474,6 +474,7 @@ void main() {
             cor: _pretas,
             lances: linhaDaMontagem(de),
           ),
+          daPessoa: null,
           aoComecar: (_) {},
         ),
       );

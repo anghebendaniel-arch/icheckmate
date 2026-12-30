@@ -15,10 +15,13 @@ import 'partidas_textos.dart';
 class TelaDasContas extends StatefulWidget {
   const TelaDasContas({
     super.key,
+    required this.titulo,
     required this.partidas,
     required this.aoTerminar,
   });
 
+  /// "Análise", na aba, ou "Suas contas", por cima de outra tela.
+  final String titulo;
   final MinhasPartidas partidas;
 
   /// A busca deu certo em todos os sites pedidos.
@@ -38,11 +41,14 @@ class _TelaDasContasState extends State<TelaDasContas> {
 
   /// Os campos com letra que não vale, desde o último toque em "Buscar".
   final Set<SiteDePartidas> _invalidos = {};
-  late int _certas = widget.partidas.buscasCertas;
+  late int _certas;
+  late bool _buscando;
 
   @override
   void initState() {
     super.initState();
+    _certas = widget.partidas.buscasCertas;
+    _buscando = widget.partidas.buscando;
     widget.partidas.addListener(_aoMudar);
   }
 
@@ -61,9 +67,18 @@ class _TelaDasContasState extends State<TelaDasContas> {
     if (widget.partidas.buscasCertas != _certas) {
       _certas = widget.partidas.buscasCertas;
       widget.aoTerminar();
-    } else {
-      setState(() {});
+      return;
     }
+    // Os nomes da busca que começou, daqui ou de Configurações.
+    if (widget.partidas.buscando != _buscando) {
+      _buscando = !_buscando;
+      if (_buscando) {
+        for (final MapEntry(key: site, value: campo) in _campos.entries) {
+          campo.text = widget.partidas.tentadas?[site] ?? '';
+        }
+      }
+    }
+    setState(() {});
   }
 
   String _limpo(SiteDePartidas site) => limparConta(_campos[site]!.text);
@@ -101,7 +116,7 @@ class _TelaDasContasState extends State<TelaDasContas> {
     final textos = AppLocalizations.of(context);
     final andamento = widget.partidas.andamento;
     return Scaffold(
-      appBar: AppBar(title: Text(textos.minhasPartidas)),
+      appBar: AppBar(title: Text(widget.titulo)),
       bottomNavigationBar: Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,

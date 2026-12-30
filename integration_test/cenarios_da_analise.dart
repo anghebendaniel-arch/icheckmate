@@ -63,15 +63,15 @@ MinhasPartidas _comEstas(
   );
 }
 
-/// Abre "Minhas partidas", que só aparece com um repertório criado.
-Future<void> _tocarNaFaixa(WidgetTester tester, AppDoCenario app) async {
-  await app.repertorios.criar(
+/// Com um repertório criado, abre a aba Análise.
+Future<void> _abrirAAba(WidgetTester tester, AppDoCenario app) async {
+  final id = await app.repertorios.criar(
     nome: 'Abert. Inglesa',
     descricao: '',
     cor: CorDoRepertorio.brancas,
   );
-  await esperar(tester, chave('partidas-faixa'));
-  await tocar(tester, 'partidas-faixa');
+  await esperar(tester, chave('cartao-$id'));
+  await tocar(tester, 'aba-analise');
 }
 
 /// O resumo das 120 partidas inventadas; o motor falso para depois de
@@ -99,7 +99,7 @@ Future<MotorFalso> _abrirOResumo(
       servico: ServicoDaAnaliseFalso(),
     ),
   );
-  await _tocarNaFaixa(tester, app);
+  await _abrirAAba(tester, app);
   // Os cálculos, noutro isolate, com as bases de verdade.
   await esperar(tester, chave('cartao-do-resultado'));
   await esperar(tester, chave('nenhuma-passou'));
@@ -249,7 +249,7 @@ void cenariosDaAnalise() {
         partidas: partidas,
         analise: analise,
       );
-      await _tocarNaFaixa(tester, app);
+      await _abrirAAba(tester, app);
       await esperar(tester, chave('cartao-da-analise'));
       await tocar(tester, 'cartao-da-analise');
       await esperar(tester, chave('analise-comecar'));

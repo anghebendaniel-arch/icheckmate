@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dominio/placar.dart';
 import 'partidas_textos.dart';
+import 'relevo.dart';
 
 /// A margem das listas destas telas. O app desenha até a borda (Android 15 ou
 /// mais novo): o fim fica acima da barra do sistema.
@@ -27,7 +28,6 @@ class CartaoDasPartidas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
-    const canto = BorderRadius.all(Radius.circular(12));
     final conteudo = Padding(
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -51,12 +51,19 @@ class CartaoDasPartidas extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: cores.surfaceContainerLow,
-        borderRadius: canto,
-        child: aoTocar == null
-            ? conteudo
-            : InkWell(onTap: aoTocar, borderRadius: canto, child: conteudo),
+      child: DecoratedBox(
+        decoration: relevoDoCartao(context),
+        // A onda do toque fica por cima do fundo e dentro dos cantos.
+        child: Material(
+          type: MaterialType.transparency,
+          child: aoTocar == null
+              ? conteudo
+              : InkWell(
+                  onTap: aoTocar,
+                  borderRadius: cantosDoCartao,
+                  child: conteudo,
+                ),
+        ),
       ),
     );
   }
@@ -76,23 +83,22 @@ class CaixaDaCor extends StatelessWidget {
   final String? embaixo;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      borderRadius: const BorderRadius.all(Radius.circular(10)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(nome, style: estiloMiudo(context)),
-        Text(
-          numero,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-        ),
-        if (embaixo case final embaixo?)
-          Text(embaixo, style: estiloMiudo(context)),
-      ],
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: relevoDoQuadro(context),
+    child: Padding(
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(nome, style: estiloMiudo(context)),
+          Text(
+            numero,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+          ),
+          if (embaixo case final embaixo?)
+            Text(embaixo, style: estiloMiudo(context)),
+        ],
+      ),
     ),
   );
 }

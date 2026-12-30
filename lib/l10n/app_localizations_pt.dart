@@ -2115,11 +2115,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ratingExplicacao =>
-      'No Lichess. É ele que decide quais respostas do adversário aparecem.';
+      'Veja na coluna do site em que você joga. É ele que decide quais respostas do adversário aparecem.';
 
   @override
   String get ratingFicaGuardado =>
-      'Fica guardado. Para mudar depois: Configurações.';
+      'A conta entre os dois sites é aproximada. Fica guardado; para mudar depois: Configurações.';
+
+  @override
+  String get aSuaFaixa => 'a sua';
+
+  @override
+  String faixaNoSite(String faixa, String site) {
+    return '$faixa no $site';
+  }
 
   @override
   String ratingAte(int rating) {
@@ -2138,11 +2146,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ratingDosAdversarios => 'Rating dos adversários';
-
-  @override
-  String ratingNoLichess(String faixa) {
-    return '$faixa, no Lichess';
-  }
 
   @override
   String get aindaNaoEscolhido => 'Ainda não escolhido';
@@ -2287,7 +2290,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String oQueAEtapaCobre(int quantas, String faixa) {
-    return 'Você já tem resposta para o que aparece em 1 de cada $quantas partidas ou mais, entre adversários $faixa.';
+    return 'Você já tem resposta para o que aparece em 1 de cada $quantas partidas ou mais, entre adversários $faixa no Lichess.';
   }
 
   @override
@@ -2404,7 +2407,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String naFaixaDe(String faixa) {
-    return 'na faixa $faixa';
+    return 'na faixa $faixa do Lichess';
   }
 
   @override
@@ -2487,7 +2490,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String nadaFaltaAqui(int quantas, String faixa) {
-    return 'Nada falta aqui: você já tem resposta para o que aparece em 1 de cada $quantas partidas ou mais, entre adversários $faixa.';
+    return 'Nada falta aqui: você já tem resposta para o que aparece em 1 de cada $quantas partidas ou mais, entre adversários $faixa no Lichess.';
   }
 
   @override
@@ -2539,7 +2542,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get minhasPartidas => 'Minhas partidas';
 
   @override
-  String get partidasSubtitulo => 'Veja onde você sai do repertório';
+  String get analise => 'Análise';
 
   @override
   String contagemDePartidas(int quantidade) {
@@ -2552,14 +2555,6 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String partidasAte(String partidas, String data) {
-    return '$partidas, até $data';
-  }
-
-  @override
-  String get buscandoPartidas => 'Buscando partidas…';
 
   @override
   String get chessCom => 'Chess.com';
@@ -2993,9 +2988,9 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       quantidade,
       locale: localeName,
-      other: '$quantidade partidas prontas. Veja em Meus treinos.',
-      one: '1 partida pronta. Veja em Meus treinos.',
-      zero: '$quantidade partidas prontas. Veja em Meus treinos.',
+      other: '$quantidade partidas prontas. Veja em Análise.',
+      one: '1 partida pronta. Veja em Análise.',
+      zero: '$quantidade partidas prontas. Veja em Análise.',
     );
     return '$_temp0';
   }
@@ -3548,7 +3543,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String analiseComecaCom(int minimo) {
-    return 'A análise começa com $minimo. Jogue mais e toque em atualizar, em Minhas partidas.';
+    return 'A análise começa com $minimo. Jogue mais e toque em atualizar, em Análise.';
   }
 
   @override

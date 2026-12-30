@@ -25,7 +25,7 @@ extension SaidasDoFluxo on FluxoDasPartidas {
     AberturaJogada? abertura,
   }) async {
     if (comparacao.retrato case final retrato?) {
-      await FluxoDasPartidas.abrirTela(
+      await abrirTela(
         context,
         TelaDasSaidas(fluxo: this, inicial: retrato, abertura: abertura),
       );
@@ -35,10 +35,7 @@ extension SaidasDoFluxo on FluxoDasPartidas {
   /// "Onde você demorou".
   Future<void> abrirDemoras(BuildContext context) async {
     if (comparacao.retrato case final retrato?) {
-      await FluxoDasPartidas.abrirTela(
-        context,
-        TelaDasDemoras(fluxo: this, inicial: retrato),
-      );
+      await abrirTela(context, TelaDasDemoras(fluxo: this, inicial: retrato));
     }
   }
 }
@@ -155,7 +152,7 @@ mixin ListaDaComparacao<T extends StatefulWidget> on State<T> {
     if (_abrindo || lugar < 0) return;
     _abrindo = true;
     try {
-      await FluxoDasPartidas.abrirTela(
+      await fluxo.abrirTela(
         context,
         TelaDaPosicaoDaSaida(
           mesa: mesa,

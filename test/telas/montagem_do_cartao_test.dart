@@ -547,7 +547,7 @@ void main() {
       expect(nome(tester), 'Accelerated London System');
       expect(
         texto(tester, 'outra-partidas'),
-        '27 mil partidas na faixa 1400–1600 · etapa 1, uns 2 lances',
+        '27 mil partidas na faixa 1400–1600 do Lichess · etapa 1, uns 2 lances',
       );
       await tocar(tester, 'outra-comecar');
       expect(find.text('Brancas, com 1. d4 Nf6 2. Bf4'), findsOneWidget);

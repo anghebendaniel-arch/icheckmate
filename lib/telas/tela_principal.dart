@@ -16,13 +16,17 @@ import '../dados/repositorio_de_repertorios.dart';
 import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/base_de_lances.dart';
-import '../l10n/app_localizations.dart';
+import 'barra_de_baixo.dart';
 import 'configuracoes.dart';
 import 'meus_treinos.dart';
+import 'meus_treinos_treinos.dart';
+import 'partidas_aba.dart';
+import 'partidas_fluxo.dart';
 import 'tabuleiro_livre.dart';
 
-/// Barra de baixo com Meus treinos · Tabuleiro livre · Configurações. As 3
-/// telas ficam montadas (IndexedStack): trocar de botão não perde o estado.
+/// Barra de baixo com Meus treinos · Análise · Tabuleiro livre · Configurações.
+/// As telas ficam montadas (IndexedStack), a da Análise depois da 1ª vez: trocar
+/// de botão não perde o estado.
 /// O "voltar" fora de Meus treinos volta para ela; em Meus treinos, fecha.
 class TelaPrincipal extends StatefulWidget {
   const TelaPrincipal({
@@ -69,24 +73,44 @@ class TelaPrincipal extends StatefulWidget {
 }
 
 class _TelaPrincipalState extends State<TelaPrincipal> {
-  int _aba = 0;
+  AbaDoApp _aba = AbaDoApp.meusTreinos;
+
+  /// Meus treinos sabe abrir o estudo, o treino e a montagem: o caminho da aba
+  /// Análise vem de lá.
+  final _treinos = GlobalKey<TreinosDosCartoes>();
+
+  /// Nulo até a pessoa escolher a aba Análise pela 1ª vez: antes, ela não é
+  /// montada nem calcula nada (C02d).
+  FluxoDasPartidas? _partidas;
+
+  void _escolher(AbaDoApp aba) {
+    if (aba == _aba) return;
+    FocusManager.instance.primaryFocus?.unfocus(); // fecha o teclado
+    setState(() {
+      _aba = aba;
+      if (aba == AbaDoApp.analise) {
+        _partidas ??= _treinos.currentState!.fluxoDasPartidas;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final textos = AppLocalizations.of(context);
     return PopScope(
-      canPop: _aba == 0,
+      canPop: _aba == AbaDoApp.meusTreinos,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _aba = 0);
+        if (!didPop) _escolher(AbaDoApp.meusTreinos);
       },
       child: Scaffold(
         // No Tabuleiro livre só a janela de colar abre o teclado: o tabuleiro
         // atrás dela não encolhe (P05). O Scaffold dele também desliga.
-        resizeToAvoidBottomInset: _aba != 1,
+        resizeToAvoidBottomInset: _aba != AbaDoApp.tabuleiroLivre,
         body: IndexedStack(
-          index: _aba,
+          index: _aba.index,
+          // Na ordem de [AbaDoApp].
           children: [
             TelaMeusTreinos(
+              key: _treinos,
               repertorios: widget.repertorios,
               arvores: widget.arvores,
               treinos: widget.treinos,
@@ -102,7 +126,12 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               analise: widget.analise,
               carregarAberturas: widget.carregarAberturas,
               carregarBaseDeLances: widget.carregarBaseDeLances,
+              aoEscolherAnalise: () => _escolher(AbaDoApp.analise),
             ),
+            if (_partidas case final fluxo?)
+              AbaDaAnalise(fluxo: fluxo, escolhida: _aba == AbaDoApp.analise)
+            else
+              const SizedBox.shrink(),
             TelaTabuleiroLivre(
               carregarAberturas: widget.carregarAberturas,
               motor: widget.motor,
@@ -118,30 +147,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
             ),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _aba,
-          onDestinationSelected: (aba) => setState(() => _aba = aba),
-          destinations: [
-            NavigationDestination(
-              key: const Key('aba-meus-treinos'),
-              icon: const Icon(Icons.menu_book_outlined),
-              selectedIcon: const Icon(Icons.menu_book),
-              label: textos.meusTreinos,
-            ),
-            NavigationDestination(
-              key: const Key('aba-tabuleiro-livre'),
-              icon: const Icon(Icons.grid_on_outlined),
-              selectedIcon: const Icon(Icons.grid_on),
-              label: textos.tabuleiroLivre,
-            ),
-            NavigationDestination(
-              key: const Key('aba-configuracoes'),
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings),
-              label: textos.configuracoes,
-            ),
-          ],
-        ),
+        bottomNavigationBar: BarraDeBaixo(aba: _aba, aoEscolher: _escolher),
       ),
     );
   }

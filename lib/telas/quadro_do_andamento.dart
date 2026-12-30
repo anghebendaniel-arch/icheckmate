@@ -2,6 +2,8 @@
 // antes de começar e o do andamento. [prefixo] vai nas chaves dos textos.
 import 'package:material_ui/material_ui.dart';
 
+import 'relevo.dart';
+
 const margemDoQuadro = EdgeInsets.fromLTRB(14, 4, 14, 8);
 
 class FundoDoQuadro extends StatelessWidget {
@@ -15,15 +17,15 @@ class FundoDoQuadro extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    margin: margem,
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      borderRadius: const BorderRadius.all(Radius.circular(14)),
+  Widget build(BuildContext context) => Padding(
+    padding: margem,
+    child: DecoratedBox(
+      decoration: relevoDoCartao(context),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: SizedBox(width: double.infinity, child: child),
+      ),
     ),
-    child: child,
   );
 }
 

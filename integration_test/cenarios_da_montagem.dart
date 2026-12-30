@@ -181,6 +181,9 @@ void cenariosDaMontagem() {
     await esperarSumir(tester, find.text('Sicilian Defense'));
     await tocar(tester, 'abertura-e4 c6');
     expect(find.text('Pretas, com 1. e4 c6'), findsOneWidget);
+    // CT-214.
+    expect(chave('rating-2200-ou-mais').hitTestable(), findsOneWidget);
+    expect(chave('rating-a-sua'), findsNothing);
     await capturar(tester, '101-rating-dos-adversarios');
     await tocar(tester, 'rating-comecar');
 
