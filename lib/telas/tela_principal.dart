@@ -16,18 +16,20 @@ import '../dados/repositorio_de_repertorios.dart';
 import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/base_de_lances.dart';
+import 'aprender_aba.dart';
+import 'aprender_fluxo.dart';
 import 'barra_de_baixo.dart';
 import 'configuracoes.dart';
 import 'meus_treinos.dart';
-import 'meus_treinos_treinos.dart';
+import 'meus_treinos_acoes.dart';
 import 'partidas_aba.dart';
 import 'partidas_fluxo.dart';
 import 'tabuleiro_livre.dart';
 
-/// Barra de baixo com Meus treinos · Análise · Tabuleiro livre · Configurações.
-/// As telas ficam montadas (IndexedStack), a da Análise depois da 1ª vez: trocar
-/// de botão não perde o estado.
-/// O "voltar" fora de Meus treinos volta para ela; em Meus treinos, fecha.
+/// Barra de baixo com Treinar · Aprender · Analisar · Tabuleiro · Ajustar (R14).
+/// As telas ficam montadas (IndexedStack), as de Aprender e Analisar depois da 1ª
+/// vez: trocar de botão não perde o estado.
+/// O "voltar" fora de Treinar volta para ela; em Treinar, fecha.
 class TelaPrincipal extends StatefulWidget {
   const TelaPrincipal({
     super.key,
@@ -75,9 +77,13 @@ class TelaPrincipal extends StatefulWidget {
 class _TelaPrincipalState extends State<TelaPrincipal> {
   AbaDoApp _aba = AbaDoApp.meusTreinos;
 
-  /// Meus treinos sabe abrir o estudo, o treino e a montagem: o caminho da aba
-  /// Análise vem de lá.
-  final _treinos = GlobalKey<TreinosDosCartoes>();
+  /// Meus treinos sabe abrir o estudo, o treino e a montagem: os caminhos das
+  /// abas Aprender e Analisar vêm de lá.
+  final _treinos = GlobalKey<AcoesDosCartoes>();
+
+  /// Nulo até a pessoa escolher a aba Aprender pela 1ª vez: antes, a base de
+  /// lances não é lida nem os níveis são contados (R14).
+  FluxoDeAprender? _aprender;
 
   /// Nulo até a pessoa escolher a aba Análise pela 1ª vez: antes, ela não é
   /// montada nem calcula nada (C02d).
@@ -88,6 +94,9 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     FocusManager.instance.primaryFocus?.unfocus(); // fecha o teclado
     setState(() {
       _aba = aba;
+      if (aba == AbaDoApp.aprender) {
+        _aprender ??= _treinos.currentState!.fluxoDeAprender;
+      }
       if (aba == AbaDoApp.analise) {
         _partidas ??= _treinos.currentState!.fluxoDasPartidas;
       }
@@ -128,6 +137,10 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               carregarBaseDeLances: widget.carregarBaseDeLances,
               aoEscolherAnalise: () => _escolher(AbaDoApp.analise),
             ),
+            if (_aprender case final fluxo?)
+              AbaDeAprender(fluxo: fluxo, escolhida: _aba == AbaDoApp.aprender)
+            else
+              const SizedBox.shrink(),
             if (_partidas case final fluxo?)
               AbaDaAnalise(fluxo: fluxo, escolhida: _aba == AbaDoApp.analise)
             else

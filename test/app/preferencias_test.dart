@@ -276,6 +276,41 @@ void main() {
     expect(registro.erros, isEmpty);
   });
 
+  test('os repertórios em Aprender: guardam a linha, também a vazia, avisam '
+      'quem escuta, e valor estragado é ninguém (R14)', () async {
+    Future<Preferencias> ler() => Preferencias.abrir(arquivo);
+    var preferencias = await ler();
+    expect(preferencias.aprendendo.value, isEmpty);
+    var avisos = 0;
+    preferencias.aprendendo.addListener(() => avisos++);
+    preferencias
+      ..aprender(3, const ['e2e4', 'c7c6'])
+      ..aprender(4, const []);
+    expect(avisos, 2);
+    await preferencias.gravado;
+    preferencias = await ler();
+    expect(preferencias.aprendendo.value, {
+      3: ['e2e4', 'c7c6'],
+      4: <String>[],
+    });
+    expect(preferencias.comecoDaMontagem(3), isNull);
+
+    preferencias
+      ..deixarDeAprender(3)
+      ..deixarDeAprender(4);
+    expect(preferencias.aprendendo.value, isEmpty);
+    await preferencias.gravado;
+    expect(arquivo.readAsStringSync(), isNot(contains('aprendendo')));
+
+    for (final valor in ['3', 'null', '"a"', '["e2e4"]', '{"3":"zz"}']) {
+      arquivo.writeAsStringSync('{"aprendendo":$valor}');
+      expect((await ler()).aprendendo.value, isEmpty, reason: valor);
+    }
+    arquivo.writeAsStringSync('{"aprendendo":{"3":" ","x":"","5":""}}');
+    expect((await ler()).aprendendo.value, {5: <String>[]});
+    expect(registro.erros, isEmpty);
+  });
+
   test('as contas das partidas online: guardam, saem, e nome que não vale é '
       'ignorado (C02a)', () async {
     const chessCom = SiteDePartidas.chessCom;

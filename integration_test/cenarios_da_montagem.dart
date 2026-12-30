@@ -155,6 +155,8 @@ Future<void> tocarNoPrimeiroMais(
     'a próxima pergunta',
     () =>
         chave('montagem-fim').evaluate().isNotEmpty ||
+        // Presa a uma variante de Aprender (R14), dá lugar ao treino.
+        chave('treino-tabuleiro').evaluate().isNotEmpty ||
         (comEspera && chave('montagem-espera').evaluate().isNotEmpty) ||
         (_pergunta(tester) ?? antes) != antes,
   );

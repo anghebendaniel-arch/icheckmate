@@ -19,10 +19,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabuleiroLivre => 'Tabuleiro livre';
 
   @override
-  String get meusTreinos => 'Meus treinos';
+  String get meusTreinos => 'Treinar';
 
   @override
-  String get configuracoes => 'Configurações';
+  String get configuracoes => 'Ajustar';
 
   @override
   String get criar => 'Criar';
@@ -701,7 +701,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get textoCopiadoGrandeDemais =>
-      'O texto copiado é grande demais. Use “Importar arquivo PGN” em Meus treinos.';
+      'O texto copiado é grande demais. Use “Importar arquivo PGN” em Treinar.';
 
   @override
   String get abrir => 'Abrir';
@@ -1547,7 +1547,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adicionando => 'Adicionando…';
 
   @override
-  String get voceJaTem => 'Você já tem este repertório em Meus treinos.';
+  String get voceJaTem => 'Você já tem este repertório.';
 
   @override
   String get abrirOQueJaTenho => 'Abrir o que já tenho';
@@ -2111,7 +2111,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ratingFicaGuardado =>
-      'A conta entre os dois sites é aproximada. Fica guardado; para mudar depois: Configurações.';
+      'A conta entre os dois sites é aproximada. Fica guardado; para mudar depois, vá em Ajustar.';
 
   @override
   String get aSuaFaixa => 'a sua';
@@ -2534,7 +2534,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get minhasPartidas => 'Minhas partidas';
 
   @override
-  String get analise => 'Análise';
+  String get analise => 'Analisar';
 
   @override
   String contagemDePartidas(int quantidade) {
@@ -2980,9 +2980,9 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       quantidade,
       locale: localeName,
-      other: '$quantidade partidas prontas. Veja em Análise.',
-      one: '1 partida pronta. Veja em Análise.',
-      zero: '$quantidade partidas prontas. Veja em Análise.',
+      other: '$quantidade partidas prontas. Veja em Analisar.',
+      one: '1 partida pronta. Veja em Analisar.',
+      zero: '$quantidade partidas prontas. Veja em Analisar.',
     );
     return '$_temp0';
   }
@@ -3535,7 +3535,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String analiseComecaCom(int minimo) {
-    return 'A análise começa com $minimo. Jogue mais e toque em atualizar, em Análise.';
+    return 'A análise começa com $minimo. Jogue mais e toque em atualizar, em Analisar.';
   }
 
   @override
@@ -4089,4 +4089,212 @@ class AppLocalizationsPt extends AppLocalizations {
   String comoComNivel(String como, String faixa) {
     return '$como, nível de $faixa';
   }
+
+  @override
+  String get tabuleiro => 'Tabuleiro';
+
+  @override
+  String get aprender => 'Aprender';
+
+  @override
+  String get novaAbertura => 'Abertura';
+
+  @override
+  String get aprenderDeBrancas => 'Com as brancas';
+
+  @override
+  String get aprenderDePretas => 'Com as pretas';
+
+  @override
+  String get oQueVoceQuerAprender => 'O que você quer aprender?';
+
+  @override
+  String get escolhaEAprenda =>
+      'Escolha uma abertura e aprenda uma variante por vez, da mais comum para a mais rara.';
+
+  @override
+  String variantesFeitas(int feitas, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$feitas de $total variantes',
+      one: '$feitas de 1 variante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get porComecar => 'Por começar';
+
+  @override
+  String get contandoVariantes => '…';
+
+  @override
+  String get passarParaAprender => 'Passar para Aprender';
+
+  @override
+  String get passarParaTreinar => 'Passar para Treinar';
+
+  @override
+  String get agoraEmAprender => 'Agora está em Aprender.';
+
+  @override
+  String get agoraEmTreinar => 'Agora está em Treinar.';
+
+  @override
+  String varianteDoTreino(String nome) {
+    return 'Variante: $nome';
+  }
+
+  @override
+  String get primeiroLance => 'Primeiro lance';
+
+  @override
+  String nomeDoNivel(String nivel) {
+    String _temp0 = intl.Intl.selectLogic(nivel, {
+      'latao': 'Latão',
+      'bronze': 'Bronze',
+      'prata': 'Prata',
+      'ouro': 'Ouro',
+      'other': 'Platina',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nivelAteOLance(String nivel, int lance) {
+    return '$nivel · até o lance $lance';
+  }
+
+  @override
+  String get nivelCompleto => 'Completo';
+
+  @override
+  String apareceAoCompletar(String nivel) {
+    String _temp0 = intl.Intl.selectLogic(nivel, {
+      'latao': 'o latão',
+      'bronze': 'o bronze',
+      'prata': 'a prata',
+      'ouro': 'o ouro',
+      'other': 'a platina',
+    });
+    return 'Aparece quando você completar $_temp0';
+  }
+
+  @override
+  String get legendaDaChance =>
+      'em quantas partidas desta abertura ela aparece';
+
+  @override
+  String get legendaDaVolta =>
+      'variante que você já sabe, agora com mais lances';
+
+  @override
+  String noLance(int numero) {
+    return 'lance $numero';
+  }
+
+  @override
+  String nosLances(int de, int ate) {
+    return 'lances $de–$ate';
+  }
+
+  @override
+  String nosLancesPorExtenso(int de, int ate) {
+    return 'lances $de a $ate';
+  }
+
+  @override
+  String varianteFalada(
+    String nome,
+    String parte,
+    String lances,
+    String estado,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(estado, {
+      'feita': 'feita',
+      'volta': 'já sabe, agora com mais lances',
+      'other': 'por fazer',
+    });
+    return '$nome, $parte, $lances, $_temp0';
+  }
+
+  @override
+  String get apareceEmTodas => 'Aparece em todas as partidas desta abertura.';
+
+  @override
+  String apareceEmCadaCem(int quantas) {
+    return 'Aparece em $quantas de cada 100 partidas desta abertura.';
+  }
+
+  @override
+  String apareceEmUmaDeCada(int quantas) {
+    return 'Aparece em 1 de cada $quantas partidas desta abertura.';
+  }
+
+  @override
+  String profundidadeDaVariante(int quantos, int lance) {
+    return 'Profundidade $quantos: vai até o lance $lance.';
+  }
+
+  @override
+  String jaSabeAteOLance(int lance) {
+    return 'Você já sabe até o lance $lance.';
+  }
+
+  @override
+  String agoraVaiAteO(int lance) {
+    return 'Agora vai até o $lance.';
+  }
+
+  @override
+  String agoraMaisRespostas(int quantas) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantas,
+      locale: localeName,
+      other: 'Agora, mais $quantas respostas.',
+      one: 'Agora, mais 1 resposta.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get comecaDoLanceUm =>
+      'Começa do lance 1, de memória, e segue com os novos.';
+
+  @override
+  String faltamEAgora(int faltam, int agora) {
+    return 'Faltam $faltam lances. Agora, $agora.';
+  }
+
+  @override
+  String get jaTreinouAVariante => 'Você já treinou esta variante.';
+
+  @override
+  String get treinarDeNovo => 'Treinar de novo';
+
+  @override
+  String varianteEFaltam(int quantos, String nome) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantos,
+      locale: localeName,
+      other: '$nome · faltam uns $quantos',
+      one: '$nome · falta 1',
+      zero: '$nome',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partidasNaFaixa(String quantidade, String escala, String onde) {
+    String _temp0 = intl.Intl.selectLogic(escala, {
+      'milhao': 'de partidas',
+      'other': 'partidas',
+    });
+    return '$quantidade $_temp0 $onde';
+  }
+
+  @override
+  String get poucasPartidasParaAprender =>
+      'Poucas partidas desta posição na sua faixa. Escolha outra faixa em Ajustar ou treine pelo estudo.';
 }

@@ -227,7 +227,9 @@ class _TelaDoTreinoAntigoState extends State<TelaDoTreinoAntigo> {
     final base = _base.value;
     final paraRever = treino.paraRever(arvore.value);
     final ramo =
-        base == null || widget.treino.tipo == TipoDeTreino.ramoMaisFraco
+        base == null ||
+            widget.treino.tipo == TipoDeTreino.ramoMaisFraco ||
+            widget.treino.tipo == TipoDeTreino.variante
         ? null
         : RamoMaisFraco.de(paraRever, base);
     return CorpoDoFim(

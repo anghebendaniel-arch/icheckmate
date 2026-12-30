@@ -476,7 +476,7 @@ void main() {
       expect(find.byType(TelaDasContas), findsNothing);
       expect(find.byType(ResumoDasPartidas), findsNothing);
       expect(
-        find.text('76 partidas prontas. Veja em Análise.'),
+        find.text('76 partidas prontas. Veja em Analisar.'),
         findsOneWidget,
       );
       expect(find.text('Chess.com: $contaDeExemplo'), findsOneWidget);

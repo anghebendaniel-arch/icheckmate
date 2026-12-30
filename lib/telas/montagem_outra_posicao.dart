@@ -44,6 +44,7 @@ class TelaDeOutraPosicao extends StatefulWidget {
     required this.lado,
     required this.carregarAberturas,
     required this.aoComecar,
+    this.paraAprender = false,
   });
 
   final BaseDeLances base;
@@ -53,6 +54,9 @@ class TelaDeOutraPosicao extends StatefulWidget {
   final CorDoRepertorio lado;
   final Future<BaseDeAberturas> Function() carregarAberturas;
   final ValueChanged<ComecoDaMontagem> aoComecar;
+
+  /// No caminho da aba Aprender (R14), nada fala em etapa.
+  final bool paraAprender;
 
   @override
   State<TelaDeOutraPosicao> createState() => _TelaDeOutraPosicaoState();
@@ -259,7 +263,8 @@ class _TelaDeOutraPosicaoState extends State<TelaDeOutraPosicao> {
   VoidCallback? _ir(LinhaJogada destino) =>
       identical(destino, _linha) ? null : () => _irPara(destino);
 
-  /// "27 mil partidas na sua faixa · etapa 1, uns 11 lances".
+  /// "27 mil partidas na sua faixa · etapa 1, uns 11 lances"; em Aprender, sem a
+  /// etapa.
   TextSpan _oQueTemDaqui() {
     final textos = AppLocalizations.of(context);
     final estilo = TextStyle(
@@ -276,16 +281,20 @@ class _TelaDeOutraPosicaoState extends State<TelaDeOutraPosicao> {
       return TextSpan(text: textos.poucasPartidasVolte, style: estilo);
     }
     final quantas = quantasPartidas(textos, conta.partidas);
+    final escala = conta.partidas < 999500 ? 'mil' : 'milhao';
+    final onde = widget.faixa == null
+        ? textos.naFaixaDe(nomeDaFaixa(textos, ratingDeFabrica))
+        : textos.naSuaFaixa;
     return comNegrito(
-      textos.partidasDaPosicao(
-        quantas,
-        conta.partidas < 999500 ? 'mil' : 'milhao',
-        widget.faixa == null
-            ? textos.naFaixaDe(nomeDaFaixa(textos, ratingDeFabrica))
-            : textos.naSuaFaixa,
-        pergunta.etapa.numero,
-        pergunta.lances,
-      ),
+      widget.paraAprender
+          ? textos.partidasNaFaixa(quantas, escala, onde)
+          : textos.partidasDaPosicao(
+              quantas,
+              escala,
+              onde,
+              pergunta.etapa.numero,
+              pergunta.lances,
+            ),
       quantas,
       estilo,
     );

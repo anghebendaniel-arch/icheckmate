@@ -455,7 +455,7 @@ void main() {
     expect(texto(tester, 'analise-titulo'), 'Só 18 partidas');
     expect(
       texto(tester, 'analise-tempo'),
-      'A análise começa com 20. Jogue mais e toque em atualizar, em Análise.',
+      'A análise começa com 20. Jogue mais e toque em atualizar, em Analisar.',
     );
     expect(find.byType(FilledButton), findsNothing);
     await fecharApp(tester, app.banco);

@@ -4,10 +4,11 @@ import '../l10n/app_localizations.dart';
 import 'cartao_de_repertorio.dart';
 import 'montagem_controle.dart';
 import 'montagem_legenda.dart';
+import 'montagem_textos.dart';
 import 'titulo_da_barra.dart';
 
 /// A barra de cima: o X, o nome do repertório com "Montagem · etapa 1 · faltam
-/// uns 11" embaixo, o "?" e a bolinha da cor (R09c).
+/// uns 11" ou, em Aprender, "Advance Variation · faltam uns 3" (R14) embaixo, o "?" e a bolinha da cor (R09c).
 AppBar barraDaMontagem(
   BuildContext context,
   ControleDaMontagem controle, {
@@ -29,7 +30,13 @@ AppBar barraDaMontagem(
       // No fim da etapa, a tela já diz qual é.
       embaixo: faltam == null || controle.fim != null
           ? null
-          : textos.etapaEFaltam(faltam, controle.etapa.numero),
+          : switch (controle.presa) {
+              null => textos.etapaEFaltam(faltam, controle.etapa.numero),
+              final presa => textos.varianteEFaltam(
+                faltam,
+                nomeDaVariante(textos, presa.variante),
+              ),
+            },
       chaveDeBaixo: const Key('montagem-etapa'),
     ),
     actions: [

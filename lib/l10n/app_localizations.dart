@@ -109,16 +109,16 @@ abstract class AppLocalizations {
   /// **'Tabuleiro livre'**
   String get tabuleiroLivre;
 
-  /// Título da tela dos repertórios e rótulo do botão dela na barra de baixo.
+  /// Botão da barra e título da tela Meus treinos (R14).
   ///
   /// In pt, this message translates to:
-  /// **'Meus treinos'**
+  /// **'Treinar'**
   String get meusTreinos;
 
-  /// Título da tela de configurações e rótulo do botão dela na barra de baixo.
+  /// Botão da barra e título das configurações (R14).
   ///
   /// In pt, this message translates to:
-  /// **'Configurações'**
+  /// **'Ajustar'**
   String get configuracoes;
 
   /// Botão da barra de Meus treinos e botão de confirmar do diálogo Novo repertório.
@@ -1078,7 +1078,7 @@ abstract class AppLocalizations {
   /// Ajuda ou erro do campo: mais de 20.000 caracteres.
   ///
   /// In pt, this message translates to:
-  /// **'O texto copiado é grande demais. Use “Importar arquivo PGN” em Meus treinos.'**
+  /// **'O texto copiado é grande demais. Use “Importar arquivo PGN” em Treinar.'**
   String get textoCopiadoGrandeDemais;
 
   /// Botão da janela de colar.
@@ -2194,7 +2194,7 @@ abstract class AppLocalizations {
   /// Tela do repertório pronto que a pessoa já tem.
   ///
   /// In pt, this message translates to:
-  /// **'Você já tem este repertório em Meus treinos.'**
+  /// **'Você já tem este repertório.'**
   String get voceJaTem;
 
   /// Botão da tela do repertório pronto que a pessoa já tem.
@@ -2956,7 +2956,7 @@ abstract class AppLocalizations {
   /// Embaixo das faixas de rating (R09b).
   ///
   /// In pt, this message translates to:
-  /// **'A conta entre os dois sites é aproximada. Fica guardado; para mudar depois: Configurações.'**
+  /// **'A conta entre os dois sites é aproximada. Fica guardado; para mudar depois, vá em Ajustar.'**
   String get ratingFicaGuardado;
 
   /// Etiqueta da faixa de rating da própria pessoa (R12).
@@ -3490,7 +3490,7 @@ abstract class AppLocalizations {
   /// Botão da barra de baixo e título da aba (C02d).
   ///
   /// In pt, this message translates to:
-  /// **'Análise'**
+  /// **'Analisar'**
   String get analise;
 
   /// "300 partidas" (C02a).
@@ -4036,7 +4036,7 @@ abstract class AppLocalizations {
   /// Aviso em Configurações, depois da busca (C02a).
   ///
   /// In pt, this message translates to:
-  /// **'{quantidade, plural, =0{{quantidade} partidas prontas. Veja em Análise.} =1{1 partida pronta. Veja em Análise.} other{{quantidade} partidas prontas. Veja em Análise.}}'**
+  /// **'{quantidade, plural, =0{{quantidade} partidas prontas. Veja em Analisar.} =1{1 partida pronta. Veja em Analisar.} other{{quantidade} partidas prontas. Veja em Analisar.}}'**
   String partidasProntas(int quantidade);
 
   /// Aviso em Configurações, depois da busca (C02a).
@@ -4726,7 +4726,7 @@ abstract class AppLocalizations {
   /// Quadro do alto, com menos de 20 (C02b2).
   ///
   /// In pt, this message translates to:
-  /// **'A análise começa com {minimo}. Jogue mais e toque em atualizar, em Análise.'**
+  /// **'A análise começa com {minimo}. Jogue mais e toque em atualizar, em Analisar.'**
   String analiseComecaCom(int minimo);
 
   /// A tabela por rating não abriu (C02b2).
@@ -5418,6 +5418,251 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{como}, nível de {faixa}'**
   String comoComNivel(String como, String faixa);
+
+  /// Botão da barra do Tabuleiro livre (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Tabuleiro'**
+  String get tabuleiro;
+
+  /// Botão da barra, título da aba e da tela do rating no caminho dela (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprender'**
+  String get aprender;
+
+  /// Botão "+" da aba Aprender (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Abertura'**
+  String get novaAbertura;
+
+  /// Cabeçalho da lista de Aprender (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Com as brancas'**
+  String get aprenderDeBrancas;
+
+  /// Cabeçalho da lista de Aprender (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Com as pretas'**
+  String get aprenderDePretas;
+
+  /// Título de Aprender sem nenhuma abertura (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você quer aprender?'**
+  String get oQueVoceQuerAprender;
+
+  /// Texto de Aprender sem nenhuma abertura (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha uma abertura e aprenda uma variante por vez, da mais comum para a mais rara.'**
+  String get escolhaEAprenda;
+
+  /// No cartão de Aprender e no de um nível (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'{total, plural, =1{{feitas} de 1 variante} other{{feitas} de {total} variantes}}'**
+  String variantesFeitas(int feitas, int total);
+
+  /// No cartão de Aprender, sem nenhuma variante feita (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Por começar'**
+  String get porComecar;
+
+  /// No lugar da % de Aprender, enquanto a conta não chega (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'…'**
+  String get contandoVariantes;
+
+  /// Item do menu do cartão, em Treinar (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Passar para Aprender'**
+  String get passarParaAprender;
+
+  /// Item do menu do cartão, em Aprender (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Passar para Treinar'**
+  String get passarParaTreinar;
+
+  /// Aviso (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora está em Aprender.'**
+  String get agoraEmAprender;
+
+  /// Aviso (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora está em Treinar.'**
+  String get agoraEmTreinar;
+
+  /// O treino de uma variante de Aprender, em "Treinos anteriores" e embaixo do nome no treino (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Variante: {nome}'**
+  String varianteDoTreino(String nome);
+
+  /// A variante que é a própria posição de partida (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeiro lance'**
+  String get primeiroLance;
+
+  /// Os cinco níveis de uma abertura (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'{nivel, select, latao{Latão} bronze{Bronze} prata{Prata} ouro{Ouro} other{Platina}}'**
+  String nomeDoNivel(String nivel);
+
+  /// No alto do cartão de um nível (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'{nivel} · até o lance {lance}'**
+  String nivelAteOLance(String nivel, int lance);
+
+  /// No alto do cartão de um nível (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Completo'**
+  String get nivelCompleto;
+
+  /// Num nível coberto (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece quando você completar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}'**
+  String apareceAoCompletar(String nivel);
+
+  /// Legenda do ícone de pessoas, na tela de uma abertura (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'em quantas partidas desta abertura ela aparece'**
+  String get legendaDaChance;
+
+  /// Legenda da seta para baixo, na tela de uma abertura (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'variante que você já sabe, agora com mais lances'**
+  String get legendaDaVolta;
+
+  /// Embaixo de uma variante que tem um lance só no nível (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'lance {numero}'**
+  String noLance(int numero);
+
+  /// Embaixo de uma variante (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'lances {de}–{ate}'**
+  String nosLances(int de, int ate);
+
+  /// O mesmo, para o leitor de tela (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'lances {de} a {ate}'**
+  String nosLancesPorExtenso(int de, int ate);
+
+  /// Uma variante, para o leitor de tela (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'{nome}, {parte}, {lances}, {estado, select, feita{feita} volta{já sabe, agora com mais lances} other{por fazer}}'**
+  String varianteFalada(
+    String nome,
+    String parte,
+    String lances,
+    String estado,
+  );
+
+  /// No cartão de baixo (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece em todas as partidas desta abertura.'**
+  String get apareceEmTodas;
+
+  /// No cartão de baixo (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece em {quantas} de cada 100 partidas desta abertura.'**
+  String apareceEmCadaCem(int quantas);
+
+  /// No cartão de baixo, abaixo de 2% (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece em 1 de cada {quantas} partidas desta abertura.'**
+  String apareceEmUmaDeCada(int quantas);
+
+  /// No cartão de baixo (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Profundidade {quantos}: vai até o lance {lance}.'**
+  String profundidadeDaVariante(int quantos, int lance);
+
+  /// No cartão de baixo, numa variante que voltou (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já sabe até o lance {lance}.'**
+  String jaSabeAteOLance(int lance);
+
+  /// Depois de jaSabeAteOLance (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora vai até o {lance}.'**
+  String agoraVaiAteO(int lance);
+
+  /// Depois de jaSabeAteOLance, se a variante não desce (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantas, plural, =1{Agora, mais 1 resposta.} other{Agora, mais {quantas} respostas.}}'**
+  String agoraMaisRespostas(int quantas);
+
+  /// No cartão de baixo, numa variante que voltou (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Começa do lance 1, de memória, e segue com os novos.'**
+  String get comecaDoLanceUm;
+
+  /// No cartão de baixo, com mais lances por escolher do que cabem numa vez (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltam {faltam} lances. Agora, {agora}.'**
+  String faltamEAgora(int faltam, int agora);
+
+  /// No cartão de baixo (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já treinou esta variante.'**
+  String get jaTreinouAVariante;
+
+  /// Botão do cartão de baixo, numa variante feita (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinar de novo'**
+  String get treinarDeNovo;
+
+  /// Embaixo do nome do repertório, na montagem presa a uma variante (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantos, plural, =0{{nome}} =1{{nome} · falta 1} other{{nome} · faltam uns {quantos}}}'**
+  String varianteEFaltam(int quantos, String nome);
+
+  /// Em "Começar de outra posição", no caminho de Aprender (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade} {escala, select, milhao{de partidas} other{partidas}} {onde}'**
+  String partidasNaFaixa(String quantidade, String escala, String onde);
+
+  /// No lugar dos níveis de uma abertura (R14).
+  ///
+  /// In pt, this message translates to:
+  /// **'Poucas partidas desta posição na sua faixa. Escolha outra faixa em Ajustar ou treine pelo estudo.'**
+  String get poucasPartidasParaAprender;
 }
 
 class _AppLocalizationsDelegate

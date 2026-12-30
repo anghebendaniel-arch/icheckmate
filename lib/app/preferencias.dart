@@ -29,6 +29,7 @@ const _chaveDoTempoDoMotor = 'motor_tempo';
 const _chaveDasLinhasDoMotor = 'motor_linhas';
 const _chaveDoRating = 'rating_dos_adversarios';
 const _chaveDosComecos = 'comecos_da_montagem';
+const _chaveDeAprender = 'aprendendo';
 const _chaveDoTema = 'tema';
 const _chavesDasContas = {
   SiteDePartidas.chessCom: 'conta_do_chess_com',
@@ -38,8 +39,8 @@ const _chavesDasContas = {
 /// O que a pessoa escolheu e o app guarda (T03: a velocidade do treino; T16: o
 /// tamanho dele; T20: de onde sai a próxima linha; E01 e E05: o Stockfish ligado,
 /// o tempo e as linhas dele; R09b: o rating dos adversários; R09c: de onde cada
-/// montagem partiu; C02a: os nomes de usuário; TEC-07: o tema), num JSON
-/// pequeno.
+/// montagem partiu; C02a: os nomes de usuário; TEC-07: o tema; R14: o que está
+/// em Aprender), num JSON pequeno.
 /// Ausente, corrompido ou com valor desconhecido: o padrão. Falha ao ler ou
 /// gravar vai ao Diagnóstico e nunca impede o app de abrir nem o treino: a
 /// escolha vale até fechar o app.
@@ -53,6 +54,11 @@ class Preferencias {
       _linhasDoMotor = linhasDoMotorDoValor(dados[_chaveDasLinhasDoMotor]),
       _rating = ValueNotifier(faixaDoTexto(dados[_chaveDoRating])),
       _comecos = _comecosDoValor(dados[_chaveDosComecos]),
+      _aprendendo = ValueNotifier(
+        Map.unmodifiable(
+          _comecosDoValor(dados[_chaveDeAprender], vaziaVale: true),
+        ),
+      ),
       _tema = ValueNotifier(TemaDoApp.doTexto(dados[_chaveDoTema])),
       _contas = {
         for (final MapEntry(key: site, value: chave)
@@ -160,6 +166,23 @@ class Preferencias {
     unawaited(_gravar());
   }
 
+  final ValueNotifier<Map<int, List<String>>> _aprendendo;
+
+  /// Os repertórios da aba Aprender (R14), pelo id: a linha de partida de cada
+  /// um, em UCI, vazia na posição inicial. Estar aqui é estar em Aprender; os
+  /// outros estão em Treinar. Avisa quando muda: as duas abas ficam montadas.
+  ValueListenable<Map<int, List<String>>> get aprendendo => _aprendendo;
+  void aprender(int repertorioId, List<String> partida) => _mudarAprendendo({
+    ..._aprendendo.value,
+    repertorioId: List.unmodifiable(partida),
+  });
+  void deixarDeAprender(int repertorioId) =>
+      _mudarAprendendo({..._aprendendo.value}..remove(repertorioId));
+  void _mudarAprendendo(Map<int, List<String>> novo) {
+    _aprendendo.value = Map.unmodifiable(novo);
+    unawaited(_gravar());
+  }
+
   final Map<SiteDePartidas, String> _contas;
 
   /// Os nomes de usuário das partidas online (C02a), só os que já deram certo
@@ -175,14 +198,18 @@ class Preferencias {
 
   static final _uci = RegExp(r'^[a-h][1-8][a-h][1-8][qrbn]?$');
 
-  /// Sem o que estiver estragado.
-  static Map<int, List<String>> _comecosDoValor(Object? valor) {
+  /// Sem o que estiver estragado. Uma linha vazia só entra com [vaziaVale].
+  static Map<int, List<String>> _comecosDoValor(
+    Object? valor, {
+    bool vaziaVale = false,
+  }) {
     final comecos = <int, List<String>>{};
     if (valor is! Map) return comecos;
     for (final MapEntry(key: id, value: linha) in valor.entries) {
       final numero = int.tryParse('$id');
       if (numero == null || linha is! String) continue;
-      final ucis = linha.split(' ');
+      if (linha.isEmpty && !vaziaVale) continue;
+      final ucis = linha.isEmpty ? const <String>[] : linha.split(' ');
       if (ucis.every(_uci.hasMatch)) comecos[numero] = List.unmodifiable(ucis);
     }
     return comecos;
@@ -235,6 +262,12 @@ class Preferencias {
           if (_comecos.isNotEmpty)
             _chaveDosComecos: {
               for (final MapEntry(key: id, value: ucis) in _comecos.entries)
+                '$id': ucis.join(' '),
+            },
+          if (_aprendendo.value.isNotEmpty)
+            _chaveDeAprender: {
+              for (final MapEntry(key: id, value: ucis)
+                  in _aprendendo.value.entries)
                 '$id': ucis.join(' '),
             },
           for (final MapEntry(key: site, value: nome) in _contas.entries)

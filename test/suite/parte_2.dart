@@ -46,6 +46,7 @@ import '../guarda_de_tamanho_test.dart' as guarda_de_tamanho;
 import '../guarda_de_textos_test.dart' as guarda_de_textos;
 import '../guarda_do_dominio_test.dart' as guarda_do_dominio;
 import '../telas/analise_layout_test.dart' as telas_analise_layout;
+import '../telas/aprender_layout_test.dart' as telas_aprender_layout;
 import '../telas/partidas_alto_test.dart' as telas_partidas_alto;
 import '../telas/conferir_controle_test.dart' as telas_conferir_controle;
 import '../telas/dialogo_de_repertorio_test.dart'
@@ -99,6 +100,7 @@ void main() {
     'telas/estudo_comentario_casos_test.dart',
     telas_estudo_comentario_casos.main,
   );
+  group('telas/aprender_layout_test.dart', telas_aprender_layout.main);
   group('telas/estudo_test.dart', telas_estudo.main);
   group('telas/estudo_treinar_test.dart', telas_estudo_treinar.main);
   group('telas/importar_planos_test.dart', telas_importar_planos.main);

@@ -75,7 +75,7 @@ List<String> _nomesNaTela(WidgetTester tester) {
 void main() {
   testWidgets('sem repertórios: tela vazia', (tester) async {
     final banco = await abrirAppDeTeste(tester);
-    expect(find.text('Meus treinos'), findsWidgets);
+    expect(find.text('Treinar'), findsWidgets);
     expect(find.text('Nenhum repertório ainda'), findsOneWidget);
     expect(
       find.text(

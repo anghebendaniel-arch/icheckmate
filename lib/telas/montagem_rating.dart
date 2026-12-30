@@ -17,6 +17,7 @@ class TelaDoRating extends StatefulWidget {
     required this.comeco,
     required this.daPessoa,
     required this.aoComecar,
+    this.paraAprender = false,
   });
 
   final ComecoDaMontagem comeco;
@@ -24,6 +25,9 @@ class TelaDoRating extends StatefulWidget {
   /// A faixa dela nas partidas guardadas, que já vem marcada; nula sem partidas.
   final FaixaDeRating? daPessoa;
   final ValueChanged<FaixaDeRating> aoComecar;
+
+  /// No caminho da aba Aprender (R14), o título é o dela.
+  final bool paraAprender;
 
   @override
   State<TelaDoRating> createState() => _TelaDoRatingState();
@@ -46,7 +50,9 @@ class _TelaDoRatingState extends State<TelaDoRating> {
       appBar: AppBar(
         leading: BackButton(onPressed: () => fecharRota<void>(context)),
         titleSpacing: 0,
-        title: Text(textos.montarComAjuda),
+        title: Text(
+          widget.paraAprender ? textos.aprender : textos.montarComAjuda,
+        ),
       ),
       body: SafeArea(
         top: false,

@@ -7,9 +7,11 @@ import 'arvore.dart';
 import 'arvore_em_ensaio.dart';
 import 'consulta_da_base.dart';
 import 'linha_do_estudo.dart' show lanceNumerado, textoDaFicha;
-import 'plano.dart' show vezDaCor;
+import 'percurso_da_montagem.dart';
 import 'repertorio.dart';
 import 'sugestoes_da_montagem.dart';
+
+export 'percurso_da_montagem.dart';
 
 /// Do mais comum ao mais raro: entram as respostas do adversário que aparecem
 /// em 1 de cada [umaEmCada] partidas ou mais.
@@ -26,42 +28,6 @@ enum EtapaDaMontagem {
   /// 1, 2 ou 3, como a tela diz.
   int get numero => index + 1;
   EtapaDaMontagem? get proxima => values.elementAtOrNull(index + 1);
-}
-
-/// Com menos partidas que isto na faixa, a posição encerra o ramo.
-const partidasParaSeguir = 20;
-
-/// Uma posição a que a montagem chega, pelo caminho de maior chance.
-class PosicaoDaMontagem {
-  PosicaoDaMontagem._(this.chave, this.chance, this.anterior, this.lance);
-
-  final String chave;
-
-  /// De 0 a 1, contada da posição de partida.
-  final double chance;
-  final PosicaoDaMontagem? anterior;
-
-  /// O lance que trouxe até aqui; nulo na inicial.
-  final LanceDaMontagem? lance;
-
-  /// Os lances da inicial até aqui.
-  late final List<LanceDaMontagem> caminho = List.unmodifiable([
-    ...?anterior?.caminho,
-    ?lance,
-  ]);
-
-  /// As posições da inicial até aqui, ela mesma no fim.
-  late final List<String> chaves = List.unmodifiable([
-    ...?anterior?.chaves,
-    chave,
-  ]);
-
-  bool passouPor(String chave) {
-    for (PosicaoDaMontagem? p = this; p != null; p = p.anterior) {
-      if (p.chave == chave) return true;
-    }
-    return false;
-  }
 }
 
 /// O que guardar um lance grava, na ordem, e a árvore de depois.
@@ -84,46 +50,6 @@ typedef OQueFalta = ({
 
 const perguntasAVista = 5;
 
-/// O caminho da montagem por uma árvore, numa etapa.
-class PercursoDaMontagem {
-  PercursoDaMontagem._();
-
-  final Map<String, PosicaoDaMontagem> _posicoes = {};
-  final Map<String, List<String>> _seguintes = {};
-
-  /// As posições da pessoa sem lance, da maior chance para a menor.
-  final List<PosicaoDaMontagem> perguntas = [];
-
-  /// Respostas do adversário ainda não guardadas, que saem de uma posição
-  /// guardada e caem numa que já tem lance da pessoa: nunca virariam pergunta.
-  final List<LanceDaMontagem> transposicoes = [];
-
-  /// A posição, se o percurso passa por ela.
-  PosicaoDaMontagem? posicao(String chave) => _posicoes[chave];
-
-  /// A de maior chance entre as que vêm depois da posição [depoisDe]; sem
-  /// nenhuma ali, a de maior chance entre todas. Sem as [puladas].
-  PosicaoDaMontagem? proxima({
-    String? depoisDe,
-    Set<String> puladas = const {},
-  }) {
-    final faltam = perguntas.where((p) => !puladas.contains(p.chave));
-    if (depoisDe != null) {
-      final depois = <String>{};
-      final fila = [depoisDe];
-      while (fila.isNotEmpty) {
-        final chave = fila.removeLast();
-        if (depois.add(chave)) fila.addAll(_seguintes[chave] ?? const []);
-      }
-      if (faltam.where((p) => depois.contains(p.chave)).firstOrNull
-          case final perto?) {
-        return perto;
-      }
-    }
-    return faltam.firstOrNull;
-  }
-}
-
 class MontagemDoRepertorio {
   MontagemDoRepertorio({
     required this.consulta,
@@ -132,8 +58,8 @@ class MontagemDoRepertorio {
     ArvoreDoRepertorio? antes,
   }) : _antigos = {...?antes?.lances.map((l) => l.id)},
        comeco = linha.fold(
-         PosicaoDaMontagem._(chaveInicial, 1, null, null),
-         (antes, l) => PosicaoDaMontagem._(l.destino, 1, antes, l),
+         PosicaoDaMontagem(chaveInicial, 1, null, null),
+         (antes, l) => PosicaoDaMontagem(l.destino, 1, antes, l),
        );
 
   final ConsultaDaBase consulta;
@@ -194,7 +120,11 @@ class MontagemDoRepertorio {
   PercursoDaMontagem percorrer(
     ArvoreDoRepertorio arvore,
     EtapaDaMontagem etapa,
-  ) => _andar(arvore, etapa);
+  ) => percorrerAte(arvore, etapa.corte);
+
+  /// O mesmo, até um [corte] qualquer (R14).
+  PercursoDaMontagem percorrerAte(ArvoreDoRepertorio arvore, double corte) =>
+      andar(arvore, corte: corte).ateOFim();
 
   /// Quantos lances a pessoa ainda guarda até o fim da [etapa], se aceitar
   /// sempre a 1ª sugestão. As [puladas] não contam.
@@ -204,15 +134,15 @@ class MontagemDoRepertorio {
     Set<String> puladas = const {},
   }) {
     var quantas = 0;
-    _andar(
+    andar(
       arvore,
-      etapa,
+      corte: etapa.corte,
       responder: (pergunta) {
         if (puladas.contains(pergunta.chave)) return null;
         quantas++;
         return primeiraSugestao(consulta, pergunta, arvore)?.lance;
       },
-    );
+    ).ateOFim();
     return quantas;
   }
 
@@ -236,10 +166,10 @@ class MontagemDoRepertorio {
   }
 
   /// Guardar [novo] em [pergunta]: os lances que faltam no caminho, ele e as
-  /// transposições que ele fecha.
+  /// transposições que ele fecha, até o [corte].
   PlanoDeGuardar planejar(
     ArvoreDoRepertorio arvore,
-    EtapaDaMontagem etapa,
+    double corte,
     PosicaoDaMontagem pergunta,
     LanceDaMontagem novo,
   ) {
@@ -248,7 +178,7 @@ class MontagemDoRepertorio {
         if (arvore.lanceGuardado(l.origem, l.uci) == null) l,
     ];
     var depois = arvore.comLances(lances);
-    for (final l in percorrer(depois, etapa).transposicoes) {
+    for (final l in percorrerAte(depois, corte).transposicoes) {
       // Uma transposição guardada pode fechar o círculo de outra.
       if (depois.fechaCirculo(l.origem, l.destino)) continue;
       depois = depois.comLances([l]);
@@ -267,74 +197,17 @@ class MontagemDoRepertorio {
       )
       .length;
 
-  /// Da maior chance para a menor, cada posição uma vez, pelo primeiro caminho
-  /// que chega. Na vez da pessoa, segue por todos os lances guardados; sem
-  /// nenhum, a posição é uma pergunta, e [responder] pode seguir por um lance.
-  PercursoDaMontagem _andar(
-    ArvoreDoRepertorio arvore,
-    EtapaDaMontagem etapa, {
-    LanceDaMontagem? Function(PosicaoDaMontagem)? responder,
-  }) {
-    final percurso = PercursoDaMontagem._();
-    final fila = [comeco];
-    while (fila.isNotEmpty) {
-      final atual = _tirarAMaisProvavel(fila);
-      if (percurso._posicoes.containsKey(atual.chave)) continue;
-      percurso._posicoes[atual.chave] = atual;
-      final lugar = consulta.lugar(atual.chave);
-      if (lugar.partidas < partidasParaSeguir || lugar.acabou) continue;
-
-      void seguir(LanceDaMontagem lance, double chance) {
-        (percurso._seguintes[atual.chave] ??= []).add(lance.destino);
-        fila.add(PosicaoDaMontagem._(lance.destino, chance, atual, lance));
-      }
-
-      if (vezDaCor(atual.chave, cor)) {
-        final guardados = arvore.guardadosEm(atual.chave);
-        if (guardados.isEmpty) {
-          percurso.perguntas.add(atual);
-          if (responder?.call(atual) case final lance?) {
-            seguir(lance, atual.chance);
-          }
-        }
-        for (final l in guardados) {
-          final lance = lugar.lance(l.uci);
-          if (lance != null && !atual.passouPor(lance.destino)) {
-            seguir(lance, atual.chance);
-          }
-        }
-        continue;
-      }
-      final guardada = arvore.posicaoDaChaveGuardada(atual.chave) != null;
-      for (final resposta in lugar.respostas) {
-        final chance = atual.chance * resposta.parte;
-        if (chance < etapa.corte) break;
-        final lance = lugar.lance(resposta.uci);
-        if (lance == null || atual.passouPor(lance.destino)) continue;
-        if (arvore.lanceGuardado(atual.chave, lance.uci) == null) {
-          // Também por uma posição do caminho que ainda não está gravada.
-          if (arvore.levaAAlguma(lance.destino, atual.chaves)) continue;
-          if (guardada && arvore.guardadosEm(lance.destino).isNotEmpty) {
-            percurso.transposicoes.add(lance);
-          }
-        }
-        seguir(lance, chance);
-      }
-    }
-    return percurso;
-  }
-
-  /// Empate na chance: a ordem do UCI e, depois, a de chegada.
-  static PosicaoDaMontagem _tirarAMaisProvavel(List<PosicaoDaMontagem> fila) {
-    var melhor = 0;
-    for (var i = 1; i < fila.length; i++) {
-      final porChance = fila[i].chance.compareTo(fila[melhor].chance);
-      if (porChance > 0 ||
-          porChance == 0 &&
-              fila[i].lance!.uci.compareTo(fila[melhor].lance!.uci) < 0) {
-        melhor = i;
-      }
-    }
-    return fila.removeAt(melhor);
-  }
+  /// Ver [AndarDaMontagem].
+  AndarDaMontagem andar(
+    ArvoreDoRepertorio arvore, {
+    required double corte,
+    ResponderPergunta? responder,
+  }) => AndarDaMontagem(
+    consulta: consulta,
+    cor: cor,
+    comeco: comeco,
+    arvore: arvore,
+    corte: corte,
+    responder: responder,
+  );
 }

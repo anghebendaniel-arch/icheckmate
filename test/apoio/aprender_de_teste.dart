@@ -1,0 +1,88 @@
+// Repertórios já em Aprender (R14), com lances guardados e treinados sem toques:
+// para os cenários do emulador e para os testes.
+import 'package:icheckmate/app/preferencias.dart';
+import 'package:icheckmate/dados/banco.dart';
+import 'package:icheckmate/dados/gravacao_da_montagem.dart';
+import 'package:icheckmate/dados/repositorio_de_treinos.dart';
+import 'package:icheckmate/dominio/aberturas.dart';
+import 'package:icheckmate/dominio/arvore.dart';
+import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
+import 'package:icheckmate/dominio/base_de_lances.dart';
+import 'package:icheckmate/dominio/consulta_da_base.dart';
+import 'package:icheckmate/dominio/linha_do_estudo.dart';
+import 'package:icheckmate/dominio/montagem_do_repertorio.dart';
+import 'package:icheckmate/dominio/niveis_da_abertura.dart';
+import 'package:icheckmate/dominio/tipo_de_treino.dart';
+import 'package:icheckmate/dominio/treino.dart';
+
+import 'montagem_de_teste.dart';
+
+/// A abertura [nome] da lista em Aprender, com as primeiras variantes [feitas]:
+/// guarda a 1ª sugestão em cada posição delas e a responde certo num treino.
+/// Devolve o id.
+Future<int> prepararEmAprender(
+  BancoDoApp banco,
+  Preferencias preferencias,
+  String nome, {
+  required BaseDeLances base,
+  required BaseDeAberturas aberturas,
+  required int Function(MapaDosNiveis) feitas,
+  FaixaDeRating faixa = FaixaDeRating.de1400a1599,
+}) async {
+  final abertura = aberturaDeNome(nome);
+  final gravacao = GravacaoDaMontagem(banco);
+  var guardado = await gravacao.comecar(
+    nome: nome,
+    cor: abertura.cor,
+    lances: abertura.lances,
+  );
+  final id = guardado.id;
+  preferencias
+    ..ratingDosAdversarios = faixa
+    ..aprender(id, [for (final l in abertura.lances) l.uci]);
+  MapaDosNiveis mapaDe(ArvoreDoRepertorio arvore) => ContaDosNiveis(
+    MontagemDoRepertorio(
+      consulta: ConsultaDaBase(base, faixa),
+      linha: abertura.lances,
+      cor: abertura.cor,
+      antes: arvore,
+    ),
+    arvore,
+    aberturas: aberturas,
+  ).deUmaVez();
+
+  final mapa = mapaDe(guardado.arvore);
+  final escolhidas = mapa.todas.take(feitas(mapa)).toList();
+  for (final v in escolhidas) {
+    for (final p in v.posicoes) {
+      guardado = await gravacao.guardar(id, [
+        ...p.posicao.caminho,
+        ?p.sugerido,
+      ]);
+    }
+  }
+  if (escolhidas.isEmpty) return id;
+  final arvore = guardado.arvore;
+  final meus = [
+    for (final l in arvore.lances)
+      if (arvore.ehDaCor(l, abertura.cor)) l,
+  ];
+  final gravador = RepositorioDeTreinos(banco).comecar(
+    id,
+    tipo: TipoDeTreino.variante,
+    comeco: LinhaDoEstudo.inicial,
+    rotulo: escolhidas.last.nomeNaTela,
+  );
+  for (final l in meus) {
+    await gravador.responder(
+      LanceTreinado(lance: l, indice: 0, resultado: ResultadoDoLance.certo),
+      pedidos: meus.length,
+      linhas: escolhidas.length,
+    );
+  }
+  return id;
+}
+
+/// Quantas variantes o latão tem.
+int asDoLatao(MapaDosNiveis mapa) =>
+    mapa.variantes[NivelDaAbertura.latao]!.length;

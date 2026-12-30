@@ -127,7 +127,7 @@ void cenariosDaRevisao() {
     await tocar(tester, 'fim-concluir');
     await esperar(tester, find.text('Revisão em dia'));
     expect(find.text('3 lances voltam amanhã'), findsOneWidget);
-    expect(find.text('Meus treinos'), findsWidgets);
+    expect(find.text('Treinar'), findsWidgets);
   });
 
   testWidgets('90-revisao-em-dia-escuro e 91-folha-em-dia-escuro', (

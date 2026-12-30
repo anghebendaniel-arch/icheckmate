@@ -12,13 +12,13 @@
   "@tabuleiroLivre": {
     "description": "Título da tela do tabuleiro livre e rótulo do botão dela na barra de baixo."
   },
-  "meusTreinos": "Meus treinos",
+  "meusTreinos": "Treinar",
   "@meusTreinos": {
-    "description": "Título da tela dos repertórios e rótulo do botão dela na barra de baixo."
+    "description": "Botão da barra e título da tela Meus treinos (R14)."
   },
-  "configuracoes": "Configurações",
+  "configuracoes": "Ajustar",
   "@configuracoes": {
-    "description": "Título da tela de configurações e rótulo do botão dela na barra de baixo."
+    "description": "Botão da barra e título das configurações (R14)."
   },
   "criar": "Criar",
   "@criar": {
@@ -891,7 +891,7 @@
   "@veioDaAreaDeTransferencia": {
     "description": "Ajuda do campo que já vem preenchido."
   },
-  "textoCopiadoGrandeDemais": "O texto copiado é grande demais. Use “Importar arquivo PGN” em Meus treinos.",
+  "textoCopiadoGrandeDemais": "O texto copiado é grande demais. Use “Importar arquivo PGN” em Treinar.",
   "@textoCopiadoGrandeDemais": {
     "description": "Ajuda ou erro do campo: mais de 20.000 caracteres."
   },
@@ -1961,7 +1961,7 @@
   "@adicionando": {
     "description": "O botão de adicionar enquanto o repertório pronto é gravado."
   },
-  "voceJaTem": "Você já tem este repertório em Meus treinos.",
+  "voceJaTem": "Você já tem este repertório.",
   "@voceJaTem": {
     "description": "Tela do repertório pronto que a pessoa já tem."
   },
@@ -2696,7 +2696,7 @@
   "@ratingExplicacao": {
     "description": "Embaixo da pergunta do rating (R09b)."
   },
-  "ratingFicaGuardado": "A conta entre os dois sites é aproximada. Fica guardado; para mudar depois: Configurações.",
+  "ratingFicaGuardado": "A conta entre os dois sites é aproximada. Fica guardado; para mudar depois, vá em Ajustar.",
   "@ratingFicaGuardado": {
     "description": "Embaixo das faixas de rating (R09b)."
   },
@@ -3311,7 +3311,7 @@
   "@minhasPartidas": {
     "description": "Seção de Configurações das partidas online (C02a)."
   },
-  "analise": "Análise",
+  "analise": "Analisar",
   "@analise": {
     "description": "Botão da barra de baixo e título da aba (C02d)."
   },
@@ -3877,7 +3877,7 @@
   "@apagarContasTexto": {
     "description": "Texto da confirmação (C02a)."
   },
-  "partidasProntas": "{quantidade, plural, =0{{quantidade} partidas prontas. Veja em Análise.} =1{1 partida pronta. Veja em Análise.} other{{quantidade} partidas prontas. Veja em Análise.}}",
+  "partidasProntas": "{quantidade, plural, =0{{quantidade} partidas prontas. Veja em Analisar.} =1{1 partida pronta. Veja em Analisar.} other{{quantidade} partidas prontas. Veja em Analisar.}}",
   "@partidasProntas": {
     "description": "Aviso em Configurações, depois da busca (C02a).",
     "placeholders": {
@@ -4647,7 +4647,7 @@
       }
     }
   },
-  "analiseComecaCom": "A análise começa com {minimo}. Jogue mais e toque em atualizar, em Análise.",
+  "analiseComecaCom": "A análise começa com {minimo}. Jogue mais e toque em atualizar, em Analisar.",
   "@analiseComecaCom": {
     "description": "Quadro do alto, com menos de 20 (C02b2).",
     "placeholders": {
@@ -5429,5 +5429,291 @@
         "type": "String"
       }
     }
+  },
+  "tabuleiro": "Tabuleiro",
+  "@tabuleiro": {
+    "description": "Botão da barra do Tabuleiro livre (R14)."
+  },
+  "aprender": "Aprender",
+  "@aprender": {
+    "description": "Botão da barra, título da aba e da tela do rating no caminho dela (R14)."
+  },
+  "novaAbertura": "Abertura",
+  "@novaAbertura": {
+    "description": "Botão \"+\" da aba Aprender (R14)."
+  },
+  "aprenderDeBrancas": "Com as brancas",
+  "@aprenderDeBrancas": {
+    "description": "Cabeçalho da lista de Aprender (R14)."
+  },
+  "aprenderDePretas": "Com as pretas",
+  "@aprenderDePretas": {
+    "description": "Cabeçalho da lista de Aprender (R14)."
+  },
+  "oQueVoceQuerAprender": "O que você quer aprender?",
+  "@oQueVoceQuerAprender": {
+    "description": "Título de Aprender sem nenhuma abertura (R14)."
+  },
+  "escolhaEAprenda": "Escolha uma abertura e aprenda uma variante por vez, da mais comum para a mais rara.",
+  "@escolhaEAprenda": {
+    "description": "Texto de Aprender sem nenhuma abertura (R14)."
+  },
+  "variantesFeitas": "{total, plural, =1{{feitas} de 1 variante} other{{feitas} de {total} variantes}}",
+  "@variantesFeitas": {
+    "description": "No cartão de Aprender e no de um nível (R14).",
+    "placeholders": {
+      "feitas": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "porComecar": "Por começar",
+  "@porComecar": {
+    "description": "No cartão de Aprender, sem nenhuma variante feita (R14)."
+  },
+  "contandoVariantes": "…",
+  "@contandoVariantes": {
+    "description": "No lugar da % de Aprender, enquanto a conta não chega (R14)."
+  },
+  "passarParaAprender": "Passar para Aprender",
+  "@passarParaAprender": {
+    "description": "Item do menu do cartão, em Treinar (R14)."
+  },
+  "passarParaTreinar": "Passar para Treinar",
+  "@passarParaTreinar": {
+    "description": "Item do menu do cartão, em Aprender (R14)."
+  },
+  "agoraEmAprender": "Agora está em Aprender.",
+  "@agoraEmAprender": {
+    "description": "Aviso (R14)."
+  },
+  "agoraEmTreinar": "Agora está em Treinar.",
+  "@agoraEmTreinar": {
+    "description": "Aviso (R14)."
+  },
+  "varianteDoTreino": "Variante: {nome}",
+  "@varianteDoTreino": {
+    "description": "O treino de uma variante de Aprender, em \"Treinos anteriores\" e embaixo do nome no treino (R14).",
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "primeiroLance": "Primeiro lance",
+  "@primeiroLance": {
+    "description": "A variante que é a própria posição de partida (R14)."
+  },
+  "nomeDoNivel": "{nivel, select, latao{Latão} bronze{Bronze} prata{Prata} ouro{Ouro} other{Platina}}",
+  "@nomeDoNivel": {
+    "description": "Os cinco níveis de uma abertura (R14).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      }
+    }
+  },
+  "nivelAteOLance": "{nivel} · até o lance {lance}",
+  "@nivelAteOLance": {
+    "description": "No alto do cartão de um nível (R14).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      },
+      "lance": {
+        "type": "int"
+      }
+    }
+  },
+  "nivelCompleto": "Completo",
+  "@nivelCompleto": {
+    "description": "No alto do cartão de um nível (R14)."
+  },
+  "apareceAoCompletar": "Aparece quando você completar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}",
+  "@apareceAoCompletar": {
+    "description": "Num nível coberto (R14).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      }
+    }
+  },
+  "legendaDaChance": "em quantas partidas desta abertura ela aparece",
+  "@legendaDaChance": {
+    "description": "Legenda do ícone de pessoas, na tela de uma abertura (R14)."
+  },
+  "legendaDaVolta": "variante que você já sabe, agora com mais lances",
+  "@legendaDaVolta": {
+    "description": "Legenda da seta para baixo, na tela de uma abertura (R14)."
+  },
+  "noLance": "lance {numero}",
+  "@noLance": {
+    "description": "Embaixo de uma variante que tem um lance só no nível (R14).",
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "nosLances": "lances {de}–{ate}",
+  "@nosLances": {
+    "description": "Embaixo de uma variante (R14).",
+    "placeholders": {
+      "de": {
+        "type": "int"
+      },
+      "ate": {
+        "type": "int"
+      }
+    }
+  },
+  "nosLancesPorExtenso": "lances {de} a {ate}",
+  "@nosLancesPorExtenso": {
+    "description": "O mesmo, para o leitor de tela (R14).",
+    "placeholders": {
+      "de": {
+        "type": "int"
+      },
+      "ate": {
+        "type": "int"
+      }
+    }
+  },
+  "varianteFalada": "{nome}, {parte}, {lances}, {estado, select, feita{feita} volta{já sabe, agora com mais lances} other{por fazer}}",
+  "@varianteFalada": {
+    "description": "Uma variante, para o leitor de tela (R14).",
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      },
+      "parte": {
+        "type": "String"
+      },
+      "lances": {
+        "type": "String"
+      },
+      "estado": {
+        "type": "String"
+      }
+    }
+  },
+  "apareceEmTodas": "Aparece em todas as partidas desta abertura.",
+  "@apareceEmTodas": {
+    "description": "No cartão de baixo (R14)."
+  },
+  "apareceEmCadaCem": "Aparece em {quantas} de cada 100 partidas desta abertura.",
+  "@apareceEmCadaCem": {
+    "description": "No cartão de baixo (R14).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      }
+    }
+  },
+  "apareceEmUmaDeCada": "Aparece em 1 de cada {quantas} partidas desta abertura.",
+  "@apareceEmUmaDeCada": {
+    "description": "No cartão de baixo, abaixo de 2% (R14).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      }
+    }
+  },
+  "profundidadeDaVariante": "Profundidade {quantos}: vai até o lance {lance}.",
+  "@profundidadeDaVariante": {
+    "description": "No cartão de baixo (R14).",
+    "placeholders": {
+      "quantos": {
+        "type": "int"
+      },
+      "lance": {
+        "type": "int"
+      }
+    }
+  },
+  "jaSabeAteOLance": "Você já sabe até o lance {lance}.",
+  "@jaSabeAteOLance": {
+    "description": "No cartão de baixo, numa variante que voltou (R14).",
+    "placeholders": {
+      "lance": {
+        "type": "int"
+      }
+    }
+  },
+  "agoraVaiAteO": "Agora vai até o {lance}.",
+  "@agoraVaiAteO": {
+    "description": "Depois de jaSabeAteOLance (R14).",
+    "placeholders": {
+      "lance": {
+        "type": "int"
+      }
+    }
+  },
+  "agoraMaisRespostas": "{quantas, plural, =1{Agora, mais 1 resposta.} other{Agora, mais {quantas} respostas.}}",
+  "@agoraMaisRespostas": {
+    "description": "Depois de jaSabeAteOLance, se a variante não desce (R14).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      }
+    }
+  },
+  "comecaDoLanceUm": "Começa do lance 1, de memória, e segue com os novos.",
+  "@comecaDoLanceUm": {
+    "description": "No cartão de baixo, numa variante que voltou (R14)."
+  },
+  "faltamEAgora": "Faltam {faltam} lances. Agora, {agora}.",
+  "@faltamEAgora": {
+    "description": "No cartão de baixo, com mais lances por escolher do que cabem numa vez (R14).",
+    "placeholders": {
+      "faltam": {
+        "type": "int"
+      },
+      "agora": {
+        "type": "int"
+      }
+    }
+  },
+  "jaTreinouAVariante": "Você já treinou esta variante.",
+  "@jaTreinouAVariante": {
+    "description": "No cartão de baixo (R14)."
+  },
+  "treinarDeNovo": "Treinar de novo",
+  "@treinarDeNovo": {
+    "description": "Botão do cartão de baixo, numa variante feita (R14)."
+  },
+  "varianteEFaltam": "{quantos, plural, =0{{nome}} =1{{nome} · falta 1} other{{nome} · faltam uns {quantos}}}",
+  "@varianteEFaltam": {
+    "description": "Embaixo do nome do repertório, na montagem presa a uma variante (R14).",
+    "placeholders": {
+      "quantos": {
+        "type": "int"
+      },
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "partidasNaFaixa": "{quantidade} {escala, select, milhao{de partidas} other{partidas}} {onde}",
+  "@partidasNaFaixa": {
+    "description": "Em \"Começar de outra posição\", no caminho de Aprender (R14).",
+    "placeholders": {
+      "quantidade": {
+        "type": "String"
+      },
+      "escala": {
+        "type": "String"
+      },
+      "onde": {
+        "type": "String"
+      }
+    }
+  },
+  "poucasPartidasParaAprender": "Poucas partidas desta posição na sua faixa. Escolha outra faixa em Ajustar ou treine pelo estudo.",
+  "@poucasPartidasParaAprender": {
+    "description": "No lugar dos níveis de uma abertura (R14)."
   }
 }

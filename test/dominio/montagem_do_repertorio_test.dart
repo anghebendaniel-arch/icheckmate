@@ -227,7 +227,7 @@ void main() {
       final antigo = m.arvore.lanceGuardado(d4.chave, 'd7d5')!;
       final plano = m.montagem.planejar(
         m.arvore,
-        m.etapa,
+        m.etapa.corte,
         d4,
         lanceDaMontagem(d4.chave, posicaoDaChave(d4.chave).parseSan('g6')!)!,
       );

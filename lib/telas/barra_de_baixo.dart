@@ -5,8 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'medida_do_texto.dart';
 
-/// As abas, na ordem da barra.
-enum AbaDoApp { meusTreinos, analise, tabuleiroLivre, configuracoes }
+/// As abas, na ordem da barra (R14): Treinar, que é Meus treinos, Aprender,
+/// Analisar, Tabuleiro e Ajustar, que é Configurações.
+enum AbaDoApp { meusTreinos, aprender, analise, tabuleiroLivre, configuracoes }
 
 /// A barra de baixo. Os rótulos crescem com a fonte até o limite do Material
 /// (1,3): os de duas palavras quebram, com a barra mais alta, e nenhuma palavra
@@ -25,8 +26,9 @@ class BarraDeBaixo extends StatelessWidget {
     final textos = AppLocalizations.of(context);
     final rotulos = [
       textos.meusTreinos,
+      textos.aprender,
       textos.analise,
-      textos.tabuleiroLivre,
+      textos.tabuleiro,
       textos.configuracoes,
     ];
     final estilo = Theme.of(context).textTheme.labelMedium!;
@@ -89,6 +91,7 @@ class BarraDeBaixo extends StatelessWidget {
       Icons.menu_book_outlined,
       Icons.menu_book,
     ),
+    (AbaDoApp.aprender, 'aba-aprender', Icons.school_outlined, Icons.school),
     (AbaDoApp.analise, 'aba-analise', Icons.query_stats, Icons.query_stats),
     (
       AbaDoApp.tabuleiroLivre,

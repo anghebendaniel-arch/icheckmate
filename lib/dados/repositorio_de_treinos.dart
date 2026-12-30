@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../dominio/datas_do_treino.dart';
 import '../dominio/gravador_do_treino.dart';
+import '../dominio/lance_treinado.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/revisao_do_dia.dart';
 import '../dominio/situacao_dos_lances.dart';
@@ -35,6 +36,9 @@ class ResumoDosTreinos {
   /// Quando voltam à revisão (T07) os lances já respondidos.
   final PrazosJuntos prazos;
 }
+
+/// Ver [RepositorioDeTreinos.lerTreinados].
+typedef TreinadosDoRepertorio = ({Set<int> lances, bool temTreinos});
 
 /// Leitura e gravação dos treinos (T06). Gravar não muda o atualizado_em do
 /// repertório: o DESFAZER do ramo depende dele. As leituras esperam as
@@ -166,6 +170,40 @@ class RepositorioDeTreinos {
           ),
       };
     });
+  }
+
+  /// Os ids dos lances já treinados (R14), de cada repertório que tem algum
+  /// lance respondido, e se ele tem treinos em "Treinos anteriores". Numa
+  /// consulta só para todos.
+  Future<Map<int, TreinadosDoRepertorio>> lerTreinados() async {
+    await _fila;
+    final certo = ResultadoDoLance.certo.name;
+    final linhas = await _banco
+        .customSelect(
+          'SELECT t.repertorio_id, u.lance_id, COUNT(*) AS respostas, '
+          "MAX(u.resultado = '$certo') AS acertou, "
+          "MAX(t.tipo <> '${_repeticao.name}') AS em_treino "
+          'FROM respostas u JOIN treinos t ON t.id = u.treino_id '
+          'GROUP BY t.repertorio_id, u.lance_id',
+        )
+        .get();
+    final lances = <int, Set<int>>{};
+    final comTreinos = <int>{};
+    for (final l in linhas) {
+      final id = l.read<int>('repertorio_id');
+      final doRepertorio = lances[id] ??= {};
+      if (l.read<bool>('em_treino')) comTreinos.add(id);
+      if (lanceTreinado(
+        acertou: l.read<bool>('acertou'),
+        respostas: l.read<int>('respostas'),
+      )) {
+        doRepertorio.add(l.read<int>('lance_id'));
+      }
+    }
+    return {
+      for (final MapEntry(key: id, value: treinados) in lances.entries)
+        id: (lances: treinados, temTreinos: comTreinos.contains(id)),
+    };
   }
 
   /// Quando volta à revisão cada lance do repertório já respondido (T07), pelas

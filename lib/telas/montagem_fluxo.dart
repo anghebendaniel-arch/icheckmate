@@ -2,8 +2,6 @@
 // aberturas ou outra posição, o rating na 1ª vez, a montagem no lugar delas e o
 // estudo no lugar da montagem. Um que já existe: o rating na 1ª vez, o que falta
 // no lugar dele e a montagem no lugar do que falta.
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../app/minhas_partidas.dart';
@@ -11,11 +9,15 @@ import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../dados/gravacao_da_montagem.dart';
 import '../dominio/aberturas.dart';
+import '../dominio/arvore.dart';
 import '../dominio/base_de_lances.dart';
 import '../dominio/comeco_da_montagem.dart';
+import '../dominio/consulta_da_base.dart';
 import '../dominio/leitura_da_analise.dart' show faixaDaPessoa;
 import '../dominio/rating_dos_adversarios.dart';
 import '../dominio/repertorio.dart';
+import '../dominio/sessao_da_variante.dart';
+import 'caminho_de_telas.dart';
 import 'montagem_escolher.dart';
 import 'montagem_o_que_falta.dart';
 import 'montagem_outra_posicao.dart';
@@ -62,9 +64,21 @@ class FluxoDaMontagem {
 
   /// Um repertório novo, a partir de Meus treinos.
   Future<void> abrir(BuildContext context) {
-    final caminho = _Caminho(context);
-    void comecar(ComecoDaMontagem comeco, BaseDeLances base) =>
-        _comRating(caminho, comeco, () => _montar(caminho, comeco, base));
+    final caminho = CaminhoDeTelas(context);
+    escolher(
+      caminho,
+      (comeco, base) =>
+          comRating(caminho, comeco, () => _montar(caminho, comeco, base)),
+    );
+    return caminho.fim;
+  }
+
+  /// A lista de aberturas e, por cima dela, outra posição.
+  void escolher(
+    CaminhoDeTelas caminho,
+    void Function(ComecoDaMontagem, BaseDeLances) comecar, {
+    bool paraAprender = false,
+  }) {
     caminho.noLugar(
       TelaDeEscolherAbertura(
         carregarBase: carregarBaseDeLances,
@@ -79,12 +93,12 @@ class FluxoDaMontagem {
             faixa: preferencias.ratingDosAdversarios,
             lado: lado,
             carregarAberturas: carregarAberturas,
+            paraAprender: paraAprender,
             aoComecar: (comeco) => comecar(comeco, base),
           ),
         ),
       ),
     );
-    return caminho.fim;
   }
 
   /// Um repertório novo a partir de [comeco], uma abertura das partidas online
@@ -94,14 +108,14 @@ class FluxoDaMontagem {
     ComecoDaMontagem comeco,
     BaseDeLances base,
   ) {
-    final caminho = _Caminho(context);
-    _comRating(caminho, comeco, () => _montar(caminho, comeco, base));
+    final caminho = CaminhoDeTelas(context);
+    comRating(caminho, comeco, () => _montar(caminho, comeco, base));
     return caminho.fim;
   }
 
   /// Um que já existe, a partir do cartão: o estudo entra no lugar da montagem.
   Future<void> continuar(BuildContext context, ComecoDaMontagem comeco) {
-    final caminho = _Caminho(context);
+    final caminho = CaminhoDeTelas(context);
     _oQueFalta(caminho, comeco);
     return caminho.fim;
   }
@@ -112,7 +126,7 @@ class FluxoDaMontagem {
     ComecoDaMontagem comeco, {
     OrigemDaMontagem origem = OrigemDaMontagem.estudo,
   }) async {
-    final caminho = _Caminho(context);
+    final caminho = CaminhoDeTelas(context);
     var comTreino = false;
     _oQueFalta(
       caminho,
@@ -127,12 +141,50 @@ class FluxoDaMontagem {
     return comTreino;
   }
 
+  /// Só as perguntas de uma variante de Aprender (R14), por cima da tela dela:
+  /// sem a do que falta nem a de "Etapa pronta". Respondida a última, [treinar]
+  /// recebe a árvore e põe o treino no lugar da montagem; nulo: não há lance a
+  /// treinar, e a montagem só sai. Termina na volta à tela da variante, também
+  /// depois do treino.
+  Future<void> daVariante(
+    BuildContext context,
+    ComecoDaMontagem comeco,
+    SessaoDaVariante presa, {
+    required BaseDeLances base,
+    required ConsultaDaBase consulta,
+    required Future<void>? Function(ArvoreDoRepertorio) treinar,
+  }) async {
+    final navegador = Navigator.of(context);
+    Future<void>? treino;
+    await navegador.push(
+      MaterialPageRoute<void>(
+        builder: (_) => TelaDaMontagem(
+          comeco: comeco,
+          base: base,
+          faixa: consulta.faixa,
+          consulta: consulta,
+          gravacao: gravacao,
+          motor: motor,
+          preferencias: preferencias,
+          carregarAberturas: carregarAberturas,
+          presa: presa,
+          aoAbrirEstudo: (_, {required treinar}) => navegador.pop(),
+          aoAcabar: (arvore) {
+            treino = treinar(arvore);
+            if (treino == null) navegador.pop();
+          },
+        ),
+      ),
+    );
+    await treino;
+  }
+
   void _oQueFalta(
-    _Caminho caminho,
+    CaminhoDeTelas caminho,
     ComecoDaMontagem comeco, {
     AbrirEstudo? aoAbrirEstudo,
     OrigemDaMontagem origem = OrigemDaMontagem.estudo,
-  }) => _comRating(
+  }) => comRating(
     caminho,
     comeco,
     () => caminho.noLugar(
@@ -151,16 +203,19 @@ class FluxoDaMontagem {
     ),
   );
 
-  /// Pergunta o rating, na 1ª vez, e segue.
-  void _comRating(
-    _Caminho caminho,
+  /// Pergunta o rating, na 1ª vez, e segue. [paraAprender]: no caminho da aba
+  /// Aprender (R14).
+  void comRating(
+    CaminhoDeTelas caminho,
     ComecoDaMontagem comeco,
-    VoidCallback seguir,
-  ) {
+    VoidCallback seguir, {
+    bool paraAprender = false,
+  }) {
     if (preferencias.ratingDosAdversarios != null) return seguir();
     caminho.porCima(
       TelaDoRating(
         comeco: comeco,
+        paraAprender: paraAprender,
         daPessoa: faixaDaPessoa(partidas.partidas),
         aoComecar: (faixa) {
           preferencias.ratingDosAdversarios = faixa;
@@ -171,7 +226,7 @@ class FluxoDaMontagem {
   }
 
   void _montar(
-    _Caminho caminho,
+    CaminhoDeTelas caminho,
     ComecoDaMontagem comeco,
     BaseDeLances base, {
     AbrirEstudo? aoAbrirEstudo,
@@ -192,52 +247,4 @@ class FluxoDaMontagem {
               caminho.rotaNoLugar(rotaDoEstudo(id, treinar: treinar)),
     ),
   );
-}
-
-/// As rotas por cima da tela que abriu "Montar com ajuda" (Meus treinos ou um
-/// estudo), que nunca sai. Como em prontos_fluxo.dart, a tela nova entra por
-/// cima, e as de baixo só saem depois de cobertas.
-class _Caminho {
-  _Caminho(BuildContext context)
-    : _navegador = Navigator.of(context),
-      _base = ModalRoute.of(context);
-
-  final NavigatorState _navegador;
-  final Route<Object?>? _base;
-  final Completer<void> _fim = Completer<void>();
-
-  /// A rota mais de baixo do caminho: quando ela sai, ele termina. As trocadas
-  /// saem sem um pop.
-  Route<void>? _primeira;
-
-  /// Uma vez só, quando a pessoa está de volta à tela que abriu.
-  Future<void> get fim => _fim.future;
-
-  void noLugar(Widget tela) =>
-      rotaNoLugar(MaterialPageRoute<void>(builder: (_) => tela));
-
-  void rotaNoLugar(Route<void> rota) {
-    _primeira = rota;
-    _vigiar(
-      rota,
-      _navegador.pushAndRemoveUntil(
-        rota,
-        (r) => _base == null ? r.isFirst : identical(r, _base),
-      ),
-    );
-  }
-
-  void porCima(Widget tela) {
-    final rota = MaterialPageRoute<void>(builder: (_) => tela);
-    _primeira ??= rota;
-    _vigiar(rota, _navegador.push(rota));
-  }
-
-  void _vigiar(Route<void> rota, Future<void> saida) => unawaited(
-    saida.then((_) {
-      if (identical(rota, _primeira)) _fim.complete();
-    }),
-  );
-
-  void voltar() => _navegador.pop();
 }

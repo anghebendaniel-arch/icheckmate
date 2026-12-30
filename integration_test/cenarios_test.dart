@@ -10,9 +10,9 @@
 // cenarios_de_montar.dart, cenarios_dos_prontos.dart, cenarios_da_revisao.dart,
 // cenarios_de_conferir.dart, cenarios_da_montagem.dart, cenarios_de_continuar.dart
 // cenarios_de_rever.dart, cenarios_das_partidas.dart, cenarios_das_saidas.dart,
-// cenarios_da_analise.dart e cenarios_do_ritmo.dart, chamados pelo main()
-// daqui), com o nome da captura começando pelo número seguinte (153-…). Texto só
-// pela função digitar.
+// cenarios_da_analise.dart, cenarios_do_ritmo.dart e cenarios_de_aprender.dart,
+// chamados pelo main() daqui), com o nome da captura começando pelo número
+// seguinte (162-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -47,6 +47,7 @@ import 'cenarios_da_montagem.dart';
 import 'cenarios_da_revisao.dart';
 import 'cenarios_das_partidas.dart';
 import 'cenarios_das_saidas.dart';
+import 'cenarios_de_aprender.dart';
 import 'cenarios_de_colar.dart';
 import 'cenarios_de_conferir.dart';
 import 'cenarios_de_continuar.dart';
@@ -769,6 +770,9 @@ void main() {
 
   // O ritmo e o aviso da montagem (R09d) e o tema (TEC-07), 137 a 141.
   cenariosDoRitmo();
+
+  // A aba Aprender (R14): 154 a 161.
+  cenariosDeAprender();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

@@ -625,4 +625,35 @@ void main() {
     expect((await linhasDosTreinos()).single.repertorioId, outro);
     expect(await linhasDasRespostas(), hasLength(1));
   });
+
+  test('os lances treinados (R14): um acerto ou duas respostas, contada a '
+      'repetição; errar depois não desfaz; de todos numa leitura', () async {
+    final outro = await criar('Outro', CorDoRepertorio.pretas, ['e4 e5']);
+    expect(await treinos.lerTreinados(), isEmpty);
+    int id(String san) => arvore.lances.firstWhere((l) => l.san == san).id;
+    await gravarTreino(
+      treinos,
+      rep,
+      arvore,
+      'c6 d5',
+      errados: const {'d5': 'g6'},
+    );
+    expect(
+      (await treinos.lerTreinados())[rep],
+      isA<TreinadosDoRepertorio>()
+          .having((t) => t.lances, 'lances', {id('c6')})
+          .having((t) => t.temTreinos, 'temTreinos', isTrue),
+    );
+    await gravarTreino(
+      treinos,
+      rep,
+      arvore,
+      'c6 d5',
+      errados: const {'c6': 'e5', 'd5': 'g6'},
+      repeticao: true,
+    );
+    final lidos = await treinos.lerTreinados();
+    expect(lidos[rep]!.lances, {id('c6'), id('d5')});
+    expect(lidos.keys, isNot(contains(outro)));
+  });
 }

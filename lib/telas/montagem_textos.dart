@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dominio/aberturas_para_montar.dart';
 import '../dominio/base_de_lances.dart';
 import '../dominio/comeco_da_montagem.dart';
+import '../dominio/niveis_da_abertura.dart';
 import '../dominio/partida_online.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
@@ -99,3 +100,8 @@ TextSpan comNegrito(String frase, String negrito, TextStyle estilo) {
     ],
   );
 }
+
+/// "Advance Variation" ou, na própria posição de partida, "Primeiro lance"
+/// (R14).
+String nomeDaVariante(AppLocalizations textos, VarianteDoNivel variante) =>
+    variante.nomeNaTela.isEmpty ? textos.primeiroLance : variante.nomeNaTela;

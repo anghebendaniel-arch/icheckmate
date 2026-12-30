@@ -15,8 +15,10 @@ import '../dominio/consulta_da_base.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/linha_do_estudo.dart' show lanceNumerado;
 import '../dominio/montagem_do_repertorio.dart';
+import '../dominio/sessao_da_variante.dart';
 import 'avaliar_lance.dart';
 import 'montagem_conferencia.dart';
+import 'montagem_conta.dart';
 import 'montagem_espera.dart';
 import 'montagem_linhas.dart';
 import 'montagem_tipos.dart';
@@ -40,14 +42,19 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     required this.preferencias,
     required this.decidirTroca,
     required this.aoAvisar,
+    ConsultaDaBase? consulta,
+    this.presa,
   }) : montagem = MontagemDoRepertorio(
-         consulta: ConsultaDaBase(base, faixa),
+         consulta: consulta ?? ConsultaDaBase(base, faixa),
          linha: comeco.lances,
          cor: comeco.cor,
          antes: comeco.existente?.arvore,
        );
 
   final ComecoDaMontagem comeco;
+
+  /// Não nula: só as perguntas de uma variante de Aprender (R14).
+  final SessaoDaVariante? presa;
   final FaixaDeRating faixa;
   final GravacaoDaMontagem gravacao;
   final MotorDeAnalise motor;
@@ -83,34 +90,24 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
   late ArvoreDoRepertorio _arvore =
       comeco.existente?.arvore ?? ArvoreDoRepertorio.vazia;
 
-  EtapaDaMontagem get etapa => _etapa;
-  EtapaDaMontagem _etapa = EtapaDaMontagem.primeira;
-  late PercursoDaMontagem _percurso;
+  late final ContaDaMontagem _conta = ContaDaMontagem(montagem, presa: presa);
+  EtapaDaMontagem get etapa => _conta.etapa;
+  int get guardados => _conta.guardados;
+  int? get faltam => _conta.faltam;
+  List<String> get _caminho => _conta.caminho;
 
-  /// Os lances da pessoa guardados nesta montagem.
-  int get guardados => _guardados;
-  int _guardados = 0;
-
-  /// Quantos faltam na etapa; nulo até a 1ª conta.
-  int? get faltam => _faltam;
-  int? _faltam;
-
-  final Set<String> _puladas = {};
-
-  /// As posições das perguntas desta sessão, na ordem em que foram respondidas
-  /// ou puladas; a última pode ser a que espera resposta.
-  final List<String> _caminho = [];
   int _indice = 0;
   bool get podeVoltar => _indice > 0;
 
-  /// O destino do último lance guardado.
-  String? _ultimo;
+  /// O último lance guardado.
+  LanceDaMontagem? get ultimo => _ultimo;
+  LanceDaMontagem? _ultimo;
 
   /// A posição na tela: a da pergunta ou, antes da conta, a de partida.
   @override
   PosicaoDaMontagem get aqui => _aqui;
   late PosicaoDaMontagem _aqui = montagem.comeco;
-  bool get calculando => _faltam == null;
+  bool get calculando => faltam == null;
 
   /// Não nulo: a etapa acabou, e não há pergunta. Só depois da [espera].
   FimDaEtapa? get fim => espera == null ? _fim : null;
@@ -129,39 +126,24 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
   bool _saiu = false;
   bool _descartado = false;
 
-  /// Com a tela já desenhada: a conta da etapa lê a base. Começa na 1ª que tem
-  /// alguma pergunta.
+  /// Com a tela já desenhada: a conta da etapa lê a base.
   void comecar() {
     if (_saiu || !calculando) return;
-    _etapa = montagem.primeiraEtapa(_arvore) ?? _etapa;
-    _refazerAConta();
+    _conta.comecar(_arvore);
     _irParaAProxima();
-  }
-
-  void _refazerAConta() {
-    _percurso = montagem.percorrer(_arvore, _etapa);
-    _guardados = montagem.guardados(_arvore);
-    _faltam = montagem.faltam(_arvore, _etapa, puladas: _puladas);
   }
 
   /// A próxima da fila; sem nenhuma, o fim da etapa. Com [respondida], a tela
   /// chega lá depois da espera.
   void _irParaAProxima({PerguntaRespondida? respondida}) {
-    final proxima = _percurso.proxima(depoisDe: _ultimo, puladas: _puladas);
+    final proxima = _conta.proxima(depoisDe: _ultimo?.destino);
     if (respondida != null) _espera.comecar(respondida, proxima);
     if (proxima == null) {
       conferencia.parar();
       _jogado = null;
       _aDecidir = null;
       _indice = _caminho.length;
-      final depois = _etapa.proxima;
-      _fim = (
-        guardados: _guardados,
-        pulados: _puladas.where((c) => _percurso.posicao(c) != null).length,
-        acrescenta: depois == null
-            ? 0
-            : montagem.faltam(_arvore, depois, puladas: _puladas),
-      );
+      _fim = _conta.fim(_arvore);
       return _avisar();
     }
     _caminho.add(proxima.chave);
@@ -170,7 +152,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
 
   void _mostrar(int indice) {
     _indice = indice;
-    _aqui = _percurso.posicao(_caminho[indice])!;
+    _aqui = _conta.posicao(_caminho[indice]);
     _fim = null;
     _jogado = null;
     _aDecidir = null;
@@ -252,8 +234,9 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
 
   void pular() {
     if (!_perguntando) return;
-    if (_arvore.guardadosEm(_aqui.chave).isEmpty && _puladas.add(_aqui.chave)) {
-      _refazerAConta();
+    if (_arvore.guardadosEm(_aqui.chave).isEmpty &&
+        _conta.puladas.add(_aqui.chave)) {
+      _conta.refazer(_arvore);
     }
     _seguirEmFrente();
   }
@@ -267,11 +250,12 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
       _indice + 1 < _caminho.length ? _mostrar(_indice + 1) : _irParaAProxima();
 
   void continuar() {
-    final proxima = _etapa.proxima;
+    final proxima = etapa.proxima;
     if (_fim == null || _saiu || proxima == null) return;
-    _etapa = proxima;
     _ultimo = null;
-    _refazerAConta();
+    _conta
+      ..etapa = proxima
+      ..refazer(_arvore);
     _irParaAProxima();
   }
 
@@ -286,7 +270,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     final aqui = _aqui;
     final respondida = respondidaCom(novo, jaAndou: _jogado != null);
     try {
-      final plano = montagem.planejar(_arvore, _etapa, aqui, novo);
+      final plano = montagem.planejar(_arvore, _conta.corte, aqui, novo);
       final antigo = _arvore.guardadosEm(aqui.chave).lastOrNull;
       EscolhaDaTroca? escolha;
       if (antigo != null) {
@@ -323,10 +307,10 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     }
     if (_saiu) return;
     _ocupado = false;
-    _puladas.remove(aqui.chave);
-    _ultimo = novo.destino;
-    _refazerAConta();
-    _arrumarOCaminho(aqui.chave);
+    _ultimo = novo;
+    _conta
+      ..puladas.remove(aqui.chave)
+      ..refazer(_arvore, respondida: aqui.chave);
     _irParaAProxima(respondida: respondida);
   }
 
@@ -337,19 +321,6 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     if (!comOAviso) _aDecidir = null;
     conferirLinhas();
     _avisar();
-  }
-
-  /// A respondida agora fica por último. Saem a que esperava resposta, que volta
-  /// pela fila, e as que já não estão no repertório.
-  void _arrumarOCaminho(String respondida) {
-    _caminho
-      ..removeWhere(
-        (c) =>
-            c == respondida ||
-            _percurso.posicao(c) == null ||
-            _arvore.guardadosEm(c).isEmpty && !_puladas.contains(c),
-      )
-      ..add(respondida);
   }
 
   /// No começo da saída (o X, "Parar aqui", o estudo ou o voltar do Android):

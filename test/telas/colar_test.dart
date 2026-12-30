@@ -28,8 +28,7 @@ final BaseDeAberturas _base = BaseDeAberturas.deTsv([
 
 const _veioDeLa = 'Veio da área de transferência';
 const _grande =
-    'O texto copiado é grande demais. Use “Importar arquivo PGN” em Meus '
-    'treinos.';
+    'O texto copiado é grande demais. Use “Importar arquivo PGN” em Treinar.';
 const _semVariantes = 'Linha aberta. As variantes ficaram de fora.';
 const _fenDePretas = '8/8/8/4k3/8/8/4P3/4K3 b - - 0 40';
 

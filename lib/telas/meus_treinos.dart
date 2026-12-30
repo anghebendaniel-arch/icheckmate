@@ -32,7 +32,7 @@ import 'meus_treinos_toque.dart';
 import 'meus_treinos_treinos.dart';
 import 'prontos_fluxo.dart';
 
-/// Meus treinos (R01): repertórios em cartões (capa e contagem desde a
+/// Meus treinos (R01), o botão "Treinar" da barra desde a R14: repertórios em cartões (capa e contagem desde a
 /// R02b), pesquisa, filtro por cor, criar, montar com ajuda (R09b), importar
 /// (P01b), repertórios prontos (R05), editar, exportar (P04) e mover para a lixeira com DESFAZER. Tocar no
 /// cartão, criar, importar ou adicionar um pronto abre o estudo; a faixa da
@@ -239,12 +239,22 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
             }
             final todos = retrato.data;
             if (todos == null) return const SizedBox.shrink();
-            if (todos.isEmpty) {
-              return SemRepertorios(
-                aoVerProntos: () => unawaited(_abrirProntos()),
-              );
-            }
-            return _lista(context, todos, resumos.data ?? const {});
+            // Os de Aprender (R14) não aparecem aqui, mas contam na revisão.
+            return ValueListenableBuilder(
+              valueListenable: widget.preferencias.aprendendo,
+              builder: (context, aprendendo, _) {
+                final daqui = [
+                  for (final r in todos)
+                    if (!aprendendo.containsKey(r.id)) r,
+                ];
+                return daqui.isEmpty
+                    ? SemRepertorios(
+                        aoVerProntos: () => unawaited(_abrirProntos()),
+                        emCima: faixaDaRevisao(todos),
+                      )
+                    : _lista(context, todos, daqui, resumos.data ?? const {});
+              },
+            );
           },
         ),
       ),
@@ -254,11 +264,12 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
   Widget _lista(
     BuildContext context,
     List<Repertorio> todos,
+    List<Repertorio> daqui,
     Map<int, ResumoDaArvore> resumos,
   ) {
     final textos = AppLocalizations.of(context);
     final achados = filtrarEOrdenar(
-      todos,
+      daqui,
       cor: _filtro,
       pesquisa: _pesquisa.text,
     );
@@ -310,14 +321,8 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
                         null => null,
                       },
                       agora: widget.treinos.agora(),
-                      aoVerTreinos: () => unawaited(verTreinos(r)),
-                      aoMontar: () => unawaited(continuarMontagem(r)),
-                      aoConferir: () => unawaited(conferir(r)),
                       aoTocar: () => unawaited(_abrirEstudo(r.id)),
-                      aoEditar: () => unawaited(editar(r)),
-                      aoExportar: () => unawaited(exportar(r)),
-                      aoMoverParaALixeira: () =>
-                          unawaited(moverParaALixeira(r)),
+                      acoes: acoesDe(r),
                     );
                   },
                 ),

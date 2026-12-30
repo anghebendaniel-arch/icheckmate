@@ -78,21 +78,34 @@ class TextoNoCentro extends StatelessWidget {
 /// Sem repertórios fora da lixeira. No centro da tela; se não couber (deitado,
 /// fonte grande), rola.
 class SemRepertorios extends StatelessWidget {
-  const SemRepertorios({super.key, required this.aoVerProntos});
+  const SemRepertorios({super.key, required this.aoVerProntos, this.emCima});
 
   /// "Ver repertórios prontos" (R05).
   final VoidCallback aoVerProntos;
+
+  /// A faixa da Revisão do dia, com repertórios só em Aprender (R14).
+  final Widget? emCima;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, medidas) => SingleChildScrollView(
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: medidas.maxHeight),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: _conteudo(context),
-          ),
+        child: Column(
+          mainAxisAlignment: emCima == null
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
+          children: [
+            if (emCima case final emCima?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+                child: emCima,
+              ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: _conteudo(context),
+            ),
+          ],
         ),
       ),
     ),

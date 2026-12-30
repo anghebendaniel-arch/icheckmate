@@ -24,4 +24,7 @@ enum TipoDeTreino {
 
   /// Os lances que a repetição espaçada pede hoje (T07).
   revisaoDoDia,
+
+  /// Os lances de uma variante de Aprender num nível (R14).
+  variante,
 }

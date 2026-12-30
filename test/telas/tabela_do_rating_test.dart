@@ -117,7 +117,7 @@ void main() {
       expect(etiqueta.right, lessThanOrEqualTo(320));
     });
 
-    testWidgets('320, ${brilho.name}: os quatro botões da barra, com a letra a '
+    testWidgets('320, ${brilho.name}: os cinco botões da barra, com a letra a '
         '1,0, 1,3 e 2,0', (tester) async {
       final alturas = <double>[];
       for (final fonte in [1.0, 1.3, 2.0]) {
@@ -136,19 +136,21 @@ void main() {
         alturas.add(barra.height);
         _semPalavraPartida(tester, find.byType(NavigationBar));
         for (final (i, rotulo) in const [
-          'Meus treinos',
-          'Análise',
-          'Tabuleiro livre',
-          'Configurações',
+          'Treinar',
+          'Aprender',
+          'Analisar',
+          'Tabuleiro',
+          'Ajustar',
         ].indexed) {
           final r = tester.getRect(find.text(rotulo));
-          expect(r.left, greaterThanOrEqualTo(80.0 * i), reason: rotulo);
-          expect(r.right, lessThanOrEqualTo(80.0 * (i + 1)), reason: rotulo);
+          expect(r.left, greaterThanOrEqualTo(64.0 * i), reason: rotulo);
+          expect(r.right, lessThanOrEqualTo(64.0 * (i + 1)), reason: rotulo);
           expect(r.bottom, lessThanOrEqualTo(barra.bottom), reason: rotulo);
-          expect(r.center.dx, closeTo(80.0 * i + 40, 0.5), reason: rotulo);
+          expect(r.center.dx, closeTo(64.0 * i + 32, 0.5), reason: rotulo);
         }
       }
-      expect(alturas.last, greaterThan(80));
+      // Um rótulo de uma palavra não quebra: a barra não cresce.
+      expect(alturas, everyElement(80));
     });
   }
 

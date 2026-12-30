@@ -6,6 +6,7 @@ import '../dados/repositorio_da_arvore.dart';
 import '../dados/repositorio_de_treinos.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
+import 'cartao_menu.dart';
 import 'cartao_treinos.dart';
 
 /// Tabuleiro sem lances (esquema brown, peças cburnett, sem coordenadas,
@@ -76,9 +77,7 @@ class BolinhaDaCor extends StatelessWidget {
 /// Cartão de Meus treinos: mini tabuleiro na capa, nome, descrição, linha da
 /// cor com a contagem, os treinos (T13) e o menu "⋮". Sem [resumo] (carregando
 /// ou com falha): posição inicial e só a cor. Sem [treinos] (carregando ou com
-/// falha): sem as linhas do treino, e "Treinos anteriores" apagado. "Montar com
-/// ajuda" (R09c) e "Conferir com o Stockfish" (E06), apagados sem posições ou
-/// sem [resumo].
+/// falha): sem as linhas do treino.
 class CartaoDeRepertorio extends StatelessWidget {
   const CartaoDeRepertorio({
     super.key,
@@ -87,12 +86,7 @@ class CartaoDeRepertorio extends StatelessWidget {
     required this.treinos,
     required this.agora,
     required this.aoTocar,
-    required this.aoVerTreinos,
-    required this.aoMontar,
-    required this.aoConferir,
-    required this.aoEditar,
-    required this.aoExportar,
-    required this.aoMoverParaALixeira,
+    required this.acoes,
   });
 
   final Repertorio repertorio;
@@ -100,12 +94,7 @@ class CartaoDeRepertorio extends StatelessWidget {
   final ResumoDosTreinos? treinos;
   final DateTime agora;
   final VoidCallback aoTocar;
-  final VoidCallback aoVerTreinos;
-  final VoidCallback aoMontar;
-  final VoidCallback aoConferir;
-  final VoidCallback aoEditar;
-  final VoidCallback aoExportar;
-  final VoidCallback aoMoverParaALixeira;
+  final AcoesDoCartao acoes;
 
   @override
   Widget build(BuildContext context) {
@@ -189,51 +178,11 @@ class CartaoDeRepertorio extends StatelessWidget {
                   ],
                 ),
               ),
-              PopupMenuButton<_Opcao>(
-                key: Key('menu-${r.id}'),
-                tooltip: textos.maisOpcoes,
-                icon: const Icon(Icons.more_vert),
-                onSelected: (opcao) => switch (opcao) {
-                  _Opcao.treinos => aoVerTreinos(),
-                  _Opcao.montar => aoMontar(),
-                  _Opcao.conferir => aoConferir(),
-                  _Opcao.editar => aoEditar(),
-                  _Opcao.exportar => aoExportar(),
-                  _Opcao.lixeira => aoMoverParaALixeira(),
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    key: Key('treinos-${r.id}'),
-                    value: _Opcao.treinos,
-                    enabled: (treinos?.treinos ?? 0) > 0,
-                    child: Text(textos.treinosAnteriores),
-                  ),
-                  PopupMenuItem(
-                    key: Key('montar-${r.id}'),
-                    value: _Opcao.montar,
-                    enabled: (resumo?.totalDePosicoes ?? 0) > 0,
-                    child: Text(textos.montarComAjuda),
-                  ),
-                  PopupMenuItem(
-                    key: Key('conferir-${r.id}'),
-                    value: _Opcao.conferir,
-                    enabled: (resumo?.totalDePosicoes ?? 0) > 0,
-                    child: Text(textos.conferirComOStockfish),
-                  ),
-                  PopupMenuItem(
-                    value: _Opcao.editar,
-                    child: Text(textos.editarNomeEDescricao),
-                  ),
-                  PopupMenuItem(
-                    key: Key('exportar-${r.id}'),
-                    value: _Opcao.exportar,
-                    child: Text(textos.exportarPgn),
-                  ),
-                  PopupMenuItem(
-                    value: _Opcao.lixeira,
-                    child: Text(textos.moverParaALixeira),
-                  ),
-                ],
+              MenuDoRepertorio(
+                id: r.id,
+                acoes: acoes,
+                temTreinos: (treinos?.treinos ?? 0) > 0,
+                temPosicoes: (resumo?.totalDePosicoes ?? 0) > 0,
               ),
             ],
           ),
@@ -242,5 +191,3 @@ class CartaoDeRepertorio extends StatelessWidget {
     );
   }
 }
-
-enum _Opcao { treinos, montar, conferir, editar, exportar, lixeira }

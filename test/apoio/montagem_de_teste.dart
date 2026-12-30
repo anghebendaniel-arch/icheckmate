@@ -129,7 +129,7 @@ class MontagemDeTeste {
   }
 
   List<String> _guardar(PosicaoDaMontagem p, LanceDaMontagem lance) {
-    final plano = montagem.planejar(arvore, etapa, p, lance);
+    final plano = montagem.planejar(arvore, etapa.corte, p, lance);
     arvore = plano.depois;
     _ultimo = lance.destino;
     return [for (final l in plano.lances) l.san];

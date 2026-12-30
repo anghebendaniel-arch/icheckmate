@@ -84,9 +84,15 @@ class FluxoDosTreinos {
 
   /// Termina quando a pessoa volta para onde o treino foi aberto: se a revisão
   /// de outro repertório entrou no lugar dele (T07), na volta da última.
-  Future<void> abrirTreino(RodadaDoTreino rodada) {
+  /// [noLugar]: o treino toma o lugar da tela de cima, a montagem de uma
+  /// variante (R14).
+  Future<void> abrirTreino(RodadaDoTreino rodada, {bool noLugar = false}) {
     final volta = Completer<void>();
-    _porTreino(rodada, volta, _navegador.push);
+    _porTreino(
+      rodada,
+      volta,
+      noLugar ? _navegador.pushReplacement<void, void> : _navegador.push,
+    );
     return volta.future;
   }
 

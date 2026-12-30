@@ -52,7 +52,11 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
     unawaited(_lerTreinos());
   }
 
+  /// A aba Aprender (R14) relê junto com os cartões.
+  VoidCallback? aoReler;
+
   Future<void> _lerTreinos() async {
+    aoReler?.call();
     final esta = ++_leituraDosTreinos;
     Map<int, ResumoDosTreinos>? treinos;
     try {
@@ -89,7 +93,7 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
   Route<void> rotaDoEstudo(int id, {bool treinar = false});
 
   /// "Montar com ajuda" (R09b): lembra o lado da última vez.
-  late final FluxoDaMontagem _montagem = FluxoDaMontagem(
+  late final FluxoDaMontagem montagem = FluxoDaMontagem(
     carregarBaseDeLances: widget.carregarBaseDeLances,
     carregarAberturas: widget.carregarAberturas,
     gravacao: widget.gravacaoDaMontagem,
@@ -99,19 +103,19 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
     rotaDoEstudo: rotaDoEstudo,
   );
 
-  /// O que a aba Análise abre (C02d): um só no app.
+  /// O que a aba Analisar abre (C02d): um só no app.
   late final FluxoDasPartidas fluxoDasPartidas = FluxoDasPartidas(
     partidas: widget.partidas,
     analise: widget.analise,
     repertorios: widget.repertorios,
     arvores: widget.arvores,
     preferencias: widget.preferencias,
-    montagem: _montagem,
+    montagem: montagem,
     carregarBaseDeLances: widget.carregarBaseDeLances,
     carregarAberturas: widget.carregarAberturas,
     motor: widget.motor,
     rotaDoEstudo: rotaDoEstudo,
-    fluxoDosTreinos: _fluxo,
+    fluxoDosTreinos: fluxoDosTreinos,
     abrirPagina: widget.abrirPagina,
     abrirPorCima: abrirPorCima,
   );
@@ -127,17 +131,17 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
     if (mounted && !_telaAberta) await _lerTreinos();
   }
 
-  Future<void> montarComAjuda() => abrirPorCima(() => _montagem.abrir(context));
+  Future<void> montarComAjuda() => abrirPorCima(() => montagem.abrir(context));
 
   /// Pelo estudo, que já é a tela aberta por cima dos cartões.
-  MontarDaqui get montarDaqui => _montagem.daqui;
+  MontarDaqui get montarDaqui => montagem.daqui;
 
   /// "Montar com ajuda" de um cartão (R09c): a árvore é lida antes, porque a 1ª
   /// tela já mostra de onde se parte.
   Future<void> continuarMontagem(Repertorio r) {
     late final ArvoreDoRepertorio arvore;
     return abrirPorCima(
-      () => _montagem.continuar(
+      () => montagem.continuar(
         context,
         ComecoDaMontagem(
           nome: r.nome,
@@ -171,12 +175,12 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
   }
 
   Future<void> verTreinos(Repertorio r) =>
-      abrirPorCima(_fluxo(r).abrirAnteriores);
+      abrirPorCima(fluxoDosTreinos(r).abrirAnteriores);
 
   Future<void> conferir(Repertorio r) =>
-      abrirPorCima(_fluxo(r).abrirConferencia);
+      abrirPorCima(fluxoDosTreinos(r).abrirConferencia);
 
-  FluxoDosTreinos _fluxo(Repertorio r) => FluxoDosTreinos(
+  FluxoDosTreinos fluxoDosTreinos(Repertorio r) => FluxoDosTreinos(
     context,
     repertorio: r,
     repertorios: widget.repertorios,
@@ -216,7 +220,7 @@ mixin TreinosDosCartoes on State<TelaMeusTreinos> {
   /// Sem lance a pedir, porque o repertório mudou, nada abre. Nos dois casos os
   /// cartões são relidos.
   Future<void> _treinarRevisao(Repertorio r) => abrirPorCima(() async {
-    final fluxo = _fluxo(r);
+    final fluxo = fluxoDosTreinos(r);
     final RodadaDoTreino? rodada;
     try {
       rodada = await fluxo.montarRevisao();

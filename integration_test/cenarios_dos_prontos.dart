@@ -106,10 +106,7 @@ void cenariosDosProntos() {
     await tester.ensureVisible(chave('pronto-caro-kann'));
     await tester.pumpAndSettle();
     await tocar(tester, 'pronto-caro-kann');
-    await esperar(
-      tester,
-      find.text('Você já tem este repertório em Meus treinos.'),
-    );
+    await esperar(tester, find.text('Você já tem este repertório.'));
     await capturar(tester, '85-curso-ja-tenho-escuro');
 
     await tocar(tester, 'pronto-abrir');
