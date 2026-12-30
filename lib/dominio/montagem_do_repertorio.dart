@@ -72,10 +72,7 @@ class MontagemDoRepertorio {
   final PosicaoDaMontagem comeco;
 
   /// A base não tem o que sugerir a partir daqui.
-  bool get semPartidas {
-    final lugar = consulta.lugar(comeco.chave);
-    return lugar.partidas < partidasParaSeguir || lugar.acabou;
-  }
+  bool get semPartidas => !consulta.segue(comeco.chave);
 
   /// A 1ª etapa com alguma pergunta; nula se nenhuma das três tem.
   EtapaDaMontagem? primeiraEtapa(ArvoreDoRepertorio arvore) => EtapaDaMontagem
@@ -122,9 +119,12 @@ class MontagemDoRepertorio {
     EtapaDaMontagem etapa,
   ) => percorrerAte(arvore, etapa.corte);
 
-  /// O mesmo, até um [corte] qualquer (R14).
-  PercursoDaMontagem percorrerAte(ArvoreDoRepertorio arvore, double corte) =>
-      andar(arvore, corte: corte).ateOFim();
+  /// O mesmo, até um [corte] qualquer (R14) e pelos lances de [tambem].
+  PercursoDaMontagem percorrerAte(
+    ArvoreDoRepertorio arvore,
+    double corte, {
+    Set<LanceDeOnde> tambem = const {},
+  }) => andar(arvore, corte: corte, tambem: tambem).ateOFim();
 
   /// Quantos lances a pessoa ainda guarda até o fim da [etapa], se aceitar
   /// sempre a 1ª sugestão. As [puladas] não contam.
@@ -166,19 +166,20 @@ class MontagemDoRepertorio {
   }
 
   /// Guardar [novo] em [pergunta]: os lances que faltam no caminho, ele e as
-  /// transposições que ele fecha, até o [corte].
+  /// transposições que ele fecha, no percurso até o [corte] e por [tambem].
   PlanoDeGuardar planejar(
     ArvoreDoRepertorio arvore,
     double corte,
     PosicaoDaMontagem pergunta,
-    LanceDaMontagem novo,
-  ) {
+    LanceDaMontagem novo, {
+    Set<LanceDeOnde> tambem = const {},
+  }) {
     final lances = [
       for (final l in [...pergunta.caminho, novo])
         if (arvore.lanceGuardado(l.origem, l.uci) == null) l,
     ];
     var depois = arvore.comLances(lances);
-    for (final l in percorrerAte(depois, corte).transposicoes) {
+    for (final l in percorrerAte(depois, corte, tambem: tambem).transposicoes) {
       // Uma transposição guardada pode fechar o círculo de outra.
       if (depois.fechaCirculo(l.origem, l.destino)) continue;
       depois = depois.comLances([l]);
@@ -202,6 +203,7 @@ class MontagemDoRepertorio {
     ArvoreDoRepertorio arvore, {
     required double corte,
     ResponderPergunta? responder,
+    Set<LanceDeOnde> tambem = const {},
   }) => AndarDaMontagem(
     consulta: consulta,
     cor: cor,
@@ -209,5 +211,6 @@ class MontagemDoRepertorio {
     arvore: arvore,
     corte: corte,
     responder: responder,
+    tambem: tambem,
   );
 }

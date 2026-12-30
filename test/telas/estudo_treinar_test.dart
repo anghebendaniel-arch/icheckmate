@@ -17,6 +17,7 @@ import 'package:icheckmate/telas/treino.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
+import '../apoio/ritmo_do_resultado.dart';
 import '../apoio/roboto.dart';
 import '../apoio/treino_no_app.dart';
 import '../apoio/treinos_de_teste.dart';
@@ -73,6 +74,7 @@ Future<(BancoDoApp, Preferencias)> _abrirTreinado(
 }
 
 void main() {
+  setUp(resultadoSemEspera);
   testWidgets('a folha: números das 2 opções, apagadas quando não há o que '
       'treinar; dois toques abrem um treino só e não fecham o estudo', (
     tester,

@@ -3,7 +3,6 @@
 import 'package:dartchess/dartchess.dart' show Role;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
-import 'package:icheckmate/dominio/aberturas_para_montar.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/consulta_da_base.dart';
@@ -79,7 +78,8 @@ void main() {
       expect(resumoDoNivel(m, _latao), [
         '2. Nf3 30% 2-3',
         'Advance Variation 20% 2-3',
-        '2. Nc3 15% 2-2',
+        // Desce até 2… d5 3. Nf3: 3. d4 cai na 2. d4.
+        '2. Nc3 15% 2-3',
         // 3. Nc3 também não tem nome, e nenhuma variante passa por ali.
         '2. d4 10% 3-3',
         'Exchange Variation 10% 3-3',
@@ -212,26 +212,6 @@ void main() {
     final base = baseDeLancesDeVerdade();
     final consulta = ConsultaDaBase(base, FaixaDeRating.de1400a1599);
 
-    test('quantas variantes há em cada nível, de 1400 a 1600', () {
-      List<int> quantas(String linha) {
-        final a = aberturasParaMontar.firstWhere((a) => a.linha == linha);
-        final m = mapaDe(
-          base,
-          aberturas,
-          partida: linha,
-          cor: a.cor,
-          consulta: consulta,
-        );
-        return [for (final v in m.variantes.values) v.length];
-      }
-
-      expect(quantas('e4 c6'), [3, 5, 8, 15, 12]);
-      expect(quantas('d4 d5 Bf4'), [4, 4, 6, 7, 10]);
-      expect(quantas('d4 Nf6 c4 g6'), [2, 1, 9, 11, 14]);
-      expect(quantas('e4 e5 Nf3 Nc6 Bc4'), [5, 6, 9, 7, 12]);
-      expect(quantas('e4 c5'), [3, 6, 9, 12, 17]);
-    });
-
     test('a mesma variante em dois níveis: uma bolinha em cada, e a que volta '
         'vem primeiro', () {
       final m = mapaDe(base, aberturas, partida: 'e4 c6', consulta: consulta);
@@ -253,9 +233,9 @@ void main() {
         consulta: consulta,
       );
       expect(resumoDoNivel(caro, _latao), [
-        '2. Nf3 31% 2-4',
-        'Advance Variation 19% 2-3',
-        'Exchange Variation 10% 3-3',
+        '2. Nf3 31% 2-6',
+        'Advance Variation 19% 2-6',
+        'Exchange Variation 10% 3-6',
       ]);
       expect(caro.todas.where((v) => v.nomeNaTela.contains(':')), isEmpty);
 

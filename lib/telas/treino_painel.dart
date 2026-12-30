@@ -3,9 +3,12 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../dominio/proxima_linha.dart';
+import '../dominio/tipo_de_treino.dart';
 import '../l10n/app_localizations.dart';
+import 'efeito_do_resultado.dart';
 import 'estudo_comentario.dart';
 import 'fichas_da_linha.dart';
+import 'icone_do_treino.dart' show corDeCertos;
 import 'motor_bloco.dart';
 import 'motor_painel.dart';
 import 'treino_altura.dart';
@@ -195,6 +198,21 @@ class _Mensagem extends StatelessWidget {
       FaseDoTreino.fimDaLinha => (textos.proximaLinha, controle.proximaLinha),
       _ => null,
     };
+    if (controle.mensagem is TreinoAcabou) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          ladosDaMensagem,
+          respiroDaMensagem.cima,
+          ladosDaMensagem,
+          respiroDaMensagem.baixo,
+        ),
+        child: FraseDaParada(switch (controle.rodada.tipo) {
+          TipoDeTreino.variante => textos.varianteCompleta,
+          TipoDeTreino.revisaoDoDia => textos.revisaoCompleta,
+          _ => textos.treinoCompleto,
+        }, cor: corDeCertos(context)),
+      );
+    }
     final partes = _partes(textos, cores);
     if (partes.isEmpty && botao == null) return const SizedBox.shrink();
     final proxima = controle.proximaLinhaSai;
@@ -291,7 +309,7 @@ class _Mensagem extends StatelessWidget {
       style: TextStyle(fontWeight: FontWeight.w700, color: cor),
     );
     return switch (controle.mensagem) {
-      SemMensagem() => const [],
+      SemMensagem() || TreinoAcabou() => const [],
       Pergunta(:final anterior, :final quemJogou) => [
         if (anterior != null)
           TextSpan(text: textos.jogaramOLance(quemJogou.name, anterior)),

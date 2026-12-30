@@ -64,7 +64,9 @@ mixin ReverALinha {
             FaseDoTreino.suaVez ||
             FaseDoTreino.comentario ||
             FaseDoTreino.fimDaLinha => true,
-            FaseDoTreino.vezDoApp || FaseDoTreino.fim => false,
+            FaseDoTreino.vezDoApp ||
+            FaseDoTreino.parada ||
+            FaseDoTreino.fim => false,
           });
 
   /// Repete os lances da posição inicial até a atual; revendo, para na hora.

@@ -5663,6 +5663,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Poucas partidas desta posição na sua faixa. Escolha outra faixa em Ajustar ou treine pelo estudo.'**
   String get poucasPartidasParaAprender;
+
+  /// Embaixo do nome do repertório, na passagem até o lance novo (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'{nome} · relembrando'**
+  String relembrando(String nome);
+
+  /// Na passagem até o lance novo, depois do lance do adversário (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogue o seu lance.'**
+  String get jogueOSeuLance;
+
+  /// Embaixo da frase, na passagem até o lance novo (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já sabe até o lance {antes}. O novo é o {novo}.'**
+  String jaSabeENovo(int antes, int novo);
+
+  /// Embaixo da frase, na passagem até o lance novo (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'O lance novo é o {novo}.'**
+  String lanceNovoE(int novo);
+
+  /// Botão da passagem até o lance novo (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar o lance'**
+  String get mostrarOLance;
+
+  /// Na passagem até o lance novo, com a seta do lance; ele sai em negrito (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nesta linha, jogue {lance}.'**
+  String nestaLinhaJogue(String lance);
+
+  /// Na passagem até o lance novo, antes de "Nesta linha, jogue…" (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Também está no seu repertório.'**
+  String get tambemNoSeuRepertorio;
+
+  /// O começo da faixa da pergunta, na montagem presa a uma variante (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Lance novo.'**
+  String get lanceNovo;
+
+  /// Na faixa do lance novo, depois de "Lance novo." (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'As {cor, select, brancas{brancas} other{pretas}} jogaram {lance} ({parte}).'**
+  String jogaramComParte(String cor, String lance, String parte);
+
+  /// Na faixa do lance novo, sem lance do adversário antes (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o seu.'**
+  String get escolhaOSeu;
+
+  /// No cartão de baixo de uma variante que se chama pelo lance (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem nome próprio: é o lance das {cor, select, brancas{brancas} other{pretas}}.'**
+  String semNomeProprio(String cor);
+
+  /// No lugar da frase, antes do resultado (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Variante completa'**
+  String get varianteCompleta;
+
+  /// No lugar da frase, antes do resultado (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Revisão completa'**
+  String get revisaoCompleta;
+
+  /// No lugar da frase, antes do resultado (R14b).
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino completo'**
+  String get treinoCompleto;
 }
 
 class _AppLocalizationsDelegate

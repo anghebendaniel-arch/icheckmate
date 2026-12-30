@@ -14,6 +14,7 @@ import '../dominio/arvore.dart';
 import '../dominio/base_de_lances.dart';
 import '../dominio/comeco_da_montagem.dart';
 import '../dominio/consulta_da_base.dart';
+import '../dominio/conta_dos_niveis.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/montagem_do_repertorio.dart';
 import '../dominio/niveis_da_abertura.dart';

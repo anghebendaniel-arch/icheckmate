@@ -8,11 +8,13 @@ import 'montagem_textos.dart';
 import 'titulo_da_barra.dart';
 
 /// A barra de cima: o X, o nome do repertório com "Montagem · etapa 1 · faltam
-/// uns 11" ou, em Aprender, "Advance Variation · faltam uns 3" (R14) embaixo, o "?" e a bolinha da cor (R09c).
+/// uns 11" ou, em Aprender, "Advance Variation · faltam uns 3" (R14) ou
+/// "· relembrando" (R14b) embaixo, o "?" e a bolinha da cor (R09c).
 AppBar barraDaMontagem(
   BuildContext context,
   ControleDaMontagem controle, {
   required VoidCallback aoSair,
+  bool relembrando = false,
 }) {
   final textos = AppLocalizations.of(context);
   final faltam = controle.faltam;
@@ -32,6 +34,9 @@ AppBar barraDaMontagem(
           ? null
           : switch (controle.presa) {
               null => textos.etapaEFaltam(faltam, controle.etapa.numero),
+              final presa when relembrando => textos.relembrando(
+                nomeDaVariante(textos, presa.variante),
+              ),
               final presa => textos.varianteEFaltam(
                 faltam,
                 nomeDaVariante(textos, presa.variante),

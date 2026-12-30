@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:chessground/chessground.dart';
-import 'package:dartchess/dartchess.dart' show Move, NormalMove, Side;
 import 'package:material_ui/material_ui.dart';
 
 import '../app/motor_de_analise.dart';
@@ -15,26 +13,19 @@ import '../dominio/base_de_lances.dart';
 import '../dominio/comeco_da_montagem.dart';
 import '../dominio/consulta_da_base.dart';
 import '../dominio/diagnostico.dart';
-import '../dominio/repertorio.dart';
+import '../dominio/relembrar.dart';
 import '../dominio/sessao_da_variante.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
-import 'conferir_lance.dart' show corDaSetaDoQuePerde;
-import 'estudo_vista.dart';
 import 'montagem_a_decidir.dart';
+import 'efeito_do_resultado.dart';
 import 'montagem_controle.dart';
+import 'montagem_corpo.dart';
 import 'montagem_fim.dart';
 import 'montagem_ja_guardou.dart';
+import 'montagem_lance_novo.dart';
 import 'montagem_moldura.dart';
-import 'montagem_sugestoes.dart';
-import 'motor_barra.dart' show corDaSetaDoMotor;
-import 'nome_da_abertura.dart';
-
-/// As setas das sugestões que não são a 1ª (#1565C0, 47%).
-const _corDasOutras = Color(0x781565C0);
-
-/// O tabuleiro diminui até aqui para as 4 sugestões caberem inteiras.
-const _menorTabuleiro = 160.0;
+import 'relembrar_controle.dart';
 
 /// Vai para o estudo do repertório; [treinar]: com a folha "Treinar".
 typedef AbrirEstudo = void Function(int repertorioId, {required bool treinar});
@@ -99,17 +90,24 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
     presa: widget.presa,
   );
   late final ChessboardController _tabuleiro = ChessboardController(
-    game: _dadosDoTabuleiro(),
+    game: dadosDaMontagem(_controle, null),
   );
   BaseDeAberturas? _aberturas;
+
+  /// A passagem do lance 1 até a primeira pergunta de uma presa (R14b). O
+  /// Stockfish já confere a pergunta enquanto isso.
+  ControleDoRelembrar? _relembrar;
 
   @override
   void initState() {
     super.initState();
-    _controle.addListener(_aoMudar);
     // A conta da etapa lê a base: só com a tela já desenhada.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _controle.comecar();
+      if (!mounted) return;
+      _controle.comecar();
+      _comecarARelembrar();
+      _controle.addListener(_aoMudar);
+      _aoMudar();
     });
     widget.carregarAberturas().then(
       (base) {
@@ -122,8 +120,31 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
     );
   }
 
+  void _comecarARelembrar() {
+    if (widget.presa == null || !_controle.perguntando) return;
+    final passagem = Relembrar(
+      linha: _controle.aqui.caminho,
+      cor: widget.comeco.cor,
+      arvore: _controle.arvore,
+    );
+    if (passagem.total == 0) return;
+    _relembrar = ControleDoRelembrar(passagem, aoAcabar: _pararDeRelembrar)
+      ..addListener(_aoMudar)
+      ..comecar();
+  }
+
+  /// A linha chegou à pergunta, que já está pronta.
+  void _pararDeRelembrar() {
+    final relembrar = _relembrar;
+    _relembrar = null;
+    _aoMudar();
+    // Ele ainda está avisando desta mudança.
+    scheduleMicrotask(() => relembrar?.dispose());
+  }
+
   @override
   void dispose() {
+    _relembrar?.dispose();
     _controle
       ..removeListener(_aoMudar)
       ..dispose();
@@ -133,12 +154,14 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
 
   void _aoMudar() {
     _tabuleiro.updatePosition(
-      _dadosDoTabuleiro(),
+      dadosDaMontagem(_controle, _relembrar),
       // Para outra linha, o tabuleiro troca de uma vez (R09d).
-      animate: switch (_controle.espera?.passo) {
-        PassoDaEspera.outraLinha || PassoDaEspera.maisAdiante => false,
-        _ => true,
-      },
+      animate:
+          !(_relembrar?.voltou ?? false) &&
+          switch (_controle.espera?.passo) {
+            PassoDaEspera.outraLinha || PassoDaEspera.maisAdiante => false,
+            _ => true,
+          },
     );
     setState(() {});
     if (_controle.fim != null) _acabar();
@@ -172,67 +195,8 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
       );
   }
 
-  /// O lance que espera o Stockfish ou a gravação já aparece jogado.
-  GameData _dadosDoTabuleiro() {
-    final aqui = _controle.aqui;
-    // No fim de uma presa, o tabuleiro fica como o último lance o deixou.
-    final jogado =
-        _controle.jogado ?? (_controle.fim == null ? null : _controle.ultimo);
-    final (chave, ultimo) = switch (_controle.espera) {
-      MomentoDaEspera(:final chave, :final lance) => (chave, lance),
-      null => (jogado?.destino ?? aqui.chave, jogado ?? aqui.lance),
-    };
-    return dadosDoTabuleiro(
-      chave,
-      ultimo == null ? null : Move.parse(ultimo.uci),
-      aceita:
-          _controle.perguntando && jogado == null && _controle.aDecidir == null,
-      lado: _brancas ? PlayerSide.white : PlayerSide.black,
-    );
-  }
-
-  bool get _brancas => widget.comeco.cor == CorDoRepertorio.brancas;
-
-  Set<Shape> get _setas {
-    if (_controle.calculando ||
-        _controle.jogado != null ||
-        _controle.fim != null ||
-        _controle.espera != null) {
-      return const {};
-    }
-    Arrow seta(String uci, Color cor) {
-      final lance = NormalMove.fromUci(uci);
-      return Arrow(color: cor, orig: lance.from, dest: lance.to);
-    }
-
-    final aDecidir = _controle.aDecidir;
-    final aVista = switch (aDecidir) {
-      null => _controle.sugestoes.aVista,
-      (:final jogado, gravidade: null, avaliacao: _, perda: _) =>
-        _controle.melhoresAlemDe(jogado.lance).take(1).toList(),
-      (:final jogado, gravidade: _, avaliacao: _, perda: _) =>
-        _controle.melhoresAlemDe(jogado.lance),
-    };
-    return {
-      // A 1ª por último, por cima das outras.
-      for (final (i, s) in aVista.indexed.toList().reversed)
-        seta(
-          s.lance.uci,
-          _controle.estaGuardado(s.lance)
-              ? corDasSetas
-              : i == 0
-              ? corDaSetaDoMotor
-              : _corDasOutras,
-        ),
-      if (aDecidir != null)
-        seta(
-          aDecidir.jogado.lance.uci,
-          aDecidir.gravidade == null ? corDasSetas : corDaSetaDoQuePerde,
-        ),
-    };
-  }
-
   void _sair() {
+    _relembrar?.parar();
     _controle.sair();
     fecharRota<void>(context);
   }
@@ -257,19 +221,29 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
   Widget build(BuildContext context) {
     final fim = widget.presa == null ? _controle.fim : null;
     final aDecidir = _controle.aDecidir;
+    final relembrar = _relembrar;
     return PopScope(
       // O voltar do Android é igual ao X.
       onPopInvokedWithResult: (saiu, _) {
-        if (saiu) _controle.sair();
+        if (!saiu) return;
+        _relembrar?.parar();
+        _controle.sair();
       },
       child: Scaffold(
-        appBar: barraDaMontagem(context, _controle, aoSair: _sair),
+        appBar: barraDaMontagem(
+          context,
+          _controle,
+          aoSair: _sair,
+          relembrando: relembrar != null,
+        ),
         // Embaixo de tudo, e os avisos por cima dele.
         bottomNavigationBar: fim != null
             ? null
             : SafeArea(
                 top: false,
-                child: aDecidir == null
+                child: relembrar != null
+                    ? RodapeDoRelembrar(relembrar)
+                    : aDecidir == null
                     ? RodapeDaMontagem(controle: _controle, aoParar: _parar)
                     : BotoesDoAviso(_controle, aDecidir),
               ),
@@ -277,96 +251,24 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
           top: false,
           bottom: fim != null,
           child: fim != null
-              ? FimDaEtapaDaMontagem(
-                  controle: _controle,
-                  fim: fim,
-                  abrirEstudo: _abrirEstudo,
-                  origem: widget.origem,
+              // Já houve a espera do último lance: só aparece subindo (R14b).
+              ? EfeitoDoResultado(
+                  key: ValueKey(_controle.etapa),
+                  child: FimDaEtapaDaMontagem(
+                    controle: _controle,
+                    fim: fim,
+                    abrirEstudo: _abrirEstudo,
+                    origem: widget.origem,
+                  ),
                 )
-              : _pergunta(aDecidir),
+              : CorpoDaMontagem(
+                  controle: _controle,
+                  relembrar: relembrar,
+                  tabuleiro: _tabuleiro,
+                  aberturas: _aberturas,
+                ),
         ),
       ),
     );
-  }
-
-  Widget _pergunta(LanceADecidir? aDecidir) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      AndamentoDaMontagem(_controle),
-      NomeDaAbertura(
-        abertura: _aberturas?.daLinhaDeChaves(
-          _controle.espera?.chaves ?? _controle.aqui.chaves,
-        ),
-        posicaoInicial: false,
-      ),
-      Expanded(
-        child: LayoutBuilder(
-          builder: (context, espaco) {
-            // Deitado: o tabuleiro de um lado, as sugestões do outro.
-            final deitado = espaco.maxWidth > espaco.maxHeight + 240;
-            final lado = deitado
-                ? espaco.maxHeight
-                : [
-                    espaco.maxWidth,
-                    espaco.maxHeight,
-                    math.max(
-                      _menorTabuleiro,
-                      espaco.maxHeight -
-                          alturaDasSugestoes(
-                            context,
-                            _controle,
-                            largura: espaco.maxWidth,
-                          ),
-                    ),
-                  ].reduce(math.min);
-            return Flex(
-              direction: deitado ? Axis.horizontal : Axis.vertical,
-              children: [
-                Stack(
-                  children: [
-                    Chessboard(
-                      key: const Key('montagem-tabuleiro'),
-                      size: lado,
-                      controller: _tabuleiro,
-                      settings: ChessboardSettings(
-                        animationDuration: _controle.animacao,
-                      ),
-                      orientation: _brancas ? Side.white : Side.black,
-                      shapes: _setas,
-                      onMove: (lance, {viaDragAndDrop}) => _controle.jogar(
-                        lance,
-                        arrastado: viaDragAndDrop ?? false,
-                      ),
-                    ),
-                    // Sem aceitar lances, o tabuleiro não avisa do toque.
-                    if (_controle.espera != null)
-                      Positioned.fill(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _controle.pularEspera,
-                        ),
-                      ),
-                  ],
-                ),
-                Expanded(child: _painel(aDecidir)),
-              ],
-            );
-          },
-        ),
-      ),
-    ],
-  );
-
-  Widget _painel(LanceADecidir? aDecidir) {
-    if (_controle.calculando || _controle.fim != null) {
-      return const SizedBox.shrink();
-    }
-    return aDecidir == null
-        ? SugestoesDaMontagem(controle: _controle, base: _aberturas)
-        : AvisoDoLance(
-            controle: _controle,
-            aDecidir: aDecidir,
-            base: _aberturas,
-          );
   }
 }

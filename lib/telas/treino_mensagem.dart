@@ -68,6 +68,11 @@ class LinhaCompleta extends MensagemDoTreino {
   final bool doComeco;
 }
 
+/// "Variante completa", na parada antes do resultado (R14b).
+class TreinoAcabou extends MensagemDoTreino {
+  const TreinoAcabou();
+}
+
 /// "Repetindo até 5. Nxf6+." (T20).
 class Repetindo extends MensagemDoTreino {
   const Repetindo(this.ate);

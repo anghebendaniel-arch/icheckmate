@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dominio/treino_feito.dart';
 import '../l10n/app_localizations.dart';
+import 'efeito_do_resultado.dart';
 import 'icone_do_treino.dart';
 
 /// Certos, errados, com dica e viu a resposta, lado a lado.
@@ -45,7 +46,13 @@ class QuadrosDoFim extends StatelessWidget {
         children: [
           for (final (i, (icone, n, legenda, cor)) in quadros.indexed) ...[
             if (i > 0) const SizedBox(width: 8),
-            Expanded(child: _quadro(context, icone, n, legenda, cor)),
+            Expanded(
+              child: Subindo(
+                EfeitoDoResultado.quadro(context, i),
+                de: 12,
+                child: _quadro(context, icone, n, legenda, cor),
+              ),
+            ),
           ],
         ],
       ),

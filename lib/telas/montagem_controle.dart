@@ -270,7 +270,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     final aqui = _aqui;
     final respondida = respondidaCom(novo, jaAndou: _jogado != null);
     try {
-      final plano = montagem.planejar(_arvore, _conta.corte, aqui, novo);
+      final plano = _conta.planejar(_arvore, aqui, novo);
       final antigo = _arvore.guardadosEm(aqui.chave).lastOrNull;
       EscolhaDaTroca? escolha;
       if (antigo != null) {

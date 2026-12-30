@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dominio/treino_feito.dart';
 import '../l10n/app_localizations.dart';
+import 'efeito_do_resultado.dart';
 import 'icone_do_treino.dart';
 import 'treino_anel.dart';
 import 'treino_quadros.dart';
@@ -108,7 +109,7 @@ class CorpoDoFim extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
               children: [
-                _cabecalho(textos, cores),
+                _cabecalho(context, textos, cores),
                 const SizedBox(height: 18),
                 QuadrosDoFim(numeros: numeros),
                 const SizedBox(height: 10),
@@ -160,14 +161,22 @@ class CorpoDoFim extends StatelessWidget {
     );
   }
 
-  Widget _cabecalho(AppLocalizations textos, ColorScheme cores) => Row(
+  Widget _cabecalho(
+    BuildContext context,
+    AppLocalizations textos,
+    ColorScheme cores,
+  ) => Row(
     children: [
-      AnelDoTreino(
-        porcentagem: numeros.porcentagem,
-        lado: 92,
-        traco: 8,
-        fonte: 22,
-        chaveDoTexto: const Key('fim-porcentagem'),
+      ValueListenableBuilder(
+        valueListenable: EfeitoDoResultado.anel(context),
+        builder: (context, cheio, _) => AnelDoTreino(
+          porcentagem: numeros.porcentagem,
+          cheio: cheio,
+          lado: 92,
+          traco: 8,
+          fonte: 22,
+          chaveDoTexto: const Key('fim-porcentagem'),
+        ),
       ),
       const SizedBox(width: 18),
       Expanded(

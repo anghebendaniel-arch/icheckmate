@@ -11,6 +11,17 @@ import 'repertorio.dart';
 /// Com menos partidas que isto na faixa, a posição encerra o ramo.
 const partidasParaSeguir = 20;
 
+extension SegueNaBase on ConsultaDaBase {
+  /// A conta passa de [chave]: a base tem partidas, e o jogo não acabou ali.
+  bool segue(String chave) {
+    final aqui = lugar(chave);
+    return aqui.partidas >= partidasParaSeguir && !aqui.acabou;
+  }
+}
+
+/// Um lance e a posição de onde ele sai.
+typedef LanceDeOnde = ({String origem, String uci});
+
 /// Uma posição a que a montagem chega, pelo caminho de maior chance.
 class PosicaoDaMontagem {
   PosicaoDaMontagem(this.chave, this.chance, this.anterior, this.lance);
@@ -97,7 +108,8 @@ typedef ResponderPergunta = LanceDaMontagem? Function(PosicaoDaMontagem);
 /// Da maior chance para a menor, cada posição uma vez, pelo primeiro caminho que
 /// chega, enquanto a chance alcança o [corte]. Na vez da pessoa, segue por todos
 /// os lances guardados; sem nenhum, a posição é uma pergunta, e [responder] pode
-/// seguir por um lance. Uma posição por [passo]: quem não pode travar a tela para
+/// seguir por um lance. Os lances de [tambem] valem mesmo abaixo do corte (R14b).
+/// Uma posição por [passo]: quem não pode travar a tela para
 /// no meio e continua depois (R14).
 class AndarDaMontagem {
   AndarDaMontagem({
@@ -107,6 +119,7 @@ class AndarDaMontagem {
     required this.arvore,
     required this.corte,
     this.responder,
+    this.tambem = const {},
   }) : _fila = [comeco];
 
   final ConsultaDaBase consulta;
@@ -114,6 +127,7 @@ class AndarDaMontagem {
   final ArvoreDoRepertorio arvore;
   final double corte;
   final ResponderPergunta? responder;
+  final Set<LanceDeOnde> tambem;
   final List<PosicaoDaMontagem> _fila;
 
   final PercursoDaMontagem percurso = PercursoDaMontagem._();
@@ -134,7 +148,7 @@ class AndarDaMontagem {
   void _passarPor(PosicaoDaMontagem atual) {
     percurso._posicoes[atual.chave] = atual;
     final lugar = consulta.lugar(atual.chave);
-    if (lugar.partidas < partidasParaSeguir || lugar.acabou) return;
+    if (!consulta.segue(atual.chave)) return;
 
     void seguir(LanceDaMontagem lance, double chance) {
       (percurso._seguintes[atual.chave] ??= []).add(lance.destino);
@@ -160,7 +174,11 @@ class AndarDaMontagem {
     final guardada = arvore.posicaoDaChaveGuardada(atual.chave) != null;
     for (final resposta in lugar.respostas) {
       final chance = atual.chance * resposta.parte;
-      if (chance < corte) break;
+      if (chance < corte &&
+          !tambem.contains((origem: atual.chave, uci: resposta.uci))) {
+        if (tambem.isEmpty) break;
+        continue;
+      }
       final lance = lugar.lance(resposta.uci);
       if (lance == null || atual.passouPor(lance.destino)) continue;
       if (arvore.lanceGuardado(atual.chave, lance.uci) == null) {

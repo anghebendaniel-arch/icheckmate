@@ -13,8 +13,14 @@ bool _claro(BuildContext context) =>
 Color corDoFeito(BuildContext context) =>
     _claro(context) ? const Color(0xFF2E7D32) : const Color(0xFF81C784);
 
+/// Claro também no tema escuro: a peça preta sumia (R14b).
 Color fundoDoFeito(BuildContext context) =>
-    _claro(context) ? const Color(0xFFDDF1DE) : const Color(0xFF1E3A22);
+    _claro(context) ? const Color(0xFFDDF1DE) : const Color(0xFFA5D6A7);
+
+/// O da bolinha que é a vez.
+Color fundoDaVez(BuildContext context) => _claro(context)
+    ? Theme.of(context).colorScheme.secondaryContainer
+    : const Color(0xFFEADDFF);
 
 /// O contorno de uma bolinha ou de um nível por fazer.
 Color contornoPorFazer(BuildContext context) => _claro(context)
@@ -29,9 +35,8 @@ Color linhaPorFazer(BuildContext context, {bool noTrilho = false}) =>
     ? const Color(0xFFE1D9EA)
     : const Color(0xFFDAD3E1);
 
-Color fundoPorFazer(BuildContext context) => _claro(context)
-    ? const Color(0xFFF7F2FA)
-    : Theme.of(context).colorScheme.surfaceContainerHigh;
+Color fundoPorFazer(BuildContext context) =>
+    _claro(context) ? const Color(0xFFF7F2FA) : const Color(0xFFCAC4D0);
 
 Color fundoCoberto(BuildContext context) => _claro(context)
     ? const Color(0xFFF1EBF5)

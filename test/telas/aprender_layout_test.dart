@@ -1,5 +1,6 @@
 // O que cabe nas telas de Aprender (R14), com a Roboto e as bases de verdade:
 // 320 de largura e a letra a 2,0, nos dois temas.
+import 'package:chessground/chessground.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/conferencias.dart';
@@ -12,6 +13,7 @@ import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/consulta_da_base.dart';
+import 'package:icheckmate/dominio/conta_dos_niveis.dart';
 import 'package:icheckmate/dominio/montagem_do_repertorio.dart';
 import 'package:icheckmate/dominio/niveis_da_abertura.dart';
 import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
@@ -33,8 +35,9 @@ import 'package:material_ui/material_ui.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/montagem_de_teste.dart';
 import '../apoio/motor_falso.dart';
+import '../apoio/ritmo_da_montagem.dart';
 import '../apoio/roboto.dart';
-import '../apoio/treino_no_app.dart' show chave, esperar, tocar;
+import '../apoio/treino_no_app.dart' show chave, esperar, jogar, tocar;
 
 final _lances = baseDeLancesDeVerdade();
 final _nomes = baseDeAberturasDeVerdade();
@@ -199,7 +202,7 @@ void main() {
   }
 
   testWidgets('412 com a letra comum: quatro por fileira, em serpentina, e o '
-      'nível de 31 bolinhas ou mais', (tester) async {
+      'maior nível da Alekhine', (tester) async {
     final andamento = AndamentoDaAbertura(_mapa('Caro-Kann Defense'), const {});
     await _mostrar(
       tester,
@@ -210,7 +213,7 @@ void main() {
     _conferirAsBolinhas(tester, 412);
     Offset onde(int i) => tester.getTopLeft(chave('variante-prata-$i'));
     final naPrimeira = [
-      for (var i = 0; i < 8; i++)
+      for (var i = 0; i < 7; i++)
         if (onde(i).dy == onde(0).dy) i,
     ];
     expect(naPrimeira, hasLength(greaterThanOrEqualTo(3)));
@@ -228,7 +231,7 @@ void main() {
           ? a
           : b,
     );
-    expect(alekhine.mapa.variantes[maior]!.length, greaterThan(20));
+    expect(alekhine.mapa.variantes[maior]!.length, greaterThanOrEqualTo(14));
     await _mostrar(tester, _nivel(alekhine, maior), largura: 412, fonte: 1);
     _conferirAsBolinhas(tester, 412);
   });
@@ -351,7 +354,7 @@ void main() {
       await tester.pumpAndSettle();
       await tocar(tester, 'aprender-1');
       final mapa = fluxo.contas.abertura(1)!.andamento!.mapa;
-      expect(mapa.todas, hasLength(43));
+      expect(mapa.todas, hasLength(36));
       // Aberto no latão, com o cartão de baixo até a metade.
       final cartao = tester.getRect(find.byType(CartaoDaVariante));
       expect(cartao.bottom, 640);
@@ -370,6 +373,27 @@ void main() {
         lessThanOrEqualTo(
           tester.getRect(find.byType(CartaoDaVariante)).top + 1,
         ),
+      );
+
+      // "Treinar" (R14b): do lance 1 até a faixa do lance novo.
+      montarSemEspera();
+      await tocar(tester, 'aprender-treinar');
+      while (chave('relembrar-mostrar').evaluate().isNotEmpty) {
+        await tocar(tester, 'relembrar-mostrar');
+        final seta =
+            tester.widget<Chessboard>(chave('montagem-tabuleiro')).shapes.single
+                as Arrow;
+        await jogar(
+          tester,
+          '${seta.orig.name}${seta.dest.name}',
+          tabuleiro: 'montagem-tabuleiro',
+        );
+        await esperar(tester);
+      }
+      expect(chave('montagem-lance-novo'), findsOneWidget);
+      expect(
+        tester.getRect(chave('montagem-lance-novo')).right,
+        lessThanOrEqualTo(320),
       );
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));

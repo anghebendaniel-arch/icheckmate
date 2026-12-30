@@ -113,7 +113,10 @@ mixin AjudaNoTreino on ChangeNotifier, ReverALinha {
   /// O motor acompanha a posição da sessão enquanto o treino espera a pessoa;
   /// na vez do app, no fim e revendo a linha, ele não vale.
   void mostrarNoMotor() => motor.mostrar(
-    revendo || fase == FaseDoTreino.vezDoApp || fase == FaseDoTreino.fim
+    revendo ||
+            fase == FaseDoTreino.vezDoApp ||
+            fase == FaseDoTreino.parada ||
+            fase == FaseDoTreino.fim
         ? null
         : (
             chave: sessao.linha.chaveAtual(sessao.arvore),

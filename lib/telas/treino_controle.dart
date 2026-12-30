@@ -16,6 +16,7 @@ import '../dominio/rodada_do_treino.dart';
 import '../dominio/treino.dart';
 import '../dominio/velocidade_do_treino.dart';
 import 'avaliacoes_do_treino.dart';
+import 'efeito_do_resultado.dart';
 import 'estudo_vista.dart';
 import 'motor_controle.dart';
 import 'treino_ajuda.dart';
@@ -37,6 +38,9 @@ enum FaseDoTreino {
   /// Espera o "Próxima linha".
   fimDaLinha,
 
+  /// Tudo respondido: o tabuleiro parado, com o ✓, antes do resultado (R14b).
+  parada,
+
   /// O fim do treino, completo ou em pausa.
   fim,
 }
@@ -47,15 +51,15 @@ enum FaseDoTreino {
 /// está em curso. Só a folga da "Dica" ([comecarFolga]) corre ao lado dela.
 class ControleDoTreino extends ChangeNotifier
     with ReverALinha, AjudaNoTreino, LanceErradoNoTreino {
-  /// [aoResponder]: a cada resposta, já na sessão; [aoAbrirOFim]: sempre que
-  /// o fim abre, também na volta a um fim anterior.
+  /// [aoResponder]: a cada resposta, já na sessão; [aoAcabar]: na parada antes
+  /// do resultado ou, sem ela, quando o fim abre, também na volta a um anterior.
   ControleDoTreino(
     this._rodada,
     this.preferencias,
     this.motor,
     this.avaliacoes, {
     required this.aoResponder,
-    required this.aoAbrirOFim,
+    required this.aoAcabar,
   }) {
     motor.aoPedir = avaliacoes.refazer;
     _decidir(pausa: true);
@@ -68,7 +72,7 @@ class ControleDoTreino extends ChangeNotifier
   @override
   final AvaliacoesDoTreino avaliacoes;
   final ValueChanged<LanceTreinado> aoResponder;
-  final VoidCallback aoAbrirOFim;
+  final VoidCallback aoAcabar;
   RodadaDoTreino _rodada;
   @override
   RodadaDoTreino get rodada => _rodada;
@@ -79,6 +83,15 @@ class ControleDoTreino extends ChangeNotifier
   @override
   FaseDoTreino get fase => _fase;
   bool get noFim => _fase == FaseDoTreino.fim;
+  bool get naParada => _fase == FaseDoTreino.parada;
+
+  /// Como o fim aberto aparece.
+  EfeitoDoFim get efeito => _efeito;
+  EfeitoDoFim _efeito = EfeitoDoFim.nenhum;
+
+  /// Muda a cada fim aberto.
+  int get fimAberto => _fimAberto;
+  int _fimAberto = 0;
 
   Timer? _espera;
 
@@ -113,15 +126,14 @@ class ControleDoTreino extends ChangeNotifier
   // ---- O treino ----
 
   /// O próximo passo, pela vez da sessão. [pausa]: espera antes do lance do
-  /// app ou do fim (depois da resposta ou no começo da linha). Só o fim da
+  /// app (depois da resposta ou no começo da linha). Só o fim da
   /// linha não fecha o motor (E01b).
   void _decidir({required bool pausa, bool animar = true}) {
     pararEspera();
     if (sessao.vez is! FimDaLinha) motor.fecharNoTreino();
     switch (sessao.vez) {
       case FimDoTreino():
-        _fase = FaseDoTreino.vezDoApp;
-        pausa ? esperar(velocidade.pausa, abrirOFim) : abrirOFim();
+        return _parar();
       case FimDaLinha():
         _fase = FaseDoTreino.fimDaLinha;
         mensagem = _linhaCompleta();
@@ -142,6 +154,23 @@ class ControleDoTreino extends ChangeNotifier
         esperar(velocidade.pausa, _jogarDoApp);
     }
     if (!noFim) mostrar(animar: animar);
+  }
+
+  /// A parada com o ✓ (R14b). O que o fim lê do banco começa aqui, para nada
+  /// entrar no meio do movimento dele.
+  void _parar() {
+    _fase = FaseDoTreino.parada;
+    mensagem = const TreinoAcabou();
+    aoAcabar();
+    final parada = RitmoDoResultado.atual.parada;
+    if (parada == Duration.zero) return _abrirOFim(EfeitoDoFim.inteiro);
+    esperar(parada, pularAParada);
+    mostrar();
+  }
+
+  /// Um toque, o ✕ ou o voltar do Android; também o fim do tempo dela.
+  void pularAParada() {
+    if (naParada) _abrirOFim(EfeitoDoFim.inteiro);
   }
 
   LinhaCompleta _linhaCompleta() => LinhaCompleta(
@@ -204,7 +233,9 @@ class ControleDoTreino extends ChangeNotifier
   /// "Seguir", depois do comentário: o app joga na hora, sem outra pausa.
   void seguir() {
     if (_fase != FaseDoTreino.comentario || revendo) return;
+    final acertou = marca;
     limparPergunta();
+    if (sessao.vez is FimDoTreino) marca = acertou;
     _decidir(pausa: false);
   }
 
@@ -233,8 +264,15 @@ class ControleDoTreino extends ChangeNotifier
 
   // ---- O fim e as rodadas ----
 
-  /// O fim do treino: completo, ou em pausa se ainda falta algum lance.
-  void abrirOFim() {
+  /// A saída no meio: o fim em pausa, sem a parada.
+  void sairNoMeio() {
+    aoAcabar();
+    _abrirOFim(EfeitoDoFim.semQuadros);
+  }
+
+  void _abrirOFim(EfeitoDoFim efeito) {
+    _efeito = efeito;
+    _fimAberto++;
     parar();
     limparPergunta();
     _fase = FaseDoTreino.fim;
@@ -243,7 +281,6 @@ class ControleDoTreino extends ChangeNotifier
     // O ✕ do fim fica no lugar do ✕ do treino: o 2º de dois toques rápidos
     // não pode fechar o fim que o 1º abriu.
     esperar(const Duration(milliseconds: 300), () {});
-    aoAbrirOFim();
     notifyListeners();
   }
 
@@ -263,7 +300,8 @@ class ControleDoTreino extends ChangeNotifier
   /// Sair sem nenhuma resposta de uma rodada que saiu de um fim: volta a ele.
   void voltarAoFimAnterior() {
     _rodada = _rodada.anterior!;
-    abrirOFim();
+    aoAcabar();
+    _abrirOFim(EfeitoDoFim.nenhum);
   }
 
   /// Nenhuma espera continua (ao sair da tela).

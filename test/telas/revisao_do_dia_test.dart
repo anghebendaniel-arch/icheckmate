@@ -26,6 +26,7 @@ import '../apoio/app_de_teste.dart';
 import '../apoio/arvore_de_teste.dart';
 import '../apoio/motor_falso.dart';
 import '../apoio/partidas_no_app.dart';
+import '../apoio/ritmo_do_resultado.dart';
 import '../apoio/roboto.dart';
 import '../apoio/treino_no_app.dart';
 import '../apoio/treinos_de_teste.dart';
@@ -122,6 +123,7 @@ Finder _naFaixa(String texto) =>
     find.descendant(of: chave('revisao-faixa'), matching: find.text(texto));
 
 void main() {
+  setUp(resultadoSemEspera);
   late FlutterExceptionHandler? tratador;
   final acoes = <AcaoDoApp>[];
   setUp(() {

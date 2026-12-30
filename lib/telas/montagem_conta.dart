@@ -1,5 +1,6 @@
 import '../dominio/arvore.dart';
 import '../dominio/arvore_em_ensaio.dart';
+import '../dominio/consulta_da_base.dart';
 import '../dominio/montagem_do_repertorio.dart';
 import '../dominio/sessao_da_variante.dart';
 import 'montagem_tipos.dart';
@@ -18,6 +19,7 @@ class ContaDaMontagem {
   late PercursoDaMontagem _percurso;
 
   double get corte => presa?.corte ?? etapa.corte;
+  Set<LanceDeOnde> get _tambem => presa?.lances ?? const {};
 
   /// Os lances da pessoa guardados nesta montagem; presa, as perguntas desta
   /// sessão já respondidas ou puladas.
@@ -40,15 +42,16 @@ class ContaDaMontagem {
 
   /// [respondida]: a posição que acabou de ganhar um lance.
   void refazer(ArvoreDoRepertorio arvore, {String? respondida}) {
-    _percurso = montagem.percorrerAte(arvore, corte);
-    if (respondida != null) _arrumarOCaminho(arvore, respondida);
     final presa = this.presa;
+    // Antes do percurso, que segue os lances dela (R14b).
+    presa?.refazer(montagem, arvore, puladas);
+    _percurso = montagem.percorrerAte(arvore, corte, tambem: _tambem);
+    if (respondida != null) _arrumarOCaminho(arvore, respondida);
     if (presa == null) {
       guardados = montagem.guardados(arvore);
       faltam = montagem.faltam(arvore, etapa, puladas: puladas);
       return;
     }
-    presa.refazer(montagem, arvore, puladas);
     guardados = caminho
         .where((c) => puladas.contains(c) || arvore.guardadosEm(c).isNotEmpty)
         .length;
@@ -67,6 +70,13 @@ class ContaDaMontagem {
       so: presa?.perguntas,
     );
   }
+
+  /// O que guardar [novo] em [pergunta] grava, no mesmo percurso daqui.
+  PlanoDeGuardar planejar(
+    ArvoreDoRepertorio arvore,
+    PosicaoDaMontagem pergunta,
+    LanceDaMontagem novo,
+  ) => montagem.planejar(arvore, corte, pergunta, novo, tambem: _tambem);
 
   PosicaoDaMontagem posicao(String chave) => _percurso.posicao(chave)!;
 

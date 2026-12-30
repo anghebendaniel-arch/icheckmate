@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../dominio/aberturas.dart';
@@ -6,6 +8,7 @@ import '../dominio/sugestoes_da_montagem.dart';
 import '../l10n/app_localizations.dart';
 import 'montagem_controle.dart';
 import 'montagem_etiquetas.dart';
+import 'montagem_lance_novo.dart';
 import 'montagem_linha.dart';
 import 'montagem_textos.dart';
 import 'motor_bloco.dart';
@@ -51,10 +54,12 @@ class SugestoesDaMontagem extends StatelessWidget {
         else
           _emCima(
             context,
-            Text.rich(
-              _frase(context, controle),
-              key: const Key('montagem-pergunta'),
-            ),
+            controle.presa == null
+                ? Text.rich(
+                    _frase(context, controle),
+                    key: const Key('montagem-pergunta'),
+                  )
+                : FaixaDoLanceNovo(_faixa(context, controle)),
             maisN: mais.isEmpty || comTodas
                 ? null
                 : TextButton(
@@ -157,15 +162,27 @@ double alturaDasSugestoes(
   }
 
   final cabe = largura - margemDaLinha - 6;
-  final parte = textoDaParte(textos, 0.45);
-  final frase = medir(
-    comNegrito(
-      textos.asBrancasJogaram(_lanceComum, parte),
-      _lanceComum,
-      _letraDaFrase(context),
-    ),
-    cabe,
-  );
+  const parte = 0.45;
+  final frase = controle.presa == null
+      ? medir(
+          comNegrito(
+            textos.asBrancasJogaram(_lanceComum, textoDaParte(textos, parte)),
+            _lanceComum,
+            _letraDaFrase(context),
+          ),
+          cabe,
+        )
+      : FaixaDoLanceNovo.tamanho(
+          cabe,
+          (cabe) => medir(
+            FaixaDoLanceNovo.textoDe(
+              context,
+              adversario: CorDoRepertorio.brancas,
+              lance: (numerado: _lanceComum, parte: parte),
+            ),
+            cabe,
+          ),
+        );
   // O botão conta mesmo quando não aparece: os lances reprovados mudam o N, e o
   // tabuleiro não pode dançar.
   final botao = medir(
@@ -177,7 +194,7 @@ double alturaDasSugestoes(
   );
   final linha = comAFonte(context, _alturaDaPergunta);
   final pergunta = frase.width + botao.width + 16 <= cabe
-      ? linha
+      ? math.max(linha, frase.height)
       : frase.height + linha;
   final aviso =
       controle.espera?.respondida.semStockfish ?? controle.semStockfish
@@ -222,6 +239,15 @@ TextSpan _frase(BuildContext context, ControleDaMontagem controle) {
   };
   return comNegrito(frase, lance?.numerado ?? '', _letraDaFrase(context));
 }
+
+TextSpan _faixa(BuildContext context, ControleDaMontagem controle) =>
+    FaixaDoLanceNovo.textoDe(
+      context,
+      adversario: controle.comeco.cor == CorDoRepertorio.brancas
+          ? CorDoRepertorio.pretas
+          : CorDoRepertorio.brancas,
+      lance: controle.lanceDoAdversario,
+    );
 
 TextStyle _letraDaFrase(BuildContext context) =>
     TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface);

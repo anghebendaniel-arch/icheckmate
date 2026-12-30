@@ -161,7 +161,7 @@ class BolinhaDaVariante extends StatelessWidget {
               color: feita
                   ? fundoDoFeito(context)
                   : aVez
-                  ? cores.secondaryContainer
+                  ? fundoDaVez(context)
                   : fundoPorFazer(context),
               border: Border.all(
                 width: 3.5,

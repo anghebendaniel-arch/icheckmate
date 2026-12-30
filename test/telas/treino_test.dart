@@ -317,7 +317,7 @@ void main() {
     expect(find.text('estudo'), findsOneWidget);
   });
 
-  testWidgets('último lance com comentário: "Seguir" e o fim na hora; dois '
+  testWidgets('último lance com comentário: "Seguir", a parada e o fim; dois '
       'toques em "Concluir" fecham só o treino', (tester) async {
     final t = TreinoDeTeste(tester, caroKannDoTreino(comentarioNoFim: true));
     await t.abrir();
@@ -332,6 +332,8 @@ void main() {
     await t.passar(5000);
     expect(find.text('Fim comentado.'), findsOneWidget);
     await t.tocar('treino-seguir');
+    expect(t.texto('parada-frase'), 'Treino completo');
+    await t.passar(600);
     expect(
       t.fim,
       'Perfeito! | 2 linhas · 8 lances seus | 100% | 8 | 0 | 0 | 0',

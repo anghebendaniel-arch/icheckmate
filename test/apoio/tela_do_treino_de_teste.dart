@@ -17,12 +17,14 @@ import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
+import 'package:icheckmate/telas/efeito_do_resultado.dart';
 import 'package:icheckmate/telas/treino.dart';
 import 'package:icheckmate/telas/treino_para_rever.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_de_teste.dart';
 import 'motor_falso.dart';
+import 'ritmo_do_resultado.dart';
 import 'treinos_falsos.dart';
 
 Finder chave(String chave) => find.byKey(Key(chave));
@@ -83,7 +85,12 @@ class TreinoDeTeste {
 
   /// [lances]: o tamanho do 1º treino; o dos seguintes vem das
   /// [preferencias].
+  /// O [resultado] espera a mesma pausa das respostas e aparece pronto.
   Future<void> abrir({
+    RitmoDoResultado resultado = const RitmoDoResultado(
+      parada: Duration(milliseconds: 600),
+      movimento: Duration.zero,
+    ),
     CorDoRepertorio cor = CorDoRepertorio.pretas,
     LinhaDoEstudo comeco = LinhaDoEstudo.inicial,
     Size tamanho = const Size(411, 850),
@@ -95,6 +102,7 @@ class TreinoDeTeste {
     BaseDeAberturas? base,
   }) async {
     final aberturas = base ?? baseDeTeste;
+    resultadoNoRitmo(resultado);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = tamanho;
     addTearDown(tester.view.reset);

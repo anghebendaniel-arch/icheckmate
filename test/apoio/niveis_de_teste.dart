@@ -4,6 +4,7 @@ import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/consulta_da_base.dart';
+import 'package:icheckmate/dominio/conta_dos_niveis.dart';
 import 'package:icheckmate/dominio/montagem_do_repertorio.dart';
 import 'package:icheckmate/dominio/niveis_da_abertura.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
@@ -38,6 +39,8 @@ MapaDosNiveis mapaDe(
   ArvoreDoRepertorio? arvore,
   FaixaDeRating faixa = FaixaDeRating.de1400a1599,
   ConsultaDaBase? consulta,
+  NivelDaAbertura ate = NivelDaAbertura.platina,
+  Set<String> puladas = const {},
 }) => ContaDosNiveis(
   MontagemDoRepertorio(
     consulta: consulta ?? ConsultaDaBase(base, faixa),
@@ -46,6 +49,8 @@ MapaDosNiveis mapaDe(
   ),
   arvore ?? arvoreCom([partida]),
   aberturas: aberturas,
+  ate: ate,
+  puladas: puladas,
 ).deUmaVez();
 
 /// "Advance Variation 18% 2-3", na ordem da tela.

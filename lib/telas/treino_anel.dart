@@ -13,10 +13,14 @@ class AnelDoTreino extends StatelessWidget {
     required this.lado,
     required this.traco,
     required this.fonte,
+    this.cheio = 1,
     this.chaveDoTexto,
   });
 
   final int porcentagem;
+
+  /// Quanto do anel já encheu, de 0 a 1 (R14b).
+  final double cheio;
   final double lado;
   final double traco;
   final double fonte;
@@ -27,7 +31,7 @@ class AnelDoTreino extends StatelessWidget {
     final cores = Theme.of(context).colorScheme;
     return CustomPaint(
       painter: _Traco(
-        porcentagem / 100,
+        porcentagem / 100 * cheio,
         largura: traco,
         fundo: cores.secondaryContainer,
         cor: cores.primary,
@@ -39,7 +43,8 @@ class AnelDoTreino extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              AppLocalizations.of(context).porcentagem(porcentagem),
+              AppLocalizations.of(context)
+                  .porcentagem((porcentagem * cheio).floor()),
               key: chaveDoTexto,
               style: TextStyle(
                 fontSize: fonte,

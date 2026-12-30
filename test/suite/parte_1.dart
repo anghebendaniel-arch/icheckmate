@@ -34,6 +34,8 @@ import '../dominio/analise_guardada_test.dart' as dominio_analise_guardada;
 import '../dominio/comentario_test.dart' as dominio_comentario;
 import '../dominio/curso_pronto_test.dart' as dominio_curso_pronto;
 import '../dominio/datas_do_treino_test.dart' as dominio_datas_do_treino;
+import '../dominio/descida_das_variantes_test.dart'
+    as dominio_descida_das_variantes;
 import '../dominio/escritor_de_pgn_test.dart' as dominio_escritor_de_pgn;
 import '../dominio/esperas_do_rei_test.dart' as dominio_esperas_do_rei;
 import '../dominio/lances_para_rever_test.dart' as dominio_lances_para_rever;
@@ -41,10 +43,13 @@ import '../dominio/leitor_de_pgn_test.dart' as dominio_leitor_de_pgn;
 import '../dominio/linha_do_estudo_test.dart' as dominio_linha_do_estudo;
 import '../dominio/linha_jogada_test.dart' as dominio_linha_jogada;
 import '../dominio/medidas_da_partida_test.dart' as dominio_medidas_da_partida;
+import '../dominio/montagem_presa_na_base_test.dart'
+    as dominio_montagem_presa_na_base;
 import '../dominio/niveis_da_abertura_test.dart' as dominio_niveis_da_abertura;
 import '../dominio/nome_da_importacao_test.dart' as dominio_nome_da_importacao;
 import '../dominio/posicao_no_motor_test.dart' as dominio_posicao_no_motor;
 import '../dominio/ramo_mais_fraco_test.dart' as dominio_ramo_mais_fraco;
+import '../dominio/relembrar_test.dart' as dominio_relembrar;
 import '../dominio/repertorio_da_abertura_test.dart'
     as dominio_repertorio_da_abertura;
 import '../dominio/repertorio_test.dart' as dominio_repertorio;
@@ -80,6 +85,7 @@ import '../telas/colar_test.dart' as telas_colar;
 import '../telas/conferir_lances_test.dart' as telas_conferir_lances;
 import '../telas/configuracoes_test.dart' as telas_configuracoes;
 import '../telas/diagnostico_test.dart' as telas_diagnostico;
+import '../telas/efeito_do_resultado_test.dart' as telas_efeito_do_resultado;
 import '../telas/estudo_plano_test.dart' as telas_estudo_plano;
 import '../telas/exportar_pgn_test.dart' as telas_exportar_pgn;
 import '../telas/importar_repertorio_test.dart' as telas_importar_repertorio;
@@ -91,6 +97,7 @@ import '../telas/partidas_aberturas_test.dart' as telas_partidas_aberturas;
 import '../telas/partidas_layout_test.dart' as telas_partidas_layout;
 import '../telas/partidas_test.dart' as telas_partidas;
 import '../telas/prontos_layout_test.dart' as telas_prontos_layout;
+import '../telas/relembrar_test.dart' as telas_relembrar;
 import '../telas/revisao_do_dia_test.dart' as telas_revisao_do_dia;
 import '../telas/setas_dos_lances_test.dart' as telas_setas_dos_lances;
 import '../telas/tabela_do_rating_test.dart' as telas_tabela_do_rating;
@@ -133,11 +140,19 @@ void main() {
   group('dominio/aberturas_test.dart', dominio_aberturas.main);
   group('dominio/comentario_test.dart', dominio_comentario.main);
   group('dominio/datas_do_treino_test.dart', dominio_datas_do_treino.main);
+  group(
+    'dominio/descida_das_variantes_test.dart',
+    dominio_descida_das_variantes.main,
+  );
   group('dominio/escritor_de_pgn_test.dart', dominio_escritor_de_pgn.main);
   group('dominio/esperas_do_rei_test.dart', dominio_esperas_do_rei.main);
   group('dominio/leitor_de_pgn_test.dart', dominio_leitor_de_pgn.main);
   group('dominio/linha_do_estudo_test.dart', dominio_linha_do_estudo.main);
   group('dominio/linha_jogada_test.dart', dominio_linha_jogada.main);
+  group(
+    'dominio/montagem_presa_na_base_test.dart',
+    dominio_montagem_presa_na_base.main,
+  );
   group(
     'dominio/nome_da_importacao_test.dart',
     dominio_nome_da_importacao.main,
@@ -148,6 +163,7 @@ void main() {
   );
   group('dominio/posicao_no_motor_test.dart', dominio_posicao_no_motor.main);
   group('dominio/ramo_mais_fraco_test.dart', dominio_ramo_mais_fraco.main);
+  group('dominio/relembrar_test.dart', dominio_relembrar.main);
   group('dominio/repertorio_test.dart', dominio_repertorio.main);
   group('dominio/revisao_do_dia_test.dart', dominio_revisao_do_dia.main);
   group('dominio/saida_do_motor_test.dart', dominio_saida_do_motor.main);
@@ -168,6 +184,7 @@ void main() {
   group('telas/aprender_contas_test.dart', telas_aprender_contas.main);
   group('telas/colar_test.dart', telas_colar.main);
   group('telas/diagnostico_test.dart', telas_diagnostico.main);
+  group('telas/efeito_do_resultado_test.dart', telas_efeito_do_resultado.main);
   group('telas/estudo_plano_test.dart', telas_estudo_plano.main);
   group('telas/exportar_pgn_test.dart', telas_exportar_pgn.main);
   group('telas/importar_repertorio_test.dart', telas_importar_repertorio.main);
@@ -177,6 +194,7 @@ void main() {
   );
   group('telas/meus_treinos_casos_test.dart', telas_meus_treinos_casos.main);
   group('telas/montar_posicao_test.dart', telas_montar_posicao.main);
+  group('telas/relembrar_test.dart', telas_relembrar.main);
   group('telas/revisao_do_dia_test.dart', telas_revisao_do_dia.main);
   group('telas/tabela_do_rating_test.dart', telas_tabela_do_rating.main);
   group('telas/treino_guardar_test.dart', telas_treino_guardar.main);

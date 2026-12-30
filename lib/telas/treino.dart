@@ -18,6 +18,7 @@ import '../l10n/app_localizations.dart';
 import 'avaliacoes_do_treino.dart';
 import 'campos_do_repertorio.dart';
 import 'cartao_de_repertorio.dart';
+import 'efeito_do_resultado.dart';
 import 'motor_controle.dart';
 import 'motor_na_tela.dart';
 import 'titulo_da_barra.dart';
@@ -92,7 +93,7 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
     motor,
     _avaliacoes,
     aoResponder: gravar,
-    aoAbrirOFim: () => unawaited(lerHistorico()),
+    aoAcabar: () => unawaited(lerHistorico()),
   );
   late final _arvore = ValueNotifier<ArvoreDoRepertorio>(
     widget.rodada.sessao.arvore,
@@ -136,11 +137,12 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
   /// O ✕ e o voltar do Android durante o treino.
   void _sairDoTreino() {
     if (controle.noFim) return;
+    if (controle.naParada) return controle.pularAParada();
     if (_saiDireto) return fecharRota<void>(context);
     if (controle.sessao.respostas.isEmpty) {
       controle.voltarAoFimAnterior();
     } else {
-      controle.abrirOFim();
+      controle.sairNoMeio();
     }
   }
 
@@ -302,13 +304,35 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
     );
   }
 
-  Widget _corpo() => controle.noFim
-      ? _fim()
-      : CorpoDoTreino(
-          controle: controle,
-          virado: _virado,
-          aoVirar: () => setState(() => _virado = !_virado),
-        );
+  Widget _corpo() {
+    if (controle.noFim) {
+      return EfeitoDoResultado(
+        // Outro fim: um de cada vez que ele abre.
+        key: ValueKey(controle.fimAberto),
+        efeito: controle.efeito,
+        child: _fim(),
+      );
+    }
+    final corpo = CorpoDoTreino(
+      controle: controle,
+      virado: _virado,
+      aoVirar: () => setState(() => _virado = !_virado),
+    );
+    // Um toque em qualquer lugar pula a parada.
+    return Stack(
+      children: [
+        corpo,
+        if (controle.naParada)
+          Positioned.fill(
+            child: GestureDetector(
+              key: const Key('treino-parada'),
+              behavior: HitTestBehavior.opaque,
+              onTap: controle.pularAParada,
+            ),
+          ),
+      ],
+    );
+  }
 
   Widget _fim() {
     final historico = this.historico;

@@ -4297,4 +4297,66 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get poucasPartidasParaAprender =>
       'Poucas partidas desta posição na sua faixa. Escolha outra faixa em Ajustar ou treine pelo estudo.';
+
+  @override
+  String relembrando(String nome) {
+    return '$nome · relembrando';
+  }
+
+  @override
+  String get jogueOSeuLance => 'Jogue o seu lance.';
+
+  @override
+  String jaSabeENovo(int antes, int novo) {
+    return 'Você já sabe até o lance $antes. O novo é o $novo.';
+  }
+
+  @override
+  String lanceNovoE(int novo) {
+    return 'O lance novo é o $novo.';
+  }
+
+  @override
+  String get mostrarOLance => 'Mostrar o lance';
+
+  @override
+  String nestaLinhaJogue(String lance) {
+    return 'Nesta linha, jogue $lance.';
+  }
+
+  @override
+  String get tambemNoSeuRepertorio => 'Também está no seu repertório.';
+
+  @override
+  String get lanceNovo => 'Lance novo.';
+
+  @override
+  String jogaramComParte(String cor, String lance, String parte) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    return 'As $_temp0 jogaram $lance ($parte).';
+  }
+
+  @override
+  String get escolhaOSeu => 'Escolha o seu.';
+
+  @override
+  String semNomeProprio(String cor) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    return 'Sem nome próprio: é o lance das $_temp0.';
+  }
+
+  @override
+  String get varianteCompleta => 'Variante completa';
+
+  @override
+  String get revisaoCompleta => 'Revisão completa';
+
+  @override
+  String get treinoCompleto => 'Treino completo';
 }

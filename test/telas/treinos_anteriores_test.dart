@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
 import '../apoio/caro_kann_do_treino.dart';
+import '../apoio/ritmo_do_resultado.dart';
 import '../apoio/roboto.dart';
 import '../apoio/treino_no_app.dart';
 import '../apoio/treinos_de_teste.dart';
@@ -75,6 +76,7 @@ List<String> _contadores(WidgetTester tester) => [
 ];
 
 void main() {
+  setUp(resultadoSemEspera);
   late FlutterExceptionHandler? tratador;
   setUp(() => tratador = FlutterError.onError);
   tearDown(() => FlutterError.onError = tratador);

@@ -70,8 +70,8 @@ mixin GuardarOTreino on State<TelaDoTreino> {
   ParaRevisar? proxima;
   bool naoGuardado = false;
 
-  /// Muda a cada fim aberto: a leitura de um fim anterior não vale.
-  int _fimAberto = 0;
+  /// Muda a cada treino que acaba: a leitura de um fim anterior não vale.
+  int _fimLido = 0;
 
   void gravar(LanceTreinado resposta) => unawaited(
     _esperarGravacao(
@@ -92,17 +92,17 @@ mixin GuardarOTreino on State<TelaDoTreino> {
     }
   }
 
-  /// O fim abriu: mais uma tentativa de gravar o que falta e, depois, os dias
-  /// e o gráfico.
+  /// O treino acabou, antes da parada (R14b): mais uma tentativa de gravar o que
+  /// falta e, depois, os dias e o gráfico.
   Future<void> lerHistorico() async {
-    final este = ++_fimAberto;
+    final este = ++_fimLido;
     historico = null;
     situacao = null;
     proxima = null;
     naoGuardado = false;
     final gravador = this.gravador;
     await _esperarGravacao(gravador.gravarOQueFalta());
-    if (!mounted || este != _fimAberto) return;
+    if (!mounted || este != _fimLido) return;
     setState(() => naoGuardado = gravador.faltaGravar);
     await relerHistorico();
   }
@@ -111,7 +111,7 @@ mixin GuardarOTreino on State<TelaDoTreino> {
   /// gravação dele pode ter levado junto o que faltava deste (T16b).
   /// Tudo aparece de uma vez, e a falha de uma leitura não derruba as outras.
   Future<void> relerHistorico() async {
-    final este = _fimAberto;
+    final este = _fimLido;
     final rodada = controle.rodada;
     final (historico, situacao, proxima) = await (
       _ler(widget.treinos.lerHistorico),
@@ -122,7 +122,7 @@ mixin GuardarOTreino on State<TelaDoTreino> {
       ),
       _ler(rodada.saiuDaRevisao ? widget.treinos.lerProxima : null),
     ).wait;
-    if (!mounted || este != _fimAberto) return;
+    if (!mounted || este != _fimLido) return;
     setState(() {
       // Relido com falha, o gráfico que já estava na tela fica.
       this.historico = historico ?? this.historico;

@@ -8,6 +8,7 @@ import 'aberturas.dart';
 import 'arvore.dart';
 import 'arvore_em_ensaio.dart';
 import 'consulta_da_base.dart';
+import 'conta_dos_niveis.dart';
 import 'montagem_do_repertorio.dart';
 import 'niveis_da_abertura.dart';
 import 'nome_da_variante.dart';
@@ -72,6 +73,12 @@ class SessaoDaVariante {
   Set<String> get perguntas => _perguntas;
   Set<String> _perguntas = const {};
 
+  /// O que o percurso da sessão segue abaixo do [corte] (R14b): os lances até as
+  /// posições do mapa, também os de antes de uma troca. Assim, o que a pessoa já
+  /// respondeu continua no percurso, e dá para voltar.
+  Set<LanceDeOnde> get lances => _lances;
+  final Set<LanceDeOnde> _lances = {};
+
   double get corte => variante.nivel.corte;
 
   void refazer(
@@ -86,6 +93,7 @@ class SessaoDaVariante {
       ate: variante.nivel,
       puladas: puladas,
     ).deUmaVez();
+    _lances.addAll(mapa.lances);
     _perguntas = _porMontar(mapa, [
       for (final v in mapa.variantes[variante.nivel]!)
         for (final p in v.posicoes)
