@@ -2700,13 +2700,29 @@
   "@qualORating": {
     "description": "Pergunta da 1ª vez (R09b)."
   },
-  "ratingExplicacao": "No Lichess. É ele que decide quais respostas do adversário aparecem.",
+  "ratingExplicacao": "Veja na coluna do site em que você joga. É ele que decide quais respostas do adversário aparecem.",
   "@ratingExplicacao": {
     "description": "Embaixo da pergunta do rating (R09b)."
   },
-  "ratingFicaGuardado": "Fica guardado. Para mudar depois: Configurações.",
+  "ratingFicaGuardado": "A conta entre os dois sites é aproximada. Fica guardado; para mudar depois: Configurações.",
   "@ratingFicaGuardado": {
     "description": "Embaixo das faixas de rating (R09b)."
+  },
+  "aSuaFaixa": "a sua",
+  "@aSuaFaixa": {
+    "description": "Etiqueta da faixa de rating da própria pessoa (R12)."
+  },
+  "faixaNoSite": "{faixa} no {site}",
+  "@faixaNoSite": {
+    "description": "\"1000–1300 no Chess.com\"; faixa é o ratingEntre, ratingAte ou ratingOuMais, ou, no leitor de tela, faixaDeRatings ou faixaOuMais (R12).",
+    "placeholders": {
+      "faixa": {
+        "type": "String"
+      },
+      "site": {
+        "type": "String"
+      }
+    }
   },
   "ratingAte": "até {rating}",
   "@ratingAte": {
@@ -2741,15 +2757,6 @@
   "ratingDosAdversarios": "Rating dos adversários",
   "@ratingDosAdversarios": {
     "description": "Item e janela de Configurações (R09b)."
-  },
-  "ratingNoLichess": "{faixa}, no Lichess",
-  "@ratingNoLichess": {
-    "description": "Embaixo do item de Configurações (R09b).",
-    "placeholders": {
-      "faixa": {
-        "type": "String"
-      }
-    }
   },
   "aindaNaoEscolhido": "Ainda não escolhido",
   "@aindaNaoEscolhido": {
@@ -2964,7 +2971,7 @@
       }
     }
   },
-  "oQueAEtapaCobre": "Você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa}.",
+  "oQueAEtapaCobre": "Você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa} no Lichess.",
   "@oQueAEtapaCobre": {
     "description": "No fim da etapa (R09b).",
     "placeholders": {
@@ -3113,7 +3120,7 @@
   "@naSuaFaixa": {
     "description": "No meio de partidasDaPosicao (R09c)."
   },
-  "naFaixaDe": "na faixa {faixa}",
+  "naFaixaDe": "na faixa {faixa} do Lichess",
   "@naFaixaDe": {
     "description": "No meio de partidasDaPosicao, sem rating escolhido (R09c).",
     "placeholders": {
@@ -3246,7 +3253,7 @@
       }
     }
   },
-  "nadaFaltaAqui": "Nada falta aqui: você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa}.",
+  "nadaFaltaAqui": "Nada falta aqui: você já tem resposta para o que aparece em 1 de cada {quantas} partidas ou mais, entre adversários {faixa} no Lichess.",
   "@nadaFaltaAqui": {
     "description": "No lugar da lista do que falta (R09c).",
     "placeholders": {
@@ -3310,11 +3317,11 @@
   },
   "minhasPartidas": "Minhas partidas",
   "@minhasPartidas": {
-    "description": "Faixa e botão de Meus treinos, título das telas das partidas online e seção de Configurações (C02a)."
+    "description": "Seção de Configurações das partidas online (C02a)."
   },
-  "partidasSubtitulo": "Veja onde você sai do repertório",
-  "@partidasSubtitulo": {
-    "description": "Embaixo do nome da faixa, sem partidas guardadas (C02a)."
+  "analise": "Análise",
+  "@analise": {
+    "description": "Botão da barra de baixo e título da aba (C02d)."
   },
   "contagemDePartidas": "{quantidade, plural, =0{{quantidade} partidas} =1{1 partida} other{{quantidade} partidas}}",
   "@contagemDePartidas": {
@@ -3324,22 +3331,6 @@
         "type": "int"
       }
     }
-  },
-  "partidasAte": "{partidas}, até {data}",
-  "@partidasAte": {
-    "description": "Embaixo do nome da faixa; partidas é o contagemDePartidas (C02a).",
-    "placeholders": {
-      "partidas": {
-        "type": "String"
-      },
-      "data": {
-        "type": "String"
-      }
-    }
-  },
-  "buscandoPartidas": "Buscando partidas…",
-  "@buscandoPartidas": {
-    "description": "A faixa durante uma busca (C02a)."
   },
   "chessCom": "Chess.com",
   "@chessCom": {
@@ -3894,7 +3885,7 @@
   "@apagarContasTexto": {
     "description": "Texto da confirmação (C02a)."
   },
-  "partidasProntas": "{quantidade, plural, =0{{quantidade} partidas prontas. Veja em Meus treinos.} =1{1 partida pronta. Veja em Meus treinos.} other{{quantidade} partidas prontas. Veja em Meus treinos.}}",
+  "partidasProntas": "{quantidade, plural, =0{{quantidade} partidas prontas. Veja em Análise.} =1{1 partida pronta. Veja em Análise.} other{{quantidade} partidas prontas. Veja em Análise.}}",
   "@partidasProntas": {
     "description": "Aviso em Configurações, depois da busca (C02a).",
     "placeholders": {
@@ -4664,7 +4655,7 @@
       }
     }
   },
-  "analiseComecaCom": "A análise começa com {minimo}. Jogue mais e toque em atualizar, em Minhas partidas.",
+  "analiseComecaCom": "A análise começa com {minimo}. Jogue mais e toque em atualizar, em Análise.",
   "@analiseComecaCom": {
     "description": "Quadro do alto, com menos de 20 (C02b2).",
     "placeholders": {

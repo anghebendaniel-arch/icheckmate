@@ -7,6 +7,7 @@ import '../dominio/tabela_de_niveis.dart';
 import '../l10n/app_localizations.dart';
 import 'analise_textos.dart';
 import 'medida_do_texto.dart';
+import 'relevo.dart';
 
 /// A altura da régua, que é a da bolinha.
 const alturaDaRegua = 18.0;
@@ -71,10 +72,7 @@ class ReguaDaComparacao extends StatelessWidget {
                   color: corDaComparacao(context, lida.comparacao),
                   shape: BoxShape.circle,
                   // A cor do cartão.
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.surfaceContainerLow,
-                    width: 2,
-                  ),
+                  border: Border.all(color: corDoCartao(context), width: 2),
                 ),
               ),
             ),

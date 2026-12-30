@@ -82,6 +82,7 @@ Widget _tela(
     analise: analiseVazia(),
     carregarAberturas: () async => baseDeTeste,
     carregarBaseDeLances: () async => baseDeLancesDeTeste,
+    aoEscolherAnalise: () {},
   ),
 );
 

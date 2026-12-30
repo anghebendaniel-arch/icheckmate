@@ -57,8 +57,8 @@ Future<List<Uri>> _abrirOResumo(WidgetTester tester) async {
       foraDaTela: MinhasPartidas.noutroIsolate,
     ),
   );
-  await esperar(tester, chave('partidas-faixa'));
-  await tocar(tester, 'partidas-faixa');
+  await esperar(tester, find.text(italianaDasPartidas.nome));
+  await tocar(tester, 'aba-analise');
   await esperar(tester, chave('quantas-passaram'));
   return paginas;
 }

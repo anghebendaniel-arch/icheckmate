@@ -6,6 +6,7 @@ import '../dominio/partida_online.dart';
 import '../l10n/app_localizations.dart';
 import 'partidas_pecas.dart';
 import 'partidas_textos.dart';
+import 'relevo.dart';
 
 /// O que não deu certo na última busca (C02a), um quadro por aviso.
 class AvisosDaBuscaNaTela extends StatelessWidget {
@@ -40,11 +41,9 @@ class AvisosDaBuscaNaTela extends StatelessWidget {
       // Os dois sites podem falhar do mesmo jeito.
       key: Key('aviso-${aviso.tipo.name}-${aviso.site?.texto}'),
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: cores.surfaceContainerHigh,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-      ),
+      // Com o 1 do contorno, 12.
+      padding: const EdgeInsets.all(11),
+      decoration: relevoDoQuadro(context),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

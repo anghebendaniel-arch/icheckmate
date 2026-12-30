@@ -157,8 +157,49 @@ void main() {
     expect(dono.retrato!.comparacao.saidas, hasLength(quantasPassam + 1));
     dono.parar();
     final leituras = arvores.leituras;
+    final ultimo = dono.retrato;
     await dono.refazer();
-    expect((arvores.leituras, dono.retrato), (leituras, null));
+    expect(arvores.leituras, leituras);
+    expect(dono.retrato, same(ultimo), reason: 'a aba o mostra na volta');
+  });
+
+  test('ao voltar, refaz sempre: o anterior fica, se as partidas são as '
+      'mesmas; se mudaram, some', () async {
+    await preparar(partidasComRepertorio());
+    dono.comecar();
+    await pronto();
+    final antigo = dono.retrato;
+    dono
+      ..parar()
+      ..comecar();
+    expect((dono.refazendo, identical(dono.retrato, antigo)), (true, true));
+    await pronto();
+    expect(identical(dono.retrato, antigo), isFalse);
+
+    dono.parar();
+    rede.porNoChessCom([
+      ...partidasComRepertorio(),
+      partida(lances: 'e4 c6', data: DateTime.utc(2026, 12, 26, 15)),
+    ]);
+    await partidas.atualizar();
+    expect(dono.retrato, isNotNull, reason: 'parada, nada muda');
+    dono.comecar();
+    expect((dono.refazendo, dono.retrato), (true, null));
+    await pronto();
+    expect(dono.retrato, isNotNull);
+  });
+
+  test('com duas telas, só para quando a última sai', () async {
+    await preparar(partidasComRepertorio());
+    dono
+      ..comecar()
+      ..comecar()
+      ..parar();
+    await pronto();
+    expect(dono.retrato, isNotNull);
+    final leituras = arvores.leituras;
+    await dono.refazer();
+    expect(arvores.leituras, greaterThan(leituras));
   });
 
   test('uma árvore que não abre e a conta que falha: no Diagnóstico, e a '

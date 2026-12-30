@@ -42,7 +42,7 @@ void main() {
           'buscando', (tester) async {
         final b = BancadaDasPartidas();
         await b.abrir(tester, brilho);
-        await tocar(tester, 'partidas-faixa');
+        await tocar(tester, 'aba-analise');
         await _ateOFim(
           tester,
           find.textContaining('O iCheckmate não é ligado'),
@@ -115,7 +115,7 @@ void main() {
         );
         // Configurações, com os dois nomes compridos.
         expect(find.textContaining(' · Lichess: '), findsOneWidget);
-        await tocar(tester, 'partidas-faixa');
+        await tocar(tester, 'aba-analise');
         await _ateOFim(tester, chave('cartao-das-derrotas'));
 
         b.rede.segurar['meses/$_nomeComprido'] = Completer();
@@ -178,7 +178,7 @@ void main() {
           await esperar(tester);
         }
 
-        await tocar(tester, 'partidas-faixa');
+        await tocar(tester, 'aba-analise');
         await rolarETocar(chave('ver-as-posicoes'));
         await _ateOFim(tester, chave('mostrar-de-uma-so'));
         await tocar(tester, 'mostrar-de-uma-so');

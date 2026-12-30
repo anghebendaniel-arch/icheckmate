@@ -1,8 +1,6 @@
 // O que cabe nas telas da análise completa (C02b2), com a Roboto de verdade: 320
 // de largura com a letra a 2,0, claro e escuro, e o fim de cada lista acima da
 // barra do Android 15. Texto que não cabe derruba o teste sozinho.
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/medidas_da_partida.dart';
 import 'package:icheckmate/telas/partidas_pecas.dart';
@@ -63,7 +61,7 @@ void main() {
         fonte: 2,
         barraDoSistema: _barra,
       );
-      unawaited(b.fluxo.abrir(b.contexto));
+      await tocar(tester, 'aba-analise');
       await esperar(tester);
       await tester.scrollUntilVisible(
         chave('cartao-da-analise'),
@@ -115,7 +113,7 @@ void main() {
       fonte: 1,
       barraDoSistema: _barra,
     );
-    unawaited(b.fluxo.abrir(b.contexto));
+    await tocar(tester, 'aba-analise');
     await esperar(tester);
     await _ateOFim(tester, find.byType(CartaoDasPartidas).last);
     b.fluxo.abrirAberturas(tester.element(chave('resumo-das-partidas')));

@@ -89,6 +89,7 @@ import '../telas/partidas_test.dart' as telas_partidas;
 import '../telas/prontos_layout_test.dart' as telas_prontos_layout;
 import '../telas/revisao_do_dia_test.dart' as telas_revisao_do_dia;
 import '../telas/setas_dos_lances_test.dart' as telas_setas_dos_lances;
+import '../telas/tabela_do_rating_test.dart' as telas_tabela_do_rating;
 import '../telas/treino_aviso_test.dart' as telas_treino_aviso;
 import '../telas/treino_guardar_test.dart' as telas_treino_guardar;
 import '../telas/treino_posicao_test.dart' as telas_treino_posicao;
@@ -163,6 +164,7 @@ void main() {
   group('telas/meus_treinos_casos_test.dart', telas_meus_treinos_casos.main);
   group('telas/montar_posicao_test.dart', telas_montar_posicao.main);
   group('telas/revisao_do_dia_test.dart', telas_revisao_do_dia.main);
+  group('telas/tabela_do_rating_test.dart', telas_tabela_do_rating.main);
   group('telas/treino_guardar_test.dart', telas_treino_guardar.main);
   group('telas/treino_proxima_test.dart', telas_treino_proxima.main);
   group('telas/treinos_anteriores_test.dart', telas_treinos_anteriores.main);

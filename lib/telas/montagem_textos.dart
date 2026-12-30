@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dominio/aberturas_para_montar.dart';
 import '../dominio/base_de_lances.dart';
 import '../dominio/comeco_da_montagem.dart';
+import '../dominio/partida_online.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 
@@ -11,12 +12,23 @@ String textoDaParte(AppLocalizations textos, double parte) => parte < 0.01
     ? textos.menosDeUmPorCento
     : textos.porCento((parte * 100).round());
 
-String nomeDaFaixa(AppLocalizations textos, FaixaDeRating faixa) =>
-    switch (faixa.noLichess) {
-      (de: null, :final ate) => textos.ratingAte(ate!),
-      (:final de?, ate: null) => textos.ratingOuMais(de),
-      (:final de?, :final ate?) => textos.ratingEntre(de, ate),
+/// Onde a [faixa] começa e acaba na escala de [site].
+PontasDaFaixa pontasDaFaixa(FaixaDeRating faixa, SiteDePartidas site) =>
+    switch (site) {
+      SiteDePartidas.lichess => faixa.noLichess,
+      SiteDePartidas.chessCom => faixa.noChessCom,
     };
+
+/// "1400–1600"; sem [site], na escala do Lichess, que é a da base de lances.
+String nomeDaFaixa(
+  AppLocalizations textos,
+  FaixaDeRating faixa, [
+  SiteDePartidas site = SiteDePartidas.lichess,
+]) => switch (pontasDaFaixa(faixa, site)) {
+  (de: null, :final ate) => textos.ratingAte(ate!),
+  (:final de?, ate: null) => textos.ratingOuMais(de),
+  (:final de?, :final ate?) => textos.ratingEntre(de, ate),
+};
 
 /// "entre adversários [de 1400 a 1600]".
 String adversariosDaFaixa(AppLocalizations textos, FaixaDeRating faixa) =>

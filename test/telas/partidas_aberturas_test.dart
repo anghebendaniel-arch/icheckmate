@@ -44,13 +44,14 @@ Future<void> _voltar(WidgetTester tester) async {
 }
 
 Future<void> _verTodas(WidgetTester tester) async {
+  await _rolarAte(tester, 'ver-todas-aberturas');
   await tester.ensureVisible(chave('ver-todas-aberturas'));
   await tester.pumpAndSettle();
   await tocar(tester, 'ver-todas-aberturas');
 }
 
 Future<void> _abrirAbertura(WidgetTester tester, String nome) async {
-  await tocar(tester, 'partidas-faixa');
+  await tocar(tester, 'aba-analise');
   await _verTodas(tester);
   await tester.ensureVisible(chave('abertura-$nome'));
   await tester.pumpAndSettle();
@@ -91,12 +92,13 @@ void main() {
       tester,
       guardadas: guardadasDe(partidasDeExemplo()),
     );
-    await tocar(tester, 'partidas-faixa');
+    await tocar(tester, 'aba-analise');
     expect(_textosDe(tester, 'cartao-do-resultado'), [
       'RESULTADO', '57%', 'dos pontos', //
       '41 vitórias', '4 empates', '31 derrotas',
       'Brancas', '54%', '24 partidas', 'Pretas', '58%', '52 partidas',
     ]);
+    await _rolarAte(tester, 'ver-todas-aberturas');
     expect(_textosDe(tester, 'cartao-das-aberturas'), [
       'SUAS ABERTURAS',
       'Italian Game',
@@ -310,7 +312,7 @@ void main() {
       tester,
       guardadas: guardadasDe([partida(), partida(lances: 'd4 d5 c4 e6')]),
     );
-    await tocar(tester, 'partidas-faixa');
+    await tocar(tester, 'aba-analise');
     expect(_textosDe(tester, 'pontos-brancas'), [
       'Brancas', '100%', '2 partidas', //
     ]);
@@ -352,7 +354,7 @@ void main() {
         ], site: SiteDePartidas.lichess),
       },
     );
-    await tocar(tester, 'partidas-faixa');
+    await tocar(tester, 'aba-analise');
     await _verTodas(tester);
     expect(_textosDe(tester, 'abertura-$_caro'), [
       _caro, '100%', '4 partidas', 'poucas partidas', //

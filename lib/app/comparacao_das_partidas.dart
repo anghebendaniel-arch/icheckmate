@@ -30,9 +30,10 @@ class RetratoDaComparacao {
 }
 
 /// O dono da comparação das partidas com os repertórios (C03): trabalha de
-/// [comecar] a [parar], enquanto "Minhas partidas" está aberta. Refaz sozinho
-/// quando as partidas mudam; quando a árvore pode ter mudado, quem pede é a tela,
-/// por [refazer]. As telas seguem com o [retrato] anterior até o novo chegar.
+/// [comecar] a [parar], com a aba Análise escolhida ou com a análise aberta por
+/// uma notificação. Refaz sozinho quando as partidas mudam; quando a árvore pode
+/// ter mudado, quem pede é a tela, por [refazer]. As telas seguem com o [retrato]
+/// anterior até o novo chegar, também entre um [parar] e o [comecar] seguinte.
 class ComparacaoDasPartidasAberta extends ChangeNotifier {
   ComparacaoDasPartidasAberta({
     required this.partidas,
@@ -59,24 +60,31 @@ class ComparacaoDasPartidasAberta extends ChangeNotifier {
   /// As partidas da última tentativa.
   List<PartidaOnline>? _de;
 
-  bool _aberta = false;
+  /// As partidas do [retrato].
+  List<PartidaOnline>? _doRetrato;
+
+  /// Quantas telas pediram [comecar]: a aba e a análise de uma notificação podem
+  /// estar abertas juntas.
+  int _donos = 0;
 
   /// Só a última tentativa vale.
   int _vez = 0;
 
+  /// Sempre refaz: a árvore pode ter mudado. O retrato de outras partidas não
+  /// fica à espera do novo.
   void comecar() {
-    _aberta = true;
-    partidas.addListener(_aoMudar);
-    _aoMudar();
+    if (_donos++ == 0) {
+      partidas.addListener(_aoMudar);
+      _falhou = false;
+      if (!identical(partidas.partidas, _doRetrato)) _retrato = null;
+    }
+    unawaited(refazer());
   }
 
   void parar() {
-    _aberta = false;
+    if (_donos == 0 || --_donos > 0) return;
     partidas.removeListener(_aoMudar);
-    _de = null;
     _vez++;
-    _retrato = null;
-    _falhou = false;
     _refazendo = false;
   }
 
@@ -85,9 +93,9 @@ class ComparacaoDasPartidasAberta extends ChangeNotifier {
     unawaited(refazer());
   }
 
-  /// Sem "Minhas partidas" aberta, nada.
+  /// Parada, nada.
   Future<void> refazer() async {
-    if (!_aberta) return;
+    if (_donos == 0) return;
     final esta = ++_vez;
     final lista = _de = partidas.partidas;
     _refazendo = lista.isNotEmpty;
@@ -99,7 +107,10 @@ class ComparacaoDasPartidasAberta extends ChangeNotifier {
     if (esta != _vez) return;
     _refazendo = false;
     _falhou = novo == null;
-    _retrato = novo ?? _retrato;
+    if (novo != null) {
+      _retrato = novo;
+      _doRetrato = lista;
+    }
     notifyListeners();
   }
 

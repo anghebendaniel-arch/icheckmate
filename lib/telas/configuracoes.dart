@@ -100,7 +100,10 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
           TituloDaSecao(textos.stockfish),
           ConfiguracoesDoMotor(preferencias: widget.preferencias),
           TituloDaSecao(textos.montarComAjuda),
-          ConfiguracoesDaMontagem(preferencias: widget.preferencias),
+          ConfiguracoesDaMontagem(
+            preferencias: widget.preferencias,
+            partidas: widget.partidas,
+          ),
           TituloDaSecao(textos.minhasPartidas),
           ConfiguracoesDasPartidas(
             partidas: widget.partidas,

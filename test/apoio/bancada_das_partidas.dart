@@ -1,7 +1,5 @@
 // A bancada dos testes de layout de "Minhas partidas" (C02a) e da análise
 // completa (C02b2).
-import 'dart:async';
-
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/analise_completa.dart';
@@ -16,9 +14,10 @@ import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
+import 'package:icheckmate/telas/barra_de_baixo.dart';
 import 'package:icheckmate/telas/configuracoes_partidas.dart';
 import 'package:icheckmate/telas/montagem_fluxo.dart';
-import 'package:icheckmate/telas/partidas_faixa.dart';
+import 'package:icheckmate/telas/partidas_aba.dart';
 import 'package:icheckmate/telas/partidas_fluxo.dart';
 import 'package:icheckmate/telas/treinos_fluxo.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +31,8 @@ import 'tabela_de_niveis_de_teste.dart';
 import 'treino_no_app.dart' show esperar;
 
 /// As telas de "Minhas partidas" com a Roboto de verdade, numa tela do tamanho,
-/// da fonte e das barras do sistema que o teste pedir.
+/// da fonte e das barras do sistema que o teste pedir. Abre em Configurações; a
+/// barra de baixo leva à aba Análise.
 class BancadaDasPartidas {
   BancadaDasPartidas({
     MotorFalso? motor,
@@ -50,9 +50,6 @@ class BancadaDasPartidas {
   late AnaliseCompleta analise;
   late FluxoDasPartidas fluxo;
   late BuildContext _contexto;
-
-  /// A raiz, com a faixa e Configurações.
-  BuildContext get contexto => _contexto;
 
   Future<void> abrir(
     WidgetTester tester,
@@ -107,6 +104,7 @@ class BancadaDasPartidas {
       montagem: fluxoDaMontagem = FluxoDaMontagem(
         gravacao: GravacaoDaMontagem(banco),
         preferencias: preferencias,
+        partidas: partidas,
         motor: motor,
         carregarAberturas: () async => aberturasDeVerdade,
         carregarBaseDeLances: () async => baseDaCaroKann(),
@@ -117,6 +115,7 @@ class BancadaDasPartidas {
       carregarAberturas: () async => aberturasDeVerdade,
       motor: motor,
       abrirPagina: (_) async => throw StateError('não abre'),
+      abrirPorCima: (abrir) => abrir(),
       fluxoDosTreinos: (repertorio) => FluxoDosTreinos(
         _contexto,
         repertorio: repertorio,
@@ -143,21 +142,21 @@ class BancadaDasPartidas {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('pt'),
-        home: Scaffold(
-          body: Builder(
+        home: _Abas(
+          analise: ({required escolhida}) =>
+              AbaDaAnalise(fluxo: fluxo, escolhida: escolhida),
+          configuracoes: Builder(
             builder: (context) {
               _contexto = context;
-              return ListView(
-                children: [
-                  FaixaDasPartidas(
-                    partidas: partidas,
-                    aoTocar: () => unawaited(fluxo.abrir(context)),
-                  ),
-                  ConfiguracoesDasPartidas(
-                    partidas: partidas,
-                    analise: analise,
-                  ),
-                ],
+              return Scaffold(
+                body: ListView(
+                  children: [
+                    ConfiguracoesDasPartidas(
+                      partidas: partidas,
+                      analise: analise,
+                    ),
+                  ],
+                ),
               );
             },
           ),
@@ -174,5 +173,38 @@ class BancadaDasPartidas {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
     await tester.runAsync(banco.close);
+  }
+}
+
+/// A barra de baixo de verdade, com as duas abas que a bancada tem.
+class _Abas extends StatefulWidget {
+  const _Abas({required this.analise, required this.configuracoes});
+
+  final Widget Function({required bool escolhida}) analise;
+  final Widget configuracoes;
+
+  @override
+  State<_Abas> createState() => _AbasState();
+}
+
+class _AbasState extends State<_Abas> {
+  AbaDoApp _aba = AbaDoApp.configuracoes;
+
+  @override
+  Widget build(BuildContext context) {
+    final naAnalise = _aba == AbaDoApp.analise;
+    return Scaffold(
+      body: IndexedStack(
+        index: naAnalise ? 0 : 1,
+        children: [
+          widget.analise(escolhida: naAnalise),
+          widget.configuracoes,
+        ],
+      ),
+      bottomNavigationBar: BarraDeBaixo(
+        aba: _aba,
+        aoEscolher: (aba) => setState(() => _aba = aba),
+      ),
+    );
   }
 }

@@ -2,6 +2,7 @@
 /// Lichess, cada medida ao lado do normal, e as frases do que foge dele.
 library;
 
+import 'base_de_lances.dart';
 import 'medidas_da_partida.dart';
 import 'partida_online.dart';
 import 'repertorio.dart';
@@ -59,21 +60,41 @@ const minimoDoLichess = 10;
 /// O da partida mais nova no ritmo com mais partidas (empate, blitz): do
 /// Lichess ou, com poucas de lá, estimado pelas do Chess.com. Nulo sem partidas.
 /// [partidas]: da mais nova para a mais velha.
-RatingDaPessoa? ratingDaPessoa(List<PartidaOnline> partidas) {
+RatingDaPessoa? ratingDaPessoa(List<PartidaOnline> partidas) =>
+    switch (_aQueDiz(partidas)) {
+      null => null,
+      final p when p.site == SiteDePartidas.lichess => (
+        valor: p.meuRating,
+        estimado: false,
+      ),
+      final p => (valor: _noLichess(p), estimado: true),
+    };
+
+/// A faixa da pessoa em "Rating dos adversários" (R12), pela mesma partida de
+/// [ratingDaPessoa] e na escala do site dela: a conversão erraria a faixa.
+FaixaDeRating? faixaDaPessoa(List<PartidaOnline> partidas) =>
+    switch (_aQueDiz(partidas)) {
+      null => null,
+      final p => FaixaDeRating.daEscala(p.meuRating, switch (p.site) {
+        SiteDePartidas.lichess => FaixaDeRating.limites,
+        SiteDePartidas.chessCom => FaixaDeRating.limitesNoChessCom,
+      }),
+    };
+
+/// A partida que diz o rating da pessoa.
+PartidaOnline? _aQueDiz(List<PartidaOnline> partidas) {
   List<PartidaOnline> de(SiteDePartidas site) =>
       partidas.where((p) => p.site == site).toList();
   final doLichess = de(SiteDePartidas.lichess);
   final doChessCom = de(SiteDePartidas.chessCom);
-  if (doLichess.length >= minimoDoLichess || doChessCom.isEmpty) {
-    final escolhida = _aQueDiz(doLichess);
-    return escolhida == null
-        ? null
-        : (valor: escolhida.meuRating, estimado: false);
-  }
-  return (valor: _noLichess(_aQueDiz(doChessCom)!), estimado: true);
+  return _noRitmoMaisJogado(
+    doLichess.length >= minimoDoLichess || doChessCom.isEmpty
+        ? doLichess
+        : doChessCom,
+  );
 }
 
-PartidaOnline? _aQueDiz(List<PartidaOnline> partidas) {
+PartidaOnline? _noRitmoMaisJogado(List<PartidaOnline> partidas) {
   List<PartidaOnline> no(RitmoDaTabela ritmo) =>
       partidas.where((p) => RitmoDaTabela.da(p.ritmo) == ritmo).toList();
   final blitz = no(RitmoDaTabela.blitz);

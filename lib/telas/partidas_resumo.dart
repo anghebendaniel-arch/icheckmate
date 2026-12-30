@@ -36,8 +36,7 @@ class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
   @override
   void initState() {
     super.initState();
-    unawaited(_partidas.pedirAnalise());
-    unawaited(widget.fluxo.analise.pedir());
+    widget.fluxo.preparar();
   }
 
   @override
@@ -65,7 +64,7 @@ class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
       listenable: Listenable.merge([_partidas, widget.fluxo.comparacao]),
       builder: (context, _) => Scaffold(
         appBar: AppBar(
-          title: Text(textos.minhasPartidas),
+          title: Text(textos.analise),
           actions: [
             IconButton(
               key: const Key('atualizar-partidas'),
@@ -122,11 +121,11 @@ class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
   }
 
   List<Widget> _cartoes(AnaliseDasPartidas analise) => [
-    _Resultado(analise),
     CartaoDaAnalise(
       analise: widget.fluxo.analise,
       aoTocar: () => widget.fluxo.abrirAnalise(context),
     ),
+    _Resultado(analise),
     if (!widget.fluxo.comparacao.falhou)
       CartaoDoRepertorioNasPartidas(
         retrato: widget.fluxo.comparacao.retrato,

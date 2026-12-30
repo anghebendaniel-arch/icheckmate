@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/telas/analise_detalhe.dart';
 import 'package:icheckmate/telas/analise_tela.dart';
+import 'package:icheckmate/telas/partidas_aba.dart';
+import 'package:icheckmate/telas/partidas_aberturas.dart';
 import 'package:icheckmate/telas/partidas_contas.dart';
 import 'package:icheckmate/telas/partidas_resumo.dart';
 import 'package:icheckmate/telas/tela_bloqueada.dart';
@@ -46,24 +48,38 @@ Future<void> _voltar(WidgetTester tester) async {
   await esperar(tester);
 }
 
-/// A análise na frente; por baixo, o resumo. Volta dos dois.
+/// A análise na frente, pronta para começar, por cima da tela de antes: volta a
+/// ela.
 Future<void> _analiseEVoltar(WidgetTester tester) async {
   expect(find.byType(TelaDaAnalise).hitTestable(), findsOneWidget);
-  await _voltar(tester);
-  expect(chave('resumo-das-partidas').hitTestable(), findsOneWidget);
+  expect(chave('analise-comecar').hitTestable(), findsOneWidget);
   await _voltar(tester);
   expect(find.byType(TelaDaAnalise, skipOffstage: false), findsNothing);
 }
+
+/// A análise na frente, por cima do resumo na aba; mais um "voltar" leva a Meus
+/// treinos.
+Future<void> _analiseNaAbaEVoltar(WidgetTester tester) async {
+  await _analiseEVoltar(tester);
+  expect(chave('resumo-das-partidas').hitTestable(), findsOneWidget);
+  await _voltar(tester);
+  expect(_meusTreinos, findsOneWidget);
+}
+
+Finder get _meusTreinos => chave('pesquisa').hitTestable();
+
+/// A aba Análise nunca foi escolhida.
+void _abaNaoMontada() =>
+    expect(find.byType(AbaDaAnalise, skipOffstage: false), findsNothing);
 
 void main() {
   testWidgets('app fechado: a análise abre por cima de Meus treinos, uma vez', (
     tester,
   ) async {
     final (app, _) = await _abrir(tester, tocada: true);
-    await _analiseEVoltar(tester);
-    expect(chave('partidas-faixa').hitTestable(), findsOneWidget);
-    // Entrar de novo em Minhas partidas não a abre.
-    await tocar(tester, 'partidas-faixa');
+    await _analiseNaAbaEVoltar(tester);
+    // Entrar de novo na aba não a abre.
+    await tocar(tester, 'aba-analise');
     expect(chave('resumo-das-partidas').hitTestable(), findsOneWidget);
     expect(find.byType(TelaDaAnalise), findsNothing);
     await fecharApp(tester, app.banco);
@@ -86,13 +102,26 @@ void main() {
     await fecharApp(tester, app.banco);
   });
 
-  testWidgets('noutra aba: "voltar" leva a ela', (tester) async {
+  testWidgets('noutra aba: a da Análise fica escolhida; com uma janela por '
+      'cima, não', (tester) async {
     final (app, servico) = await _abrir(tester);
     await tocar(tester, 'aba-configuracoes');
+    await tester.scrollUntilVisible(
+      chave('rating-dos-adversarios'),
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().last,
+    );
+    await tester.pumpAndSettle();
+    await tocar(tester, 'rating-dos-adversarios');
     await _tocarNaNotificacao(tester, servico);
     await _analiseEVoltar(tester);
-    expect(chave('partidas-faixa').hitTestable(), findsNothing);
-    expect(find.text('Configurações').hitTestable(), findsWidgets);
+    expect(chave('janela-do-rating').hitTestable(), findsOneWidget);
+    _abaNaoMontada();
+    await _voltar(tester);
+    expect(chave('rating-dos-adversarios').hitTestable(), findsOneWidget);
+
+    await _tocarNaNotificacao(tester, servico);
+    await _analiseNaAbaEVoltar(tester);
     await fecharApp(tester, app.banco);
   });
 
@@ -100,7 +129,7 @@ void main() {
     final (app, servico) = await _abrir(tester);
     final fim = Completer<void>();
     final coberta = comTelaBloqueada<void>(
-      tester.element(chave('partidas-faixa')),
+      tester.element(chave('pesquisa')),
       (_) => fim.future,
     );
     await tester.pump();
@@ -112,8 +141,7 @@ void main() {
     fim.complete();
     await coberta;
     await esperar(tester);
-    await _analiseEVoltar(tester);
-    expect(chave('partidas-faixa').hitTestable(), findsOneWidget);
+    await _analiseNaAbaEVoltar(tester);
     await fecharApp(tester, app.banco);
   });
 
@@ -168,28 +196,41 @@ void main() {
     await fecharApp(tester, app.banco);
   });
 
-  testWidgets('em Minhas partidas: só a análise entra; com as aberturas por '
-      'cima, um resumo novo também', (tester) async {
+  testWidgets('na aba e com as aberturas dela por cima: só a análise '
+      'entra', (tester) async {
     final (app, servico) = await _abrir(tester);
-    await tocar(tester, 'partidas-faixa');
-    await _tocarNaNotificacao(tester, servico);
-    expect(find.byType(TelaDaAnalise).hitTestable(), findsOneWidget);
-    expect(find.byType(ResumoDasPartidas, skipOffstage: false), findsOneWidget);
-    await _voltar(tester);
-    expect(chave('resumo-das-partidas').hitTestable(), findsOneWidget);
-
-    tester
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(
-          MaterialPageRoute<void>(builder: (_) => const Text('outra tela')),
-        );
-    await esperar(tester);
+    await tocar(tester, 'aba-analise');
     await _tocarNaNotificacao(tester, servico);
     await _analiseEVoltar(tester);
-    expect(find.text('outra tela').hitTestable(), findsOneWidget);
+    expect(chave('resumo-das-partidas').hitTestable(), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      chave('ver-todas-aberturas'),
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().last,
+    );
+    await tester.pumpAndSettle();
+    await tocar(tester, 'ver-todas-aberturas');
+    await _tocarNaNotificacao(tester, servico);
+    expect(find.byType(ResumoDasPartidas, skipOffstage: false), findsOneWidget);
+    await _analiseEVoltar(tester);
+    expect(find.byType(TelaDasAberturas).hitTestable(), findsOneWidget);
     await _voltar(tester);
-    await _voltar(tester);
-    expect(chave('partidas-faixa').hitTestable(), findsOneWidget);
+    expect(chave('resumo-das-partidas').hitTestable(), findsOneWidget);
+    await fecharApp(tester, app.banco);
+  });
+
+  testWidgets('por cima de um estudo, sem a aba: compara enquanto está '
+      'aberta', (tester) async {
+    final (app, servico) = await _abrir(tester);
+    await tocar(tester, 'cartao-${app.ids['Meu']}');
+    expect(app.comparacoes, 0);
+    await _tocarNaNotificacao(tester, servico);
+    expect(app.comparacoes, 1);
+    // O detalhe da Abertura leva a "Suas aberturas".
+    expect(app.partidas.analise, isNotNull);
+    await _analiseEVoltar(tester);
+    _abaNaoMontada();
     await fecharApp(tester, app.banco);
   });
 
@@ -197,7 +238,7 @@ void main() {
     tester,
   ) async {
     final (app, servico) = await _abrir(tester);
-    await tocar(tester, 'partidas-faixa');
+    await tocar(tester, 'aba-analise');
     await tocar(tester, 'cartao-da-analise');
     await tocar(tester, 'analise-comecar');
     Future<void> nada() async {
@@ -220,9 +261,19 @@ void main() {
     await fecharApp(tester, app.banco);
   });
 
-  testWidgets('sem partidas: ficam as contas, e a análise não abre depois da '
-      'busca', (tester) async {
+  testWidgets('sem partidas: por cima de um estudo, nada; sem nada por cima, a '
+      'aba, com as contas, e a análise não abre depois da busca', (
+    tester,
+  ) async {
     final (app, servico) = await _abrir(tester, comPartidas: false);
+    await tocar(tester, 'cartao-${app.ids['Meu']}');
+    await _tocarNaNotificacao(tester, servico);
+    expect(chave('estudo-tabuleiro').hitTestable(), findsOneWidget);
+    expect(app.analise.toquePorAtender, isFalse);
+    _abaNaoMontada();
+    await _voltar(tester);
+    expect(_meusTreinos, findsOneWidget);
+
     await _tocarNaNotificacao(tester, servico);
     expect(find.byType(TelaDasContas).hitTestable(), findsOneWidget);
     app.rede.porNoChessCom(variasPartidas(30, data: hojeDosTestes()));

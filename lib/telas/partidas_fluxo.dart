@@ -1,5 +1,5 @@
-// O caminho de "Minhas partidas" (C02a): as contas ou o resumo, as aberturas,
-// uma abertura e, dela, o estudo ou a montagem. Tudo por cima de Meus treinos.
+// O que a aba Análise abre (C02a, C02d): as contas, as aberturas, uma abertura e,
+// dela, o estudo ou a montagem, e a análise completa. Tudo por cima da barra.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +32,6 @@ import 'montagem_fluxo.dart';
 import 'partidas_abertura.dart';
 import 'partidas_aberturas.dart';
 import 'partidas_contas.dart';
-import 'partidas_resumo.dart';
 import 'treinos_fluxo.dart';
 
 /// O botão de uma abertura. [abrir] nulo: apagado. Termina quando a pessoa está
@@ -56,6 +55,7 @@ class FluxoDasPartidas {
     required this.rotaDoEstudo,
     required this.fluxoDosTreinos,
     required this.abrirPagina,
+    required this.abrirPorCima,
   });
 
   final MinhasPartidas partidas;
@@ -75,35 +75,27 @@ class FluxoDasPartidas {
   /// O navegador, para a partida no site (C03).
   final AbrirPagina abrirPagina;
 
-  /// As partidas comparadas com os repertórios (C03): trabalha enquanto a
-  /// [TelaDasPartidas] está aberta.
+  /// O de Meus treinos: sem o DESFAZER da lixeira por cima, e na volta os cartões
+  /// são relidos.
+  final Future<void> Function(Future<void> Function()) abrirPorCima;
+
+  /// As partidas comparadas com os repertórios (C03): trabalha com a aba
+  /// escolhida.
   late final comparacao = ComparacaoDasPartidasAberta(
     partidas: partidas,
     repertorios: repertorios,
     arvores: arvores,
   );
 
-  /// A [TelaDasPartidas] deste fluxo.
-  Route<void>? _rota;
-  bool get naFrente => _rota?.isCurrent ?? false;
-
-  /// O toque numa notificação da análise (C02b3): a [TelaDasPartidas] a abre, uma
-  /// vez, assim que souber se há partidas.
-  final analisePedida = ValueNotifier(false);
-
-  /// [porCima]: também com outra tela aberta por cima da de [context].
-  Future<void> abrir(BuildContext context, {bool porCima = false}) async {
-    if (!porCima && !(ModalRoute.of(context)?.isCurrent ?? false)) return;
-    await Navigator.of(context).push(
-      _rota = MaterialPageRoute<void>(
-        builder: (_) => TelaDasPartidas(fluxo: this),
-      ),
-    );
+  /// O que o resumo e a análise completa pedem quando abrem.
+  void preparar() {
+    unawaited(partidas.pedirAnalise());
+    unawaited(analise.pedir());
   }
 
   /// Por cima do resumo: terminada a busca, fecha, e ele já é o novo.
   void abrirContas(BuildContext context) =>
-      unawaited(abrirContasDe(context, partidas));
+      unawaited(_porCima(context, () => abrirContasDe(context, partidas)));
 
   void abrirAberturas(BuildContext context) {
     if (partidas.analise case final analise?) {
@@ -130,11 +122,37 @@ class FluxoDasPartidas {
     ),
   );
 
-  /// Dois toques rápidos abrem uma tela só.
-  static Future<void> abrirTela(BuildContext context, Widget tela) async {
-    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => tela));
+  /// O toque numa notificação da análise (C02b3): por cima do que estiver aberto.
+  /// Sem a aba embaixo, a comparação trabalha só enquanto ela está aberta: o
+  /// detalhe da Abertura leva a "Suas aberturas", que a usa.
+  Future<void> abrirAnalisePorCima(
+    BuildContext context, {
+    required bool naAba,
+  }) async {
+    preparar();
+    if (!naAba) comparacao.comecar();
+    try {
+      await _empurrar(context, TelaDaAnalise(fluxo: this));
+    } finally {
+      if (!naAba) comparacao.parar();
+    }
+  }
+
+  Future<void> abrirTela(BuildContext context, Widget tela) =>
+      _porCima(context, () => _empurrar(context, tela));
+
+  static Future<void> _empurrar(BuildContext context, Widget tela) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => tela));
+
+  /// Dois toques rápidos abrem uma tela só. Da aba, é a de Meus treinos que se
+  /// abre por cima da barra: [abrirPorCima].
+  Future<void> _porCima(
+    BuildContext context,
+    Future<void> Function() abrir,
+  ) async {
+    final rota = ModalRoute.of(context);
+    if (rota == null || !rota.isCurrent) return;
+    await (rota.isFirst ? abrirPorCima(abrir) : abrir());
   }
 
   /// "Treinar", se algum repertório treina a posição da abertura; senão,
@@ -204,83 +222,11 @@ Future<bool> abrirContasDe(
   return await Navigator.of(context).push(
         MaterialPageRoute<bool>(
           builder: (context) => TelaDasContas(
+            titulo: AppLocalizations.of(context).suasContas,
             partidas: partidas,
             aoTerminar: () => fecharRota(context, true),
           ),
         ),
       ) ??
       false;
-}
-
-/// "Minhas partidas" aberta de Meus treinos: sem partidas guardadas, as contas;
-/// com partidas, o resumo. As contas viram o resumo só quando a busca dá certo
-/// em todos os sites pedidos.
-class TelaDasPartidas extends StatefulWidget {
-  const TelaDasPartidas({super.key, required this.fluxo});
-
-  final FluxoDasPartidas fluxo;
-
-  @override
-  State<TelaDasPartidas> createState() => _TelaDasPartidasState();
-}
-
-class _TelaDasPartidasState extends State<TelaDasPartidas> {
-  MinhasPartidas get _partidas => widget.fluxo.partidas;
-
-  /// Nulo enquanto o arquivo é lido.
-  bool? _noResumo;
-
-  @override
-  void initState() {
-    super.initState();
-    _escolher();
-    _partidas.addListener(_aoMudar);
-    widget.fluxo.analisePedida.addListener(_abrirAnalise);
-    _abrirAnalise();
-    widget.fluxo.comparacao.comecar();
-  }
-
-  @override
-  void dispose() {
-    _partidas.removeListener(_aoMudar);
-    widget.fluxo.analisePedida.removeListener(_abrirAnalise);
-    widget.fluxo.comparacao.parar();
-    super.dispose();
-  }
-
-  void _escolher() {
-    if (_partidas.carregado) _noResumo ??= _partidas.partidas.isNotEmpty;
-  }
-
-  void _aoMudar() {
-    if (_noResumo != null) return;
-    setState(_escolher);
-    _abrirAnalise();
-  }
-
-  /// Sem partidas, ficam as contas, e o pedido não vale mais.
-  void _abrirAnalise() {
-    final FluxoDasPartidas(:analisePedida, :abrirAnalise) = widget.fluxo;
-    if (!analisePedida.value || _noResumo == null) return;
-    analisePedida.value = false;
-    if (!_noResumo!) return;
-    // Depois do 1º quadro do resumo.
-    WidgetsBinding.instance
-      ..addPostFrameCallback((_) {
-        if (mounted) abrirAnalise(context);
-      })
-      ..ensureVisualUpdate();
-  }
-
-  @override
-  Widget build(BuildContext context) => switch (_noResumo) {
-    null => Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).minhasPartidas)),
-    ),
-    true => ResumoDasPartidas(fluxo: widget.fluxo),
-    false => TelaDasContas(
-      partidas: _partidas,
-      aoTerminar: () => setState(() => _noResumo = true),
-    ),
-  };
 }

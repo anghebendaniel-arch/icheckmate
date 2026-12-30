@@ -24,8 +24,9 @@ import 'package:icheckmate/telas/montagem_linha.dart';
 import 'package:icheckmate/telas/montagem_rating.dart';
 import 'package:icheckmate/telas/montagem_sugestoes.dart';
 import 'package:icheckmate/telas/montagem_tela.dart';
-import 'package:icheckmate/telas/nome_da_abertura.dart';
 import 'package:icheckmate/telas/motor_barra.dart';
+import 'package:icheckmate/telas/nome_da_abertura.dart';
+import 'package:icheckmate/telas/tabela_do_rating.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
@@ -175,7 +176,7 @@ void main() {
     expect(find.byType(TelaDoRating), findsOneWidget);
     expect(find.text('Pretas, com 1. e4 c6'), findsOneWidget);
     expect(
-      tester.widget<ChoiceChip>(chave('rating-1400-1600')).selected,
+      tester.widget<LinhaDoRating>(chave('rating-1400-1600')).marcada,
       isTrue,
     );
     await tocar(tester, 'rating-1800-2000');
@@ -230,7 +231,7 @@ void main() {
     expect(
       find.text(
         'Você já tem resposta para o que aparece em 1 de cada 20 partidas ou '
-        'mais, entre adversários de 1800 a 2000.',
+        'mais, entre adversários de 1800 a 2000 no Lichess.',
       ),
       findsOneWidget,
     );
@@ -677,9 +678,17 @@ void main() {
     await tocar(tester, 'aba-configuracoes');
     expect(find.text('Ainda não escolhido'), findsOneWidget);
     await tocar(tester, 'rating-dos-adversarios');
-    expect(find.text('2200+'), findsOneWidget);
+    expect(find.text('2200+'), findsNWidgets(2)); // nos dois sites
+    await tester.tap(find.text('Cancelar'));
+    await esperar(tester);
+    expect(app.preferencias.ratingDosAdversarios, isNull);
+    await tocar(tester, 'rating-dos-adversarios');
     await tocar(tester, 'rating-1200-1400');
-    expect(find.text('1200–1400, no Lichess'), findsOneWidget);
+    expect(chave('janela-do-rating'), findsNothing);
+    expect(
+      find.text('700–1000 no Chess.com\n1200–1400 no Lichess'),
+      findsOneWidget,
+    );
     expect(app.preferencias.ratingDosAdversarios, FaixaDeRating.de1200a1399);
     await fecharApp(tester, app.banco);
   });

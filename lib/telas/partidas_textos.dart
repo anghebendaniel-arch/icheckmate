@@ -30,9 +30,6 @@ Color corDeQuemSaiu(BuildContext context, QuemSaiu quem) => switch (quem) {
   QuemSaiu.ninguem => corDoEmpate(context),
 };
 
-Color contornoDaFaixa(BuildContext context) =>
-    _claro(context) ? const Color(0xFFE1D9EA) : const Color(0xFF49454F);
-
 String nomeDoSite(AppLocalizations textos, SiteDePartidas site) =>
     switch (site) {
       SiteDePartidas.chessCom => textos.chessCom,
