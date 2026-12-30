@@ -1,11 +1,12 @@
 // A base de lances que vai no app (R09b): a teoria, a lista de aberturas e o
-// tamanho das etapas, com os números conferidos no plano da sprint.
+// tamanho das etapas, com os números da base de sete faixas (R12).
 import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/aberturas_para_montar.dart';
+import 'package:icheckmate/dominio/arvore.dart' show chaveInicial;
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/comeco_da_montagem.dart';
 import 'package:icheckmate/dominio/consulta_da_base.dart';
@@ -25,8 +26,8 @@ void main() {
 
   test('é a de novembro de 2026, no corte de 1 em 50.000', () {
     expect(base.corte, 50000);
-    expect(base.posicoes, 185340);
-    expect(base.lances, 590306);
+    expect(base.posicoes, 202133);
+    expect(base.lances, 883267);
     expect(base.mes, '2026-11');
   });
 
@@ -40,14 +41,13 @@ void main() {
 
   // Folga de 2 lances: a base pode ser refeita com outro mês.
   const esperado = {
-    'Caro-Kann Defense': [14, 30, 65],
-    'London System': [11, 24, 45],
-    // Com o corte de 100.000, a etapa 3 daria 73.
-    'Italian Game': [15, 40, 69],
-    "King's Indian Defense": [7, 25, 50],
+    'Caro-Kann Defense': [15, 30, 66],
+    'London System': [10, 25, 44],
+    'Italian Game': [15, 38, 74],
+    "King's Indian Defense": [7, 26, 49],
   };
   for (final MapEntry(key: nome, value: tamanhos) in esperado.entries) {
-    test('$nome, de 1400 a 1699: ${tamanhos.join(', ')} lances', () {
+    test('$nome, de 1400 a 1599: ${tamanhos.join(', ')} lances', () {
       final m = MontagemDeTeste(base, nome);
       for (final (i, etapa) in EtapaDaMontagem.values.indexed) {
         m.etapa = etapa;
@@ -71,25 +71,25 @@ void main() {
   });
 
   // R09c: os exemplos do plano da sprint, com a mesma folga.
-  test('de 1. d4 Nf6 2. Bf4, de brancas: 11, 21 e 45 lances', () {
+  test('de 1. d4 Nf6 2. Bf4, de brancas: 13, 21 e 43 lances', () {
     final m = MontagemDeTeste.daLinha(
       base,
       'd4 Nf6 Bf4',
       CorDoRepertorio.brancas,
     );
     final comeco = m.montagem.comeco.chave;
-    expect(m.montagem.consulta.lugar(comeco).partidas, closeTo(27350, 3000));
+    expect(m.montagem.consulta.lugar(comeco).partidas, closeTo(35909, 3000));
     for (final (i, etapa) in EtapaDaMontagem.values.indexed) {
       expect(
         m.montagem.faltam(m.arvore, etapa),
-        closeTo(const [11, 21, 45][i], 2),
+        closeTo(const [13, 21, 43][i], 2),
         reason: etapa.name,
       );
     }
   });
 
   test('continuar d4 Nf6 c4 g6 e d4 Nf6 Nf3 g6, de pretas: parte de 1. d4 Nf6 '
-      'e faltam uns 8', () {
+      'e faltam uns 9', () {
     final arvore = arvoreComPlanos(['d4 Nf6 c4 g6', 'd4 Nf6 Nf3 g6']);
     final comeco = ComecoDaMontagem(
       nome: 'Teste',
@@ -101,11 +101,11 @@ void main() {
     final m = MontagemDeTeste.de(base, comeco);
     final falta = m.montagem.oQueFalta(arvore)!;
     expect(falta.etapa, EtapaDaMontagem.primeira);
-    expect(falta.lances, closeTo(8, 2));
+    expect(falta.lances, closeTo(9, 2));
     expect(falta.perguntas.map(m.montagem.rotuloDa), [
       '2… g6 3. Nc3', '2. Bf4', '2. Nc3', '2. e3', //
     ]);
-    for (final (i, em100) in const [24, 21, 11, 8].indexed) {
+    for (final (i, em100) in const [23, 22, 12, 8].indexed) {
       expect(falta.perguntas[i].chance * 100, closeTo(em100, 2));
     }
     expect(falta.seguintes, [
@@ -189,7 +189,7 @@ void main() {
         ))
           ...lista,
       ].singleWhere((a) => a.abertura.nome == 'Caro-Kann Defense');
-      expect((caro.parte * 100).round(), 9);
+      expect((caro.parte * 100).round(), 8);
       expect(caro.abertura.numerada, '1. e4 c6');
     });
 
@@ -203,6 +203,18 @@ void main() {
       ]);
       expect(nomes(CorDoRepertorio.brancas, 'xyz'), isEmpty);
     });
+  });
+
+  // As duas de cima não encheram na execução de 30/12: a leitura parou nos 300
+  // minutos.
+  test('cada uma das sete faixas tem partidas de sobra na posição inicial', () {
+    for (final faixa in FaixaDeRating.values) {
+      expect(
+        ConsultaDaBase(base, faixa).lugar(chaveInicial).partidas,
+        greaterThan(1000000),
+        reason: faixa.name,
+      );
+    }
   });
 
   test('guardar um lance refaz a conta da etapa 3 em menos de 100 ms', () {

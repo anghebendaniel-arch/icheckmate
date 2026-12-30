@@ -16,15 +16,15 @@ Créditos:
 
 ## Esta execução
 
-- Partidas comuns: 2026-11, lidas até a parada "tempo"; até 5000000 por faixa.
+- Partidas comuns: 2026-11, lidas por 300 min 0 s até a parada "tempo"; até 5000000 por faixa.
 - Transmissões: 2020-01 a 2026-11 (83 meses).
-- Corte da base do app (este arquivo): 1 em 50000, com 185.340 posições, 590.306 lances e 5.733.741 bytes, feito do `base_completa.bin` do branch `base-de-lances` com `dart run ferramentas/base_de_lances/gerar.dart cortar --de=base_completa.bin --para=base_de_lances.bin --corte=50000`; o da completa: 1 em 300000.
-- Ferramenta: commit ea5eb01b11d5835449b8acae9a93d59851436f14.
-- Feita em 27/12/2026 02:40 UTC.
+- Corte da base do app: 1 em 50000; o da completa: 1 em 300000.
+- Ferramenta: commit 4bc6c6689899f4c499a31a0553c5eb9038fcceb4.
+- Feita em 30/12/2026 05:30 UTC.
 
 SHA-256:
 
 ```
-52f581cb3ebb40d1ba877e99b9959a336510b19fb6b6082b26067e7daffa2b79  base_de_lances.bin
-1883d7e21f830f0b077b03620f039aac502a095c3cccebbfa9256ae368ac69fd  base_completa.bin (só no branch `base-de-lances`)
+b57ce1b7c7ca30856e51af7a9375eac37d45249f0a31cd7f703705dc7d41778e  base_de_lances.bin
+0b289ce8988653901ea05a65c70a0fd5a5d7734954999b136a29fa6bbdbac9fe  base_completa.bin
 ```

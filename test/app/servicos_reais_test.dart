@@ -193,7 +193,7 @@ void main() {
     );
     TestWidgetsFlutterBinding.ensureInitialized();
     final base = await carregarBaseDeLancesDosAssets();
-    expect(base.posicoes, 185340);
+    expect(base.posicoes, 202133);
     // Só o arquivo vai no APK, sem o ORIGEM.md.
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('- $arquivoDaBaseDeLances\n'));

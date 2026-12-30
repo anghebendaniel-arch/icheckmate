@@ -8,9 +8,9 @@ Formato de uma linha: `- O treino na velocidade 3x responde ao seu lance em um t
 Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em aberto" do docs/ESTADO.md até o Daniel decidir.
 
 ## Barra de baixo
-- O app abre em Meus treinos, com a barra de baixo Meus treinos · Tabuleiro livre · Configurações (R01).
+- O app abre em Meus treinos, com a barra de baixo Meus treinos · Análise · Tabuleiro livre · Configurações (R01, C02d).
 - Trocar de botão não perde o que estava na outra tela (o Tabuleiro livre guarda a linha jogada) (R01).
-- O "voltar" do Android em Tabuleiro livre ou Configurações volta para Meus treinos; em Meus treinos, fecha o app; com um diálogo aberto, fecha só o diálogo (R01).
+- O "voltar" do Android em Análise, Tabuleiro livre ou Configurações volta para Meus treinos; em Meus treinos, fecha o app; com um diálogo aberto, fecha só o diálogo (R01).
 
 ## Meus treinos
 - Sem repertórios fora da lixeira: tabuleiro inicial pequeno e apagado, "Nenhum repertório ainda", o convite para começar por um repertório pronto ou tocar em "Criar", para montar um ou importar um arquivo PGN, e o botão "Ver repertórios prontos"; sem pesquisa nem filtro. Se não couber (deitado, fonte grande), rola (R01, P01b, R05).
@@ -23,7 +23,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Cartão: mini tabuleiro na capa do repertório, do lado da cor (pretas embaixo nos de pretas), sem coordenadas e com o último lance marcado; nome, descrição (até 2 linhas; some se vazia) e "● <cor> · <N> posições" ("1 posição"; sem lances, "nenhum lance ainda") (R01, R02b).
 - Embaixo, com lances no repertório, os treinos: "N treinos · último hoje", a barra e "N certos · N a rever", ou "Ainda não treinado" (ver "Treinos guardados"); abaixo, os lances na revisão ou quando os próximos voltam (ver "Revisão do dia") (T06, T07).
 - Faixa "Revisão do dia", o 1º item da lista, só com o filtro "Todos" e a pesquisa vazia (ver "Revisão do dia") (T07).
-- Faixa "Minhas partidas", embaixo dela e antes dos cartões, nas mesmas condições, mesmo sem a da revisão. Sem repertórios, no lugar dela, um botão de texto embaixo de "Ver repertórios prontos" (ver "Minhas partidas") (C02a). Sem partidas guardadas, ela diz "Veja onde você sai do repertório" (C03).
+- As partidas online não têm faixa nem botão aqui: ficam na aba Análise (C02d).
 - Os resumos (capa e contagem) não abrem: o erro vai ao Diagnóstico, em Repertórios, e o cartão fica com a posição inicial e só "Brancas"/"Pretas", sem contagem; enquanto carregam, também só a cor (R02b).
 - Ordem alfabética sem diferença de maiúscula e acento; nomes iguais, o mais antigo primeiro (depois, o menor id) (R01).
 - Pesquisa filtra enquanto digita, no nome e na descrição, em qualquer parte, sem diferença de maiúscula e acento, sem contar os espaços das pontas; vale junto com o filtro Todos | Brancas | Pretas. Nada achado: "Nenhum repertório encontrado." Pesquisa e filtro não são guardados (R01).
@@ -254,7 +254,7 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 
 ## Montar com ajuda (R09b, R09c, R09d)
 - "＋ Criar" → "Montar com ajuda". O app joga as respostas que os adversários mais jogam e sugere lances de gente, conferidos pelo Stockfish. Desenho em docs/mockups/R09.md, R09c.md e R09d.md. A base de lances abre na primeira vez; falhou: "Não foi possível abrir a base de lances.", o erro vai ao Diagnóstico, em Aberturas, e a próxima abertura tenta de novo.
-- A lista de aberturas é fixa, com o estilo de cada uma (o da linha principal). Em cada seção, da que tem mais partidas na faixa para a que tem menos; a porcentagem é a do último lance da linha. Sem faixa escolhida, vale a de 1400 a 1699. Começa em brancas e, depois, no último lado escolhido desde que o app abriu. A busca não liga para acento nem maiúscula.
+- A lista de aberturas é fixa, com o estilo de cada uma (o da linha principal). Em cada seção, da que tem mais partidas na faixa para a que tem menos; a porcentagem é a do último lance da linha. Sem faixa escolhida, vale a de 1000–1300 no Chess.com (1400–1600 no Lichess). Começa em brancas e, depois, no último lado escolhido desde que o app abriu. A busca não liga para acento nem maiúscula.
 - "Começar de outra posição" (R09c): a pessoa joga os lances dos dois lados, e vale a posição mostrada (o que vem depois de um ◀ não conta). Trocar o lado vira o tabuleiro e refaz a conta; o botão de virar só vira. Lance que volta a uma posição da linha não entra. "Começar" fica apagado na posição inicial, com menos de 20 partidas na faixa, em partida acabada, sem nada a perguntar nas três etapas ou sem nome.
 - O nome sugerido acompanha os lances até a pessoa mexer nele: o último nome conhecido da linha; só a ramificação, se ela termina em "System" ou "Gambit"; sem nome na base, a linha numerada. Acima de 60 letras, corta na última vírgula que couber; sem ela, no último espaço.
 - Na vez da pessoa, a primeira pergunta é a própria posição de partida, e o último lance do adversário aparece sem porcentagem.
@@ -264,7 +264,8 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Só acrescenta: nenhum lance que já existia sai nem muda (ordem, comentário, plano). Posição que já tinha lance da pessoa não vira pergunta, então "Você já guardou" só fala de lance desta montagem.
 - Voltar do rating, do que falta ou da montagem cai de onde a pessoa saiu (Meus treinos ou o estudo). Aberta pelo estudo, X, "Parar aqui", "Ver no estudo" e o voltar do Android voltam a ele na mesma posição, e "Treinar agora" abre nele a folha "Treinar".
 - Aberta pela posição de um lance para rever (T22), voltar, X e "Parar aqui" caem nela, com o treino embaixo; no fim da etapa, "Voltar ao treino" fica no lugar de "Treinar agora" e "Ver no estudo". Aberta de uma posição das partidas (C03), o mesmo, com "Voltar às partidas".
-- O rating dos adversários é perguntado só na primeira vez (vem marcado 1400–1700) e gravado em "Começar". Muda em Configurações.
+- O rating dos adversários é perguntado só na primeira vez e gravado em "Começar"; muda em Configurações. É uma tabela de sete faixas, com a escala dos dois sites (Chess.com / Lichess): até 700 / até 1200; 700–1000 / 1200–1400; 1000–1300 / 1400–1600; 1300–1600 / 1600–1800; 1600–1900 / 1800–2000; 1900–2200 / 2000–2200; 2200+ / 2200+. A conta entre os sites é aproximada, e a tela diz isso (R12).
+- Com partidas guardadas, a faixa da pessoa leva a etiqueta "a sua" e vem marcada na pergunta: a do rating da partida mais nova, no site e no ritmo que a "Análise completa" usa, na escala daquele site, sem converter. Sem partidas, vem marcada 1000–1300 (1400–1600 no Lichess), sem etiqueta. Quem escolheu uma das quatro faixas de antes passa sozinho para a mais parecida das novas: até 1400, 1200–1400; 1400–1700, 1400–1600; 1700–2000, 1800–2000; 2000 ou mais, 2000–2200 (R12).
 - Chance de uma posição: na vez do adversário, a parte de cada resposta multiplica; na vez da pessoa, não muda. Etapa 1: 1 em 20 ou mais; 2: 1 em 50; 3: 1 em 100. Pergunta é a posição da vez da pessoa, dentro da etapa, sem lance dela no repertório; onde já há lances, a conta segue por todos.
 - A próxima pergunta é a de maior chance entre as que vêm depois do lance guardado; sem nenhuma, a de maior chance entre todas; empate, ordem do UCI. A mesma posição por dois caminhos conta uma vez, com a chance maior. Menos de 20 partidas na faixa, mate, empate ou lance que repete encerram o ramo; vale também o lance que fecharia um círculo com o repertório pelo caminho da pergunta: não aparece nas sugestões.
 - "faltam uns N": os lances da pessoa que faltam na etapa, se ela aceitar sempre a primeira sugestão. A barra mede só esta montagem: os lances da pessoa guardados nela sobre esses mais os que faltam. Os do adversário, os da linha de partida, os que já existiam e os pulados não contam.
@@ -283,12 +284,15 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - Em segundo plano a busca para, e a conferência da posição recomeça na volta, menos com "Você já guardou" aberta ou gravando. Ao guardar, as avaliações e etiquetas ficam na tela até a próxima pergunta. Ao sair, o motor desliga, salvo se a pessoa o deixou ligado.
 - O tabuleiro só diminui se a pergunta e as 4 linhas não couberem inteiras; no mínimo dele, elas rolam. Deitado, elas ficam ao lado do tabuleiro.
 
-## Minhas partidas (C02a)
-Desenho em docs/mockups/C02a.md. É a única parte do app que usa a internet, e só quando a pessoa toca em "Buscar partidas" ou em atualizar.
+## Minhas partidas (C02a, C02d)
+Ficam na aba Análise da barra de baixo. Desenho em docs/mockups/C02a.md; o lugar, a ordem dos cartões e o relevo, em docs/mockups/R12-C02d.md. É a única parte do app que usa a internet, e só quando a pessoa toca em "Buscar partidas" ou em atualizar.
+- Sem partidas guardadas, a aba mostra as contas; com partidas, o resumo. As duas têm o título "Análise" e nenhuma seta de voltar. As contas viram o resumo quando a busca dá certo em todos os sites pedidos. Se um falhou, ficam as contas, com o aviso; se há partidas, sair da aba e voltar mostra o resumo. Com uma busca em curso, a aba fica como estava. O nome escrito e não buscado continua lá na volta (C02d).
+- Ordem do resumo: ANÁLISE COMPLETA, RESULTADO, o repertório nas partidas, SUAS ABERTURAS, RELÓGIO e COMO VOCÊ PERDEU (C02d).
+- Os cartões da aba e das telas que ela abre têm o mesmo relevo, com contorno e sombra, no claro e no escuro. O quadro do andamento da conferência do repertório também (C02d).
 - Contas: um nome de usuário do Chess.com, do Lichess ou dos dois; o nome perde os espaços das pontas e um "@" no começo; letras, números, "_" e "-", de 2 a 30. O nome só é guardado quando a busca daquele site dá certo. A tela das contas só fecha (ou vira o resumo) se todos os sites pedidos deram certo; nenhuma partida nova conta como certo.
 - Entram as de xadrez normal da posição inicial, valendo rating, blitz, rápidas ou clássicas, com 2 lances ou mais de cada lado. A que não se lê é pulada; se nenhuma se lê, é erro. No Chess.com, partida sem vencedor e sem motivo de empate conhecido é pulada. A data é a do fim no Chess.com e a do começo no Lichess.
 - Guarda até 300 de cada site; as telas usam as 300 mais novas dos dois juntos.
-- O alto, igual em "Minhas partidas" e na "Análise completa", conta as partidas que a tela usa, em três linhas: "Suas 300 partidas mais recentes" (com menos, "Suas 180 partidas" ou "Sua única partida"); "210 do Chess.com · 90 do Lichess" ou "Todas do Lichess"; e o período, com "analisadas hoje, 10:40" na análise pronta (C02b5).
+- O alto, igual na aba Análise e na "Análise completa", conta as partidas que a tela usa, em três linhas: "Suas 300 partidas mais recentes" (com menos, "Suas 180 partidas" ou "Sua única partida"); "210 do Chess.com · 90 do Lichess" ou "Todas do Lichess"; e o período, com "analisadas hoje, 10:40" na análise pronta (C02b5).
 - Chess.com: do mês mais novo para trás, até 300 ou 24 meses. Atualizar: até o mês da mais nova guardada, no mínimo dois meses. Lichess: um pedido só; atualizar pede desde 1 dia antes da mais nova. Nada se repete.
 - Nome trocado: só no fim as novas entram no lugar das antigas; se ele não existe ou não tem partida que serve, fica tudo como estava. Outras maiúsculas são o mesmo nome. Campo esvaziado: o site sai só se o outro deu certo.
 - Os dois sites gravam de uma vez, no fim; o que falhou fica como estava, com o aviso dele. A busca é do app: sair da tela não a para. Uma por vez. "Cancelar" descarta tudo na hora. App fechado no meio: nada muda.
@@ -302,7 +306,7 @@ Desenho em docs/mockups/C02a.md. É a única parte do app que usa a internet, e 
 - Uma base que falha vai ao Diagnóstico: sem a de aberturas, some SUAS ABERTURAS; sem a de lances, some TEORIA, e "Montar com ajuda" fica apagado.
 
 ## Seu repertório nas partidas (C03)
-Desenho em docs/mockups/C03.md. Cartão no resumo de "Minhas partidas", entre RESULTADO e SUAS ABERTURAS.
+Desenho em docs/mockups/C03.md. Cartão no resumo da aba Análise, entre RESULTADO e SUAS ABERTURAS.
 - Entram as partidas das telas (as 300 mais novas) e os repertórios fora da lixeira, cada partida só com os da cor dela. Ela passou por um repertório se pelo menos um lance da pessoa está guardado nele, na posição em que o jogou. Com mais de um, vale o que vai mais longe; empate, o de mais posições e, depois, o mais antigo.
 - Só contam as posições a que se chega da inicial sem passar por uma espera. A saída é a última posição da partida que está na árvore, nos 60 primeiros meios-lances: trocar a ordem e voltar não é sair.
 - "Você": havia lance guardado, e ela jogou outro. "O adversário": jogou um lance não guardado onde há outros dele, ou um guardado sem resposta e a partida seguiu. "Ninguém": a linha acabou num lance da pessoa, ou a partida acabou (ou chegou ao 60º) dentro do repertório.
@@ -311,6 +315,7 @@ Desenho em docs/mockups/C03.md. Cartão no resumo de "Minhas partidas", entre RE
 - O Stockfish avalia só os lances de "Você saiu" à mostra; o do adversário, nunca.
 - Em cada posição: "Guardar … também" nas condições da T22, com DESFAZER; "Treinar daqui" abre um treino dali em diante, com o tamanho guardado e sem a folha; "Montar daqui com ajuda" grava também o lance do adversário, junto com a 1ª resposta; "Abrir no estudo". Resposta a um lance raro, sem partidas na base, entra pelo estudo.
 - A tela da posição fecha se ela saiu do repertório, se não há mais lance da pessoa ali ou, na do adversário, se já há resposta.
+- Ao voltar à aba, a comparação anterior fica à mostra enquanto a nova é feita, se as partidas são as mesmas; se a lista de partidas mudou, o cartão some até a nova chegar (C02d).
 - A comparação se refaz quando uma busca termina e depois de cada ação que pode mudar a árvore; até lá, as telas seguem com a anterior. Uma lista aberta só é trocada depois que a pessoa volta de uma posição, com a conta pronta e sem tela por cima: no lugar, sem voltar ao topo nem esconder as de uma partida só. Um toque durante a troca abre o item tocado ou, se ele saiu, nada.
 - "Ver as partidas": da mais nova à mais velha; tocar abre a página no navegador, só https de chess.com, www.chess.com ou lichess.org. As outras ficam sem o ícone e sem toque.
 - Uma abertura: "Fora do repertório (N)" abre a mesma lista só com as partidas dela; com 0, sem o botão.
@@ -333,7 +338,7 @@ Desenho em docs/mockups/C03.md. Cartão no resumo de "Minhas partidas", entre RE
 - Normal: a taxa esperada no rating da pessoa (fora de 900 a 2300, a da ponta) e se a dela está melhor, igual (dentro da margem) ou pior. Em salvar, mais é melhor, embora a taxa desça com o rating; no relógio, menos é melhor, embora a taxa suba com ele (C02b2). Com menos de 50 partidas (converter e salvar) ou 300 lances (as outras), "poucas": sem nível e sem comparação (C02b1).
 
 ## Análise completa (C02b2, C02b5, C02b3)
-Desenho em docs/mockups/C02b2.md; o cartão das medidas, a régua do detalhe e o alto, em docs/mockups/C02b5.md. Abre pelo cartão ANÁLISE COMPLETA, logo abaixo de RESULTADO, em "Minhas partidas".
+Desenho em docs/mockups/C02b2.md; o cartão das medidas, a régua do detalhe e o alto, em docs/mockups/C02b5.md. Abre pelo cartão ANÁLISE COMPLETA, o primeiro do resumo na aba Análise (C02d).
 - Vê as partidas das telas (até 300), da mais nova para a mais velha, a partir de 20. É do app: sair da tela não a para. Uma busca no meio refaz a ordem e o total, com as novas na frente; a que está sendo vista termina se ainda está entre as 300.
 - O Stockfish é um só. A análise pede uma partida inteira por vez (1 thread, 1 linha, `ucinewgame`); qualquer pedido de tela passa na frente na hora, com 2 threads e as linhas dela, e a análise só volta depois de 1 s inteiro sem nenhum. Partida interrompida recomeça da 1ª posição, e nada dela fica pela metade.
 - Desligar o motor numa tela não acaba com a análise. No fim dela, ou ao parar, o processo fecha se a pessoa deixou o motor desligado e nenhuma tela o usa.
@@ -345,7 +350,8 @@ Desenho em docs/mockups/C02b2.md; o cartão das medidas, a régua do detalhe e o
   - "Parar", na tela ou na notificação: some, sem aviso. App tirado da lista de recentes: para, e somem todas.
   - O Stockfish falhou com o app fora da tela, acabou o tempo que o Android dá (6 h por dia, do Android 15 em diante) ou ele destruiu a tela: "A análise parou em N de 300", sem som.
   - "Apagar contas e partidas": somem todas.
-- "Pronta" e "parou" somem também quando a pessoa vê a análise e quando ela recomeça. Tocar numa notificação abre a Análise completa por cima do que estiver aberto, sem fechar nada; com a tela coberta ou gravando, espera. Sem partidas, abre as contas.
+- "Pronta" e "parou" somem também quando a pessoa vê a análise e quando ela recomeça. Com a tela coberta ou gravando, o toque espera.
+- Tocar numa notificação, sem nada por cima da barra: escolhe a aba Análise e abre a análise; voltar leva ao resumo e, depois, a Meus treinos. Com uma tela por cima (um treino, por exemplo), só a análise entra por cima, e voltar leva a ela. Com a análise, uma medida ou o "?" dela na frente, nada. Sem partidas, a aba com as contas, ou nada se há uma tela por cima (C02d).
 - "Parar" para na hora e guarda. Com o app fechado, a próxima abertura mostra "Parado em N de 300 partidas"; nada recomeça sozinho, nem com partidas novas. Só as novas são vistas; a que saiu das 300 sai das contas e, na gravação seguinte, do arquivo.
 - Partida com posição que o Stockfish não aceita conta como vista, e não nas medidas. "Terminou" é não faltar nenhuma; a data do fim só muda aí. Se nenhuma vista sobrou (outra conta), a tela volta ao "Começar".
 - Tempo que falta: 3 s por partida no começo; depois, a média das medidas, sem as pausas nem a vez das outras telas.
@@ -365,8 +371,8 @@ Desenho em docs/mockups/C02b2.md; o cartão das medidas, a régua do detalhe e o
 ## Configurações
 - Seção "Stockfish", a primeira: "Tempo de análise" por posição (5, 15 ou 30 s; de fábrica, 15) e "Linhas" (1 a 5; de fábrica, 3; no treino, até 3). Vale na hora: a tela com o motor ligado analisa de novo ao voltar (E05).
 - Seção "Aparência", a primeira: "Tema", com "Claro" (de fábrica, mesmo com o celular no escuro), "Escuro" e "Igual ao celular", que acompanha o celular com o app aberto. Vale na hora no app inteiro. Quem escolhe o escuro vê um instante claro ao abrir o app (TEC-07).
-- Seção "Montar com ajuda", depois de "Stockfish": "Rating dos adversários", com a faixa embaixo ("1400–1700, no Lichess"; sem escolha, "Ainda não escolhido"); abre uma janela com as quatro faixas (R09b).
-- Seção "Minhas partidas", entre "Montar com ajuda" e "Ajuda": "Suas contas" abre a tela das contas; no fim da busca ela fecha e aparece "300 partidas prontas. Veja em Meus treinos." ou "Nenhuma partida nova.". "Apagar contas e partidas" pede confirmação, cancela a busca e a análise em curso e apaga os nomes, as partidas e a análise delas; apagado sem conta nem partida (C02a, C02b2).
+- Seção "Montar com ajuda", depois de "Stockfish": "Rating dos adversários", com a faixa embaixo, em duas linhas ("1000–1300 no Chess.com" e "1400–1600 no Lichess"; sem escolha, "Ainda não escolhido"); abre uma janela com a tabela das sete faixas e "Cancelar"; tocar numa linha grava e fecha (R09b, R12).
+- Seção "Minhas partidas", entre "Montar com ajuda" e "Ajuda": "Suas contas" abre a tela das contas; no fim da busca ela fecha e aparece "300 partidas prontas. Veja em Análise." ou "Nenhuma partida nova.". "Apagar contas e partidas" pede confirmação, cancela a busca e a análise em curso e apaga os nomes, as partidas e a análise delas; apagado sem conta nem partida (C02a, C02b2). A aba Análise volta às contas, com os campos vazios (C02d).
 - Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).
 - Seção "Sobre" com "Política de privacidade" (POL-04), "Licenças" e "Versão" (POL-01), nesta ordem.
 - "Política de privacidade" ("O que fica no aparelho e o que sai dele") abre https://anghebendaniel-arch.github.io/icheckmate/privacidade.html no navegador do aparelho; o voltar do Android devolve o app como ele estava. Dois toques seguidos abrem uma página só. Não abriu: "Não foi possível abrir a página.", e o erro vai ao Diagnóstico, em Outros; se a tela já saiu, só o erro. Sem internet, quem avisa é o navegador (POL-04).

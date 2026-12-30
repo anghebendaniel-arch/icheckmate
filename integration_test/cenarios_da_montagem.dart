@@ -173,7 +173,7 @@ void cenariosDaMontagem() {
     await tocar(tester, 'menu-montar-com-ajuda');
     await esperar(tester, chave('montagem-pretas'));
     await tocar(tester, 'montagem-pretas');
-    await esperar(tester, find.text('1. e4 c6 · 9%'));
+    await esperar(tester, find.text('1. e4 c6 · 8%'));
     await capturar(tester, '100-escolher-abertura');
 
     await digitar(tester, chave('montagem-busca'), 'caro');
@@ -256,7 +256,7 @@ void cenariosDaMontagem() {
     await abrirApp(
       tester,
       motor: motorDaMontagem(),
-      preferencias: comRating(FaixaDeRating.de1200a1399),
+      preferencias: comRating(FaixaDeRating.ate1199),
     );
     await abrirALista(tester);
     await escolherAbertura(tester, 'd4 d5');
@@ -276,7 +276,7 @@ void cenariosDaMontagem() {
     );
     expect(_icones(tester, 'b8c6'), [IconeDaSugestao.maisJogado]);
     expect(_icones(tester, 'g8f6'), [IconeDaSugestao.teoria]);
-    expect(find.text('35%'), findsOneWidget);
+    expect(find.text('38%'), findsOneWidget);
     await capturar(tester, '103-popular-nao-e-teoria');
   });
 
