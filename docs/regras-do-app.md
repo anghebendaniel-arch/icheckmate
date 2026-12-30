@@ -376,7 +376,7 @@ Desenho em docs/mockups/C02b2.md; o cartão das medidas, a régua do detalhe e o
 - Seção "Ajuda", acima de "Sobre", com o item "Diagnóstico"; o subtítulo diz "Nenhum erro registrado", "1 erro registrado" ou "N erros registrados" (N = áreas com erro) e muda sozinho (TEC-03).
 - Seção "Sobre" com "Política de privacidade" (POL-04), "Licenças" e "Versão" (POL-01), nesta ordem.
 - "Política de privacidade" ("O que fica no aparelho e o que sai dele") abre https://anghebendaniel-arch.github.io/icheckmate/privacidade.html no navegador do aparelho; o voltar do Android devolve o app como ele estava. Dois toques seguidos abrem uma página só. Não abriu: "Não foi possível abrir a página.", e o erro vai ao Diagnóstico, em Outros; se a tela já saiu, só o erro. Sem internet, quem avisa é o navegador (POL-04).
-- "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01), as peças cburnett do ícone (GPLv2+) (POL-02) os textos dos repertórios prontos (CC BY-SA 4.0) (R05) e a base de lances e a tabela por rating (partidas do Lichess, CC0; transmissões do Lichess, CC BY-SA 4.0; lista do Scid, GPL) (R09b).
+- "Licenças" abre a tela de licenças do Flutter com "iCheckmate", a versão, o texto da GPL-3 com o endereço do código-fonte, todos os pacotes e a base de aberturas do Lichess (CC0) (POL-01), os textos dos repertórios prontos (CC BY-SA 4.0) (R05) e a base de lances e a tabela por rating (partidas do Lichess, CC0; transmissões do Lichess, CC BY-SA 4.0; lista do Scid, GPL) (R09b).
 - "Versão" mostra "<versão> (build <número>)" lida do app instalado; sem leitura, fica sem subtítulo e o erro vai ao Diagnóstico, em Outros (POL-01, TEC-03).
 
 ## Diagnóstico (TEC-03)
@@ -399,8 +399,8 @@ Desenho em docs/mockups/C02b2.md; o cartão das medidas, a régua do detalhe e o
 - Com a tela aberta, um erro novo aparece sozinho. Os registros continuam depois de fechar e abrir o app (arquivo `diagnostico.json` na pasta de suporte do app, fora do banco, no backup automático do Android). Arquivo ausente: sem erros; corrompido, ou com área ou ação de uma versão mais nova: ignora só o que não entende. Falha ao ler ou gravar o arquivo nunca impede o app de abrir: o registro fica em memória até fechar o app.
 - Nada é enviado: o texto só sai do aparelho se a pessoa copiar e colar.
 
-## Ícone do app (POL-02)
-- Na tela inicial, ícone adaptável (Android 8+): tabuleiro 2x2 com dama e duas torres brancas dando mate no rei preto e três setas verdes; fundo marrom. Ícones temáticos (Android 13+): versão de uma cor só. O APK de teste tem o mesmo desenho no tema azul. Desenho em docs/mockups/POL-02.md.
+## Ícone do app (POL-02b)
+- Na tela inicial, ícone adaptável (Android 8+): a dama branca batendo no rei preto, com uma explosão entre os dois, sobre fundo marrom com o tabuleiro em perspectiva. Ícones temáticos (Android 13+): versão de uma cor só, com o rei mais claro. O mesmo ícone no app da loja e no de teste, que se reconhece pelo nome "iCheckmate teste". Desenho em docs/mockups/POL-02b.md.
 
 ## Tabuleiro livre e nome da abertura
 - O Tabuleiro livre (barra de baixo), título "Tabuleiro livre", mostra de cima para baixo: o nome da abertura em 2 linhas, igual ao do estudo ("Posição inicial" antes do 1º lance), o tabuleiro (brancas embaixo), os 5 botões do estudo (⇅ ⏮ ◀ ▶ ⏭, sem « e ») e o painel com as fichas da linha jogada, com a ficha da posição mostrada destacada; na posição inicial o painel tem só o ícone do motor. No alto do painel, à direita, o ícone do motor; com ele ligado, o bloco "STOCKFISH" fica embaixo das fichas (ver "Stockfish") (E01). Os lances não são gravados em repertório (TEC-02, R01, A03).

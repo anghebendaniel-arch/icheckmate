@@ -140,19 +140,15 @@ void main() {
       );
       await tester.pump();
       if (find
-              .textContaining('Base de aberturas do Lichess')
-              .evaluate()
-              .isNotEmpty &&
-          find.textContaining('Peças do ícone do app').evaluate().isNotEmpty) {
+          .textContaining('Base de aberturas do Lichess')
+          .evaluate()
+          .isNotEmpty) {
         break;
       }
     }
     expect(find.textContaining('Base de aberturas do Lichess'), findsWidgets);
-    // As peças cburnett do ícone (POL-02, GPLv2+).
-    expect(
-      find.textContaining('Peças do ícone do app (conjunto cburnett'),
-      findsWidgets,
-    );
+    // As peças do ícone antigo saíram (POL-02b).
+    expect(find.textContaining('Peças do ícone'), findsNothing);
     // Os textos dos repertórios prontos (R05, CC BY-SA 4.0).
     const prontos = 'Repertórios prontos (OpenRep, commit 10aa162)';
     await tester.scrollUntilVisible(

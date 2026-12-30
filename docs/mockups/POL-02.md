@@ -1,5 +1,7 @@
 # POL-02: ícone do app
 
+O ícone vale pela POL-02b (docs/mockups/POL-02b.md): este desenho saiu do app.
+
 Aprovado pelo Daniel em 21/12/2026. Desenho no Project do chat: claude/mockup-POL-02.html. Gerado por `ferramentas/icone/gerar_icone.py`.
 
 ## Mockup aprovado

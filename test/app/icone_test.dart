@@ -1,14 +1,15 @@
-// Ícone do app (POL-02): os recursos gerados por ferramentas/icone/gerar_icone.py
-// existem com os tamanhos certos no main e no APK de teste (profile), o XML
-// adaptável liga fundo, frente e camada monocromática, e a imagem da Play tem
-// 512 × 512 em RGBA. O desenho em si o chat confere nos PNG do repositório.
+// Ícone do app (POL-02b): os recursos gerados por ferramentas/icone/gerar_icone.py
+// a partir das três camadas existem com os tamanhos certos, o XML adaptável liga
+// fundo, frente e uma cor só, o APK de teste não tem ícone próprio, e as imagens
+// da Play e do site têm o tamanho certo. O desenho em si o chat confere nos PNG
+// do repositório.
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
 const _main = 'android/app/src/main/res';
-const _teste = 'android/app/src/profile/res';
+const _profile = 'android/app/src/profile';
 const _densidades = {
   'mdpi': 1.0,
   'hdpi': 1.5,
@@ -35,60 +36,71 @@ const _assinaturaPng = [137, 80, 78, 71, 13, 10, 26, 10];
   );
 }
 
-void _confereLado(String caminho, int lado) {
-  final c = _cabecalho(caminho);
-  expect((c.largura, c.altura), (lado, lado), reason: caminho);
+/// Os tipos de cor do PNG, com 8 bits por canal.
+const _rgb = 2;
+const _rgba = 6;
+
+void _confereLado(String caminho, int lado, {int tipoDeCor = _rgba}) {
+  expect(_cabecalho(caminho), (
+    largura: lado,
+    altura: lado,
+    bits: 8,
+    tipoDeCor: tipoDeCor,
+  ), reason: caminho);
 }
 
-String _cor(String res) =>
-    RegExp(r'<color name="icone_fundo">(#[0-9A-F]{6})<')
-        .firstMatch(File('$res/values/cores_do_icone.xml').readAsStringSync())!
-        .group(1)!;
-
 void main() {
-  test('main: frente e mono de 108 dp e ícone de 48 dp em cada densidade', () {
+  test('fundo, frente e uma cor só de 108 dp e ícone de 48 dp em cada '
+      'densidade', () {
     _densidades.forEach((densidade, fator) {
       final pasta = '$_main/mipmap-$densidade';
-      _confereLado('$pasta/ic_launcher_frente.png', (108 * fator).round());
-      _confereLado('$pasta/ic_launcher_mono.png', (108 * fator).round());
+      for (final camada in ['fundo', 'frente', 'mono']) {
+        _confereLado(
+          '$pasta/ic_launcher_$camada.png',
+          (108 * fator).round(),
+          tipoDeCor: camada == 'fundo' ? _rgb : _rgba,
+        );
+      }
       _confereLado('$pasta/ic_launcher.png', (48 * fator).round());
     });
   });
 
-  test('APK de teste: só frente e ícone azuis; mono e XML vêm do main', () {
-    _densidades.forEach((densidade, fator) {
-      final pasta = '$_teste/mipmap-$densidade';
-      _confereLado('$pasta/ic_launcher_frente.png', (108 * fator).round());
-      _confereLado('$pasta/ic_launcher.png', (48 * fator).round());
-      expect(File('$pasta/ic_launcher_mono.png').existsSync(), isFalse);
-    });
-    expect(Directory('$_teste/mipmap-anydpi-v26').existsSync(), isFalse);
-  });
-
-  test('ic_launcher.xml tem fundo, frente e camada monocromática', () {
+  test('ic_launcher.xml tem fundo, frente e uma cor só, em @mipmap', () {
     final xml = File('$_main/mipmap-anydpi-v26/ic_launcher.xml')
         .readAsStringSync();
     expect(xml, contains('<adaptive-icon'));
-    expect(xml, contains('<background android:drawable="@color/icone_fundo"'));
-    expect(
-      xml,
-      contains('<foreground android:drawable="@mipmap/ic_launcher_frente"'),
-    );
-    expect(
-      xml,
-      contains('<monochrome android:drawable="@mipmap/ic_launcher_mono"'),
-    );
+    for (final (camada, imagem) in [
+      ('background', 'fundo'),
+      ('foreground', 'frente'),
+      ('monochrome', 'mono'),
+    ]) {
+      expect(
+        xml,
+        contains('<$camada android:drawable="@mipmap/ic_launcher_$imagem"'),
+      );
+    }
   });
 
-  test('cor do fundo: marrom no app e azul no APK de teste', () {
-    expect(_cor(_main), '#7A5232');
-    expect(_cor(_teste), '#4E6470');
+  test('o APK de teste usa o ícone do main: o profile não tem res', () {
+    expect(File('$_profile/AndroidManifest.xml').existsSync(), isTrue);
+    expect(Directory('$_profile/res').existsSync(), isFalse);
   });
 
   test('imagem da Play: 512 × 512, RGBA de 8 bits por canal', () {
-    final c = _cabecalho('docs/loja/icone-play-512.png');
-    expect((c.largura, c.altura), (512, 512));
-    expect(c.bits, 8);
-    expect(c.tipoDeCor, 6, reason: 'tipo 6 = RGBA (32 bits por pixel)');
+    _confereLado('docs/loja/icone-play-512.png', 512);
+  });
+
+  test('imagem do site: 192 × 192', () {
+    _confereLado('site/icone.png', 192);
+  });
+
+  test('as três camadas de origem: 1296 × 1296, 12 px por dp', () {
+    for (final camada in ['fundo', 'frente', 'mono']) {
+      _confereLado(
+        'ferramentas/icone/camadas/$camada.png',
+        1296,
+        tipoDeCor: camada == 'fundo' ? _rgb : _rgba,
+      );
+    }
   });
 }

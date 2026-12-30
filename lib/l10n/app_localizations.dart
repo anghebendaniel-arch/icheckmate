@@ -307,18 +307,6 @@ abstract class AppLocalizations {
   /// **'CC0 1.0 Universal: dedicada ao domínio público. https://creativecommons.org/publicdomain/zero/1.0/'**
   String get baseDeAberturasLicenca;
 
-  /// Nome das peças do ícone na lista da tela de licenças.
-  ///
-  /// In pt, this message translates to:
-  /// **'Peças do ícone do app (conjunto cburnett, lichess-org/lila)'**
-  String get pecasDoIconeNome;
-
-  /// Licença das peças do ícone na tela de licenças.
-  ///
-  /// In pt, this message translates to:
-  /// **'Desenho de Colin M. L. Burnett, licença GPL versão 2 ou posterior. https://www.gnu.org/licenses/gpl-2.0.txt'**
-  String get pecasDoIconeLicenca;
-
   /// Nome do ícone das notificações na lista da tela de licenças (C02b3).
   ///
   /// In pt, this message translates to:

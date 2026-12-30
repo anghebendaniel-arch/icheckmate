@@ -37,7 +37,7 @@ Toda dependência de `dependencies` e de `dev_dependencies` do `pubspec.yaml` te
 | jni_flutter | 1.1.1 | BSD-3 | sim | plugin Android do jni (vem com o path_provider_android) |
 | Base de aberturas do Lichess (chess-openings @48a8c0e) | — | CC0 | sim | nome da abertura pela posição (`assets/aberturas/`, origem em `ORIGEM.md`) |
 | Repertórios prontos (mje07/openrep @10aa162) | — | CC BY-SA 4.0 | sim | textos e linhas dos cursos (`assets/repertorios/`, origem em `ORIGEM.md`; 2 dos 10 são do iCheckmate, com a mesma licença) (R05) |
-| Peças cburnett do ícone (lichess-org/lila @d956509) | — | GPLv2+ | sim | desenho das peças do ícone do app (POL-02) |
+| Desenho do ícone do app (gerado no Google Gemini) | — | sem licença de terceiro: os termos do Google (https://policies.google.com/terms) dizem que ele não reivindica a propriedade do que a pessoa gera; o desenho não é exclusivo | sim | gerado a pedido do Daniel, em 30/12/2026, e separado em camadas pelo Claude do chat (`ferramentas/icone/camadas/`, origem em `ORIGEM.md`) (POL-02b) |
 | Ícone insights (google/material-design-icons) | — | Apache-2.0 | sim (`res/drawable/notificacao_da_analise.xml`) | ícone das notificações da análise (C02b3) |
 | Partidas do Lichess (database.lichess.org, um mês) | — | CC0 | sim (`assets/lances/` e `assets/niveis/`) | contagem dos lances por faixa de rating na base de lances (`ferramentas/base_de_lances/ORIGEM.md`) (R09a); amostra sorteada para a tabela por rating da análise completa (`assets/niveis/ORIGEM.md`) (C02b1, C02b2) |
 | Transmissões do Lichess (database.lichess.org/broadcast) | — | CC BY-SA 4.0 | sim (`assets/lances/`) | contagem das partidas de mestres na base de lances, com crédito (R09a) |
