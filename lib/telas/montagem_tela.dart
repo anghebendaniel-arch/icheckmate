@@ -131,7 +131,8 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
   void _comecarARelembrar() {
     if (_abriu || _controle.calculando) return;
     _abriu = true;
-    if (widget.presa == null) return;
+    final presa = widget.presa;
+    if (presa == null) return;
     final escolhe = _controle.perguntando;
     _etapas = EtapaDaSessao.daSessao(escolhe: escolhe);
     if (!escolhe) return;
@@ -139,9 +140,13 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
       linha: _controle.aqui.caminho,
       cor: widget.comeco.cor,
       arvore: _controle.arvore,
+      treinados: presa.treinados,
     );
     if (passagem.total == 0) return;
-    _etapas = EtapaDaSessao.daSessao(escolhe: true, relembra: true);
+    _etapas = EtapaDaSessao.daSessao(
+      escolhe: true,
+      relembra: passagem.relembra,
+    );
     _controle.relembrando = true;
     _relembrar = ControleDoRelembrar(passagem, aoAcabar: _pararDeRelembrar)
       ..addListener(_aoMudar)
@@ -251,7 +256,7 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
           context,
           _controle,
           aoSair: _sair,
-          relembrando: relembrar != null,
+          relembrando: !(relembrar?.passagem.ensinando ?? true),
         ),
         // Embaixo de tudo, e os avisos por cima dele.
         bottomNavigationBar: fim != null

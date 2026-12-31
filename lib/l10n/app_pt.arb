@@ -6263,5 +6263,32 @@
         "type": "String"
       }
     }
+  },
+  "comecaAssim": "{abertura} começa assim.",
+  "@comecaAssim": {
+    "description": "Ao ensinar o 1º lance da pessoa: \"London System começa assim.\" (R14e).",
+    "placeholders": {
+      "abertura": {
+        "type": "String"
+      }
+    }
+  },
+  "jogueOLance": "Jogue {lance}.",
+  "@jogueOLance": {
+    "description": "Ao ensinar um lance: \"Jogue 2. Bf4.\" (R14e).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "oLanceQueEscolhe": "o {numero} você escolhe",
+  "@oLanceQueEscolhe": {
+    "description": "À direita, embaixo da barra de pedaços, enquanto o app ensina: o número do lance da 1ª pergunta (R14e).",
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
   }
 }

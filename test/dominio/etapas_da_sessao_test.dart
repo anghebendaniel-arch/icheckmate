@@ -17,12 +17,14 @@ void main() {
     List<String> nomes(List<EtapaDaSessao> etapas) => [
       for (final e in etapas) e.name,
     ];
+    // Há lance já treinado antes da pergunta.
     expect(nomes(EtapaDaSessao.daSessao(escolhe: true, relembra: true)), [
       'relembrar',
       'aprender',
       'testar',
       'corrigir',
     ]);
+    // Todos ensinados, ou nenhum antes da pergunta (R14e).
     expect(nomes(EtapaDaSessao.daSessao(escolhe: true)), [
       'aprender',
       'testar',

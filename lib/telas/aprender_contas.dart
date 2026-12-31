@@ -199,14 +199,16 @@ class ContasDeAprender extends ChangeNotifier {
       _treinados = treinados;
       acao = AcaoDoApp.abrirBaseDeLances;
       falha = FalhaDeAprender.base;
-      if (_bases == null) {
+      // Sem abertura, abrir o app não lê as bases por esta aba (R14e): a 1ª que
+      // entrar chama de novo.
+      if (_bases == null && (aberturas?.isNotEmpty ?? false)) {
         final lances = await carregarBaseDeLances();
         acao = AcaoDoApp.carregarAberturas;
-        final aberturas = await carregarAberturas();
+        final nomes = await carregarAberturas();
         if (velho()) return;
         _bases = (
           lances: lances,
-          aberturas: aberturas,
+          aberturas: nomes,
           consulta: ConsultaDaBase(lances, faixa),
         );
       }

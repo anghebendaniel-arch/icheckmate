@@ -56,11 +56,15 @@ class SessaoDaVariante {
     required MapaDosNiveis mapa,
     required this.variante,
     required this.aberturas,
+    required this.treinados,
   }) : _aoAbrir = mapa.donas,
        _antes = {for (final l in mapa.arvore.lances) l.id};
 
   final VarianteDoNivel variante;
   final BaseDeAberturas aberturas;
+
+  /// Os ids dos lances já treinados quando ela abriu.
+  final Set<int> treinados;
 
   /// De quem era cada posição quando a sessão abriu.
   final Map<String, NomeDaVariante> _aoAbrir;
@@ -129,7 +133,7 @@ class SessaoDaVariante {
   /// O que o treino de depois da montagem pede: o que falta treinar da variante,
   /// com o nome que ela tem agora em [mapa], e o que foi guardado aqui, mesmo que
   /// o nome tenha mudado; com o caminho até eles.
-  Set<int> alvos(MapaDosNiveis mapa, Set<int> treinados) {
+  Set<int> alvos(MapaDosNiveis mapa) {
     final arvore = mapa.arvore;
     final agora = mapa.variante(variante.nivel, variante.nome);
     return _comOCaminho(

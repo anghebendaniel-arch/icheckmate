@@ -6144,6 +6144,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{lance} · nome dado pelo app'**
   String nomeEDoApp(String lance);
+
+  /// Ao ensinar o 1º lance da pessoa: "London System começa assim." (R14e).
+  ///
+  /// In pt, this message translates to:
+  /// **'{abertura} começa assim.'**
+  String comecaAssim(String abertura);
+
+  /// Ao ensinar um lance: "Jogue 2. Bf4." (R14e).
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogue {lance}.'**
+  String jogueOLance(String lance);
+
+  /// À direita, embaixo da barra de pedaços, enquanto o app ensina: o número do lance da 1ª pergunta (R14e).
+  ///
+  /// In pt, this message translates to:
+  /// **'o {numero} você escolhe'**
+  String oLanceQueEscolhe(int numero);
 }
 
 class _AppLocalizationsDelegate

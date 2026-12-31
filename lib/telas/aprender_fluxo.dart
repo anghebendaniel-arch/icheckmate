@@ -185,6 +185,7 @@ class FluxoDeAprender {
         mapa: mapa,
         variante: variante,
         aberturas: bases.aberturas,
+        treinados: treinados,
       );
       await montagem.daVariante(
         context,
@@ -209,7 +210,7 @@ class FluxoDeAprender {
             aberturas: bases.aberturas,
           ).deUmaVez();
           contas.guardar(id, depois);
-          final daVariante = rodada(arvore, sessao.alvos(depois, treinados));
+          final daVariante = rodada(arvore, sessao.alvos(depois));
           return daVariante == null
               ? null
               : treinos.abrirTreino(

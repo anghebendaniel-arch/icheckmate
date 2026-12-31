@@ -12,6 +12,7 @@ import '../dominio/aberturas.dart';
 import '../dominio/base_de_lances.dart';
 import '../dominio/tema_do_app.dart';
 import '../l10n/app_localizations.dart';
+import '../telas/barra_de_baixo.dart' show AbaDoApp;
 import '../telas/tela_principal.dart';
 import 'analise_completa.dart';
 import 'arquivos_do_aparelho.dart';
@@ -42,7 +43,15 @@ class ICheckmateApp extends StatefulWidget {
     required this.conferencias,
     required this.partidas,
     required this.analise,
+    this.abaInicial = abaDeFabrica,
   });
+
+  /// Enquanto não há tela inicial (R11).
+  static const abaDeFabrica = AbaDoApp.aprender;
+
+  /// Onde o app abre e aonde o "voltar" leva (R14e). O main.dart não a escolhe;
+  /// os testes que começam em Treinar, sim.
+  final AbaDoApp abaInicial;
 
   /// Carrega a base de aberturas; no app, a dos assets
   /// ([carregarAberturasDosAssets]).
@@ -156,6 +165,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('pt'),
         home: TelaPrincipal(
+          abaInicial: widget.abaInicial,
           repertorios: _repertorios,
           arvores: _arvores,
           treinos: _treinos,

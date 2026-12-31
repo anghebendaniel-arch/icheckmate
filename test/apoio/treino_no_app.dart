@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:chessground/chessground.dart';
+import 'package:dartchess/dartchess.dart' show Side;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
@@ -62,13 +63,15 @@ Future<void> jogar(
   }
   final r = tester.getRect(chave(tabuleiro));
   final lado = r.width / 8;
+  final brancasEmbaixo =
+      tester.widget<Chessboard>(chave(tabuleiro)).orientation == Side.white;
   for (final casa in [uci.substring(0, 2), uci.substring(2, 4)]) {
+    // Com as pretas embaixo, a h1 é a do alto, à esquerda.
+    final x = casa.codeUnitAt(0) - 97;
+    final y = int.parse(casa[1]) - 1;
+    final (coluna, fileira) = brancasEmbaixo ? (x, 7 - y) : (7 - x, y);
     await tester.tapAt(
-      r.topLeft +
-          Offset(
-            (7 - (casa.codeUnitAt(0) - 97) + 0.5) * lado,
-            (int.parse(casa[1]) - 0.5) * lado,
-          ),
+      r.topLeft + Offset((coluna + 0.5) * lado, (fileira + 0.5) * lado),
     );
     await tester.pump();
   }

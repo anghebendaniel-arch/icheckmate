@@ -27,13 +27,14 @@ import 'partidas_fluxo.dart';
 import 'tabuleiro_livre.dart';
 
 /// Barra de baixo com Aprender · Treinar · Analisar · Tabuleiro · Ajustar
-/// (R14c); o app abre em Treinar.
+/// (R14c); o app abre em [abaInicial], Aprender (R14e).
 /// As telas ficam montadas (IndexedStack), as de Aprender e Analisar depois da 1ª
 /// vez: trocar de botão não perde o estado.
-/// O "voltar" fora de Treinar volta para ela; em Treinar, fecha.
+/// O "voltar" em outra aba leva à inicial; nela, fecha.
 class TelaPrincipal extends StatefulWidget {
   const TelaPrincipal({
     super.key,
+    required this.abaInicial,
     required this.repertorios,
     required this.arvores,
     required this.treinos,
@@ -53,6 +54,7 @@ class TelaPrincipal extends StatefulWidget {
     required this.analise,
   });
 
+  final AbaDoApp abaInicial;
   final RepositorioDeRepertorios repertorios;
   final RepositorioDaArvore arvores;
   final RepositorioDeTreinos treinos;
@@ -76,40 +78,53 @@ class TelaPrincipal extends StatefulWidget {
 }
 
 class _TelaPrincipalState extends State<TelaPrincipal> {
-  AbaDoApp _aba = AbaDoApp.meusTreinos;
+  late AbaDoApp _aba = widget.abaInicial;
 
   /// Meus treinos sabe abrir o estudo, o treino e a montagem: os caminhos das
   /// abas Aprender e Analisar vêm de lá.
   final _treinos = GlobalKey<AcoesDosCartoes>();
 
-  /// Nulo até a pessoa escolher a aba Aprender pela 1ª vez: antes, a base de
-  /// lances não é lida nem os níveis são contados (R14).
+  /// Nulo até a aba Aprender aparecer pela 1ª vez: antes, os níveis não são
+  /// contados (R14).
   FluxoDeAprender? _aprender;
 
   /// Nulo até a pessoa escolher a aba Análise pela 1ª vez: antes, ela não é
   /// montada nem calcula nada (C02d).
   FluxoDasPartidas? _partidas;
 
+  @override
+  void initState() {
+    super.initState();
+    // Os caminhos vêm de Meus treinos, que ainda não existe no 1º quadro.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _montar(_aba));
+    });
+  }
+
+  void _montar(AbaDoApp aba) {
+    if (aba == AbaDoApp.aprender) {
+      _aprender ??= _treinos.currentState!.fluxoDeAprender;
+    }
+    if (aba == AbaDoApp.analise) {
+      _partidas ??= _treinos.currentState!.fluxoDasPartidas;
+    }
+  }
+
   void _escolher(AbaDoApp aba) {
     if (aba == _aba) return;
     FocusManager.instance.primaryFocus?.unfocus(); // fecha o teclado
     setState(() {
       _aba = aba;
-      if (aba == AbaDoApp.aprender) {
-        _aprender ??= _treinos.currentState!.fluxoDeAprender;
-      }
-      if (aba == AbaDoApp.analise) {
-        _partidas ??= _treinos.currentState!.fluxoDasPartidas;
-      }
+      _montar(aba);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: _aba == AbaDoApp.meusTreinos,
+      canPop: _aba == widget.abaInicial,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _escolher(AbaDoApp.meusTreinos);
+        if (!didPop) _escolher(widget.abaInicial);
       },
       child: Scaffold(
         // No Tabuleiro livre só a janela de colar abre o teclado: o tabuleiro

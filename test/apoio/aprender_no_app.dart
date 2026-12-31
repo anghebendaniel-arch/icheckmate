@@ -7,11 +7,13 @@ import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_da_arvore.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
+import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
 import 'package:icheckmate/telas/aprender_bolinha.dart';
+import 'package:icheckmate/telas/barra_de_baixo.dart' show AbaDoApp;
 import 'package:icheckmate/telas/montagem_tela.dart';
 import 'package:icheckmate/telas/montagem_textos.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +24,7 @@ import 'lances_de_teste.dart';
 import 'motor_falso.dart';
 import 'ritmo_da_montagem.dart';
 import 'treino_no_app.dart' show chave, esperar, jogar, telaDeCelular, tocar;
+import 'treinos_de_teste.dart' show gravarTreino;
 
 import 'ritmo_do_resultado.dart';
 
@@ -43,14 +46,17 @@ class AprenderNoApp {
 }
 
 /// [linhas]: um repertório de pretas "Meu", com elas; [emAprender]: a linha de
-/// partida dele, em UCI. [semPosicoes]: o repertório existe, vazio. [preparar]:
+/// partida dele, em UCI; [treinados]: os lances já certos num treino ("c6 d5").
+/// [semPosicoes]: o repertório existe, vazio. [preparar]:
 /// o que entra no banco e nas preferências antes de o app abrir.
 Future<AprenderNoApp> abrirEmAprender(
   WidgetTester tester, {
   List<String> linhas = const [],
   List<String>? emAprender,
   bool comRating = true,
+  String? treinados,
   bool semPosicoes = false,
+  AbaDoApp abaInicial = AbaDoApp.meusTreinos,
   Future<BaseDeLances> Function()? base,
   BaseDeAberturas? nomes,
   bool resultadoNaHora = true,
@@ -70,6 +76,14 @@ Future<AprenderNoApp> abrirEmAprender(
     for (final linha in linhas) {
       await gravarLinha(RepositorioDaArvore(banco), id, linha);
     }
+    if (treinados != null) {
+      await gravarTreino(
+        RepositorioDeTreinos(banco),
+        id,
+        await RepositorioDaArvore(banco).lerArvore(id),
+        treinados,
+      );
+    }
     return banco;
   }))!;
   if (emAprender != null) preferencias.aprender(1, emAprender);
@@ -80,6 +94,7 @@ Future<AprenderNoApp> abrirEmAprender(
     motor: MotorFalso(responderTudo: true),
     preferencias: preferencias,
     baseDeLances: base ?? () async => baseDaCaroKann(),
+    abaInicial: abaInicial,
   );
   await esperar(tester);
   return AprenderNoApp(banco, preferencias);
@@ -149,7 +164,8 @@ Future<int> guardarTudo(WidgetTester tester) async {
   return respostas;
 }
 
-/// Joga de memória na tela da montagem, até a primeira pergunta (R14b).
+/// Joga na tela da montagem os lances de antes da primeira pergunta, de memória
+/// (R14b) ou ensinados (R14e).
 Future<void> relembrar(WidgetTester tester, List<String> ucis) async {
   for (final uci in ucis) {
     await jogar(tester, uci, tabuleiro: 'montagem-tabuleiro');

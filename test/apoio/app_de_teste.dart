@@ -19,6 +19,7 @@ import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
+import 'package:icheckmate/telas/barra_de_baixo.dart' show AbaDoApp;
 
 import 'lances_de_teste.dart';
 import 'motor_falso.dart';
@@ -50,6 +51,8 @@ final BaseDeLances baseDeLancesDeTeste = baseDeLancesPequena(const {
 /// [partidas] e o mesmo [motor]).
 /// [assets]: os arquivos do app (o padrão são os de verdade).
 /// [registro]: o registro do Diagnóstico (o padrão é um novo, em memória).
+/// [abaInicial]: onde abre e aonde o voltar leva (o padrão é Treinar; a do app é
+/// `ICheckmateApp.abaDeFabrica`).
 Future<BancoDoApp> abrirAppDeTeste(
   WidgetTester tester, {
   LeitorDeVersao? lerVersao,
@@ -66,6 +69,7 @@ Future<BancoDoApp> abrirAppDeTeste(
   AnaliseCompleta? analise,
   AssetBundle? assets,
   Future<BaseDeLances> Function()? baseDeLances,
+  AbaDoApp abaInicial = AbaDoApp.meusTreinos,
 }) async {
   banco ??= BancoDoApp(NativeDatabase.memory());
   preferencias ??= Preferencias.emMemoria()
@@ -76,6 +80,7 @@ Future<BancoDoApp> abrirAppDeTeste(
     DefaultAssetBundle(
       bundle: assets ?? rootBundle,
       child: ICheckmateApp(
+        abaInicial: abaInicial,
         carregarAberturas: () async => base ?? baseDeTeste,
         carregarBaseDeLances: baseDeLances ?? () async => baseDeLancesDeTeste,
         banco: banco,

@@ -20,7 +20,8 @@ class ControleDoRelembrar extends ChangeNotifier {
   Timer? _relogio;
   bool _parado = false;
 
-  /// A seta verde e a frase com o lance: a pessoa errou ou pediu.
+  /// A frase "Nesta linha, jogue" e, relembrando, a seta verde: a pessoa errou ou
+  /// pediu. Ensinando, a seta está sempre à vista (R14e).
   bool get mostrando => _mostrando;
   bool _mostrando = false;
 

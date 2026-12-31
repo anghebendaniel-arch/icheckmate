@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/licencas.dart';
 import 'package:icheckmate/app/versao.dart';
 import 'package:icheckmate/telas/configuracoes.dart';
@@ -24,9 +27,20 @@ String _titulo(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('abre em Treinar; as 5 abas, com o "voltar"', (tester) async {
-    final banco = await abrirAppDeTeste(tester);
-    expect(_titulo(tester), 'Treine seus repertórios');
+  testWidgets('o app abre em Aprender; as 5 abas, com o "voltar" (R14e)', (
+    tester,
+  ) async {
+    // Sem escolher a aba: a de fábrica, que o main.dart não troca.
+    expect(
+      File('lib/main.dart').readAsStringSync(),
+      isNot(contains('abaInicial')),
+    );
+    final banco = await abrirAppDeTeste(
+      tester,
+      abaInicial: ICheckmateApp.abaDeFabrica,
+    );
+    expect(_titulo(tester), 'Aprenda aberturas');
+    expect(find.text('O que você quer aprender?'), findsOneWidget);
     // Aprender antes de Treinar (R14c).
     final rotulos = ['Aprender', 'Treinar', 'Analisar', 'Tabuleiro', 'Ajustar'];
     final aEsquerda = [
@@ -34,35 +48,36 @@ void main() {
     ];
     expect(aEsquerda, [...aEsquerda]..sort());
 
+    expect(find.byType(AbaDaAnalise, skipOffstage: false), findsNothing);
+    for (final (aba, titulo) in [
+      ('meus-treinos', 'Treine seus repertórios'),
+      ('analise', 'Analise suas partidas'),
+      ('tabuleiro-livre', 'Tabuleiro livre'),
+      ('configuracoes', 'Ajustar'),
+    ]) {
+      await tester.tap(_chave('aba-$aba'));
+      await tester.pumpAndSettle();
+      expect(_titulo(tester), titulo);
+      expect(find.byType(BackButton).hitTestable(), findsNothing);
+      expect(await _voltar(tester), isTrue);
+      expect(_titulo(tester), 'Aprenda aberturas');
+    }
+
+    // Em Aprender, o "voltar" não é tratado: o Android fecha o app.
+    expect(await _voltar(tester), isFalse);
+    await fecharApp(tester, banco);
+  });
+
+  testWidgets('com outra aba inicial, Aprender só é montada na 1ª escolha, e o '
+      '"voltar" leva à inicial', (tester) async {
+    final banco = await abrirAppDeTeste(tester);
+    expect(_titulo(tester), 'Treine seus repertórios');
     expect(find.byType(AbaDeAprender, skipOffstage: false), findsNothing);
     await tester.tap(_chave('aba-aprender'));
     await tester.pumpAndSettle();
     expect(_titulo(tester), 'Aprenda aberturas');
     expect(await _voltar(tester), isTrue);
     expect(_titulo(tester), 'Treine seus repertórios');
-
-    expect(find.byType(AbaDaAnalise, skipOffstage: false), findsNothing);
-    await tester.tap(_chave('aba-analise'));
-    await tester.pumpAndSettle();
-    expect(_titulo(tester), 'Analise suas partidas');
-    expect(find.byType(BackButton).hitTestable(), findsNothing);
-    expect(await _voltar(tester), isTrue);
-    expect(_titulo(tester), 'Treine seus repertórios');
-
-    await tester.tap(_chave('aba-tabuleiro-livre'));
-    await tester.pumpAndSettle();
-    expect(_titulo(tester), 'Tabuleiro livre');
-    expect(_chave('tabuleiro').hitTestable(), findsOneWidget);
-    expect(await _voltar(tester), isTrue);
-    expect(_titulo(tester), 'Treine seus repertórios');
-
-    await tester.tap(_chave('aba-configuracoes'));
-    await tester.pumpAndSettle();
-    expect(_titulo(tester), 'Ajustar');
-    expect(await _voltar(tester), isTrue);
-    expect(_titulo(tester), 'Treine seus repertórios');
-
-    // Em Treinar, o "voltar" não é tratado: o Android fecha o app.
     expect(await _voltar(tester), isFalse);
     await fecharApp(tester, banco);
   });

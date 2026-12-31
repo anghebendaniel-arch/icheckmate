@@ -25,6 +25,7 @@ void main() {
   };
 
   SessaoDaVariante sessao(MapaDosNiveis m, String nome) => SessaoDaVariante(
+    treinados: const {},
     mapa: m,
     variante: variante(m, nome),
     aberturas: aberturas,
@@ -147,10 +148,10 @@ void main() {
       final antes = mapa(arvoreCom(['e4 c6']));
       final s = sessao(antes, 'Advance Variation');
       final nova = arvoreCom(['e4 c6', 'e4 c6 d4 g6']);
-      final alvos = s.alvos(mapa(nova), const {});
+      final alvos = s.alvos(mapa(nova));
       expect(alvos, {idDe(nova, 'e4 c6'), idDe(nova, 'e4 c6 d4 g6')});
       // Nada guardado e nada a treinar: vazio.
-      expect(s.alvos(antes, const {}), isEmpty);
+      expect(s.alvos(antes), isEmpty);
     });
   });
 }

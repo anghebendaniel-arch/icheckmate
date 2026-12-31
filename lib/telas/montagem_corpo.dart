@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart' show chaveInicial;
 import '../dominio/etapas_da_sessao.dart';
+import '../dominio/nome_da_variante.dart' show nomeNaListaDeAberturas;
 import '../dominio/repertorio.dart';
 import 'conferir_lance.dart' show corDaSetaDoQuePerde;
 import 'estudo_vista.dart';
@@ -145,7 +146,7 @@ class CorpoDaMontagem extends StatelessWidget {
         tela.maxHeight - alturaDoTrilho(context) - 50 <
         tela.maxWidth +
             alturaDasSugestoes(context, controle, largura: tela.maxWidth);
-    final atual = relembrar == null
+    final atual = relembrar?.passagem.ensinando ?? true
         ? EtapaDaSessao.aprender
         : EtapaDaSessao.relembrar;
     return etapas.contains(atual)
@@ -238,6 +239,10 @@ class CorpoDaMontagem extends StatelessWidget {
       return PainelDoRelembrar(
         relembrar,
         novo: controle.aqui.caminho.length ~/ 2 + 1,
+        abertura: nomeNaListaDeAberturas(
+          controle.comeco.lances,
+          controle.comeco.cor,
+        ),
       );
     }
     if (controle.calculando || controle.fim != null) {

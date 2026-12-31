@@ -20,8 +20,8 @@ String textoDaFalha(AppLocalizations textos, FalhaDeAprender falha) =>
     };
 
 /// A aba Aprender (R14): as aberturas que a pessoa aprende sem curso, uma
-/// variante por vez. Só é montada quando a pessoa a escolhe, e só então a base de
-/// lances é carregada e os níveis são contados.
+/// variante por vez. A lista aparece logo; a base de lances só é carregada, e os
+/// níveis contados, se houver alguma (R14e).
 class AbaDeAprender extends StatefulWidget {
   const AbaDeAprender({
     super.key,

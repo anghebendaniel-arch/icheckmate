@@ -38,6 +38,7 @@ void main() {
     final conta = ContaDaMontagem(
       mapa.montagem,
       presa: SessaoDaVariante(
+        treinados: const {},
         mapa: mapa,
         variante: variante,
         aberturas: aberturas,
@@ -97,6 +98,7 @@ void main() {
       consulta: consulta,
     );
     final sessao = SessaoDaVariante(
+      treinados: const {},
       mapa: mapa,
       variante: mapa.variantes[NivelDaAbertura.bronze]!.firstWhere(
         (v) => v.nomeNaTela == 'Advance Variation',

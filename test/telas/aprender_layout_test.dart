@@ -481,8 +481,8 @@ void main() {
       // "Treinar" (R14b): do lance 1 até a faixa do lance novo.
       montarSemEspera();
       await tocar(tester, 'aprender-treinar');
-      while (chave('relembrar-mostrar').evaluate().isNotEmpty) {
-        await tocar(tester, 'relembrar-mostrar');
+      while (chave('relembrar-frase').evaluate().isNotEmpty) {
+        // Abertura nova: a seta já está à vista (R14e).
         final seta =
             tester.widget<Chessboard>(chave('montagem-tabuleiro')).shapes.single
                 as Arrow;

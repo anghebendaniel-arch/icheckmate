@@ -93,7 +93,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     aoPassar: () => _avisar(comOQueHa: true),
   );
 
-  /// A tela ainda está no relembrar: a pergunta não vale.
+  /// A tela ainda relembra ou ensina até a pergunta, que não vale.
   bool relembrando = false;
 
   /// Nulo até o 1º lance guardado, num repertório novo.

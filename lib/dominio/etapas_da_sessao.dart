@@ -12,8 +12,8 @@ enum EtapaDaSessao {
   corrigir;
 
   /// Só as que a sessão tem, na ordem. [escolhe]: há lance a escolher;
-  /// [relembra]: há lance da pessoa antes da 1ª pergunta. Testar e Corrigir há
-  /// sempre, mesmo que depois não haja o que corrigir.
+  /// [relembra]: antes da 1ª pergunta, há lance da pessoa que ela já treinou; os
+  /// outros são ensinados em Aprender (R14e). Testar e Corrigir há sempre, mesmo que depois não haja o que corrigir.
   static List<EtapaDaSessao> daSessao({
     required bool escolhe,
     bool relembra = false,

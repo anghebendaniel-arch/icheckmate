@@ -1,4 +1,4 @@
-// Cenários da aba Aprender (R14), 154 a 161 e 173 (as etapas e a prova, 162 a 172:
+// Cenários da aba Aprender (R14), 154 a 161, 173 e 174 (as etapas e a prova, 162 a 172:
 // cenarios_da_prova.dart), com a base de lances do app e o
 // motor falso de cenarios_da_montagem.dart. Chamados pelo main() de
 // cenarios_test.dart. Do Android, usam só o toque, a rolagem, o voltar e a
@@ -8,6 +8,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
 import 'package:icheckmate/app/carregar_base_de_lances.dart';
+import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
@@ -90,7 +91,8 @@ Future<void> esperarAsMedalhas(WidgetTester tester) =>
       return imagens.isNotEmpty && imagens.every((i) => i.image != null);
     });
 
-/// Joga de memória na tela da montagem, antes do lance novo (R14b).
+/// Joga na tela da montagem os lances de antes da pergunta, de memória (R14b) ou
+/// ensinados (R14e).
 Future<void> relembrar(WidgetTester tester, List<String> ucis) async {
   for (final uci in ucis) {
     await ate(
@@ -123,30 +125,28 @@ Future<void> verETocar(WidgetTester tester, String c) async {
 }
 
 void cenariosDeAprender() {
-  testWidgets('154-aprender-vazia, 155-aprender-abertura e '
-      '156-aprender-montagem', (tester) async {
-    // CT-220, CT-221 e CT-230.
+  testWidgets('154-aprender-vazia, 155-aprender-abertura, '
+      '174-ensinar-do-lance-1 e 156-aprender-montagem', (tester) async {
+    // CT-220, CT-221, CT-230, CT-246 e CT-247. Abre onde o app abre (R14e).
     await abrirApp(
       tester,
       motor: motorDaMontagem(),
       preferencias: comRating(_faixa),
+      abaInicial: ICheckmateApp.abaDeFabrica,
     );
+    expect(find.widgetWithText(AppBar, 'Aprenda aberturas'), findsOneWidget);
     for (final (aba, titulo) in [
+      ('meus-treinos', 'Treine seus repertórios'),
       ('analise', 'Analise suas partidas'),
       ('tabuleiro-livre', 'Tabuleiro livre'),
       ('configuracoes', 'Ajustar'),
-      ('aprender', 'Aprenda aberturas'),
     ]) {
       await tocar(tester, 'aba-$aba');
       expect(find.widgetWithText(AppBar, titulo), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(
-        find.widgetWithText(AppBar, 'Treine seus repertórios'),
-        findsOneWidget,
-      );
+      expect(find.widgetWithText(AppBar, 'Aprenda aberturas'), findsOneWidget);
     }
-    await tocar(tester, 'aba-aprender');
     await esperar(tester, chave('aprender-primeira'));
     await capturar(tester, '154-aprender-vazia');
 
@@ -161,7 +161,14 @@ void cenariosDeAprender() {
 
     final nome = textoDe(tester, 'aprender-nome');
     await tocar(tester, 'aprender-treinar');
-    await esperar(tester, chave('relembrar-mostrar'));
+    // Abertura nova: o 1… c6 é ensinado, com a seta.
+    await esperar(tester, chave('relembrar-frase'));
+    await esperar(
+      tester,
+      find.textContaining('começa assim. Jogue 1… c6.', findRichText: true),
+    );
+    expect(chave('relembrar-mostrar'), findsNothing);
+    await capturar(tester, '174-ensinar-do-lance-1');
     await relembrar(tester, ['c7c6']);
     await esperar(tester, chave('montagem-lance-novo'));
     expect(textoDe(tester, 'montagem-etapa'), startsWith('$nome · falta'));

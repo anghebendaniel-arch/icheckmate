@@ -28,6 +28,7 @@ import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/tema_do_app.dart';
+import 'package:icheckmate/telas/barra_de_baixo.dart' show AbaDoApp;
 import 'package:icheckmate/telas/efeito_do_resultado.dart';
 import 'package:icheckmate/telas/icone_do_treino.dart';
 import 'package:icheckmate/telas/montagem_espera.dart';
@@ -190,7 +191,8 @@ typedef AppDoCenario = ({
 /// análise completa delas em memória, com uma tabela por rating inventada (ou
 /// [analise], com o mesmo motor e as mesmas partidas), e "Montar com ajuda" sem a
 /// espera entre as perguntas (ou no [ritmo]), os resultados sem a parada nem o
-/// movimento (ou no [resultado]); devolve o banco e os repositórios
+/// movimento (ou no [resultado]), na aba Treinar (ou na [abaInicial]; a do app é
+/// `ICheckmateApp.abaDeFabrica`); devolve o banco e os repositórios
 /// para preparar dados. O app sai da tela e o banco fecha no fim do cenário.
 Future<AppDoCenario> abrirApp(
   WidgetTester tester, {
@@ -206,6 +208,7 @@ Future<AppDoCenario> abrirApp(
   AnaliseCompleta? analise,
   RitmoDaMontagem ritmo = RitmoDaMontagem.semEspera,
   RitmoDoResultado resultado = RitmoDoResultado.semEspera,
+  AbaDoApp abaInicial = AbaDoApp.meusTreinos,
 }) async {
   montarNoRitmo(ritmo);
   resultadoNoRitmo(resultado);
@@ -225,6 +228,7 @@ Future<AppDoCenario> abrirApp(
       partidas ?? MinhasPartidas.emMemoria(preferencias: asPreferencias);
   await tester.pumpWidget(
     ICheckmateApp(
+      abaInicial: abaInicial,
       carregarAberturas: carregarAberturasDosAssets,
       carregarBaseDeLances: carregarBaseDeLancesDosAssets,
       banco: bancoDoCenario,

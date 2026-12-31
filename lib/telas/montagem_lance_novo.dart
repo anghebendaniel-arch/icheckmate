@@ -1,5 +1,6 @@
 // O que muda na tela da montagem quando ela está presa a uma variante (R14b): a
-// passagem do lance 1 até a pergunta e a faixa do lance novo.
+// passagem do lance 1 até a pergunta, relembrando ou ensinando (R14e), e a faixa
+// do lance novo.
 import 'package:material_ui/material_ui.dart';
 
 import '../dominio/consulta_da_base.dart';
@@ -16,16 +17,24 @@ import 'montagem_moldura.dart' show BotaoDoRodape, RodapeDeBotoes;
 import 'montagem_textos.dart';
 import 'relembrar_controle.dart';
 
-/// Embaixo do tabuleiro, no relembrar (R14c): a faixa, um pedaço por lance da
-/// pessoa na linha até a pergunta, com o novo no fim, os números deles e a linha
-/// até ali.
+/// Embaixo do tabuleiro, antes da 1ª pergunta (R14c): a faixa da etapa, um pedaço
+/// por lance da pessoa na linha até a pergunta, com o novo no fim, os números deles
+/// e a linha até ali.
 class PainelDoRelembrar extends StatelessWidget {
-  const PainelDoRelembrar(this.relembrar, {super.key, required this.novo});
+  const PainelDoRelembrar(
+    this.relembrar, {
+    super.key,
+    required this.novo,
+    required this.abertura,
+  });
 
   final ControleDoRelembrar relembrar;
 
   /// O número da primeira pergunta.
   final int novo;
+
+  /// O nome dela na lista de aberturas; nulo fora da lista.
+  final String? abertura;
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +49,8 @@ class PainelDoRelembrar extends StatelessWidget {
       padding: const EdgeInsets.only(top: 2, bottom: 8),
       children: [
         FaixaDaEtapa(
-          EtapaDaSessao.relembrar,
-          comeco: textos.relembre,
+          passagem.ensinando ? EtapaDaSessao.aprender : EtapaDaSessao.relembrar,
+          comeco: passagem.ensinando ? textos.lanceNovo : textos.relembre,
           resto: _frases(textos),
           chaveDoTexto: const Key('relembrar-frase'),
         ),
@@ -61,7 +70,9 @@ class PainelDoRelembrar extends StatelessWidget {
                 style: letra,
               ),
               Text(
-                textos.oNovoEO(novo),
+                passagem.ensinando
+                    ? textos.oLanceQueEscolhe(novo)
+                    : textos.oNovoEO(novo),
                 key: const Key('relembrar-novo'),
                 style: letra,
               ),
@@ -109,26 +120,43 @@ class PainelDoRelembrar extends StatelessWidget {
     return [
       if (passagem.ultimoNumerado case final ultimo?)
         textos.jogaramOLance(outro.name, ultimo),
-      textos.jogueOLanceQueSabe,
+      if (passagem.ensinando) ...[
+        if (abertura case final nome? when passagem.feitos == 0)
+          textos.comecaAssim(nome),
+        textos.jogueOLance(passagem.daVezNumerado),
+      ] else
+        textos.jogueOLanceQueSabe,
     ];
   }
 }
 
-/// Só "Mostrar o lance", à direita.
+/// Só "Mostrar o lance", à direita. Ensinando, a seta já o mostra: fica o lugar do
+/// botão, para o tabuleiro não mudar de tamanho (R14e).
 class RodapeDoRelembrar extends StatelessWidget {
   const RodapeDoRelembrar(this.relembrar, {super.key});
 
   final ControleDoRelembrar relembrar;
 
   @override
-  Widget build(BuildContext context) => RodapeDeBotoes([
-    const SizedBox.shrink(),
-    BotaoDoRodape(
-      'relembrar-mostrar',
-      AppLocalizations.of(context).mostrarOLance,
-      relembrar.suaVez && !relembrar.mostrando ? relembrar.mostrarOLance : null,
-    ),
-  ]);
+  Widget build(BuildContext context) {
+    final ensinando = relembrar.passagem.ensinando;
+    return RodapeDeBotoes([
+      const SizedBox.shrink(),
+      Visibility(
+        visible: !ensinando,
+        maintainState: true,
+        maintainAnimation: true,
+        maintainSize: true,
+        child: BotaoDoRodape(
+          ensinando ? 'relembrar-lugar' : 'relembrar-mostrar',
+          AppLocalizations.of(context).mostrarOLance,
+          relembrar.suaVez && !relembrar.mostrando
+              ? relembrar.mostrarOLance
+              : null,
+        ),
+      ),
+    ]);
+  }
 }
 
 /// "Lance novo. As brancas jogaram 7. c3 (43%).", no lugar da frase da pergunta.
@@ -212,8 +240,8 @@ class FaixaDoLanceNovo extends StatelessWidget {
   );
 }
 
-/// A seta verde do lance da vez.
+/// A seta verde do lance da vez: sempre, ao ensinar.
 LanceDaMontagem? setaDoRelembrar(ControleDoRelembrar relembrar) =>
-    relembrar.mostrando && relembrar.suaVez
+    relembrar.suaVez && (relembrar.mostrando || relembrar.passagem.ensinando)
     ? relembrar.passagem.linha[relembrar.passagem.jogados]
     : null;

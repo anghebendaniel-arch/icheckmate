@@ -1,6 +1,7 @@
 /// A passagem do lance 1 até a primeira pergunta de uma montagem presa a uma
-/// variante (R14b): o app joga pelo adversário, e a pessoa, de memória, os dela.
-/// Errar não conta, e nada é gravado.
+/// variante (R14b): o app joga pelo adversário, e a pessoa, os dela. Os que ela já
+/// treinou, de memória; do primeiro que ela ainda não treinou em diante, o app
+/// ensina (R14e). Errar não conta, e nada é gravado.
 library;
 
 import 'package:dartchess/dartchess.dart' show Move;
@@ -23,7 +24,12 @@ enum LanceRelembrado {
 }
 
 class Relembrar {
-  Relembrar({required this.linha, required this.cor, required this.arvore});
+  Relembrar({
+    required this.linha,
+    required this.cor,
+    required this.arvore,
+    required this.treinados,
+  });
 
   /// Da posição inicial até a pergunta.
   final List<LanceDaMontagem> linha;
@@ -31,6 +37,9 @@ class Relembrar {
 
   /// A de agora: um lance trocado no estudo já é o novo.
   final ArvoreDoRepertorio arvore;
+
+  /// Os ids dos lances que a pessoa já treinou, os mesmos da bolinha.
+  final Set<int> treinados;
 
   bool _daPessoa(LanceDaMontagem lance) => vezDaCor(lance.origem, cor);
 
@@ -43,6 +52,24 @@ class Relembrar {
 
   /// Quantos da pessoa ela já jogou.
   int get feitos => linha.take(_jogados).where(_daPessoa).length;
+
+  /// Onde está, na linha, o 1º lance da pessoa que ela não treinou; -1 se não há.
+  late final int _aEnsinar = linha.indexWhere(
+    (l) =>
+        _daPessoa(l) &&
+        !treinados.contains(arvore.lanceGuardado(l.origem, l.uci)?.id),
+  );
+
+  /// Há lance a relembrar: o 1º da pessoa já foi treinado.
+  bool get relembra => total > 0 && linha.indexWhere(_daPessoa) != _aEnsinar;
+
+  /// O próximo lance da pessoa é ensinado, já durante o do adversário que vem
+  /// antes dele. Depois do 1º ensinado, todos são.
+  bool get ensinando {
+    if (_aEnsinar < 0) return false;
+    final proximo = linha.indexWhere(_daPessoa, _jogados);
+    return proximo < 0 || proximo >= _aEnsinar;
+  }
 
   bool get acabou => _jogados == linha.length;
   bool get vezDaPessoa => !acabou && _daPessoa(linha[_jogados]);

@@ -2,7 +2,10 @@
 // pequena: criar pela "＋ Abertura", montar e treinar uma variante, parar no meio
 // e passar de uma aba para a outra. As contas dos níveis, sem tela:
 // niveis_da_abertura_test.dart; o que cabe na tela: aprender_layout_test.dart.
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
@@ -41,6 +44,50 @@ void main() {
     expect(find.text('Meu'), findsOneWidget);
     expect(texto(tester, 'aprender-quanto-1'), '0%');
     expect(find.text('Por começar'), findsOneWidget);
+    await fecharApp(tester, app.banco);
+  });
+
+  testWidgets('o app abre em Aprender: sem abertura, a base não é lida; a 1ª '
+      'que entra a lê (R14e)', (tester) async {
+    var leituras = 0;
+    final app = await abrirEmAprender(
+      tester,
+      linhas: ['e4 c6'],
+      abaInicial: ICheckmateApp.abaDeFabrica,
+      base: () async {
+        leituras++;
+        return baseDaCaroKann();
+      },
+    );
+    expect(find.text('O que você quer aprender?'), findsOneWidget);
+    expect(leituras, 0);
+    // Ir e voltar também não.
+    await tocar(tester, 'aba-meus-treinos');
+    await voltar(tester);
+    expect(find.text('O que você quer aprender?'), findsOneWidget);
+    expect(leituras, 0);
+    app.preferencias.aprender(1, partidaDaCaroKann);
+    await esperar(tester);
+    expect(leituras, 1);
+    expect(texto(tester, 'aprender-quanto-1'), '0%');
+    await fecharApp(tester, app.banco);
+  });
+
+  testWidgets('abrir o app com aberturas não espera a conta: a lista logo, com '
+      '"…", e os números depois (R14e)', (tester) async {
+    final base = Completer<BaseDeLances>();
+    final app = await abrirEmAprender(
+      tester,
+      linhas: ['e4 c6'],
+      emAprender: partidaDaCaroKann,
+      abaInicial: ICheckmateApp.abaDeFabrica,
+      base: () => base.future,
+    );
+    expect(find.text('Meu'), findsOneWidget);
+    expect(texto(tester, 'aprender-quanto-1'), '…');
+    base.complete(baseDaCaroKann());
+    await esperar(tester);
+    expect(texto(tester, 'aprender-quanto-1'), '0%');
     await fecharApp(tester, app.banco);
   });
 
@@ -93,8 +140,9 @@ void main() {
     expect(find.text('Lances mais comuns:'), findsOneWidget);
     await tocar(tester, 'aprender-treinar');
     expect(find.byType(TelaDaMontagem), findsOneWidget);
-    // Nova: a pessoa já joga o 1… c6 dela (R14b).
-    expect(find.text('Advance Variation · relembrando'), findsOneWidget);
+    // Nova: o app ensina o 1… c6 (R14e).
+    expect(chave('faixa-aprender'), findsOneWidget);
+    expect(chave('etapa-relembrar'), findsNothing);
     await relembrar(tester, ['c7c6']);
     expect(find.text('Advance Variation · faltam uns 2'), findsOneWidget);
     expect(await guardarTudo(tester), 2);
@@ -126,6 +174,18 @@ void main() {
     expect(find.text('Treinar de novo'), findsOneWidget);
     await tocar(tester, 'aprender-treinar');
     expect(find.byType(TelaDoTreino), findsOneWidget);
+    await voltar(tester);
+
+    // A seguinte: o 1… c6 já foi testado, e agora é de memória (R14e).
+    await verETocar(tester, chave('variante-bronze-1'));
+    await tocar(tester, 'aprender-treinar');
+    expect(find.text('Cavalo em f3 · relembrando'), findsOneWidget);
+    expect(chave('etapa-relembrar'), findsOneWidget);
+    expect(chave('relembrar-mostrar'), findsOneWidget);
+    expect(
+      texto(tester, 'relembrar-frase'),
+      'Relembre. As brancas jogaram 1. e4. Jogue o lance que você já sabe.',
+    );
     await voltar(tester);
 
     await voltar(tester);

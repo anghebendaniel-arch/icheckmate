@@ -37,6 +37,7 @@ void main() {
         linha: linha,
         cor: CorDoRepertorio.pretas,
         arvore: arvore,
+        treinados: {for (final l in arvore.lances) l.id},
       );
       expect(r.total, 2);
       expect(r.vezDaPessoa, isFalse);
@@ -68,6 +69,7 @@ void main() {
       linha: _linha('d4 d5'),
       cor: CorDoRepertorio.brancas,
       arvore: ArvoreDoRepertorio.vazia,
+      treinados: const {},
     );
     expect(r.vezDaPessoa, isTrue);
     expect(r.ultimoNumerado, isNull);
@@ -77,8 +79,69 @@ void main() {
         linha: _linha('e4'),
         cor: CorDoRepertorio.pretas,
         arvore: arvore,
+        treinados: const {},
       ).total,
       0,
     );
+  });
+
+  group('o que é relembrado e o que é ensinado (R14e)', () {
+    final linha = _linha('e4 c6 d4 d5 e5 Bf5 Nf3');
+    final arvore = ArvoreDoRepertorio.vazia.comLances(linha);
+    int id(int i) => arvore.lanceGuardado(linha[i].origem, linha[i].uci)!.id;
+
+    /// A cada lance do tabuleiro, da posição inicial à pergunta, se o app ensina.
+    (bool, String) passagem(
+      Set<int> treinados, {
+      List<LanceDaMontagem>? ate,
+      CorDoRepertorio cor = CorDoRepertorio.pretas,
+    }) {
+      final r = Relembrar(
+        linha: ate ?? linha,
+        cor: cor,
+        arvore: arvore,
+        treinados: treinados,
+      );
+      final ensina = StringBuffer();
+      while (true) {
+        ensina.write(r.ensinando ? 'E' : 'r');
+        if (r.acabou) return (r.relembra, '$ensina');
+        if (r.vezDaPessoa) {
+          expect(
+            r.responder(Move.parse(r.linha[r.jogados].uci)!),
+            LanceRelembrado.certo,
+          );
+        } else {
+          r.jogarDoAdversario();
+        }
+      }
+    }
+
+    test('todos treinados: de memória, até a pergunta', () {
+      expect(passagem({id(1), id(3), id(5)}), (true, 'rrrrrrrr'));
+    });
+
+    test('nenhum: ensinados do lance 1, também o do adversário de antes', () {
+      expect(passagem({}), (false, 'EEEEEEEE'));
+      // Um lance do adversário treinado não existe: só os da pessoa contam.
+      expect(passagem({id(0), id(2)}), (false, 'EEEEEEEE'));
+    });
+
+    test('treinado, não treinado, treinado: do 2º em diante, ensina, já no '
+        'lance do adversário que vem antes dele', () {
+      expect(passagem({id(1), id(5)}), (true, 'rrEEEEEE'));
+      expect(passagem({id(1), id(3)}), (true, 'rrrrEEEE'));
+      expect(passagem({id(3), id(5)}), (false, 'EEEEEEEE'));
+    });
+
+    test('de brancas, e sem lance da pessoa antes da pergunta', () {
+      const brancas = CorDoRepertorio.brancas;
+      expect(passagem({}, cor: brancas), (false, 'EEEEEEEE'));
+      expect(passagem({id(0)}, cor: brancas, ate: linha.take(4).toList()), (
+        true,
+        'rEEEE',
+      ));
+      expect(passagem({}, ate: linha.take(1).toList()), (false, 'rr'));
+    });
   });
 }

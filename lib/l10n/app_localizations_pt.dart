@@ -4694,4 +4694,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String nomeEDoApp(String lance) {
     return '$lance · nome dado pelo app';
   }
+
+  @override
+  String comecaAssim(String abertura) {
+    return '$abertura começa assim.';
+  }
+
+  @override
+  String jogueOLance(String lance) {
+    return 'Jogue $lance.';
+  }
+
+  @override
+  String oLanceQueEscolhe(int numero) {
+    return 'o $numero você escolhe';
+  }
 }
