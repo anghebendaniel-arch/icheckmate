@@ -130,14 +130,19 @@ Finder? _primeiroMais(WidgetTester tester) {
   return botao.onPressed == null ? null : mais.first;
 }
 
-/// Espera o "+" de [uci] acender e toca nele.
-Future<void> guardarLance(WidgetTester tester, String uci) async {
+/// Espera o "+" de [uci] acender: a ordem saiu, e o lance foi conferido.
+Future<void> _esperarOMais(WidgetTester tester, String uci) async {
   await ate(tester, 'o + de $uci', () {
     final botao = chave('guardar-$uci').evaluate();
     return botao.isNotEmpty &&
         (botao.single.widget as IconButton).onPressed != null;
   });
   await tester.pumpAndSettle();
+}
+
+/// Espera o "+" de [uci] acender e toca nele.
+Future<void> guardarLance(WidgetTester tester, String uci) async {
+  await _esperarOMais(tester, uci);
   await tocar(tester, 'guardar-$uci');
 }
 
@@ -263,11 +268,17 @@ void cenariosDaMontagem() {
     await abrirALista(tester);
     await escolherAbertura(tester, 'd4 d5');
     await esperarPergunta(tester, '2. Bf4');
-    // As 3 da base e, por último, o melhor do Stockfish, que estava no "Mais
-    // N": inteiras acima do rodapé, sem rolar (CT-160).
+    // Primeiro a teoria que dura mais: 2… e6 (6,0 lances), depois 2… c5 e
+    // 2… Nf6 (5,5 cada), com o 2… c5, o melhor do Stockfish, na frente; por
+    // último o 2… Nc6, que não é teoria (R14c). Inteiras acima do rodapé, sem
+    // rolar (CT-160). Os "+" só acendem com a ordem decidida, que não muda mais.
+    const ordem = ['e7e6', 'c7c5', 'g8f6', 'b8c6'];
     await _esperarOChip(tester, 'c7c5');
+    for (final uci in ordem) {
+      await _esperarOMais(tester, uci);
+    }
     var antes = tester.getRect(chave('montagem-pergunta')).bottom;
-    for (final uci in ['g8f6', 'e7e6', 'b8c6', 'c7c5']) {
+    for (final uci in ordem) {
       final linha = tester.getRect(chave('sugestao-$uci'));
       expect(linha.top, greaterThanOrEqualTo(antes), reason: uci);
       antes = linha.bottom;

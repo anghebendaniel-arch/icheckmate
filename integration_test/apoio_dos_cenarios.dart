@@ -39,6 +39,7 @@ import '../test/apoio/motor_falso.dart';
 import '../test/apoio/ritmo_da_montagem.dart';
 import '../test/apoio/ritmo_do_resultado.dart';
 import '../test/apoio/tabela_de_niveis_de_teste.dart';
+import '../test_driver/capturas.dart';
 
 // Preparado na 1ª linha do main(), antes de qualquer testWidgets. Variável de
 // topo com inicializador só roda no 1º uso, e aí o testWidgets já criou outro
@@ -52,14 +53,17 @@ void reiniciarCaptura() => _superficieConvertida = false;
 
 /// Captura a tela com o nome dado. No Android, a superfície do Flutter
 /// precisa virar imagem antes da 1ª captura de cada cenário: o
-/// integration_test desfaz a conversão no fim de cada teste (TEC-02c).
+/// integration_test desfaz a conversão no fim de cada teste (TEC-02c). A foto
+/// vai ao driver em base64, não na lista de bytes do integration_test (R14d);
+/// por isso o takeScreenshot só aparece aqui (guarda_dos_cenarios_test.dart).
 Future<void> capturar(WidgetTester tester, String nome) async {
   await prepararCaptura(tester);
   // O quadro pode ainda não ter chegado à imagem: 300 ms de verdade e mais um
   // quadro antes da foto (T06).
   await Future<void>.delayed(const Duration(milliseconds: 300));
   await tester.pump();
-  await binding.takeScreenshot(nome);
+  final bytes = await binding.takeScreenshot(nome);
+  guardarCaptura(binding.reportData!, nome, bytes);
 }
 
 /// O que a 1ª captura faz antes da foto. À parte, para adiantar num cenário

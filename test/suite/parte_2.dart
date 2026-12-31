@@ -9,6 +9,7 @@ import '../app/conferencias_test.dart' as app_conferencias;
 import '../app/cursos_prontos_test.dart' as app_cursos_prontos;
 import '../app/motor_da_analise_test.dart' as app_motor_da_analise;
 import '../app/preferencias_test.dart' as app_preferencias;
+import '../capturas_do_driver_test.dart' as capturas_do_driver;
 import '../dados/gravacao_da_montagem_test.dart' as dados_gravacao_da_montagem;
 import '../dados/gravar_passo_test.dart' as dados_gravar_passo;
 import '../dominio/analise_das_partidas_test.dart'
@@ -188,4 +189,5 @@ void main() {
     dominio_ordem_das_sugestoes.main,
   );
   group('telas/montagem_ordem_test.dart', telas_montagem_ordem.main);
+  group('capturas_do_driver_test.dart', capturas_do_driver.main);
 }

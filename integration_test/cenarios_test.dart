@@ -2,8 +2,8 @@
 // .github/workflows/android.yml, por ferramentas/emulador/rodar.sh:
 //   flutter drive --driver=test_driver/integration_test.dart \
 //     --target=integration_test/cenarios_test.dart
-// Cada binding.takeScreenshot('<nome>') vira capturas/<nome>.png, no artefato
-// capturas-emulador e no branch capturas. Cenário novo: um testWidgets a mais
+// Cada capturar(tester, '<nome>') vira capturas/<nome>.png, no artefato
+// capturas-emulador e no branch capturas, mesmo se um cenário falhar. Cenário novo: um testWidgets a mais
 // neste arquivo (ou em cenarios_de_importar.dart, cenarios_de_exportar.dart,
 // cenarios_de_colar.dart, cenarios_do_treino.dart, cenarios_dos_treinos.dart,
 // cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart,

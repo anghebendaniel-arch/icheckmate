@@ -34,6 +34,8 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - Cenário que toca num botão ligado só depois da conferência do motor: espere o botão acender; e `textoDe` devolve vazio num `Text.rich` com a própria chave: leia o `textSpan` (R09b).
 - (Flutter) "Um toque segue" depois de um lance: a área do toque entra por cima só depois da resposta. Em volta do tabuleiro, o mesmo dedo que fez o lance já conta como o toque que segue (R12b).
 - Cenário do emulador pode ser ensaiado no computador: um teste temporário, fora do commit, põe `IntegrationTestWidgetsFlutterBinding`, finge o canal `plugins.flutter.io/integration_test` e chama o grupo de cenários. Não vale para o que usa plugin de verdade (R12b).
+- As capturas dos cenários viajam em base64 (test_driver/capturas.dart), nunca na lista de bytes do integration_test: eram uns 140 milhões de letras num JSON só, e o texto de uma falha num cenário, com letras fora do Latin-1, dobrava o tamanho, estourava a memória do app e perdia todas. O driver só grava com cenário falho por causa do `writeResponseOnFailure: true` (R14d).
+- Mudou a ordem ou o lugar de algo na tela: procure com `grep` em integration_test/ os cenários que medem isso; a suíte não os roda (R14d).
 
 ## Build, SDK e Actions
 - A versão do SDK só muda em sprint própria, longe de release, com o build do Actions como prova: a sessão do Code não tem tudo o que o build tem (no iCan, a sessão não tinha Android SDK e a versão nova pedia Gradle mais novo, o que só apareceu no Actions).

@@ -1,17 +1,12 @@
-// Driver dos cenários do emulador (ferramentas/emulador/rodar.sh): grava cada
-// captura de binding.takeScreenshot('<nome>') em capturas/<nome>.png.
-import 'dart:io';
-
+// Driver dos cenários do emulador (ferramentas/emulador/rodar.sh): no fim,
+// também quando um cenário falha, grava em capturas/<nome>.png as capturas que
+// chegam em base64 (capturas.dart, R14d). Com falha num cenário ou numa
+// captura, termina com erro.
 import 'package:integration_test/integration_test_driver_extended.dart';
 
-Future<void> main() async {
-  await integrationDriver(
-    onScreenshot:
-        (String nome, List<int> bytes, [Map<String, Object?>? _]) async {
-          final arquivo = File('capturas/$nome.png');
-          await arquivo.create(recursive: true);
-          await arquivo.writeAsBytes(bytes);
-          return true;
-        },
-  );
-}
+import 'capturas.dart';
+
+Future<void> main() => integrationDriver(
+  responseDataCallback: gravarCapturas,
+  writeResponseOnFailure: true,
+);

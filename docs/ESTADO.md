@@ -1,5 +1,5 @@
 # Estado do iCheckmate
-Atualizado em 30/12/2026 por R14c+R12c. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
+Atualizado em 31/12/2026 por R14d. Teto: 80 linhas. O que foi validado sai daqui; o histórico é o git e docs/sprints/.
 Sprint que entrou numa versão enviada à loja sai de "No main, esperando validação" e vira uma linha em "Versões" (versão, build, IDs); a validação dela passa a ser o roteiro de fumaça daquela versão.
 
 ## Versões
@@ -33,7 +33,7 @@ Banco na versão 4 desde a T06: depois de instalar o APK atual, um anterior não
 | R12+C02d+POL-02b | 667e762, 88b260c, 3ca540b e a78c334 | Rating em sete faixas, com a base de lances refeita; "Minhas partidas" vira a aba Análise; ícone novo | ok 30/12 (execução 52770953927, 86 de 86) | CT-217, CT-228 e CT-229 |
 | R14 | 4009c3c | Aba Aprender: uma abertura sem curso, uma variante por vez, em cinco níveis; barra com cinco botões. Depois de instalar este APK, um anterior pode não abrir os treinos do tipo novo | ok 30/12 (execução 52789074029, 154 a 161) | CT-222, CT-223, CT-226, CT-227 (o CT-225 não passou em 30/12 e virou o CT-231) |
 | R14b+R12b | 6d7ba64 e 5a42912 | Aprender mais fundo, do lance 1 ao lance novo; um efeito só nos resultados; prova e medalha de cada nível. Depois de instalar este APK, um anterior pode não abrir os treinos de prova | ok 30/12 (execução 52828886050, 155 a 169) | CT-231 a CT-236 |
-| R14c+R12c | 92f8d3a, d44cb09 e o seguinte (ver git log) | Etapas à vista em Aprender, o app andando até a pergunta, ordem nova das sugestões, velocidade de Aprender, barra e botões; cinco medalhas, de Bronze a Diamante | esperando: 170 a 173 (CT-238, CT-239, CT-241 a CT-243), 154 a 160, 162, 163, 165 a 169 e as que mostram a barra, as sugestões, um botão ou o fim do treino | CT-238 a CT-245 |
+| R14c+R12c e R14d | 92f8d3a, d44cb09 e 8839164; R14d: o seguinte (ver git log) | Etapas à vista em Aprender, o app andando até a pergunta, ordem nova das sugestões, velocidade de Aprender, barra e botões; cinco medalhas, de Bronze a Diamante. R14d: 103 na ordem nova e capturas em base64 | execução 52891350615: 96 de 97, sem capturas; corrige na R14d, que as traz. Esperando: 103, 170 a 173 (CT-238, CT-239, CT-241 a CT-243), 154 a 160, 162, 163, 165 a 169 e as que mostram a barra, as sugestões, um botão ou o fim do treino | CT-238 a CT-245 |
 
 ## Próximas, em ordem
 | # | ID | O que é | Modelo / esforço | Não rodar junto de |
