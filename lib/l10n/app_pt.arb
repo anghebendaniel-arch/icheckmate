@@ -5569,7 +5569,7 @@
       }
     }
   },
-  "varianteFalada": "{nome}, {parte}, {lances}, {estado, select, feita{feita} volta{já sabe, agora com mais lances} other{por fazer}}",
+  "varianteFalada": "{nome}, {parte}, {lances}, {estado, select, feita{feita} volta{já sabe, agora com mais lances} other{por fazer}}{noLivro, select, true{, está no livro} other{}}",
   "@varianteFalada": {
     "description": "Uma variante, para o leitor de tela (R14).",
     "placeholders": {
@@ -5583,6 +5583,9 @@
         "type": "String"
       },
       "estado": {
+        "type": "String"
+      },
+      "noLivro": {
         "type": "String"
       }
     }
@@ -5752,15 +5755,7 @@
   "@escolhaOSeu": {
     "description": "Na faixa do lance novo, sem lance do adversário antes (R14b)."
   },
-  "semNomeProprio": "Sem nome próprio: é o lance das {cor, select, brancas{brancas} other{pretas}}.",
-  "@semNomeProprio": {
-    "description": "No cartão de baixo de uma variante que se chama pelo lance (R14b).",
-    "placeholders": {
-      "cor": {
-        "type": "String"
-      }
-    }
-  },
+
   "varianteCompleta": "Variante completa",
   "@varianteCompleta": {
     "description": "No lugar da frase, antes do resultado (R14b)."
@@ -6229,6 +6224,43 @@
     "placeholders": {
       "quantidade": {
         "type": "int"
+      }
+    }
+  },
+  "legendaDoLivro": "está no livro; estas vêm primeiro",
+  "@legendaDoLivro": {
+    "description": "Legenda do livrinho na tela da abertura (R14e)."
+  },
+  "nomeDadoPeloApp": "{tipo, select, linhaPrincipal{Linha principal} estiloChigorin{Estilo Chigorin} simetrica{Simétrica} estiloEslava{Estilo Eslava} englishDefense{English Defense} estiloCatala{Estilo Catalã} estiloLondon{Estilo London} estiloColle{Estilo Colle} xeque{Xeque em {casa}} roque{Roque} roqueGrande{Roque grande} captura{Captura em {casa}} avanco{Avanço em {casa}} cavalo{Cavalo em {casa}} bispo{Bispo em {casa}} torre{Torre em {casa}} dama{Dama em {casa}} rei{Rei em {casa}} other{Peão em {casa}}}",
+  "@nomeDadoPeloApp": {
+    "description": "O nome da variante que a base do Lichess não nomeia (R14e).",
+    "placeholders": {
+      "tipo": {
+        "type": "String"
+      },
+      "casa": {
+        "type": "String"
+      }
+    }
+  },
+  "nomeComOLance": "{nome} ({lance})",
+  "@nomeComOLance": {
+    "description": "Duas variantes com o mesmo nome dado pelo app: \"Cavalo em d2 (Nbd2)\" (R14e).",
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      },
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "nomeEDoApp": "{lance} · nome dado pelo app",
+  "@nomeEDoApp": {
+    "description": "No cartão da variante sem nome próprio, embaixo do nome: \"2… Nf6 · nome dado pelo app\" (R14e).",
+    "placeholders": {
+      "lance": {
+        "type": "String"
       }
     }
   }

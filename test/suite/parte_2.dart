@@ -29,6 +29,7 @@ import '../dominio/leitura_de_partidas_test.dart'
     as dominio_leitura_de_partidas;
 import '../dominio/montagem_do_repertorio_test.dart'
     as dominio_montagem_do_repertorio;
+import '../dominio/nome_dado_pelo_app_test.dart' as dominio_nome_dado_pelo_app;
 import '../dominio/ordem_das_sugestoes_test.dart'
     as dominio_ordem_das_sugestoes;
 import '../dominio/plano_test.dart' as dominio_plano;
@@ -184,6 +185,10 @@ void main() {
     dominio_leitura_da_analise.main,
   );
   group('dominio/duracao_da_teoria_test.dart', dominio_duracao_da_teoria.main);
+  group(
+    'dominio/nome_dado_pelo_app_test.dart',
+    dominio_nome_dado_pelo_app.main,
+  );
   group(
     'dominio/ordem_das_sugestoes_test.dart',
     dominio_ordem_das_sugestoes.main,

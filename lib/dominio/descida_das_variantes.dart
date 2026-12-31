@@ -19,15 +19,17 @@ typedef PosicoesPorNivel =
     Map<NivelDaAbertura, Map<NomeDaVariante, List<PosicaoDaVariante>>>;
 
 /// Uma variante de um nível depois da descida, com as posições da maior chance
-/// para a menor.
+/// para a menor. [comeco]: a mais provável dela no 1º nível em que ela aparece,
+/// que dá a chance; [noLivro]: até ali, só teoria (R14e).
 typedef VarianteDescida = ({
   NomeDaVariante nome,
-  double chance,
+  PosicaoDaMontagem comeco,
+  bool noLivro,
   List<PosicaoDaVariante> posicoes,
 });
 
 /// Do Bronze ao Diamante. De cada nível saem as posições que já entraram num
-/// anterior; depois, uma variante de cada vez, na ordem da tela, desce de onde
+/// anterior; depois, uma variante de cada vez, na ordem de [_naOrdem], desce de onde
 /// parou no nível de antes ou, na 1ª vez, da mais provável dela. A posição a que
 /// ela chega é dela, seja qual for o nome próprio ou a chance. Uma posição por
 /// [passo].
@@ -51,7 +53,7 @@ class DescidaDasVariantes {
   /// Nelas a descida para.
   final Set<String> puladas;
 
-  /// Na ordem da tela. Pronto quando o [passo] acaba.
+  /// Na ordem em que desceram. Pronto quando o [passo] acaba.
   final Map<NivelDaAbertura, List<VarianteDescida>> variantes = {
     for (final n in NivelDaAbertura.values) n: const [],
   };
@@ -59,7 +61,8 @@ class DescidaDasVariantes {
   /// As posições que já estão em alguma variante, deste nível ou de um anterior.
   final Set<String> _usadas = {};
   final Set<NomeDaVariante> _apareceram = {};
-  final Map<NomeDaVariante, double> _chances = {};
+  final Map<NomeDaVariante, PosicaoDaMontagem> _comecos = {};
+  final Map<NomeDaVariante, bool> _noLivro = {};
   final Map<NomeDaVariante, PosicaoDaVariante> _parou = {};
 
   late final Iterator<void> _passos = _descer().iterator;
@@ -73,7 +76,8 @@ class DescidaDasVariantes {
       final daChance = pelaChance[nivel]!;
       for (final MapEntry(key: nome, value: posicoes) in daChance.entries) {
         final comeco = VarianteDoNivel.maisProvavelDe(posicoes);
-        _chances.putIfAbsent(nome, () => comeco.posicao.chance);
+        _comecos.putIfAbsent(nome, () => comeco.posicao);
+        _noLivro.putIfAbsent(nome, () => naTeoria(consulta, comeco.posicao));
         // Antes de tirar as que já entraram: ela pode ser uma delas.
         _parou.putIfAbsent(nome, () => comeco);
       }
@@ -102,7 +106,8 @@ class DescidaDasVariantes {
           if (posicoes.isNotEmpty)
             (
               nome: nome,
-              chance: _chances[nome]!,
+              comeco: _comecos[nome]!,
+              noLivro: _noLivro[nome]!,
               posicoes: _daMaiorChance(posicoes),
             ),
       ];
@@ -188,7 +193,7 @@ class DescidaDasVariantes {
   int _naOrdem(NomeDaVariante a, NomeDaVariante b) {
     final volta = _apareceram.contains(a);
     if (volta != _apareceram.contains(b)) return volta ? -1 : 1;
-    final chance = _chances[b]!.compareTo(_chances[a]!);
+    final chance = _comecos[b]!.chance.compareTo(_comecos[a]!.chance);
     if (chance != 0) return chance;
     final curto = a.curto.compareTo(b.curto);
     return curto != 0 ? curto : a.familia.compareTo(b.familia);

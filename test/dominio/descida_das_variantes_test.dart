@@ -272,9 +272,12 @@ void main() {
             final (antes, v) = (doNivel[i - 1], doNivel[i]);
             expect(
               antes.jaApareceu && !v.jaApareceu ||
-                  antes.jaApareceu == v.jaApareceu && antes.chance >= v.chance,
+                  antes.jaApareceu == v.jaApareceu &&
+                      antes.chance >= v.chance ||
+                  antes.noLivro && !v.noLivro,
               isTrue,
             );
+            expect(antes.noLivro || !v.noLivro, isTrue);
           }
         }
         for (final ate in [_bronze, _prata, NivelDaAbertura.platina]) {

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../dominio/andamento_da_abertura.dart';
 import '../dominio/linha_do_estudo.dart' show lanceNumerado;
 import '../dominio/niveis_da_abertura.dart';
-import '../dominio/repertorio.dart';
 import '../dominio/sessao_da_variante.dart';
 import '../dominio/sugestoes_da_montagem.dart';
 import '../l10n/app_localizations.dart';
@@ -81,13 +80,9 @@ class CartaoDaVariante extends StatelessWidget {
                   key: const Key('aprender-nome'),
                   style: nomeNoCartaoDeBaixo,
                 ),
-                if (variante.semNomeProprio)
+                if (variante.nomeDoApp != null)
                   Text(
-                    textos.semNomeProprio(
-                      variante.cor == CorDoRepertorio.brancas
-                          ? CorDoRepertorio.pretas.name
-                          : CorDoRepertorio.brancas.name,
-                    ),
+                    textos.nomeEDoApp(variante.nomeNaTela),
                     key: const Key('aprender-sem-nome'),
                     style: TextStyle(
                       fontWeight: FontWeight.w600,

@@ -3,9 +3,12 @@
 import 'package:dartchess/dartchess.dart' show Role;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
+import 'package:icheckmate/dominio/aberturas_para_montar.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/consulta_da_base.dart';
+import 'package:icheckmate/dominio/conta_dos_niveis.dart';
+import 'package:icheckmate/dominio/montagem_do_repertorio.dart';
 import 'package:icheckmate/dominio/lance_treinado.dart';
 import 'package:icheckmate/dominio/andamento_da_abertura.dart';
 import 'package:icheckmate/dominio/niveis_da_abertura.dart';
@@ -92,15 +95,16 @@ void main() {
       // 2. d4 d5 não tem nome e entra na Advance, que é a mais provável; a
       // chance dela não conta.
       expect(resumoDoNivel(m, _bronze), [
-        '2. Nf3 30% 2-3',
+        // A única toda de teoria (R14e).
         'Advance Variation 20% 2-3',
+        '2. Nf3 30% 2-3',
         // Desce até 2… d5 3. Nf3: 3. d4 cai na 2. d4.
         '2. Nc3 15% 2-3',
         // 3. Nc3 também não tem nome, e nenhuma variante passa por ali.
         '2. d4 10% 3-3',
         'Exchange Variation 10% 3-3',
       ]);
-      final advance = m.variantes[_bronze]![1];
+      final advance = m.variantes[_bronze]!.first;
       expect(advance.posicoes.map((p) => p.doTronco), [true, false]);
       expect(advance.maisProvavel.posicao.lance!.san, 'e5');
       expect(
@@ -136,6 +140,26 @@ void main() {
       expect(n.variantes[_bronze]!.first.nome, primeiroLance);
       expect(n.variantes[_bronze]!.first.chance, 1);
     });
+
+    test(
+      'sem teoria nenhuma, nenhuma está no livro, e a ordem é a da chance',
+      () {
+        final semTeoria = mapaDe(
+          baseDeLancesPequena(const {
+            'e4 c6': {'Nf3': 600, 'd4': 400},
+            'e4 c6 d4': {'d5': 400},
+            'e4 c6 Nf3': {'d5': 600},
+          }),
+          aberturas,
+          partida: 'e4 c6',
+        );
+        expect(semTeoria.todas.map((v) => v.noLivro).toSet(), {false});
+        expect(semTeoria.variantes[_bronze]!.map((v) => v.nomeNaTela), [
+          '2. Nf3',
+          '2. d4',
+        ]);
+      },
+    );
 
     test('feita, completa e reaberta por uma troca de lance', () {
       final arvore = arvoreCom([
@@ -239,15 +263,89 @@ void main() {
     final consulta = ConsultaDaBase(base, FaixaDeRating.de1400a1599);
 
     test('a mesma variante em dois níveis: uma bolinha em cada, e a que volta '
-        'vem primeiro', () {
+        'vem primeiro na parte dela', () {
       final m = mapaDe(base, aberturas, partida: 'e4 c6', consulta: consulta);
       final prata = m.variantes[_prata]!;
       expect(prata.first.jaApareceu, isTrue);
-      final volta = prata.map((v) => v.jaApareceu).toList();
-      expect(volta, [...volta]..sort((a, b) => a == b ? 0 : (a ? -1 : 1)));
+      for (final noLivro in [true, false]) {
+        final volta = [
+          for (final v in prata)
+            if (v.noLivro == noLivro) v.jaApareceu,
+        ];
+        expect(volta, [...volta]..sort((a, b) => a == b ? 0 : (a ? -1 : 1)));
+      }
       for (final v in prata.where((v) => v.jaApareceu)) {
         expect(v.antes.single, same(m.variante(_bronze, v.nome)));
       }
+    });
+
+    test('as do livro primeiro, e em cada parte a ordem em que descem; cada '
+        'nível ensina o mesmo que antes (R14e)', () {
+      final achados = <bool>{};
+      for (final linha in [
+        'd4 d5 Bf4',
+        'e4 c6',
+        'e4 e5 Nf3 Nc6 Bc4',
+        'e4 c5',
+      ]) {
+        for (final faixa in [
+          FaixaDeRating.de1400a1599,
+          FaixaDeRating.values.last,
+        ]) {
+          final conta = ContaDosNiveis(
+            MontagemDoRepertorio(
+              consulta: ConsultaDaBase(base, faixa),
+              linha: linhaDe(linha),
+              cor: aberturasParaMontar.firstWhere((a) => a.linha == linha).cor,
+            ),
+            arvoreCom([linha]),
+            aberturas: aberturas,
+          );
+          final m = conta.deUmaVez();
+          final livro = <NomeDaVariante, bool>{};
+          for (final nivel in NivelDaAbertura.values) {
+            // A descida, que não mudou, na ordem dela.
+            final desce = conta.descida.variantes[nivel]!;
+            final mostra = m.variantes[nivel]!;
+            String texto(NomeDaVariante n, List<PosicaoDaVariante> posicoes) =>
+                '$n ${[for (final p in posicoes) '${p.posicao.chave} ${p.sugerido?.uci}']}';
+            expect(mostra.map((v) => texto(v.nome, v.posicoes)), [
+              for (final noLivro in [true, false])
+                for (final v in desce)
+                  if (v.noLivro == noLivro) texto(v.nome, v.posicoes),
+            ]);
+            for (final v in mostra) {
+              expect(livro.putIfAbsent(v.nome, () => v.noLivro), v.noLivro);
+            }
+          }
+          achados.addAll(livro.values);
+        }
+      }
+      expect(achados, {true, false});
+    });
+
+    test('a London e a Caro-Kann no Bronze: quem está no livro', () {
+      List<(String, bool)> bronze(String linha, CorDoRepertorio cor) => [
+        for (final v in mapaDe(
+          base,
+          aberturas,
+          partida: linha,
+          cor: cor,
+          consulta: consulta,
+        ).variantes[_bronze]!)
+          (v.nomeNaTela, v.noLivro),
+      ];
+      expect(bronze('d4 d5 Bf4', CorDoRepertorio.brancas), [
+        ('2… Nf6', true),
+        ('2… e6', true),
+        ('2… Bf5', true),
+        ('2… Nc6', false),
+      ]);
+      expect(bronze('e4 c6', CorDoRepertorio.pretas), [
+        ('2. Nf3', true),
+        ('Advance Variation', true),
+        ('Exchange Variation', true),
+      ]);
     });
 
     test('a Caro-Kann sozinha: só "Advance Variation"; numa partida de 1. e4, '

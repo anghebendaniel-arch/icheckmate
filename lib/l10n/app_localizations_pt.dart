@@ -4195,13 +4195,18 @@ class AppLocalizationsPt extends AppLocalizations {
     String parte,
     String lances,
     String estado,
+    String noLivro,
   ) {
     String _temp0 = intl.Intl.selectLogic(estado, {
       'feita': 'feita',
       'volta': 'já sabe, agora com mais lances',
       'other': 'por fazer',
     });
-    return '$nome, $parte, $lances, $_temp0';
+    String _temp1 = intl.Intl.selectLogic(noLivro, {
+      'true': ', está no livro',
+      'other': '',
+    });
+    return '$nome, $parte, $lances, $_temp0$_temp1';
   }
 
   @override
@@ -4313,15 +4318,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get escolhaOSeu => 'Escolha o seu.';
-
-  @override
-  String semNomeProprio(String cor) {
-    String _temp0 = intl.Intl.selectLogic(cor, {
-      'brancas': 'brancas',
-      'other': 'pretas',
-    });
-    return 'Sem nome próprio: é o lance das $_temp0.';
-  }
 
   @override
   String get varianteCompleta => 'Variante completa';
@@ -4658,5 +4654,44 @@ class AppLocalizationsPt extends AppLocalizations {
       one: 'Corrigir 1 lance',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get legendaDoLivro => 'está no livro; estas vêm primeiro';
+
+  @override
+  String nomeDadoPeloApp(String tipo, String casa) {
+    String _temp0 = intl.Intl.selectLogic(tipo, {
+      'linhaPrincipal': 'Linha principal',
+      'estiloChigorin': 'Estilo Chigorin',
+      'simetrica': 'Simétrica',
+      'estiloEslava': 'Estilo Eslava',
+      'englishDefense': 'English Defense',
+      'estiloCatala': 'Estilo Catalã',
+      'estiloLondon': 'Estilo London',
+      'estiloColle': 'Estilo Colle',
+      'xeque': 'Xeque em $casa',
+      'roque': 'Roque',
+      'roqueGrande': 'Roque grande',
+      'captura': 'Captura em $casa',
+      'avanco': 'Avanço em $casa',
+      'cavalo': 'Cavalo em $casa',
+      'bispo': 'Bispo em $casa',
+      'torre': 'Torre em $casa',
+      'dama': 'Dama em $casa',
+      'rei': 'Rei em $casa',
+      'other': 'Peão em $casa',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nomeComOLance(String nome, String lance) {
+    return '$nome ($lance)';
+  }
+
+  @override
+  String nomeEDoApp(String lance) {
+    return '$lance · nome dado pelo app';
   }
 }

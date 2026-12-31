@@ -1,5 +1,7 @@
 // Repertórios já em Aprender (R14), com lances guardados e treinados sem toques:
 // para os cenários do emulador e para os testes.
+import 'dart:ui' show Locale;
+
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/gravacao_da_montagem.dart';
@@ -16,6 +18,8 @@ import 'package:icheckmate/dominio/niveis_da_abertura.dart';
 import 'package:icheckmate/dominio/prova.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
+import 'package:icheckmate/l10n/app_localizations.dart';
+import 'package:icheckmate/telas/montagem_textos.dart';
 
 import 'montagem_de_teste.dart';
 
@@ -75,7 +79,10 @@ Future<int> prepararEmAprender(
     id,
     tipo: TipoDeTreino.variante,
     comeco: LinhaDoEstudo.inicial,
-    rotulo: escolhidas.last.nomeNaTela,
+    rotulo: nomeDaVariante(
+      lookupAppLocalizations(const Locale('pt')),
+      escolhidas.last,
+    ),
   );
   for (final l in meus) {
     await gravador.responder(

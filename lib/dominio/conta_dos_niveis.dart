@@ -9,6 +9,7 @@ import 'descida_das_variantes.dart';
 import 'montagem_do_repertorio.dart';
 import 'niveis_da_abertura.dart';
 import 'nome_da_variante.dart';
+import 'nome_dado_pelo_app.dart';
 import 'plano.dart' show vezDaCor;
 import 'sugestoes_da_montagem.dart';
 
@@ -47,7 +48,9 @@ class ContaDosNiveis {
   late final AndarDaMontagem _andar;
   final Map<String, LanceDaMontagem> _sugeridos = {};
 
-  late final DescidaDasVariantes _descida = DescidaDasVariantes(
+  /// As variantes na ordem em que descem, que decide o que cada nível ensina. A do
+  /// [mapa] é outra: as do livro primeiro (R14e).
+  late final DescidaDasVariantes descida = DescidaDasVariantes(
     _pelaChance(),
     consulta: montagem.consulta,
     arvore: arvore,
@@ -56,7 +59,7 @@ class ContaDosNiveis {
   );
 
   /// Falso: acabou, e o [mapa] está pronto.
-  bool passo() => _andar.passo() || _descida.passo();
+  bool passo() => _andar.passo() || descida.passo();
 
   MapaDosNiveis deUmaVez() {
     while (passo()) {}
@@ -67,20 +70,33 @@ class ContaDosNiveis {
 
   MapaDosNiveis _montar() {
     final repetidos = curtosRepetidos(
-      _descida.pelaChance.values.expand((v) => v.keys),
+      descida.pelaChance.values.expand((v) => v.keys),
+    );
+    final nomes = nomesDadosPeloApp(
+      {
+        for (final v in descida.variantes.values.expand((v) => v))
+          if (v.nome.familia.isEmpty) v.nome: v.comeco.caminho,
+      },
+      montagem.comeco.caminho.length,
+      montagem.cor,
     );
     final variantes = <NivelDaAbertura, List<VarianteDoNivel>>{};
     for (final MapEntry(key: nivel, value: doNivel)
-        in _descida.variantes.entries) {
+        in descida.variantes.entries) {
       variantes[nivel] = List.unmodifiable([
-        for (final v in doNivel)
+        for (final v in [
+          ...doNivel.where((v) => v.noLivro),
+          ...doNivel.where((v) => !v.noLivro),
+        ])
           VarianteDoNivel(
             nivel: nivel,
             cor: montagem.cor,
             nome: v.nome,
             nomeNaTela: nomeNaTela(v.nome, repetidos),
+            nomeDoApp: nomes[v.nome],
+            noLivro: v.noLivro,
             posicoes: List.unmodifiable(v.posicoes),
-            chance: v.chance,
+            chance: v.comeco.chance,
             antes: List.unmodifiable([
               for (final outras in variantes.values)
                 ...outras.where((o) => o.nome == v.nome),

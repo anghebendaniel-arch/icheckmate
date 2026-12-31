@@ -5560,12 +5560,13 @@ abstract class AppLocalizations {
   /// Uma variante, para o leitor de tela (R14).
   ///
   /// In pt, this message translates to:
-  /// **'{nome}, {parte}, {lances}, {estado, select, feita{feita} volta{já sabe, agora com mais lances} other{por fazer}}'**
+  /// **'{nome}, {parte}, {lances}, {estado, select, feita{feita} volta{já sabe, agora com mais lances} other{por fazer}}{noLivro, select, true{, está no livro} other{}}'**
   String varianteFalada(
     String nome,
     String parte,
     String lances,
     String estado,
+    String noLivro,
   );
 
   /// No cartão de baixo (R14).
@@ -5693,12 +5694,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Escolha o seu.'**
   String get escolhaOSeu;
-
-  /// No cartão de baixo de uma variante que se chama pelo lance (R14b).
-  ///
-  /// In pt, this message translates to:
-  /// **'Sem nome próprio: é o lance das {cor, select, brancas{brancas} other{pretas}}.'**
-  String semNomeProprio(String cor);
 
   /// No lugar da frase, antes do resultado (R14b).
   ///
@@ -6125,6 +6120,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{quantidade, plural, =1{Corrigir 1 lance} other{Corrigir os {quantidade} lances}}'**
   String corrigirOsLances(int quantidade);
+
+  /// Legenda do livrinho na tela da abertura (R14e).
+  ///
+  /// In pt, this message translates to:
+  /// **'está no livro; estas vêm primeiro'**
+  String get legendaDoLivro;
+
+  /// O nome da variante que a base do Lichess não nomeia (R14e).
+  ///
+  /// In pt, this message translates to:
+  /// **'{tipo, select, linhaPrincipal{Linha principal} estiloChigorin{Estilo Chigorin} simetrica{Simétrica} estiloEslava{Estilo Eslava} englishDefense{English Defense} estiloCatala{Estilo Catalã} estiloLondon{Estilo London} estiloColle{Estilo Colle} xeque{Xeque em {casa}} roque{Roque} roqueGrande{Roque grande} captura{Captura em {casa}} avanco{Avanço em {casa}} cavalo{Cavalo em {casa}} bispo{Bispo em {casa}} torre{Torre em {casa}} dama{Dama em {casa}} rei{Rei em {casa}} other{Peão em {casa}}}'**
+  String nomeDadoPeloApp(String tipo, String casa);
+
+  /// Duas variantes com o mesmo nome dado pelo app: "Cavalo em d2 (Nbd2)" (R14e).
+  ///
+  /// In pt, this message translates to:
+  /// **'{nome} ({lance})'**
+  String nomeComOLance(String nome, String lance);
+
+  /// No cartão da variante sem nome próprio, embaixo do nome: "2… Nf6 · nome dado pelo app" (R14e).
+  ///
+  /// In pt, this message translates to:
+  /// **'{lance} · nome dado pelo app'**
+  String nomeEDoApp(String lance);
 }
 
 class _AppLocalizationsDelegate

@@ -65,19 +65,29 @@ String? nomeNaListaDeAberturas(
       ?.nome;
 }
 
-/// A variante sem nome próprio: o 1º lance do adversário depois dos [daPartida]
-/// primeiros lances do [caminho].
-NomeDaVariante nomePeloLance(
+/// Onde está, no [caminho], o lance que dá nome a uma variante sem nome próprio:
+/// o 1º do adversário depois dos [daPartida] primeiros. Nulo se não há.
+int? lanceDoNome(
   List<LanceDaMontagem> caminho,
   int daPartida,
   CorDoRepertorio cor,
 ) {
   for (var i = daPartida; i < caminho.length; i++) {
-    if (vezDaCor(caminho[i].origem, cor)) continue;
-    return (familia: '', curto: lanceNumerado(i, caminho[i].san));
+    if (!vezDaCor(caminho[i].origem, cor)) return i;
   }
-  return primeiroLance;
+  return null;
 }
+
+/// Quem é a variante sem nome próprio: "2… Nf6". Na tela, o nome é o que o app dá
+/// a ela (R14e).
+NomeDaVariante nomePeloLance(
+  List<LanceDaMontagem> caminho,
+  int daPartida,
+  CorDoRepertorio cor,
+) => switch (lanceDoNome(caminho, daPartida, cor)) {
+  null => primeiroLance,
+  final i => (familia: '', curto: lanceNumerado(i, caminho[i].san)),
+};
 
 /// Os nomes curtos que vêm de mais de uma família entre os [nomes]: na tela,
 /// levam a família.

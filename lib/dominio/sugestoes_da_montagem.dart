@@ -92,7 +92,7 @@ SugestoesDaPosicao sugestoesDaBase(
 
   // Todos os lances legais: a base não guarda os muito raros.
   final teoria = [
-    if (_naTeoria(consulta, aqui))
+    if (naTeoria(consulta, aqui))
       for (final l in lugar.legais)
         if (_vale(l, aqui, arvore) && consulta.lugar(l.destino).ehTeoria)
           sugestao(l, teoria: true),
@@ -144,7 +144,7 @@ Sugestao? primeiraSugestao(
   final jogaveis = _jogaveis(lugar, aqui, arvore);
   if (jogaveis.isEmpty) return null;
   final partes = {for (final r in lugar.respostas) r.uci: r.parte};
-  final teoria = !_naTeoria(consulta, aqui)
+  final teoria = !naTeoria(consulta, aqui)
       ? null
       : jogaveis
             .takeWhile(
@@ -170,7 +170,7 @@ int _porParte(Sugestao a, Sugestao b) {
 
 /// A linha até aqui é toda de teoria. Depois que alguém sai dela, nenhum lance
 /// leva o livrinho.
-bool _naTeoria(ConsultaDaBase consulta, PosicaoDaMontagem aqui) =>
+bool naTeoria(ConsultaDaBase consulta, PosicaoDaMontagem aqui) =>
     aqui.chaves.every((c) => consulta.lugar(c).ehTeoria);
 
 /// Não volta a uma posição do caminho nem repete uma da árvore.
@@ -210,7 +210,7 @@ Sugestao sugestaoDoLance(
             .firstOrNull ??
         0,
     ehTeoria:
-        _naTeoria(consulta, aqui) && consulta.lugar(lance.destino).ehTeoria,
+        naTeoria(consulta, aqui) && consulta.lugar(lance.destino).ehTeoria,
     ehMaisJogado: _jogaveis(lugar, aqui, arvore).firstOrNull?.uci == lance.uci,
   );
 }

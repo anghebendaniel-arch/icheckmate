@@ -9,6 +9,7 @@ import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'aprender_ajuda.dart';
 import 'aprender_aba.dart' show textoDaFalha;
+import 'aprender_bolinha.dart' show LivrinhoDaLegenda;
 import 'aprender_contas.dart';
 import 'aprender_fluxo.dart';
 import 'aprender_nivel.dart';
@@ -189,9 +190,17 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Legenda(Icons.group_outlined, textos.legendaDaChance),
+                  _Legenda(
+                    const _IconeDaLegenda(Icons.group_outlined),
+                    textos.legendaDaChance,
+                  ),
                   const SizedBox(height: 2),
-                  _Legenda(Icons.arrow_downward, textos.legendaDaVolta),
+                  _Legenda(
+                    const _IconeDaLegenda(Icons.arrow_downward),
+                    textos.legendaDaVolta,
+                  ),
+                  const SizedBox(height: 2),
+                  _Legenda(const LivrinhoDaLegenda(), textos.legendaDoLivro),
                   for (final (i, nivel) in niveis.indexed) ...[
                     const SizedBox(height: 10),
                     if (aberto(nivel))
@@ -246,7 +255,7 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
 class _Legenda extends StatelessWidget {
   const _Legenda(this.icone, this.texto);
 
-  final IconData icone;
+  final Widget icone;
   final String texto;
 
   @override
@@ -254,13 +263,26 @@ class _Legenda extends StatelessWidget {
     final cor = Theme.of(context).colorScheme.onSurfaceVariant;
     return Row(
       children: [
+        const SizedBox(width: 2),
+        SizedBox(width: LivrinhoDaLegenda.lado, child: icone),
         const SizedBox(width: 4),
-        Icon(icone, size: 15, color: cor),
-        const SizedBox(width: 6),
         Expanded(
           child: Text(texto, style: TextStyle(fontSize: 11.8, color: cor)),
         ),
       ],
     );
   }
+}
+
+class _IconeDaLegenda extends StatelessWidget {
+  const _IconeDaLegenda(this.icone);
+
+  final IconData icone;
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    icone,
+    size: 15,
+    color: Theme.of(context).colorScheme.onSurfaceVariant,
+  );
 }

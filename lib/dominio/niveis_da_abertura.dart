@@ -11,6 +11,7 @@ import 'arvore.dart';
 import 'consulta_da_base.dart';
 import 'montagem_do_repertorio.dart';
 import 'nome_da_variante.dart';
+import 'nome_dado_pelo_app.dart';
 import 'repertorio.dart';
 
 /// Pela chance de a posição aparecer a partir da de partida: 1 em [umaEmCada].
@@ -99,6 +100,8 @@ class VarianteDoNivel {
     required this.cor,
     required this.nome,
     required this.nomeNaTela,
+    required this.nomeDoApp,
+    required this.noLivro,
     required this.posicoes,
     required this.chance,
     required this.antes,
@@ -108,11 +111,16 @@ class VarianteDoNivel {
   final CorDoRepertorio cor;
   final NomeDaVariante nome;
 
-  /// Vazio em "Primeiro lance", que é texto da tela.
+  /// Vazio em "Primeiro lance", que é texto da tela; sem nome próprio, o lance do
+  /// adversário ("2. Nf3"), e a tela mostra o [nomeDoApp].
   final String nomeNaTela;
 
-  /// O nome é o lance do adversário ("2. Nf3").
-  bool get semNomeProprio => nome.familia.isEmpty && nome.curto.isNotEmpty;
+  /// O da variante sem nome próprio (R14e); nulo nas outras.
+  final NomeDadoPeloApp? nomeDoApp;
+
+  /// Só teoria da posição inicial até a que dá a [chance] (R14e): a mesma em todos
+  /// os níveis.
+  final bool noLivro;
 
   /// Da maior chance para a menor.
   final List<PosicaoDaVariante> posicoes;
@@ -189,7 +197,7 @@ class MapaDosNiveis {
   final MontagemDoRepertorio montagem;
   final ArvoreDoRepertorio arvore;
 
-  /// Por nível, na ordem da tela. Nível sem nenhuma fica com a lista vazia.
+  /// Por nível, na ordem da tela, as do livro primeiro (R14e). Nível sem nenhuma fica com a lista vazia.
   final Map<NivelDaAbertura, List<VarianteDoNivel>> variantes;
 
   Iterable<VarianteDoNivel> get todas => variantes.values.expand((v) => v);

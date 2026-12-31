@@ -10,8 +10,10 @@ import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
 import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/l10n/app_localizations.dart';
 import 'package:icheckmate/telas/aprender_bolinha.dart';
 import 'package:icheckmate/telas/montagem_tela.dart';
+import 'package:icheckmate/telas/montagem_textos.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_de_teste.dart';
@@ -106,7 +108,8 @@ List<String> bolinhas(WidgetTester tester) => [
           .widgetList<BolinhaDaVariante>(find.byType(BolinhaDaVariante))
           .toList()
         ..sort((a, b) => '${a.key}'.compareTo('${b.key}')))
-    '${b.variante.nivel.name} ${b.variante.nomeNaTela}'
+    '${b.variante.nivel.name} '
+        '${nomeDaVariante(AppLocalizations.of(tester.element(find.byWidget(b))), b.variante)}'
         '${b.feita ? ' ✓' : ''}${b.escolhida ? ' <' : ''}',
 ];
 

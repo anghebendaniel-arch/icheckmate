@@ -50,7 +50,7 @@ Future<AprenderNoApp> _naAdvance(
   if (ritmo != null) montarNoRitmo(ritmo);
   await tocar(tester, 'aba-aprender');
   await tocar(tester, 'aprender-1');
-  await verETocar(tester, chave('variante-bronze-1'));
+  await verETocar(tester, chave('variante-bronze-0'));
   expect(texto(tester, 'aprender-nome'), 'Advance Variation');
   await tocar(tester, 'aprender-treinar');
   return app;
@@ -154,7 +154,7 @@ void main() {
     expect(find.byType(TelaDaAbertura), findsOneWidget);
     expect(await app.treinos(tester), isEmpty);
 
-    await verETocar(tester, chave('variante-bronze-1'));
+    await verETocar(tester, chave('variante-bronze-0'));
     await tocar(tester, 'aprender-treinar');
     await relembrar(tester, ['c7c6', 'd7d5']);
     expect(

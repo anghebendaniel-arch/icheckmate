@@ -2,6 +2,7 @@
 // 320 de largura e a letra a 2,0, nos dois temas.
 import 'package:chessground/chessground.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/minhas_partidas.dart';
@@ -32,7 +33,9 @@ import 'package:icheckmate/telas/aprender_nivel.dart';
 import 'package:icheckmate/telas/aprender_prova.dart';
 import 'package:icheckmate/telas/aprender_trilho.dart';
 import 'package:icheckmate/telas/aprender_variante.dart';
+import 'package:icheckmate/telas/medida_do_texto.dart';
 import 'package:icheckmate/telas/montagem_fluxo.dart';
+import 'package:icheckmate/telas/montagem_textos.dart';
 import 'package:icheckmate/telas/treino_tipo.dart';
 import 'package:icheckmate/telas/treinos_fluxo.dart';
 import 'package:icheckmate/telas/medalha.dart';
@@ -192,14 +195,22 @@ void main() {
           findsNWidgets(andamento.mapa.variantes[nivel]!.length),
         );
         for (final v in andamento.mapa.variantes[nivel]!) {
-          for (final palavra in v.nomeNaTela.split(' ')) {
-            expect(
-              larguraMinimaDaBolinha(
-                tester.element(find.byType(CartaoDoNivel)),
-                AppLocalizations.of(tester.element(find.byType(CartaoDoNivel))),
-                v,
+          final contexto = tester.element(find.byType(CartaoDoNivel));
+          final textos = AppLocalizations.of(contexto);
+          final minima = larguraMinimaDaBolinha(contexto, textos, v);
+          final nome = nomeDaVariante(textos, v);
+          expect(minima, lessThan(270), reason: nome);
+          for (final palavra in nome.split(' ')) {
+            final paragrafo = tester.renderObject<RenderParagraph>(
+              find.descendant(
+                of: find.text(nome).first,
+                matching: find.byType(RichText),
               ),
-              lessThan(270),
+            );
+            final span = TextSpan(text: palavra, style: paragrafo.text.style);
+            expect(
+              medirTexto(contexto, span).width,
+              lessThanOrEqualTo(minima),
               reason: palavra,
             );
           }

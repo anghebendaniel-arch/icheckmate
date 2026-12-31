@@ -8,6 +8,7 @@ import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'aprender_pecas.dart';
 import 'medida_do_texto.dart';
+import 'montagem_etiquetas.dart' show IconeDaSugestao;
 import 'montagem_textos.dart';
 import 'relevo.dart';
 
@@ -102,6 +103,7 @@ class BolinhaDaVariante extends StatelessWidget {
             : jaSabida
             ? 'volta'
             : 'porFazer',
+        '${v.noLivro}',
       ),
       excludeSemantics: true,
       onTap: aoTocar,
@@ -189,6 +191,17 @@ class BolinhaDaVariante extends StatelessWidget {
                 cor: cores.primary,
               ),
             ),
+          if (variante.noLivro)
+            Positioned(
+              right: -3,
+              top: -3,
+              child: _Marca(
+                IconeDaSugestao.teoria.icone,
+                fundo: IconeDaSugestao.teoria.fundo,
+                contorno: _contornoDoLivro,
+                cor: IconeDaSugestao.teoria.cor,
+              ),
+            ),
           if (feita)
             Positioned(
               right: -3,
@@ -204,6 +217,33 @@ class BolinhaDaVariante extends StatelessWidget {
       ),
     );
   }
+}
+
+const _contornoDoLivro = Color(0xFFE9C39F);
+
+/// O livrinho das variantes do livro na legenda (R14e): o da bolinha, num
+/// quadrado.
+class LivrinhoDaLegenda extends StatelessWidget {
+  const LivrinhoDaLegenda({super.key});
+
+  static const lado = 19.0;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: lado,
+    height: lado,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: IconeDaSugestao.teoria.fundo,
+      border: Border.all(color: _contornoDoLivro),
+      borderRadius: const BorderRadius.all(Radius.circular(5)),
+    ),
+    child: Icon(
+      IconeDaSugestao.teoria.icone,
+      size: 13,
+      color: IconeDaSugestao.teoria.cor,
+    ),
+  );
 }
 
 class _Marca extends StatelessWidget {
