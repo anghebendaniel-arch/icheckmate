@@ -1,5 +1,8 @@
 # Testes, APK de teste e cenários no emulador (TEC-02). O nome do arquivo
-# fica android.yml: o script de verificação do chat procura por ele.
+# fica android.yml: o script de verificação do chat procura por ele, e também
+# pelos jobs build e emulador.
+# Quatro jobs (TEC-09): testes e build ao mesmo tempo; com os dois verdes,
+# publicar; depois, emulador.
 # O APK vai na pré-release "teste" porque anexos de Release não entram na
 # cota de 0,5 GB de artefatos do plano gratuito.
 name: Testes, APK de teste e emulador
@@ -25,6 +28,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A análise e a suíte, sem nada do Android: nem Java, nem Gradle, nem NDK.
+  testes:
+    # Fixo no 24.04 para não mudar de imagem sem aviso.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Mesma versão da sessão do Code em 18/12; fixa desde o 1º build verde. Só muda em sprint própria.
+          flutter-version: 3.50.3
+          channel: stable
+          # Guarda o Flutter e os pacotes do pub (~/.pub-cache).
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Analisar código
+        # Nenhum aviso entra (TEC-02b): regras do analysis_options.yaml da raiz.
+        run: flutter analyze --fatal-infos
+
+      # Mesmo comando da sessão do Code (CLAUDE.md, Entrega): a suíte em 2
+      # partes (test/suite/), com as guardas de código enxuto.
+      - name: Rodar testes
+        run: flutter test --concurrency=2 test/suite/parte_1.dart test/suite/parte_2.dart
+
+  # Os dois APKs, ao mesmo tempo que os testes.
   build:
     # Fixo no 24.04 para não mudar de imagem sem aviso.
     runs-on: ubuntu-24.04
@@ -32,8 +66,10 @@ jobs:
     # ajusta pelo tempo real.
     timeout-minutes: 45
     permissions:
-      # Para publicar o APK na pré-release "teste".
-      contents: write
+      contents: read
+    outputs:
+      # O id do artefato dos APKs, que o publicar apaga; vazio fora do main.
+      apks: ${{ steps.apks.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v6
 
@@ -91,16 +127,6 @@ jobs:
       - name: Instalar dependências
         run: flutter pub get
 
-      - name: Analisar código
-        # Nenhum aviso entra (TEC-02b): regras do analysis_options.yaml da raiz.
-        run: flutter analyze --fatal-infos
-
-      # Mesmo comando da sessão do Code (CLAUDE.md, Entrega): a suíte em 2
-      # partes (test/suite/), com as guardas de código enxuto. Separar em
-      # jobs só quando passar de 3 min (docs/referencia/codigo-enxuto-e-actions.md).
-      - name: Rodar testes
-        run: flutter test --concurrency=2 test/suite/parte_1.dart test/suite/parte_2.dart
-
       - name: Gerar APK de teste
         # Modo profile: compilado como o release (fluido, sem o JIT do modo
         # debug) e assinado com android/app/debug.keystore, então instala por
@@ -122,17 +148,54 @@ jobs:
           bash ferramentas/apk/conferir.sh "$pasta/app-x86_64-profile.apk" x86_64 || falhou=1
           exit "$falhou"
 
+      # Do build para o publicar. Os artefatos dividem a cota de 0,5 GB da conta:
+      # 1 dia, e o publicar o apaga antes. APK já é comprimido.
+      - name: Entregar os APKs ao job publicar
+        id: apks
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v6
+        with:
+          name: apks-de-teste
+          path: |
+            build/app/outputs/flutter-apk/app-arm64-v8a-profile.apk
+            build/app/outputs/flutter-apk/app-x86_64-profile.apk
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  # Só com os testes e o build verdes: se um falhar, a release "teste" fica como
+  # estava. Se este job falhar, o artefato fica o dia dele, e dá para rodar de
+  # novo só este job; com o artefato já apagado, rode também o build.
+  publicar:
+    needs: [testes, build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # Para a pré-release "teste" e a tag dela.
+      contents: write
+      # Para apagar o artefato dos APKs.
+      actions: write
+    steps:
+      # O texto da release usa o git log, e a tag muda de commit.
+      - uses: actions/checkout@v6
+
+      - name: Baixar os APKs do build
+        uses: actions/download-artifact@v8
+        with:
+          name: apks-de-teste
+          path: apks
+
       # Nunca deixa a release "teste" sem APK (um cancelamento no meio do
       # passo não a esvazia): cria só se não existe; senão troca os anexos
       # (--clobber), move a tag para este commit e atualiza o texto. O job
       # emulador confere que o texto começa com "Commit <7 do SHA>".
       - name: Publicar APK na release teste
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-profile.apk icheckmate-teste.apk
-          cp build/app/outputs/flutter-apk/app-x86_64-profile.apk icheckmate-emulador-x86_64.apk
+          cp apks/app-arm64-v8a-profile.apk icheckmate-teste.apk
+          cp apks/app-x86_64-profile.apk icheckmate-emulador-x86_64.apk
           msg=$(git log -1 --format=%s)
           notas="Commit ${GITHUB_SHA::7}: ${msg}
           Build de $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M') (horário de Brasília).
@@ -149,12 +212,21 @@ jobs:
               --title "iCheckmate teste (APK mais recente)" --notes "$notas"
           fi
 
-  # Bancada do iCheckmate: abre o APK de teste que o build acabou de publicar
+      # O APK já saiu: se não der para apagar, só avisa.
+      - name: Apagar o artefato dos APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APKS: ${{ needs.build.outputs.apks }}
+        run: |
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$APKS" \
+            || echo "::warning::O artefato dos APKs ($APKS) não foi apagado: ele some sozinho em 1 dia."
+
+  # Bancada do iCheckmate: abre o APK de teste que o publicar acabou de publicar
   # num emulador Android, roda os cenários de tela e guarda as capturas no
   # artefato (3 dias) e no branch capturas. Se falhar, o APK já saiu: este
   # job só avisa.
   emulador:
-    needs: build
+    needs: publicar
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -216,7 +288,7 @@ jobs:
         run: flutter pub get
 
       # O texto da release começa com "Commit <7 primeiros do SHA>". Com
-      # outro commit, o build não publicou este envio (ou outro já o trocou):
+      # outro commit, o publicar não publicou este envio (ou outro já o trocou):
       # falha sem tentar outro caminho.
       - name: Baixar o APK de teste da release teste
         env:

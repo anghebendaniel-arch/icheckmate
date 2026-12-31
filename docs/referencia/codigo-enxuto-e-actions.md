@@ -20,8 +20,10 @@ O iCan corrigiu estes pontos tarde, em sprints próprias (TEC-06 a TEC-09, TEC-1
 
 **Já feito na TEC-05 (25/12):** APK menor: um por processador (`--split-per-abi`), sem os sabores chess e variant do Stockfish e sem as peças e os tabuleiros do chessground que o app não usa; de 101,3 MB (um APK para tudo) para uns 37 MB no do celular e 38 MB no do emulador (esperado; o chat mede), com `ferramentas/apk/conferir.sh` antes de publicar.
 
+**Já feito na TEC-09 (31/12):** testes e APK ao mesmo tempo, porque a suíte passou de 3 min (292 s; o APK, 251 s; 11,0 min do envio ao APK publicado, execução 52971692723): `testes` e `build` em paralelo, `publicar` só com os dois verdes e `emulador` depois dele. Os APKs vão do `build` ao `publicar` num artefato de 1 dia, sem compressão, apagado no fim, para não pesar na cota de 0,5 GB. Aviso de tamanho do APK do celular em 50 MB. A suíte continua num job só: dividi-la em matriz só se `testes` passar do tempo do `build`.
+
 **Falta:**
-- Paralelizar quando a suíte passar de 3 min no Actions: separar `testes` (em matriz com as 2 partes da suíte) de `apk`, e `publicar` só depois dos dois verdes. Antes disso não compensa: cada job novo gasta 1 a 2 min preparando Java e Flutter, e a suíte hoje leva 15 s no Actions.
+- Antes da loja: rever o aviso de tamanho do APK (50 MB no de teste).
 - Se o job `emulador` ficar lento: rodá-lo só quando `lib/`, `test/`, `integration_test/`, `android/`, `assets/` ou `pubspec.*` mudarem, e guardar o estado do emulador em cache.
 
 ## Código enxuto (o que os testes de guarda conferem)

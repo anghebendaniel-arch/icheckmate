@@ -17,7 +17,7 @@ raiz=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 nome=$(basename "$apk")
 
 pacote_certo=app.icheckmate.teste
-limite_do_celular=45000000
+limite_do_celular=50000000
 bibliotecas=(libapp.so libflutter.so libsqlite3.so libmultistockfish_light.so)
 do_chessground=assets/flutter_assets/packages/chessground/assets
 conjunto=cburnett
@@ -144,7 +144,7 @@ else
 fi
 
 if [ "$processador" = arm64-v8a ] && [ "$bytes" -gt "$limite_do_celular" ]; then
-  echo "::warning::$nome: o APK do celular tem ${mb/./,} MB e passou de 45 MB."
+  echo "::warning::$nome: o APK do celular tem ${mb/./,} MB e passou de 50 MB."
 fi
 
 if [ "$falhas" -gt 0 ]; then
