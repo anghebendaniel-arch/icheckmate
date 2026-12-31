@@ -20,7 +20,9 @@ O iCan corrigiu estes pontos tarde, em sprints próprias (TEC-06 a TEC-09, TEC-1
 
 **Já feito na TEC-05 (25/12):** APK menor: um por processador (`--split-per-abi`), sem os sabores chess e variant do Stockfish e sem as peças e os tabuleiros do chessground que o app não usa; de 101,3 MB (um APK para tudo) para uns 37 MB no do celular e 38 MB no do emulador (esperado; o chat mede), com `ferramentas/apk/conferir.sh` antes de publicar.
 
-**Já feito na TEC-09 (31/12):** testes e APK ao mesmo tempo, porque a suíte passou de 3 min (292 s; o APK, 251 s; 11,0 min do envio ao APK publicado, execução 52971692723): `testes` e `build` em paralelo, `publicar` só com os dois verdes e `emulador` depois dele. Os APKs vão do `build` ao `publicar` num artefato de 1 dia, sem compressão, apagado no fim, para não pesar na cota de 0,5 GB. Aviso de tamanho do APK do celular em 50 MB. A suíte continua num job só: dividi-la em matriz só se `testes` passar do tempo do `build`.
+**Já feito na TEC-09 (31/12):** testes e APK ao mesmo tempo, porque a suíte passou de 3 min (292 s; o APK, 251 s; 11,0 min do envio ao APK publicado, execução 52971692723): `testes` e `build` em paralelo, `publicar` só com os dois verdes e `emulador` depois dele. Os APKs vão do `build` ao `publicar` num artefato de 1 dia, sem compressão, apagado no fim, para não pesar na cota de 0,5 GB. Aviso de tamanho do APK do celular em 50 MB. Medido depois: 6,5 min do envio ao APK publicado (antes, 11,0). A suíte continua num job só: dividi-la em matriz só se `testes` passar do tempo do `build`.
+
+**Já feito na TEC-10 (31/12):** o `rodar.sh` mede por 30 s o processador do APK de teste aberto e parado e falha acima de 20% de um núcleo; o cenário `parado_de_verdade` faz o mesmo por 20 s, depois de usar o app. O APK já saiu nessa hora: o vermelho avisa sem segurá-lo.
 
 **Falta:**
 - Antes da loja: rever o aviso de tamanho do APK (50 MB no de teste).
@@ -34,6 +36,7 @@ O iCan corrigiu estes pontos tarde, em sprints próprias (TEC-06 a TEC-09, TEC-1
 | `test/guarda_de_tamanho_test.dart` | arquivos de `lib/telas/` até 400 linhas e o resto de `lib/` até 500, sem contar os gerados (`*.g.dart`, `*.steps.dart`, `lib/l10n/`) | TEC-06 a TEC-08 só dividiram depois de 1.793 linhas |
 | `test/guarda_do_dominio_test.dart` | `lib/dominio/` não importa `package:flutter` nem pacotes de plataforma | regra em Dart puro roda rápido e é testável sem tela |
 | `test/guarda_de_textos_test.dart` | nenhum texto de tela escrito direto no código em `lib/telas/` (`Text('…')` com literal) | no iCan, textos escaparam do `.arb` e uma sprint (V20) teve de levá-los de volta |
+| `test/app/app_parado_test.dart` | o app inteiro parado, em qualquer aba e depois de sair de Aprender, do treino e do Conferir, não pede quadro, não lê o banco nem usa o Stockfish | o celular do Daniel esquentou em 31/12 (TEC-10) |
 | `test/guarda_de_dependencias_test.dart` | toda dependência direta do `pubspec.yaml` tem linha em `docs/dependencias.md`, com licença | GPL-3: dependência nova precisa de licença compatível |
 
 Limite só muda pelo post-mortem da semana, nunca dentro de uma sprint. Arquivo que passaria do limite é dividido na própria sprint (molde da TEC-06 do iCan: mover por script e conferir que nenhuma linha sumiu; ciclo de vida e ouvintes ficam na classe; `setState` chamado por um método da classe).

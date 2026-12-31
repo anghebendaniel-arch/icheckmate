@@ -1,5 +1,5 @@
-// Cenários da análise completa das partidas (C02b2): capturas 142 a 151, com o
-// motor falso, partidas inventadas (test/apoio/analise_de_teste.dart) e uma
+// Cenários da análise completa das partidas (C02b2): capturas 142 a 151, 175 e
+// 176 (o sinal e a pausa por calor, TEC-10), com o motor e o medidor falsos, partidas inventadas (test/apoio/analise_de_teste.dart) e uma
 // tabela de teste; e analise_de_verdade, sem captura, com o Stockfish nativo e a
 // tabela de verdade; e servico_de_verdade (C02b3), sem captura, com o serviço do
 // Android que segue com o app fora da tela. Nas capturas ele é falso, e está
@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/analise_completa.dart';
 import 'package:icheckmate/app/arquivo_da_analise.dart';
 import 'package:icheckmate/app/carregar_tabela_de_niveis.dart';
+import 'package:icheckmate/app/medidor.dart';
 import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/preferencias.dart';
@@ -29,6 +30,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/apoio/analise_de_teste.dart';
 import '../test/apoio/esperado_do_stockfish.dart';
+import '../test/apoio/medidor_falso.dart';
 import '../test/apoio/motor_falso.dart';
 import '../test/apoio/partidas_do_stockfish.dart';
 import '../test/apoio/partidas_online_de_teste.dart';
@@ -79,7 +81,9 @@ Future<void> _abrirAAba(WidgetTester tester, AppDoCenario app) async {
 Future<MotorFalso> _abrirOResumo(
   WidgetTester tester, {
   int? segurarDepoisDe,
+  MedidorFalso? medidor,
 }) async {
+  final oMedidor = medidor ?? MedidorFalso();
   final preferencias = comRating(FaixaDeRating.de1400a1599);
   final motor = MotorFalso(
     responderTudo: true,
@@ -97,7 +101,9 @@ Future<MotorFalso> _abrirOResumo(
       motor: motor,
       carregarTabela: () async => tabelaDaAnalise,
       servico: ServicoDaAnaliseFalso(),
+      calor: oMedidor.calor,
     ),
+    medidor: oMedidor,
   );
   await _abrirAAba(tester, app);
   // Os cálculos, noutro isolate, com as bases de verdade.
@@ -137,10 +143,16 @@ Future<void> _voltar(WidgetTester tester) async {
 
 void cenariosDaAnalise() {
   testWidgets('142-analise-cartao, 143-analise-comecar, 144-analise-no-meio, '
-      '145-analise-pronta, 146-analise-pronta-embaixo e '
+      '175-sinal-no-analisar, 176-analise-pausada, 145-analise-pronta, 146-analise-pronta-embaixo e '
       '150-analise-cartao-pronto', (tester) async {
-    // CT-196 (sem o Tabuleiro livre), CT-197 (sem fechar) e CT-198.
-    final motor = await _abrirOResumo(tester, segurarDepoisDe: 40);
+    // CT-196 (sem o Tabuleiro livre), CT-197 (sem fechar), CT-198, CT-253 e
+    // CT-254.
+    final medidor = MedidorFalso();
+    final motor = await _abrirOResumo(
+      tester,
+      segurarDepoisDe: 40,
+      medidor: medidor,
+    );
     expect(chave('cartao-da-analise').hitTestable(), findsOneWidget);
     await capturar(tester, '142-analise-cartao');
 
@@ -164,8 +176,27 @@ void cenariosDaAnalise() {
     expect(find.textContaining('Pode sair do app.'), findsOneWidget);
     await capturar(tester, '144-analise-no-meio');
 
+    await _voltar(tester);
+    await tocar(tester, 'aba-aprender');
+    await esperar(tester, chave('aprender-primeira'));
+    expect(textoDe(tester, 'sinal-da-analise'), '33%');
+    await capturar(tester, '175-sinal-no-analisar');
+    await tocar(tester, 'aba-analise');
+    await tocar(tester, 'cartao-da-analise');
+    medidor.calor.value = CalorDoCelular.quente;
+    await esperarTexto(
+      tester,
+      'analise-tempo',
+      'Pausada: o celular está quente. Volta sozinha quando ele esfriar.',
+    );
+    expect(textoDe(tester, 'analise-titulo'), '40 de 120 partidas');
+    await capturar(tester, '176-analise-pausada');
+    medidor.calor.value = CalorDoCelular.normal;
+    await esperar(tester, find.textContaining('Pode sair do app.'));
+
     await tocar(tester, 'analise-parar');
     expect(textoDe(tester, 'analise-titulo'), 'Parado em 40 de 120 partidas');
+    expect(chave('sinal-da-analise'), findsNothing);
     motor.partidasAteSegurar = null;
     await _ateOFim(tester, 'analise-continuar');
     // Uma frase ruim e pelo menos uma boa, e os três símbolos no cartão.

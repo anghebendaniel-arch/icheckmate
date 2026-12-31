@@ -6,7 +6,7 @@ import 'conversa_com_o_motor.dart';
 
 /// Abre o Stockfish do aparelho, com a rede pequena que já vem nele (main.dart).
 /// Só um pode estar aberto: quem o usa é o ServicoDoMotor.
-Future<ProcessoDoMotor> abrirStockfish({
+Future<ProcessoDoStockfish> abrirStockfish({
   required void Function(String linha) aoLer,
   required VoidCallback aoMorrer,
 }) async {
@@ -14,11 +14,11 @@ Future<ProcessoDoMotor> abrirStockfish({
     flavor: StockfishFlavor.light,
     onStdout: aoLer,
   );
-  return _ProcessoDoStockfish(motor, aoMorrer);
+  return ProcessoDoStockfish(motor, aoMorrer);
 }
 
-class _ProcessoDoStockfish implements ProcessoDoMotor {
-  _ProcessoDoStockfish(this._motor, this._aoMorrer) {
+class ProcessoDoStockfish implements ProcessoDoMotor {
+  ProcessoDoStockfish(this._motor, this._aoMorrer) {
     _motor.state.addListener(_aoMudar);
     // Pode ter acabado entre ficar pronto e chegar aqui.
     _aoMudar();
@@ -40,11 +40,14 @@ class _ProcessoDoStockfish implements ProcessoDoMotor {
   Future<void> fechar() async {
     _motor.state.removeListener(_aoMudar);
     await _motor.dispose();
-    await conferirQueFechou(() => _motor.diagnostics.phase);
+    await conferirQueFechou(() => fase);
   }
 
+  /// Continua valendo depois do [fechar].
+  StockfishPhase get fase => _motor.diagnostics.phase;
+
   @override
-  bool get saiu => fechouNaFase(_motor.diagnostics.phase);
+  bool get saiu => fechouNaFase(fase);
 }
 
 /// O motor não roda mais. Sem a fase (unknown), vale o que o pacote disse.

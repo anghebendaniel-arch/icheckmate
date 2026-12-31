@@ -9,7 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/carregar_aberturas.dart';
 import 'package:icheckmate/app/carregar_base_de_lances.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
+import 'package:icheckmate/app/medidor.dart';
+import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/preferencias.dart';
+import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/niveis_da_abertura.dart';
@@ -27,15 +30,19 @@ import 'cenarios_do_motor.dart' show ate;
 const _faixa = FaixaDeRating.de1400a1599;
 
 /// O app com o que cada abertura já tem feito, e as [provas] em que passou, na aba
-/// Aprender.
+/// Aprender. Com o motor da montagem, falso, se [motor] é nulo.
 Future<List<int>> comAberturas(
   WidgetTester tester,
   Map<String, int Function(MapaDosNiveis)> aberturas, {
   Map<String, Set<NivelDaAbertura>> provas = const {},
+  MotorDeAnalise? motor,
+  Medidor? medidor,
+  Preferencias? preferencias,
+  RegistroDeErros? registro,
 }) async {
   final banco = BancoDoApp(NativeDatabase.memory());
   // Em 3x: são muitas perguntas, e o tempo do emulador é contado.
-  final preferencias = Preferencias.emMemoria()
+  preferencias = (preferencias ?? Preferencias.emMemoria())
     ..velocidadeDeAprender = VelocidadeDoTreino.tresVezes;
   final base = await carregarBaseDeLancesDosAssets();
   final nomes = await carregarAberturasDosAssets();
@@ -55,8 +62,10 @@ Future<List<int>> comAberturas(
   await abrirApp(
     tester,
     banco: banco,
-    motor: motorDaMontagem(),
+    motor: motor ?? motorDaMontagem(),
+    medidor: medidor,
     preferencias: preferencias,
+    registro: registro,
   );
   await tocar(tester, 'aba-aprender');
   for (final id in ids) {

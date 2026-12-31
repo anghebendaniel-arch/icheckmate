@@ -11,6 +11,7 @@ import 'package:icheckmate/app/processo_do_stockfish.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/app/tela_acesa.dart';
+import 'package:icheckmate/dominio/calor_do_celular.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/telas/conferir_lance.dart';
 import 'package:icheckmate/telas/motor_barra.dart';
@@ -19,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/apoio/arvore_de_teste.dart';
 import '../test/apoio/caro_kann_do_treino.dart';
 import '../test/apoio/conferencia_de_teste.dart';
+import '../test/apoio/medidor_falso.dart';
 import '../test/apoio/motor_falso.dart';
 import 'apoio_dos_cenarios.dart';
 import 'cenarios_do_motor.dart';
@@ -41,10 +43,18 @@ Future<void> _abrirLance(WidgetTester tester, String numerado) async {
 }
 
 /// O "Defesas contra e4" e o motor, seguro no 21º lance.
-Future<(int, MotorFalso, Preferencias)> _defesas(WidgetTester tester) async {
+Future<(int, MotorFalso, Preferencias)> _defesas(
+  WidgetTester tester, {
+  MedidorFalso? medidor,
+}) async {
   final motor = motorDaConferencia(segurarDesde: antesDoVigesimoPrimeiro);
   final preferencias = Preferencias.emMemoria();
-  final app = await abrirApp(tester, motor: motor, preferencias: preferencias);
+  final app = await abrirApp(
+    tester,
+    motor: motor,
+    preferencias: preferencias,
+    medidor: medidor,
+  );
   final id = await criarComArvore(
     app,
     'Defesas contra e4',
@@ -122,10 +132,13 @@ void cenariosDeConferir() {
     expect(preferencias.motorLigado, isFalse);
   });
 
-  testWidgets('96-conferir-parado-escuro', (tester) async {
-    // CT-143.
+  testWidgets('177-conferir-pausada-escuro e 96-conferir-parado-escuro', (
+    tester,
+  ) async {
+    // CT-143 e CT-254.
     temaEscuro(tester);
-    final (id, motor, _) = await _defesas(tester);
+    final medidor = MedidorFalso();
+    final (id, motor, _) = await _defesas(tester, medidor: medidor);
     await _abrir(tester, id);
     await tocar(tester, 'conferir-comecar');
     await esperarTexto(tester, 'conferir-titulo', '20 de 26 lances');
@@ -135,6 +148,16 @@ void cenariosDeConferir() {
     await tocar(tester, 'conferir-manter');
     expect(find.text('1 de 1'), findsOneWidget);
     await _voltar(tester);
+    medidor.calor.value = CalorDoCelular.quente;
+    await esperarTexto(
+      tester,
+      'conferir-tempo',
+      'Pausada: o celular está quente. Volta sozinha quando ele esfriar.',
+    );
+    expect(textoDe(tester, 'conferir-titulo'), '20 de 26 lances');
+    await capturar(tester, '177-conferir-pausada-escuro');
+    medidor.calor.value = CalorDoCelular.normal;
+    await esperarTexto(tester, 'conferir-tempo', 'Falta menos de 1 minuto');
     await tocar(tester, 'conferir-parar');
     await esperarTexto(tester, 'conferir-titulo', 'Parado em 20 de 26');
     expect(find.text('ERROS GRAVES (1)'), findsOneWidget);

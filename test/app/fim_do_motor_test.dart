@@ -68,17 +68,27 @@ class _Bancada {
     await responder();
   }
 
-  void sair() => tester.binding
-    ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-    ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
-    ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
-  void voltar() => tester.binding
-    ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
-    ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-    ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  /// Na suíte, `lifecycleState` pode começar sem valor: não serve para saber.
+  bool _fora = false;
+
+  void sair() {
+    _fora = true;
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
+  }
+
+  void voltar() {
+    _fora = false;
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  }
 
   Future<void> fechar() async {
-    if (tester.binding.lifecycleState != AppLifecycleState.resumed) voltar();
+    if (_fora) voltar();
     FlutterError.onError = FlutterError.presentError;
     unawaited(servico.fechar());
     await tester.pump();

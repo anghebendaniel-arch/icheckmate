@@ -10,9 +10,10 @@
 // cenarios_de_montar.dart, cenarios_dos_prontos.dart, cenarios_da_revisao.dart,
 // cenarios_de_conferir.dart, cenarios_da_montagem.dart, cenarios_de_continuar.dart
 // cenarios_de_rever.dart, cenarios_das_partidas.dart, cenarios_das_saidas.dart,
-// cenarios_da_analise.dart, cenarios_do_ritmo.dart e cenarios_de_aprender.dart,
+// cenarios_da_analise.dart, cenarios_do_ritmo.dart, cenarios_de_aprender.dart e
+// cenario_do_app_parado.dart,
 // chamados pelo main() daqui), com o nome da captura começando pelo número
-// seguinte (162-…). Texto só pela função digitar.
+// seguinte (179-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -23,7 +24,9 @@ import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart';
 import 'package:drift/native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/medidor.dart';
 import 'package:icheckmate/app/pagina_no_navegador.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
@@ -35,13 +38,18 @@ import 'package:icheckmate/dados/repositorio_de_treinos.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/uso_do_motor.dart';
+import 'package:icheckmate/telas/barra_de_baixo.dart';
+import 'package:icheckmate/telas/diagnostico.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../test/apoio/medidor_falso.dart';
 import '../test/apoio/treinos_de_teste.dart';
 import 'apoio_dos_cenarios.dart';
+import 'cenario_do_app_parado.dart';
 import 'cenarios_da_analise.dart';
 import 'cenarios_da_montagem.dart';
 import 'cenarios_da_prova.dart';
@@ -614,14 +622,55 @@ void main() {
     await capturar(tester, '28-comentario-comprido-escuro');
   });
 
-  testWidgets('22-diagnostico-sem-erros', (tester) async {
-    // CT-033: aberto pelo item de Configurações.
-    await abrirApp(tester);
+  /// Na tela do Diagnóstico: a lista só monta o que está perto da vista.
+  Future<void> rolarODiagnostico(
+    WidgetTester tester,
+    Finder alvo, {
+    double passo = 150,
+  }) async {
+    await tester.scrollUntilVisible(
+      alvo,
+      passo,
+      scrollable: find.descendant(
+        of: find.byType(TelaDiagnostico),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('22-diagnostico-sem-erros e 178-trabalho-sem-motivo', (
+    tester,
+  ) async {
+    // CT-033, aberto pelo item de Configurações, e CT-255.
+    final medidor = MedidorFalso();
+    await abrirApp(tester, medidor: medidor);
     await tester.tap(chave('aba-configuracoes'));
     await tester.pumpAndSettle();
     await rolarConfiguracoes(tester, 'diagnostico');
     await tester.tap(chave('diagnostico'));
     await tester.pumpAndSettle();
+    for (final texto in [
+      'Parado',
+      'Não trabalhou hoje',
+      '2% de um núcleo',
+      'Normal',
+      'Nenhuma vez',
+    ]) {
+      expect(find.text(texto), findsOneWidget);
+    }
+    await capturar(tester, '22-diagnostico-sem-erros');
+    for (final area in AreaDoDiagnostico.values) {
+      await rolarODiagnostico(tester, chave('area-${area.name}'));
+      expect(
+        find.descendant(
+          of: chave('area-${area.name}'),
+          matching: find.text('Nenhum erro registrado'),
+        ),
+        findsOneWidget,
+      );
+    }
+    await rolarODiagnostico(tester, chave('diagnostico-versao'));
     await esperar(
       tester,
       find.descendant(
@@ -629,9 +678,62 @@ void main() {
         matching: find.textContaining('(build '),
       ),
     );
-    expect(find.text('Nenhum erro registrado'), findsNWidgets(6));
-    expect(find.text('Versão 4'), findsOneWidget);
-    await capturar(tester, '22-diagnostico-sem-erros');
+    await rolarODiagnostico(tester, find.text('Versão 4'));
+
+    medidor
+      ..hoje.value = UsoDoDia(DateTime.now())
+          .somar(UsoDoMotor.analise, const Duration(minutes: 9), DateTime.now())
+          .somar(
+            UsoDoMotor.aprender,
+            const Duration(minutes: 2),
+            DateTime.now(),
+          )
+          .somar(
+            UsoDoMotor.tabuleiro,
+            const Duration(minutes: 1),
+            DateTime.now(),
+          )
+      ..semMotivo.value = TrabalhoSemMotivo(
+        quando: DateTime(2026, 12, 31, 14, 5),
+        porcento: 92,
+        aba: AbaDoApp.aprender.name,
+        stockfish: StockfishNoTrabalho.parado,
+      );
+    await tester.pumpAndSettle();
+    await rolarODiagnostico(
+      tester,
+      find.text('Uso do processador'),
+      passo: -150,
+    );
+    expect(find.text('31/12/2026 às 14:05'), findsOneWidget);
+    expect(
+      find.text(
+        'O app usou 92% de um núcleo por 2 minutos sem ninguém pedir, com a aba '
+        'Aprender aberta. O Stockfish estava parado.',
+      ),
+      findsOneWidget,
+    );
+    await capturar(tester, '178-trabalho-sem-motivo');
+
+    await rolarODiagnostico(tester, chave('limpar-diagnostico'));
+    await tocar(tester, 'copiar-tudo');
+    await esperar(tester, find.text('Copiado.'));
+    final copiado = await Clipboard.getData(Clipboard.kTextPlain);
+    expect(
+      copiado?.text,
+      contains('Stockfish hoje: 12 min · Análise 9, Aprender 2, Tabuleiro 1'),
+    );
+    expect(copiado?.text, contains('92% de um núcleo'));
+    // Cobre o "Limpar".
+    await esperarSumir(tester, find.text('Copiado.'));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('1 erro registrado'), findsOneWidget);
+    await tocar(tester, 'diagnostico');
+    await rolarODiagnostico(tester, chave('limpar-diagnostico'));
+    await tocar(tester, 'limpar-diagnostico');
+    await rolarODiagnostico(tester, find.text('Nenhuma vez'), passo: -150);
+    expect(find.text('Trabalho sem motivo'), findsOneWidget);
   });
 
   testWidgets('23-diagnostico-com-erro-escuro', (tester) async {
@@ -777,6 +879,9 @@ void main() {
 
   // Relembrar, a parada, a prova e as medalhas (R14b e R12b): 162 a 169.
   cenariosDaProva();
+
+  // O app parado, com o medidor e o Stockfish de verdade (TEC-10).
+  cenarioDoAppParado();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

@@ -69,8 +69,12 @@ void main() {
       fonte,
       contains(
         'await _motor.dispose();\n'
-        '    await conferirQueFechou(() => _motor.diagnostics.phase);',
+        '    await conferirQueFechou(() => fase);',
       ),
+    );
+    expect(
+      fonte,
+      contains('StockfishPhase get fase => _motor.diagnostics.phase;'),
     );
   });
 }

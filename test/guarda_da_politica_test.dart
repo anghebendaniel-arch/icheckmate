@@ -93,7 +93,11 @@ void main() {
       // A análise completa (C02b2): fica no aparelho, fora do backup, e sai com
       // "Apagar contas e partidas".
       'o que o Stockfish achou de cada posição',
-      'as partidas baixadas e a análise delas, não',
+      'as partidas baixadas, a análise delas e o uso do processador, não',
+      // O medidor (TEC-10): fica no aparelho, fora do backup.
+      'quantos minutos o Stockfish trabalhou no dia',
+      'O calor do celular é lido na hora',
+      'Apaga também o trabalho sem motivo',
       'As contas, as partidas e a análise delas:',
       // A análise em segundo plano (C02b3).
       'o app pede a permissão de notificações',
