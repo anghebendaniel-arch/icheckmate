@@ -6,6 +6,8 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
@@ -80,6 +82,91 @@ void main() {
     }
     await registro.gravado;
     expect((await abrir()).erros, registro.erros);
+  });
+
+  group('o mesmo erro de novo (TEC-10)', () {
+    late RegistroDeErros registro;
+    late int avisos;
+    late DateTime hora;
+
+    setUp(() {
+      hora = DateTime(2026, 12, 31, 10);
+      avisos = 0;
+      registro = RegistroDeErros.emMemoria(agora: () => hora)
+        ..addListener(() => avisos++);
+    });
+
+    /// Registra e deixa passar o quadro do aviso, se foi pedido.
+    Future<void> registrar(
+      WidgetTester tester,
+      String erro, [
+      AcaoDoApp acao = AcaoDoApp.lerVersao,
+    ]) async {
+      registro.registrar(acao, StateError(erro));
+      if (SchedulerBinding.instance.hasScheduledFrame) await tester.pump();
+    }
+
+    testWidgets('em menos de 1 minuto não grava nem avisa; depois, sim', (
+      tester,
+    ) async {
+      final primeira = hora;
+      DateTime quando() => registro.erros[AreaDoDiagnostico.outros]!.quando;
+      await registrar(tester, 'x');
+      for (var i = 0; i < 59; i++) {
+        hora = hora.add(const Duration(seconds: 1));
+        await registrar(tester, 'x');
+      }
+      expect((avisos, quando()), (1, primeira));
+      hora = hora.add(const Duration(seconds: 1));
+      await registrar(tester, 'x');
+      expect((avisos, quando()), (2, hora));
+    });
+
+    testWidgets('outra mensagem, outra ação, depois do "Limpar" ou com o '
+        'relógio para trás: valem na hora', (tester) async {
+      await registrar(tester, 'x');
+      await registrar(tester, 'y');
+      await registrar(tester, 'x', AcaoDoApp.copiarBanco);
+      expect(avisos, 3);
+      // Dois que se alternam também não fazem laço.
+      await registrar(tester, 'x');
+      await registrar(tester, 'y');
+      expect(avisos, 3);
+      registro.limpar();
+      await tester.pump();
+      await registrar(tester, 'x');
+      expect((avisos, registro.quantidade), (5, 1));
+      hora = hora.subtract(const Duration(hours: 2));
+      await registrar(tester, 'x');
+      expect(avisos, 6);
+    });
+  });
+
+  testWidgets('um erro lançado por quem o aviso refaz não vira um laço de '
+      'quadros (TEC-10)', (tester) async {
+    final registro = RegistroDeErros.emMemoria();
+    final anterior = FlutterError.onError;
+    FlutterError.onError = (_) {};
+    final desinstalar = instalarCapturadorDeErros(registro);
+    var avisos = 0;
+    registro.addListener(() => avisos++);
+    await tester.pumpWidget(
+      ListenableBuilder(
+        listenable: registro,
+        builder: (_, _) => throw StateError('ao montar'),
+      ),
+    );
+    var quadros = 0;
+    while (quadros < 100 && SchedulerBinding.instance.hasScheduledFrame) {
+      await tester.pump(const Duration(milliseconds: 16));
+      quadros++;
+    }
+    desinstalar();
+    FlutterError.onError = anterior;
+    // Sem o freio, um quadro e um aviso por vez, sem fim.
+    expect(quadros, lessThan(5));
+    expect(avisos, 1);
+    expect(registro.quantidade, 1);
   });
 
   test('limpar apaga os registros, também no meio de uma gravação', () async {

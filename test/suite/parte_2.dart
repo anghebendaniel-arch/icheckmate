@@ -82,6 +82,8 @@ import '../telas/treino_etapas_test.dart' as telas_treino_etapas;
 import '../telas/treino_motor_test.dart' as telas_treino_motor;
 import '../telas/treino_plano_test.dart' as telas_treino_plano;
 import '../telas/treino_test.dart' as telas_treino;
+import '../app/app_parado_test.dart' as app_app_parado;
+import '../app/fase_do_stockfish_test.dart' as app_fase_do_stockfish;
 
 void main() {
   group('app/preferencias_test.dart', app_preferencias.main);
@@ -195,4 +197,6 @@ void main() {
   );
   group('telas/montagem_ordem_test.dart', telas_montagem_ordem.main);
   group('capturas_do_driver_test.dart', capturas_do_driver.main);
+  group('app/app_parado_test.dart', app_app_parado.main);
+  group('app/fase_do_stockfish_test.dart', app_fase_do_stockfish.main);
 }

@@ -39,7 +39,7 @@ mixin AcoesDosCartoes on TreinosDosCartoes {
       carregarBaseDeLances: widget.carregarBaseDeLances,
       carregarAberturas: widget.carregarAberturas,
     );
-    aoReler = () => unawaited(contas.atualizar());
+    aoReler = contas.atualizarAVista;
     return FluxoDeAprender(
       contas: contas,
       montagem: montagem,

@@ -49,6 +49,10 @@ typedef AberturaEmAprender = ({
 /// quadro e em fatias, e o que mudar no meio (a árvore, a faixa, a lista) a faz
 /// recomeçar. O mapa de cada uma fica em memória até a árvore, a posição de
 /// partida ou a faixa mudar.
+///
+/// O que muda sozinho (o banco, as preferências) só é contado com uma tela de
+/// Aprender à vista (TEC-10): atrás da montagem ou do estudo, cada lance guardado
+/// refazia tudo. A lista muda na hora; a conta espera a tela aparecer.
 class ContasDeAprender extends ChangeNotifier {
   ContasDeAprender({
     required this.repertorios,
@@ -122,8 +126,31 @@ class ContasDeAprender extends ChangeNotifier {
   }
 
   void _aoMudar() {
-    unawaited(atualizar());
+    atualizarAVista();
     _avisar();
+  }
+
+  /// As telas de Aprender que a pessoa vê: a lista e a de uma abertura.
+  final Set<Object> _aVista = {};
+
+  /// Algo mudou com nenhuma delas à vista.
+  bool _porContar = false;
+
+  void mudarAVista(Object tela, {required bool aVista}) {
+    if (!aVista) {
+      _aVista.remove(tela);
+    } else if (_aVista.add(tela) && _porContar) {
+      unawaited(atualizar());
+    }
+  }
+
+  /// [atualizar], ou só quando uma tela de Aprender aparecer.
+  void atualizarAVista() {
+    if (_aVista.isEmpty) {
+      _porContar = true;
+    } else {
+      unawaited(atualizar());
+    }
   }
 
   void _avisar() {
@@ -174,8 +201,24 @@ class ContasDeAprender extends ChangeNotifier {
     return linha;
   }
 
-  /// Relê o que pode ter mudado e refaz as contas que mudaram.
+  /// A última conta pedida.
+  Future<void>? _conta;
+
+  /// Relê o que pode ter mudado e refaz as contas que mudaram, também sem
+  /// nenhuma tela à vista. Termina com os números de agora: se outro pedido
+  /// entra no meio, espera por ele.
   Future<void> atualizar() async {
+    _porContar = false;
+    var esta = _conta = _contar();
+    while (true) {
+      await esta;
+      final ultima = _conta!;
+      if (identical(esta, ultima)) return;
+      esta = ultima;
+    }
+  }
+
+  Future<void> _contar() async {
     if (_parada) return;
     final pedido = ++_pedido;
     bool velho() => _parada || pedido != _pedido;

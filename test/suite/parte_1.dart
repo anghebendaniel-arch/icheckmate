@@ -109,6 +109,7 @@ import '../telas/treino_posicao_test.dart' as telas_treino_posicao;
 import '../telas/treino_proxima_test.dart' as telas_treino_proxima;
 import '../telas/treino_rever_no_app_test.dart' as telas_treino_rever_no_app;
 import '../telas/treinos_anteriores_test.dart' as telas_treinos_anteriores;
+import '../telas/aprender_volta_test.dart' as telas_aprender_volta;
 
 void main() {
   group('app/arquivos_do_aparelho_test.dart', app_arquivos_do_aparelho.main);
@@ -257,4 +258,5 @@ void main() {
     app_analise_em_segundo_plano.main,
   );
   group('telas/analise_toque_test.dart', telas_analise_toque.main);
+  group('telas/aprender_volta_test.dart', telas_aprender_volta.main);
 }

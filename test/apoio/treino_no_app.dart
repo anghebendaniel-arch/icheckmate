@@ -77,6 +77,32 @@ Future<void> jogar(
   }
 }
 
+/// Grava [linha] com o app aberto: o banco pode esperar por uma consulta que anda
+/// com o relógio do teste.
+Future<void> gravarComATela(
+  WidgetTester tester,
+  BancoDoApp banco,
+  int id,
+  String linha, {
+  DateTime Function()? agora,
+}) async {
+  var feito = false;
+  unawaited(
+    gravarLinha(
+      RepositorioDaArvore(banco, agora: agora),
+      id,
+      linha,
+    ).then((_) => feito = true),
+  );
+  for (var i = 0; i < 400 && !feito; i++) {
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 2)),
+    );
+  }
+  expect(feito, isTrue);
+}
+
 /// Abre o app com o repertório "Caro-Kann" (pretas) e entra no estudo.
 Future<(BancoDoApp, int)> abrirEstudo(
   WidgetTester tester, {
@@ -98,21 +124,7 @@ Future<(BancoDoApp, int)> abrirEstudo(
   });
   await esperar(tester);
   for (final linha in linhas) {
-    var feito = false;
-    unawaited(
-      gravarLinha(
-        RepositorioDaArvore(banco),
-        id,
-        linha,
-      ).then((_) => feito = true),
-    );
-    for (var i = 0; i < 400 && !feito; i++) {
-      await tester.pump();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 2)),
-      );
-    }
-    expect(feito, isTrue);
+    await gravarComATela(tester, banco, id, linha);
   }
   await esperar(tester);
   await tester.tap(find.text('Caro-Kann'));

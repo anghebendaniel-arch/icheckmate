@@ -9,6 +9,7 @@ import 'aprender_contas.dart';
 import 'aprender_fluxo.dart';
 import 'cartao_de_repertorio.dart' show BolinhaDaCor;
 import 'meus_treinos_estados.dart' show TextoNoCentro;
+import 'tela_a_vista.dart';
 import 'titulo_da_barra.dart';
 
 /// O aviso de uma [falha].
@@ -48,6 +49,12 @@ class _AbaDeAprenderState extends State<AbaDeAprender> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fluxo.contas.mudarAVista(this, aVista: telaAVista(context));
+  }
+
+  @override
   void didUpdateWidget(AbaDeAprender antiga) {
     super.didUpdateWidget(antiga);
     if (widget.escolhida && !antiga.escolhida) {
@@ -57,7 +64,9 @@ class _AbaDeAprenderState extends State<AbaDeAprender> {
 
   @override
   void dispose() {
-    _fluxo.contas.parar();
+    _fluxo.contas
+      ..mudarAVista(this, aVista: false)
+      ..parar();
     super.dispose();
   }
 

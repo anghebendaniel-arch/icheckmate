@@ -208,6 +208,7 @@ void main() {
 
   test('ErroDoMotor (Stockfish): só o código e o tipo da causa (E01)', () {
     expect(mensagemTecnica(const ErroDoMotor.semLinhas()), 'motor_sem_linhas');
+    expect(mensagemTecnica(const ErroDoMotor.naoFechou()), 'motor_nao_fechou');
     expect(
       mensagemTecnica(const ErroDoMotor.naoAbriu(StateError)),
       'motor_nao_abriu (StateError)',

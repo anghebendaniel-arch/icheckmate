@@ -17,6 +17,7 @@ import 'aprender_prova.dart';
 import 'aprender_variante.dart';
 import 'folha_de_ajuda.dart' show BotaoDeAjuda;
 import 'meus_treinos_estados.dart' show TextoNoCentro;
+import 'tela_a_vista.dart';
 import 'titulo_da_barra.dart';
 
 /// Uma abertura de Aprender (R14): um cartão por nível, com as variantes num
@@ -56,8 +57,16 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _contas.mudarAVista(this, aVista: telaAVista(context));
+  }
+
+  @override
   void dispose() {
-    _contas.removeListener(_aoMudar);
+    _contas
+      ..mudarAVista(this, aVista: false)
+      ..removeListener(_aoMudar);
     super.dispose();
   }
 

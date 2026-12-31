@@ -52,13 +52,31 @@ class RegistroDeErros extends ChangeNotifier {
   /// Áreas com erro (o subtítulo de Configurações).
   int get quantidade => _erros.length;
 
+  /// Quando cada erro foi guardado, no último minuto.
+  final Map<(AcaoDoApp, String), DateTime> _recentes = {};
+
+  /// Quanto o mesmo erro espera para valer de novo (TEC-10).
+  static const freio = Duration(minutes: 1);
+
   /// Guarda [erro] como o último da área de [acao], só com a mensagem
   /// técnica (mensagemTecnica): nunca a pilha nem dados da pessoa.
+  ///
+  /// O mesmo erro dentro do [freio] não faz nada: guardar pede um quadro e refaz
+  /// Configurações, e um erro lançado nesse quadro viraria um laço, com uma
+  /// gravação em disco por quadro.
   void registrar(AcaoDoApp acao, Object erro) {
+    final quando = _agora();
+    final mensagem = mensagemTecnica(erro);
+    // O relógio do aparelho pode andar para trás.
+    _recentes.removeWhere(
+      (_, antes) => quando.difference(antes).abs() >= freio,
+    );
+    if (_recentes.containsKey((acao, mensagem))) return;
+    _recentes[(acao, mensagem)] = quando;
     _erros[acao.area] = ErroRegistrado(
-      quando: _agora(),
+      quando: quando,
       acao: acao,
-      mensagem: mensagemTecnica(erro),
+      mensagem: mensagem,
     );
     _mudou();
   }
@@ -67,6 +85,7 @@ class RegistroDeErros extends ChangeNotifier {
   void limpar() {
     if (_erros.isEmpty) return;
     _erros.clear();
+    _recentes.clear();
     _mudou();
   }
 

@@ -24,6 +24,10 @@ class ErroDoMotor implements Exception {
     : codigo = 'motor_posicao_recusada',
       causa = null;
 
+  /// O motor não saiu depois do "quit": uma linha dele pode seguir calculando
+  /// (TEC-10).
+  const ErroDoMotor.naoFechou() : codigo = 'motor_nao_fechou', causa = null;
+
   final String codigo;
   final Type? causa;
 

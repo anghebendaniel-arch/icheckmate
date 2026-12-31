@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import 'motor_controle.dart';
+import 'tela_a_vista.dart';
 
 /// Liga o [ControleDoMotor] à vida de uma tela (E01): o motor só calcula com a
 /// aba dela escolhida, sem outra tela cheia por cima e com o app na frente.
@@ -36,10 +37,7 @@ mixin MotorNaTela<T extends StatefulWidget> on State<T> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // O Overlay desliga o TickerMode da rota que uma tela cheia cobre; o
-    // IndexedStack das abas, o Visibility.
-    _descoberta =
-        Visibility.of(context) && TickerMode.valuesOf(context).enabled;
+    _descoberta = telaAVista(context);
     motor.aVista = _naFrente && _descoberta;
   }
 

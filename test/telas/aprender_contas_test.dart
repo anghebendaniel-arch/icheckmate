@@ -17,13 +17,14 @@ import 'package:icheckmate/telas/aprender_contas.dart';
 
 import '../apoio/arvore_de_teste.dart';
 import '../apoio/lances_de_teste.dart';
-import '../apoio/treino_no_app.dart' show esperar;
+import '../apoio/treino_no_app.dart' show esperar, gravarComATela;
 
 void main() {
   late BancoDoApp banco;
   late RepositorioDaArvore arvores;
   late Preferencias preferencias;
   late ContasDeAprender contas;
+  final tela = Object();
   final nomes = baseDeAberturasDeVerdade();
 
   Future<void> abrir(WidgetTester tester) async {
@@ -52,9 +53,27 @@ void main() {
         carregarAberturas: () async => nomes,
       );
     });
-    contas.comecar();
+    contas
+      ..mudarAVista(tela, aVista: true)
+      ..comecar();
     await esperar(tester);
   }
+
+  // A hora parada, a do [abrir].
+  Future<void> gravar(WidgetTester tester, String linha) => gravarComATela(
+    tester,
+    banco,
+    1,
+    linha,
+    agora: () => DateTime(2026, 12, 30, 10),
+  );
+
+  int semLance() => contas
+      .abertura(1)!
+      .andamento!
+      .mapa
+      .todas
+      .fold(0, (soma, v) => soma + v.semLance);
 
   Future<void> fechar(WidgetTester tester) async {
     contas.parar();
@@ -65,12 +84,6 @@ void main() {
   testWidgets('dois lances guardados no mesmo segundo: a conta mostra os dois; '
       'sem mudança, o mapa é o mesmo', (tester) async {
     await abrir(tester);
-    int semLance() => contas
-        .abertura(1)!
-        .andamento!
-        .mapa
-        .todas
-        .fold(0, (soma, v) => soma + v.semLance);
     final antes = contas.abertura(1)!.andamento!.mapa;
     final faltavam = semLance();
     unawaited(contas.atualizar());
@@ -78,17 +91,7 @@ void main() {
     expect(contas.abertura(1)!.andamento!.mapa, same(antes));
 
     for (final linha in ['e4 c6 d4 d5', 'e4 c6 Nf3 d5']) {
-      // A gravação espera a consulta aberta pela conta, que anda com o relógio
-      // do teste.
-      var feito = false;
-      unawaited(gravarLinha(arvores, 1, linha).then((_) => feito = true));
-      for (var i = 0; i < 200 && !feito; i++) {
-        await tester.pump();
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 2)),
-        );
-      }
-      expect(feito, isTrue);
+      await gravar(tester, linha);
       unawaited(contas.atualizar());
       await esperar(tester);
     }
@@ -111,6 +114,95 @@ void main() {
     expect(contas.abertura(1)!.andamento, isNull);
     await esperar(tester);
     expect(faixas, {FaixaDeRating.de1800a1999});
+    await fechar(tester);
+  });
+
+  const dezLances = [
+    'e4 c6 d4 d5',
+    'e4 c6 Nf3 d5',
+    'e4 c6 Nc3 d5',
+    'e4 c6 d3 d5',
+    'e4 c6 c4 d5',
+    'e4 c6 d4 d5 e5 Bf5',
+    'e4 c6 d4 d5 exd5 cxd5',
+    'e4 c6 d4 d5 Nc3 dxe4',
+    'e4 c6 d4 d5 Nd2 dxe4',
+    'e4 c6 Nf3 d5 e5 Bg4',
+  ];
+
+  testWidgets('dez lances guardados com Aprender escondido: nenhuma conta; ao '
+      'aparecer, uma só, com todos (TEC-10)', (tester) async {
+    await abrir(tester);
+    final mapas = <Object>[];
+    contas.addListener(() {
+      final mapa = contas.abertura(1)?.andamento?.mapa;
+      if (mapa != null && !mapas.contains(mapa)) mapas.add(mapa);
+    });
+    final faltavam = semLance();
+    contas.mudarAVista(tela, aVista: false);
+    var avisos = 0;
+    void contar() => avisos++;
+    contas.addListener(contar);
+    for (final linha in dezLances) {
+      await gravar(tester, linha);
+      await esperar(tester);
+    }
+    expect(avisos, greaterThan(0), reason: 'a lista continua se atualizando');
+    contas.removeListener(contar);
+    expect(mapas, hasLength(1), reason: 'só o de antes');
+    expect(semLance(), faltavam);
+
+    contas.mudarAVista(tela, aVista: true);
+    await esperar(tester);
+    expect(mapas, hasLength(2));
+    expect(semLance(), lessThan(faltavam - 2));
+
+    // Sem nada novo, aparecer de novo não conta.
+    final antes = contas.abertura(1)!.andamento!.mapa;
+    contas
+      ..mudarAVista(tela, aVista: false)
+      ..mudarAVista(tela, aVista: true);
+    await esperar(tester);
+    expect(contas.abertura(1)!.andamento!.mapa, same(antes));
+    await fechar(tester);
+  });
+
+  testWidgets('escondido, o "atualizar" de quem espera por ele conta até o '
+      'fim, também com outro pedido no meio (TEC-10)', (tester) async {
+    await abrir(tester);
+    final faltavam = semLance();
+    contas.mudarAVista(tela, aVista: false);
+    await gravar(tester, 'e4 c6 d4 d5');
+    int? vistoPelo1o;
+    int? vistoPelo2o;
+    unawaited(contas.atualizar().then((_) => vistoPelo1o = semLance()));
+    await tester.pump();
+    // O 2º faz a conta do 1º parar no meio: o 1º espera pelos números dele.
+    unawaited(contas.atualizar().then((_) => vistoPelo2o = semLance()));
+    await esperar(tester);
+    expect((vistoPelo1o, vistoPelo2o), (faltavam - 1, faltavam - 1));
+
+    // Já contou: aparecer não refaz.
+    final mapa = contas.abertura(1)!.andamento!.mapa;
+    contas.mudarAVista(tela, aVista: true);
+    await esperar(tester);
+    expect(contas.abertura(1)!.andamento!.mapa, same(mapa));
+    await fechar(tester);
+  });
+
+  testWidgets('escondido, o rating novo espera a tela aparecer (TEC-10)', (
+    tester,
+  ) async {
+    await abrir(tester);
+    contas.mudarAVista(tela, aVista: false);
+    preferencias.ratingDosAdversarios = FaixaDeRating.de1600a1799;
+    await esperar(tester);
+    FaixaDeRating faixa() =>
+        contas.abertura(1)!.andamento!.mapa.montagem.consulta.faixa;
+    expect(faixa(), FaixaDeRating.de1400a1599);
+    contas.mudarAVista(tela, aVista: true);
+    await esperar(tester);
+    expect(faixa(), FaixaDeRating.de1600a1799);
     await fechar(tester);
   });
 }
