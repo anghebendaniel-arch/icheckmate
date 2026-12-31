@@ -27,6 +27,11 @@ class PerguntaDoPlano extends MensagemDoTreino {
   final CorDoRepertorio quemEspera;
 }
 
+/// "Indo até a próxima pergunta. Toque no tabuleiro para pular." (R14c).
+class IndoAteAPergunta extends MensagemDoTreino {
+  const IndoAteAPergunta();
+}
+
 class NaoEstaNoRepertorio extends MensagemDoTreino {
   const NaoEstaNoRepertorio(this.lance, {this.avaliado});
 

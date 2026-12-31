@@ -26,7 +26,8 @@ import 'partidas_aba.dart';
 import 'partidas_fluxo.dart';
 import 'tabuleiro_livre.dart';
 
-/// Barra de baixo com Treinar · Aprender · Analisar · Tabuleiro · Ajustar (R14).
+/// Barra de baixo com Aprender · Treinar · Analisar · Tabuleiro · Ajustar
+/// (R14c); o app abre em Treinar.
 /// As telas ficam montadas (IndexedStack), as de Aprender e Analisar depois da 1ª
 /// vez: trocar de botão não perde o estado.
 /// O "voltar" fora de Treinar volta para ela; em Treinar, fecha.
@@ -118,6 +119,10 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
           index: _aba.index,
           // Na ordem de [AbaDoApp].
           children: [
+            if (_aprender case final fluxo?)
+              AbaDeAprender(fluxo: fluxo, escolhida: _aba == AbaDoApp.aprender)
+            else
+              const SizedBox.shrink(),
             TelaMeusTreinos(
               key: _treinos,
               repertorios: widget.repertorios,
@@ -137,10 +142,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               carregarBaseDeLances: widget.carregarBaseDeLances,
               aoEscolherAnalise: () => _escolher(AbaDoApp.analise),
             ),
-            if (_aprender case final fluxo?)
-              AbaDeAprender(fluxo: fluxo, escolhida: _aba == AbaDoApp.aprender)
-            else
-              const SizedBox.shrink(),
+
             if (_partidas case final fluxo?)
               AbaDaAnalise(fluxo: fluxo, escolhida: _aba == AbaDoApp.analise)
             else

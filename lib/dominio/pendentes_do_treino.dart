@@ -163,6 +163,18 @@ class PendentesDoTreino {
       .where((l) => !volta(l) && abertaEm(l.paraPosicaoId))
       .firstOrNull;
 
+  /// Os lances que o app joga da posição até uma com pendente. Eles nunca
+  /// voltam, e a árvore sem os que voltam não anda em círculo.
+  Iterable<LanceDaArvore> ateAPerguntaDe(int posicaoId) sync* {
+    var aqui = posicaoId;
+    while (primeiroEm(aqui) == null) {
+      final lance = passagemEm(aqui);
+      if (lance == null) return;
+      yield lance;
+      aqui = lance.paraPosicaoId;
+    }
+  }
+
   /// Tira [lance] dos pendentes e fecha as saídas que não levam a mais nada.
   void responder(LanceDaArvore lance) {
     final tirou = _pendentes.remove(lance.id);

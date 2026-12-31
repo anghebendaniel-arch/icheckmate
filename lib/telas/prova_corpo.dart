@@ -192,7 +192,15 @@ class CorpoDaProva extends StatelessWidget {
               ? FraseDaParada(textos.provaCompleta, cor: corDoFeito(context))
               : Text.rich(
                   TextSpan(
-                    children: controle.fase == FaseDaProva.errado
+                    children: controle.fase == FaseDaProva.adversario
+                        ? [
+                            TextSpan(
+                              text: adversario == CorDoRepertorio.brancas
+                                  ? textos.asBrancasJogam
+                                  : textos.asPretasJogam,
+                            ),
+                          ]
+                        : controle.fase == FaseDaProva.errado
                         ? [
                             TextSpan(
                               text: textos.eraOLance(controle.era),

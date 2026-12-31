@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/relatar_erro.dart';
 import '../dominio/andamento_da_abertura.dart';
+import '../dominio/arvore.dart' show chaveInicial;
 import '../dominio/diagnostico.dart';
 import '../dominio/gravador_do_treino.dart';
 import '../dominio/niveis_da_abertura.dart';
@@ -68,12 +69,16 @@ class _TelaDaProvaState extends State<TelaDaProva> {
   /// "Repetir" ou o ✕ já tocado: um toque só.
   bool _saiu = false;
 
-  ControleDaProva _nova() => ControleDaProva(
-    Prova(widget.nivel, widget.sortear(widget.andamento, widget.nivel)),
-    velocidade: widget.velocidade,
-    aoResponder: _gravar,
-    aoAcabar: () => unawaited(_acabar(_gravador)),
-  )..addListener(_aoMudar);
+  ControleDaProva _nova() {
+    final nova = ControleDaProva(
+      Prova(widget.nivel, widget.sortear(widget.andamento, widget.nivel)),
+      velocidade: widget.velocidade,
+      aoResponder: _gravar,
+      aoAcabar: () => unawaited(_acabar(_gravador)),
+    )..addListener(_aoMudar);
+    _antes = nova.fase;
+    return nova;
+  }
 
   /// O resultado não pode piscar: a medalha dele já fica lida.
   @override
@@ -95,31 +100,40 @@ class _TelaDaProvaState extends State<TelaDaProva> {
     super.dispose();
   }
 
+  /// A fase que o tabuleiro mostra.
+  FaseDaProva? _antes;
+
   void _aoMudar() {
+    final antes = _antes;
+    final fase = _antes = _controle.fase;
     if (!_controle.noFim) {
       _tabuleiro.updatePosition(
         _dados(),
-        // Cada pergunta é de outro lugar, e a peça do erro só volta à casa.
-        animate: _controle.fase == FaseDaProva.certo,
+        // Cada pergunta é de outro lugar, e a peça do erro só volta à casa. A do
+        // adversário anda antes de a pergunta valer (R14c).
+        animate:
+            fase == FaseDaProva.certo ||
+            antes == FaseDaProva.adversario && fase == FaseDaProva.pergunta,
       );
     }
     setState(() {});
   }
 
-  /// A posição da pergunta ou, com o lance certo, a de depois dele.
+  /// A posição da pergunta, a de antes do lance do adversário ou, com o lance
+  /// certo, a de depois dele.
   GameData _dados() {
-    final posicao = _controle.pergunta.posicao;
+    final ultimo = _controle.ultimo;
     final resposta = _controle.resposta;
     final jogado = resposta == null || !_controle.acertou
         ? null
         : resposta.lance;
     return dadosDoTabuleiro(
       jogado == null
-          ? posicao.chave
+          ? ultimo?.destino ?? chaveInicial
           : widget.andamento.mapa.arvore
                 .posicaoPorId(jogado.paraPosicaoId)!
                 .chave,
-      switch (jogado?.uci ?? posicao.lance?.uci) {
+      switch (jogado?.uci ?? ultimo?.uci) {
         null => null,
         final uci => Move.parse(uci),
       },

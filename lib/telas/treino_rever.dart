@@ -25,7 +25,8 @@ mixin ReverALinha {
   /// O lance errado sai do tabuleiro na hora (T22).
   void recolherAPeca();
 
-  VelocidadeDoTreino get velocidade => preferencias.velocidade;
+  /// A de Treinar ou, num treino de Aprender, a de lá (R14c).
+  VelocidadeDoTreino get velocidade;
 
   /// De onde sai a próxima linha (T20). Nulo fora do fim da linha, ou se ela já
   /// sairia do começo do treino: não há o que escolher.
@@ -43,14 +44,16 @@ mixin ReverALinha {
 
   /// O que fazer no fim de [repetirDoComeco]; nulo no "Rever a linha".
   VoidCallback? _depoisDeRepetir;
-  bool get _repetindo => _depoisDeRepetir != null;
+
+  /// O app repete a linha do começo do treino até a próxima (T20).
+  bool get repetindo => _depoisDeRepetir != null;
 
   Duration get _passo =>
-      _repetindo ? velocidade.passoDaRepeticao : velocidade.passoDoRever;
+      repetindo ? velocidade.passoDaRepeticao : velocidade.passoDoRever;
 
   /// O movimento da peça no tabuleiro.
   Duration get animacao =>
-      _repetindo ? velocidade.animacaoDaRepeticao : velocidade.animacao;
+      repetindo ? velocidade.animacaoDaRepeticao : velocidade.animacao;
 
   LinhaDoEstudo get linhaMostrada => switch (_revistos) {
     final n? => sessao.linha.ateAFicha(n - 1),
@@ -64,6 +67,7 @@ mixin ReverALinha {
             FaseDoTreino.suaVez ||
             FaseDoTreino.comentario ||
             FaseDoTreino.fimDaLinha => true,
+            FaseDoTreino.cartao ||
             FaseDoTreino.vezDoApp ||
             FaseDoTreino.parada ||
             FaseDoTreino.fim => false,

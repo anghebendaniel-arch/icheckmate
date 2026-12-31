@@ -1,5 +1,5 @@
-// Cenários da R14b e da R12b, 162 a 169: relembrar, o lance novo, a parada do
-// treino, a prova e as medalhas. Com a base de lances do app e o motor falso; o
+// Cenários da R14b, da R12b e da R14c, 162 a 172: relembrar, o lance novo,
+// testar, corrigir, a parada do treino, a prova e as medalhas. Com a base de lances do app e o motor falso; o
 // que já foi aprendido, e as provas, entram pelo banco. Do Android, usam só o
 // toque, a rolagem, o voltar e a captura.
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +11,7 @@ import 'package:icheckmate/telas/prova_corpo.dart';
 
 import '../test/apoio/aprender_de_teste.dart';
 import 'apoio_dos_cenarios.dart';
+import 'cenarios_da_montagem.dart' show tocarNoPrimeiroMais;
 import 'cenarios_de_aprender.dart';
 import 'cenarios_do_motor.dart' show ate;
 
@@ -19,8 +20,16 @@ const _caroKann = 'Caro-Kann Defense';
 ControleDaProva _controle(WidgetTester tester) =>
     tester.widget<CorpoDaProva>(find.byType(CorpoDaProva)).controle;
 
+/// Espera a peça do adversário andar (R14c).
+Future<void> _ateValer(WidgetTester tester) => ate(
+  tester,
+  'a pergunta valer',
+  () => _controle(tester).fase == FaseDaProva.pergunta,
+);
+
 /// Joga o lance guardado na pergunta e espera a próxima ou o resultado.
 Future<void> _acertar(WidgetTester tester) async {
+  await _ateValer(tester);
   final controle = _controle(tester);
   final numero = controle.numero;
   final uci = controle.pergunta.guardados.first.uci;
@@ -36,6 +45,7 @@ Future<void> _acertar(WidgetTester tester) async {
 
 /// "Não sei", e um toque no tabuleiro para seguir.
 Future<void> _naoSaber(WidgetTester tester) async {
+  await _ateValer(tester);
   final numero = _controle(tester).numero;
   await tocar(tester, 'prova-nao-sei');
   if (chave('prova-seguir').evaluate().isNotEmpty) {
@@ -50,14 +60,17 @@ Future<void> _aProxima(WidgetTester tester, int numero) async {
     'a pergunta ${numero + 1} ou o fim',
     () =>
         chave('prova-titulo').evaluate().isNotEmpty ||
-        _controle(tester).numero > numero,
+        _controle(tester).numero > numero &&
+            _controle(tester).fase == FaseDaProva.pergunta,
   );
   await tester.pumpAndSettle();
 }
 
 void cenariosDaProva() {
-  testWidgets('162-relembrar e 163-lance-novo', (tester) async {
-    // CT-231.
+  testWidgets('162-relembrar, 163-lance-novo, 170-agora-testar e 171-testar', (
+    tester,
+  ) async {
+    // CT-231 e CT-238.
     final ids = await comAberturas(
       tester,
       {_caroKann: asDoBronze},
@@ -73,15 +86,43 @@ void cenariosDaProva() {
     await esperar(tester, chave('relembrar-mostrar'));
     await relembrar(tester, ['c7c6', 'd7d5']);
     await esperar(tester, find.textContaining('3. e5', findRichText: true));
-    expect(
-      find.text('Você já sabe até o lance 6. O novo é o 7.'),
-      findsOneWidget,
-    );
+    expect(textoDe(tester, 'relembrar-lance'), 'Lance 3 de 7');
+    expect(textoDe(tester, 'relembrar-novo'), 'o novo é o 7');
     await capturar(tester, '162-relembrar');
 
     await relembrar(tester, ['c8f5', 'e7e6', 'f5d3', 'c6c5']);
     await esperar(tester, chave('montagem-lance-novo'));
     await capturar(tester, '163-lance-novo');
+
+    while (chave('agora-testar').evaluate().isEmpty) {
+      await tocarNoPrimeiroMais(tester);
+    }
+    await capturar(tester, '170-agora-testar');
+    await tocar(tester, 'agora-comecar');
+    await aparecer(tester, 'De memória.');
+    await capturar(tester, '171-testar');
+  });
+
+  testWidgets('172-corrigir', (tester) async {
+    // CT-239. A Advance já montada, com um erro no 4… e6.
+    final ids = await comAberturas(tester, {_caroKann: (_) => 2});
+    await tocar(tester, 'aprender-${ids.single}');
+    await esperarOsNiveis(tester);
+    await verETocar(tester, 'variante-bronze-1');
+    expect(textoDe(tester, 'aprender-nome'), 'Advance Variation');
+    await tocar(tester, 'aprender-treinar');
+    await esperar(tester, chave('treino-tabuleiro'));
+    await jogarNoTreino(tester, 'c7c6', 'As brancas jogaram 2. d4.');
+    await jogarNoTreino(tester, 'd7d5', 'As brancas jogaram 3. e5.');
+    await jogarNoTreino(tester, 'c8f5', 'As brancas jogaram 4. Nf3.');
+    await jogarNoTreino(tester, 'a7a6', 'Tente de novo');
+    await jogarNoTreino(tester, 'e7e6', 'As brancas jogaram 5. Bd3.');
+    await jogarNoTreino(tester, 'f5d3', 'As brancas jogaram 6. Qxd3.');
+    await jogarNoTreino(tester, 'c6c5', 'Corrigir 1 lance');
+    await tocar(tester, 'fim-repetir');
+    await aparecer(tester, 'As brancas jogaram 4. Nf3. Tente de novo.');
+    await tester.pumpAndSettle();
+    await capturar(tester, '172-corrigir');
   });
 
   testWidgets('164-treino-completo', (tester) async {

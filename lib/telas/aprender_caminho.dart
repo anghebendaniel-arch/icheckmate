@@ -113,7 +113,7 @@ class CaminhoDasVariantes extends StatelessWidget {
     double centro(int i) => soAMedalha
         ? _calha + daCelula * porFileira / 2
         : _calha + daCelula * ((aoContrario ? porFileira - 1 - i : i) + 0.5);
-    bool verde(int i) => feito(i) && feito(i + 1);
+    bool cheia(int i) => feito(i) && feito(i + 1);
     final vazios = SizedBox(width: daCelula * (porFileira - itens));
     final celulas = [
       for (var i = primeiro; i < primeiro + itens; i++)
@@ -131,14 +131,14 @@ class CaminhoDasVariantes extends StatelessWidget {
       painter: _Linhas(
         altura: (ultima ? _daFita : 0) + alturaDoAnel / 2,
         centros: [for (var i = 0; i < itens; i++) centro(i)],
-        verdes: [
-          for (var i = primeiro; i < primeiro + itens - 1; i++) verde(i),
+        cheias: [
+          for (var i = primeiro; i < primeiro + itens - 1; i++) cheia(i),
         ],
         aoContrario: aoContrario,
-        chega: primeiro == 0 ? null : verde(primeiro - 1),
-        sai: ultima ? null : verde(primeiro + itens - 1),
+        chega: primeiro == 0 ? null : cheia(primeiro - 1),
+        sai: ultima ? null : cheia(primeiro + itens - 1),
         cor: linhaPorFazer(context),
-        corDoFeito: corDoFeito(context),
+        corDoFeito: Theme.of(context).colorScheme.primary,
       ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -231,7 +231,7 @@ class _Linhas extends CustomPainter {
   const _Linhas({
     required this.altura,
     required this.centros,
-    required this.verdes,
+    required this.cheias,
     required this.aoContrario,
     required this.chega,
     required this.sai,
@@ -246,10 +246,10 @@ class _Linhas extends CustomPainter {
   final List<double> centros;
 
   /// Entre cada centro e o seguinte.
-  final List<bool> verdes;
+  final List<bool> cheias;
   final bool aoContrario;
 
-  /// Verde ou não; nulos na 1ª e na última fileira.
+  /// Feita ou não; nulos na 1ª e na última fileira.
   final bool? chega;
   final bool? sai;
   final Color cor;
@@ -260,14 +260,14 @@ class _Linhas extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final y = altura;
-    Paint pincel(bool verde) => Paint()
-      ..color = verde ? corDoFeito : cor
+    Paint pincel(bool cheia) => Paint()
+      ..color = cheia ? corDoFeito : cor
       ..style = PaintingStyle.stroke
       ..strokeWidth = _largura;
     // A borda por onde o caminho entra na fileira e a por onde ele sai.
     const esquerda = _largura / 2;
     final direita = size.width - esquerda;
-    void curva(bool verde, {required bool naDireita, required bool desce}) {
+    void curva(bool cheia, {required bool naDireita, required bool desce}) {
       final borda = naDireita ? direita : esquerda;
       final dentro = naDireita ? borda - _raio : borda + _raio;
       final centro = desce ? centros.last : centros.first;
@@ -276,17 +276,17 @@ class _Linhas extends CustomPainter {
         ..lineTo(dentro, y)
         ..quadraticBezierTo(borda, y, borda, desce ? y + _raio : y - _raio)
         ..lineTo(borda, desce ? size.height : 0);
-      canvas.drawPath(caminho, pincel(verde));
+      canvas.drawPath(caminho, pincel(cheia));
     }
 
     if (chega case final chega?) {
       curva(chega, naDireita: aoContrario, desce: false);
     }
-    for (final (i, verde) in verdes.indexed) {
+    for (final (i, cheia) in cheias.indexed) {
       canvas.drawLine(
         Offset(centros[i], y),
         Offset(centros[i + 1], y),
-        pincel(verde),
+        pincel(cheia),
       );
     }
     if (sai case final sai?) curva(sai, naDireita: !aoContrario, desce: true);

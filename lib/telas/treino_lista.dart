@@ -14,15 +14,16 @@ import 'treino_para_rever.dart';
 import 'treino_posicao.dart';
 
 /// Abre a [lista] por cima e termina quando ela fecha: `true` no "Repetir os
-/// N". [data]: "hoje, 14:32"; nula se o treino não foi gravado.
+/// N", que com [corrige] é "Corrigir os N lances" (R14c). [data]: "hoje, 14:32"; nula se o treino não foi gravado.
 Future<bool> mostrarLancesParaRever(
   BuildContext context,
   ListaParaRever lista, {
   required String? data,
+  bool corrige = false,
 }) async {
   final repetir = await Navigator.of(context).push<bool>(
     MaterialPageRoute(
-      builder: (_) => TelaDeRever(lista: lista, data: data),
+      builder: (_) => TelaDeRever(lista: lista, data: data, corrige: corrige),
     ),
   );
   lista.avaliacoes.parar();
@@ -33,11 +34,17 @@ Future<bool> mostrarLancesParaRever(
 /// setas e quanto vale o lance da pessoa. Um toque abre a posição. Um lance que
 /// saiu do repertório sai da lista; se não sobra nenhum, ela fecha.
 class TelaDeRever extends StatefulWidget {
-  const TelaDeRever({super.key, required this.lista, required this.data});
+  const TelaDeRever({
+    super.key,
+    required this.lista,
+    required this.data,
+    this.corrige = false,
+  });
 
   /// Acaba com esta tela.
   final ListaParaRever lista;
   final String? data;
+  final bool corrige;
 
   @override
   State<TelaDeRever> createState() => _TelaDeReverState();
@@ -96,7 +103,13 @@ class _TelaDeReverState extends State<TelaDeRever> {
                     FilledButton(
                       key: const Key('rever-repetir'),
                       onPressed: () => fecharRota(context, true),
-                      child: Text(textos.repetirOsLances(_lista.itens.length)),
+                      child: Text(
+                        repetirOuCorrigir(
+                          textos,
+                          _lista.itens.length,
+                          widget.corrige,
+                        ),
+                      ),
                     ),
                   ],
                 ),

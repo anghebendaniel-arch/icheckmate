@@ -10,6 +10,7 @@ import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
 import 'package:icheckmate/dominio/consulta_da_base.dart';
+import 'package:icheckmate/dominio/etapas_da_sessao.dart';
 import 'package:icheckmate/dominio/linha_do_estudo.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/rodada_do_treino.dart';
@@ -99,6 +100,8 @@ class TreinoDeTeste {
     bool escuro = false,
     int? lances,
     TipoDeTreino? tipo,
+    String? rotulo,
+    TreinoDeAprender? deAprender,
     BaseDeAberturas? base,
   }) async {
     final aberturas = base ?? baseDeTeste;
@@ -146,7 +149,9 @@ class TreinoDeTeste {
                           (comeco.naInicial
                               ? TipoDeTreino.repertorioInteiro
                               : TipoDeTreino.daquiParaAFrente),
+                      rotulo: rotulo,
                     ),
+                    deAprender: deAprender,
                     treinos: treinos.daTela,
                     preferencias: preferencias,
                     motor: motor,

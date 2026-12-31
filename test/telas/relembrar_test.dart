@@ -3,8 +3,10 @@
 // relembrar_test.dart de test/dominio.
 import 'package:chessground/chessground.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/dominio/etapas_da_sessao.dart';
 import 'package:icheckmate/telas/aprender_abertura.dart';
 import 'package:icheckmate/telas/barra_de_pedacos.dart';
+import 'package:icheckmate/telas/etapas_trilho.dart';
 import 'package:icheckmate/telas/montagem_espera.dart';
 import 'package:icheckmate/telas/montagem_tela.dart';
 import 'package:icheckmate/telas/treino.dart';
@@ -29,6 +31,11 @@ String _pecas(WidgetTester tester) => tester
 
 int _pedacos(WidgetTester tester) =>
     tester.widget<BarraDePedacos>(find.byType(BarraDePedacos)).cores.length;
+
+(List<EtapaDaSessao>, EtapaDaSessao) _etapas(WidgetTester tester) {
+  final trilho = tester.widget<TrilhoDasEtapas>(find.byType(TrilhoDasEtapas));
+  return (trilho.etapas, trilho.atual);
+}
 
 Future<AprenderNoApp> _naAdvance(
   WidgetTester tester,
@@ -56,9 +63,18 @@ void main() {
     expect(find.text('Advance Variation · relembrando'), findsOneWidget);
     expect(
       texto(tester, 'relembrar-frase'),
-      'As brancas jogaram 1. e4. Jogue o seu lance.',
+      'Relembre. As brancas jogaram 1. e4. Jogue o lance que você já sabe.',
     );
-    expect(texto(tester, 'relembrar-novo'), 'O lance novo é o 2.');
+    expect(texto(tester, 'relembrar-lance'), 'Lance 1 de 2');
+    expect(texto(tester, 'relembrar-novo'), 'o novo é o 2');
+    expect(_etapas(tester).$1, [
+      EtapaDaSessao.relembrar,
+      EtapaDaSessao.aprender,
+      EtapaDaSessao.testar,
+      EtapaDaSessao.corrigir,
+    ]);
+    expect(_etapas(tester).$2, EtapaDaSessao.relembrar);
+    final lugar = tester.getRect(chave(_tabuleiro));
     expect(_pedacos(tester), 2);
     expect(_setas(tester), isEmpty);
     expect(find.byType(SnackBar), findsNothing);
@@ -69,7 +85,10 @@ void main() {
     await esperar(tester);
     expect(_pecas(tester), antes);
     expect(_setas(tester), hasLength(1));
-    expect(texto(tester, 'relembrar-frase'), 'Nesta linha, jogue 1… c6.');
+    expect(
+      texto(tester, 'relembrar-frase'),
+      'Relembre. Nesta linha, jogue 1… c6.',
+    );
     expect(
       tester
           .widget<ButtonStyleButton>(
@@ -89,7 +108,11 @@ void main() {
       texto(tester, 'montagem-pergunta'),
       'Lance novo. As brancas jogaram 2. d4 (50%).',
     );
-    expect(_pedacos(tester), 2);
+    // O trilho anda, e o tabuleiro fica onde estava.
+    expect(find.byType(BarraDePedacos), findsNothing);
+    expect(_etapas(tester).$2, EtapaDaSessao.aprender);
+    expect(tester.getRect(chave(_tabuleiro)), lugar);
+    expect(find.byIcon(Icons.school), findsNWidgets(2));
     expect(await app.treinos(tester), isEmpty);
     await fecharApp(tester, app.banco);
   });
@@ -116,7 +139,7 @@ void main() {
       'posição, e a pergunta no 3º; sair no meio não grava', (tester) async {
     final app = await _naAdvance(tester, ['e4 c6 d4 d5', 'e4 c6 d4 g6']);
     expect(_pedacos(tester), 3);
-    expect(texto(tester, 'relembrar-novo'), 'O lance novo é o 3.');
+    expect(texto(tester, 'relembrar-novo'), 'o novo é o 3');
     await tocar(tester, 'relembrar-mostrar');
     expect(_setas(tester), hasLength(1));
     await relembrar(tester, ['c7c6']);
@@ -125,7 +148,7 @@ void main() {
     await esperar(tester);
     expect(
       texto(tester, 'relembrar-frase'),
-      'Também está no seu repertório. Nesta linha, jogue 2… d5.',
+      'Relembre. Também está no seu repertório. Nesta linha, jogue 2… d5.',
     );
     await voltar(tester);
     expect(find.byType(TelaDaAbertura), findsOneWidget);
@@ -160,11 +183,11 @@ void main() {
       i++;
     }
     await tester.pump(const Duration(milliseconds: 50));
-    expect(texto(tester, 'relembrar-frase'), 'As brancas jogam…');
+    expect(texto(tester, 'relembrar-frase'), 'Relembre. As brancas jogam…');
     await tester.pump(const Duration(milliseconds: 600));
     expect(texto(tester, 'relembrar-frase'), contains('1. e4'));
     await jogar(tester, 'c7c6', tabuleiro: _tabuleiro);
-    expect(texto(tester, 'relembrar-frase'), 'As brancas jogam…');
+    expect(texto(tester, 'relembrar-frase'), 'Relembre. As brancas jogam…');
     await voltar(tester);
     await tester.pump(const Duration(seconds: 2));
     expect(find.byType(TelaDaAbertura), findsOneWidget);

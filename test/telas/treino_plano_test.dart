@@ -141,8 +141,8 @@ void main() {
     await t.tocarEEsperar('treino-fechar');
     expect(t.texto('fim-resumo'), 'Parou em 6 de 8 lances seus');
     await t.tocar('fim-ramo');
-    for (var i = 0; i < 25 && t.mensagem.isEmpty; i++) {
-      await t.passar(120);
+    for (var i = 0; i < 25 && t.quemMove == PlayerSide.none; i++) {
+      await t.passar(200);
     }
     await t.jogar('e7f6');
     await t.tocar('treino-seguir');

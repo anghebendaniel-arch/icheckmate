@@ -346,69 +346,76 @@ void main() {
     expect(find.text('estudo'), findsOneWidget);
   });
 
-  testWidgets('"Repetir os N": pede só os N, com os lances seguidos do app a '
-      '120 ms; ✕ sem resposta volta ao fim de onde saiu', (tester) async {
-    final t = TreinoDeTeste(tester, arvore);
-    await t.abrir();
-    await t.passar(200);
-    await t.jogarTodos(['c7c6', 'd7d5', 'd5e4']);
-    await t.jogar('e7e6'); // errado
-    await t.jogarTodos(['g8f6']);
-    await t.jogar('e7f6');
-    await t.tocar('treino-seguir');
-    await t.tocar('treino-dica');
-    await t.jogar('f8d6');
-    await t.tocar('treino-fechar');
-    const emPausa =
-        'Treino em pausa | Parou em 6 de 8 lances seus | 66% | 4 | 1 | 1 | 0';
-    expect(t.fim, emPausa);
+  testWidgets(
+    '"Repetir os N": pede só os N, com os lances seguidos do app um a '
+    'um; ✕ sem resposta volta ao fim de onde saiu',
+    (tester) async {
+      final t = TreinoDeTeste(tester, arvore);
+      await t.abrir();
+      await t.passar(200);
+      await t.jogarTodos(['c7c6', 'd7d5', 'd5e4']);
+      await t.jogar('e7e6'); // errado
+      await t.jogarTodos(['g8f6']);
+      await t.jogar('e7f6');
+      await t.tocar('treino-seguir');
+      await t.tocar('treino-dica');
+      await t.jogar('f8d6');
+      await t.tocar('treino-fechar');
+      const emPausa =
+          'Treino em pausa | Parou em 6 de 8 lances seus | 66% | 4 | 1 | 1 | 0';
+      expect(t.fim, emPausa);
 
-    // Os 7 lances até o 4. Nxe4: a pausa, 6 sem animação e o último.
-    await t.tocar('fim-repetir');
-    expect(t.placar, 'Linha 1 de 1 | 0 | 0 | faltam 2 lances');
-    await t.passar(590);
-    expect(find.byKey(const Key('ficha-0')), findsNothing);
-    await t.passar(10);
-    for (var i = 1; i < 7; i++) {
-      expect(chave('ficha-${i - 1}'), findsOneWidget);
-      expect(chave('ficha-$i'), findsNothing);
-      expect(t.quemMove, PlayerSide.none);
-      await t.passar(120);
-    }
-    expect(t.mensagem, startsWith('As brancas jogaram 4. Nxe4.'));
-    expect(t.quemMove, PlayerSide.black);
+      // Os 7 lances até o 4. Nxe4: a pausa e um a cada 200 ms (R14c).
+      await t.tocar('fim-repetir');
+      expect(t.placar, 'Linha 1 de 1 | 0 | 0 | faltam 2 lances');
+      await t.passar(590);
+      expect(find.byKey(const Key('ficha-0')), findsNothing);
+      await t.passar(10);
+      for (var i = 1; i < 7; i++) {
+        expect(chave('ficha-${i - 1}'), findsOneWidget);
+        expect(chave('ficha-$i'), findsNothing);
+        expect(t.quemMove, PlayerSide.none);
+        expect(
+          t.mensagem,
+          'Indo até a próxima pergunta. Toque no tabuleiro para pular.',
+        );
+        await t.passar(200);
+      }
+      expect(t.mensagem, startsWith('As brancas jogaram 4. Nxe4.'));
+      expect(t.quemMove, PlayerSide.black);
 
-    // Com um erro e nenhuma resposta: o mesmo fim, a mesma lista.
-    await t.jogar('e7e6');
-    await tester.tap(chave('treino-fechar'));
-    await tester.tap(chave('treino-fechar'));
-    await tester.pump();
-    expect(t.fim, emPausa);
-    expect(find.text('Faltam 2 lances'), findsOneWidget);
-    expect(find.text('Repetir os 2'), findsOneWidget);
-    await t.tocarEEsperar('fim-lista');
-    expect(find.text('você jogou 4… e6'), findsOneWidget);
-    expect(find.text('com dica'), findsOneWidget);
+      // Com um erro e nenhuma resposta: o mesmo fim, a mesma lista.
+      await t.jogar('e7e6');
+      await tester.tap(chave('treino-fechar'));
+      await tester.tap(chave('treino-fechar'));
+      await tester.pump();
+      expect(t.fim, emPausa);
+      expect(find.text('Faltam 2 lances'), findsOneWidget);
+      expect(find.text('Repetir os 2'), findsOneWidget);
+      await t.tocarEEsperar('fim-lista');
+      expect(find.text('você jogou 4… e6'), findsOneWidget);
+      expect(find.text('com dica'), findsOneWidget);
 
-    // Pela lista; dois toques não fecham o fim. Com resposta, o fim é o da
-    // repetição.
-    await tester.tap(chave('rever-repetir'));
-    await tester.tap(chave('rever-repetir'), warnIfMissed: false);
-    await t.passar(500);
-    await t.passar(3000);
-    for (var i = 0; i < 12; i++) {
-      await t.passar(120);
-    }
-    expect(t.mensagem, startsWith('As brancas jogaram 4. Nxe4.'));
-    await t.jogar('g8f6');
-    await tester.binding.handlePopRoute();
-    await tester.pump();
-    expect(
-      t.fim,
-      'Treino em pausa | Parou em 1 de 2 lances seus | 100% | 1 | 0 | 0 | 0',
-    );
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      // Pela lista; dois toques não fecham o fim. Com resposta, o fim é o da
+      // repetição.
+      await tester.tap(chave('rever-repetir'));
+      await tester.tap(chave('rever-repetir'), warnIfMissed: false);
+      await t.passar(500);
+      await t.passar(3000);
+      for (var i = 0; i < 12; i++) {
+        await t.passar(200);
+      }
+      expect(t.mensagem, startsWith('As brancas jogaram 4. Nxe4.'));
+      await t.jogar('g8f6');
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(
+        t.fim,
+        'Treino em pausa | Parou em 1 de 2 lances seus | 100% | 1 | 0 | 0 | 0',
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets('voltar de uma repetição sem resposta mantém o "Continuar" do '
       'treino em pausa', (tester) async {

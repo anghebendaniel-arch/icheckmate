@@ -6,9 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart' show chaveInicial;
+import '../dominio/etapas_da_sessao.dart';
 import '../dominio/repertorio.dart';
 import 'conferir_lance.dart' show corDaSetaDoQuePerde;
 import 'estudo_vista.dart';
+import 'etapas_trilho.dart';
 import 'montagem_a_decidir.dart';
 import 'montagem_controle.dart';
 import 'montagem_lance_novo.dart';
@@ -98,13 +100,14 @@ Set<Shape> _setasDasSugestoes(ControleDaMontagem controle) {
   };
 }
 
-/// De cima para baixo: o andamento, o nome da abertura, o tabuleiro e o painel. O
+/// De cima para baixo: o andamento ou, em Aprender, o trilho das etapas (R14c), o nome da abertura, o tabuleiro e o painel. O
 /// tabuleiro tem o mesmo tamanho no [relembrar] e nas perguntas.
 class CorpoDaMontagem extends StatelessWidget {
   const CorpoDaMontagem({
     super.key,
     required this.controle,
     required this.relembrar,
+    required this.etapas,
     required this.tabuleiro,
     required this.aberturas,
   });
@@ -113,6 +116,9 @@ class CorpoDaMontagem extends StatelessWidget {
 
   /// Não nulo: a passagem até a primeira pergunta (R14b).
   final ControleDoRelembrar? relembrar;
+
+  /// As da sessão de uma variante, vazias enquanto não se sabe (R14c).
+  final List<EtapaDaSessao> etapas;
   final ChessboardController tabuleiro;
   final BaseDeAberturas? aberturas;
 
@@ -132,13 +138,35 @@ class CorpoDaMontagem extends StatelessWidget {
         : controle.jogar(lance, arrastado: viaDragAndDrop ?? false);
   }
 
+  /// No lugar do trilho antes de ele sair, e com ele: o tabuleiro não muda de
+  /// tamanho nem de lugar (R14c).
+  Widget _trilho(BuildContext context, BoxConstraints tela) {
+    final justo =
+        tela.maxHeight - alturaDoTrilho(context) - 50 <
+        tela.maxWidth +
+            alturaDasSugestoes(context, controle, largura: tela.maxWidth);
+    final atual = relembrar == null
+        ? EtapaDaSessao.aprender
+        : EtapaDaSessao.relembrar;
+    return etapas.contains(atual)
+        ? TrilhoDasEtapas(etapas, atual: atual, justo: justo)
+        : SizedBox(height: alturaDoTrilho(context, justo: justo));
+  }
+
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, tela) => _colunas(
+      context,
       controle.presa == null
           ? AndamentoDaMontagem(controle)
-          : BarraDoLanceNovo(controle, relembrar: relembrar),
+          : _trilho(context, tela),
+    ),
+  );
+
+  Widget _colunas(BuildContext context, Widget andamento) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      andamento,
       NomeDaAbertura(
         abertura: aberturas?.daLinhaDeChaves(
           relembrar?.passagem.chaves ??
@@ -209,7 +237,6 @@ class CorpoDaMontagem extends StatelessWidget {
     if (relembrar case final relembrar?) {
       return PainelDoRelembrar(
         relembrar,
-        variante: controle.presa!.variante,
         novo: controle.aqui.caminho.length ~/ 2 + 1,
       );
     }

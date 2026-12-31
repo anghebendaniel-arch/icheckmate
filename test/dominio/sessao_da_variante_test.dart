@@ -81,6 +81,15 @@ void main() {
       },
     );
 
+    test('guardados nesta vez: os que a pessoa escolheu, e não os pulados '
+        '(R14c)', () {
+      final m = mapa(arvoreCom(['e4 c6']));
+      final s = sessao(m, 'Advance Variation');
+      expect(s.guardadosEm(m.arvore), 0);
+      expect(s.guardadosEm(arvoreCom(['e4 c6 d4 d5'])), 1);
+      expect(s.guardadosEm(arvoreCom(['e4 c6 d4 d5 e5 Bf5'])), 2);
+    });
+
     test('a pulada sai, com o que vinha depois dela; no máximo 8', () {
       final m = mapa(arvoreCom(['e4 c6']));
       final s = sessao(m, 'Advance Variation');

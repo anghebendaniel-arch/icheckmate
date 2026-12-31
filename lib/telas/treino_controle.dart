@@ -8,6 +8,7 @@ import '../app/preferencias.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
 import '../dominio/consulta_da_base.dart';
+import '../dominio/etapas_da_sessao.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/plano.dart';
 import '../dominio/proxima_linha.dart';
@@ -20,12 +21,16 @@ import 'efeito_do_resultado.dart';
 import 'estudo_vista.dart';
 import 'motor_controle.dart';
 import 'treino_ajuda.dart';
+import 'treino_corrida.dart';
 import 'treino_lance_errado.dart';
 import 'treino_mensagem.dart';
 import 'treino_rever.dart';
 
 /// Em que ponto a tela do treino está.
 enum FaseDoTreino {
+  /// "Agora, testar", por cima da posição inicial (R14c): espera o "Começar".
+  cartao,
+
   /// O app joga, ou a pausa depois da resposta: a pessoa só olha.
   vezDoApp,
 
@@ -50,9 +55,10 @@ enum FaseDoTreino {
 /// ([_espera]): marcar outra, sair, abrir o fim ou o [dispose] cancelam a que
 /// está em curso. Só a folga da "Dica" ([comecarFolga]) corre ao lado dela.
 class ControleDoTreino extends ChangeNotifier
-    with ReverALinha, AjudaNoTreino, LanceErradoNoTreino {
+    with ReverALinha, AjudaNoTreino, CorridaAteAPergunta, LanceErradoNoTreino {
   /// [aoResponder]: a cada resposta, já na sessão; [aoAcabar]: na parada antes
   /// do resultado ou, sem ela, quando o fim abre, também na volta a um anterior.
+  /// [deAprender]: o treino é de Aprender (R14c).
   ControleDoTreino(
     this._rodada,
     this.preferencias,
@@ -60,9 +66,15 @@ class ControleDoTreino extends ChangeNotifier
     this.avaliacoes, {
     required this.aoResponder,
     required this.aoAcabar,
+    this.deAprender,
   }) {
     motor.aoPedir = avaliacoes.refazer;
-    _decidir(pausa: true);
+    if (deAprender?.guardados == null) {
+      decidir(pausa: true);
+    } else {
+      _fase = FaseDoTreino.cartao;
+      mostrar(animar: false);
+    }
   }
 
   @override
@@ -73,11 +85,17 @@ class ControleDoTreino extends ChangeNotifier
   final AvaliacoesDoTreino avaliacoes;
   final ValueChanged<LanceTreinado> aoResponder;
   final VoidCallback aoAcabar;
+  final TreinoDeAprender? deAprender;
   RodadaDoTreino _rodada;
   @override
   RodadaDoTreino get rodada => _rodada;
   @override
   SessaoDeTreino get sessao => _rodada.sessao;
+
+  /// A do trilho e das faixas; nula fora de uma sessão de variante.
+  EtapaDaSessao? get etapa => deAprender?.etapas.isEmpty ?? true
+      ? null
+      : EtapaDaSessao.doTreino(rodada.tipo);
 
   FaseDoTreino _fase = FaseDoTreino.vezDoApp;
   @override
@@ -117,9 +135,17 @@ class ControleDoTreino extends ChangeNotifier
     game: _dados(),
   );
 
+  @override
+  VelocidadeDoTreino get velocidade => deAprender == null
+      ? preferencias.velocidade
+      : preferencias.velocidadeDeAprender;
+
   /// Vale do próximo lance em diante.
   void trocarVelocidade() {
-    preferencias.velocidade = velocidade.proxima;
+    final nova = velocidade.proxima;
+    deAprender == null
+        ? preferencias.velocidade = nova
+        : preferencias.velocidadeDeAprender = nova;
     notifyListeners();
   }
 
@@ -128,8 +154,10 @@ class ControleDoTreino extends ChangeNotifier
   /// O próximo passo, pela vez da sessão. [pausa]: espera antes do lance do
   /// app (depois da resposta ou no começo da linha). Só o fim da
   /// linha não fecha o motor (E01b).
-  void _decidir({required bool pausa, bool animar = true}) {
+  @override
+  void decidir({required bool pausa, bool animar = true}) {
     pararEspera();
+    pararACorrida();
     if (sessao.vez is! FimDaLinha) motor.fecharNoTreino();
     switch (sessao.vez) {
       case FimDoTreino():
@@ -149,11 +177,16 @@ class ControleDoTreino extends ChangeNotifier
         };
       case VezDoApp():
         _fase = FaseDoTreino.vezDoApp;
-        mensagem = const SemMensagem();
-        if (!pausa) return _jogarDoApp();
-        esperar(velocidade.pausa, _jogarDoApp);
+        comecarACorrida();
+        if (!pausa) return jogarDoApp();
+        esperar(velocidade.pausa, jogarDoApp);
     }
     if (!noFim) mostrar(animar: animar);
+  }
+
+  /// O "Começar" do cartão "Agora, testar" (R14c).
+  void comecarDoCartao() {
+    if (_fase == FaseDoTreino.cartao) decidir(pausa: true);
   }
 
   /// A parada com o ✓ (R14b). O que o fim lê do banco começa aqui, para nada
@@ -182,18 +215,6 @@ class ControleDoTreino extends ChangeNotifier
   String? _lanceDaLinha(int i) =>
       i < 0 ? null : lanceNumerado(i, sessao.linha.lances[i].san);
 
-  /// Só o último lance antes da pergunta entra animado, na velocidade
-  /// escolhida; os outros, um a cada 120 ms (no "Repetir os N" eles podem
-  /// passar de 100).
-  void _jogarDoApp() {
-    sessao.jogarDoApp();
-    marca = null;
-    comentario = null;
-    if (sessao.vez is! VezDoApp) return _decidir(pausa: true);
-    esperar(entreLancesSeguidosDoApp, _jogarDoApp);
-    mostrar(animar: false);
-  }
-
   void aoMover(Move lance, {bool? viaDragAndDrop}) {
     if (_fase != FaseDoTreino.suaVez || revendo || fora != null) return;
     final antes = sessao.linha;
@@ -219,7 +240,7 @@ class ControleDoTreino extends ChangeNotifier
         marca = (casa: Move.parse(jogado.uci)!.to, certo: true);
         comentario = jogado.comentario;
         if (comentario == null || sessao.vez is FimDaLinha) {
-          return _decidir(pausa: true);
+          return decidir(pausa: true);
         }
         _fase = FaseDoTreino.comentario;
         mostrar();
@@ -236,7 +257,7 @@ class ControleDoTreino extends ChangeNotifier
     final acertou = marca;
     limparPergunta();
     if (sessao.vez is FimDoTreino) marca = acertou;
-    _decidir(pausa: false);
+    decidir(pausa: false);
   }
 
   /// Troca a escolha guardada, sem começar a linha.
@@ -256,10 +277,10 @@ class ControleDoTreino extends ChangeNotifier
     sessao.proximaLinha();
     motor.fecharNoTreino();
     limparPergunta();
-    if (!repete) return _decidir(pausa: true, animar: false);
+    if (!repete) return decidir(pausa: true, animar: false);
     _fase = FaseDoTreino.vezDoApp;
     mensagem = Repetindo(_lanceDaLinha(sessao.linha.lances.length - 1)!);
-    repetirDoComeco(() => _decidir(pausa: true, animar: false));
+    repetirDoComeco(() => decidir(pausa: true, animar: false));
   }
 
   // ---- O fim e as rodadas ----
@@ -294,7 +315,7 @@ class ControleDoTreino extends ChangeNotifier
     _rodada = rodada;
     comecarFolga();
     limparPergunta();
-    _decidir(pausa: true, animar: false);
+    decidir(pausa: true, animar: false);
   }
 
   /// Sair sem nenhuma resposta de uma rodada que saiu de um fim: volta a ele.
@@ -309,6 +330,7 @@ class ControleDoTreino extends ChangeNotifier
     recolherAPeca();
     pararEspera();
     pararFolga();
+    pararACorrida();
     esquecerORever();
     // O tabuleiro sai da tela com a escolha da promoção aberta, e o
     // controlador a guardaria.

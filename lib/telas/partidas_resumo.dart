@@ -17,6 +17,7 @@ import 'partidas_resumo_relogio.dart';
 import 'partidas_textos.dart';
 import 'saidas_cartao.dart';
 import 'saidas_fluxo.dart';
+import 'titulo_da_barra.dart';
 
 /// O resumo das partidas (C02a): resultado, aberturas, relógio e como a pessoa
 /// perdeu.
@@ -64,7 +65,7 @@ class _ResumoDasPartidasState extends State<ResumoDasPartidas> {
       listenable: Listenable.merge([_partidas, widget.fluxo.comparacao]),
       builder: (context, _) => Scaffold(
         appBar: AppBar(
-          title: Text(textos.analise),
+          title: TituloDaAba(textos.tituloDeAnalisar),
           actions: [
             IconButton(
               key: const Key('atualizar-partidas'),

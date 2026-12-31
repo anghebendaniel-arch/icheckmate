@@ -13,6 +13,7 @@ import '../dominio/arvore.dart';
 import '../dominio/base_de_lances.dart';
 import '../dominio/comeco_da_montagem.dart';
 import '../dominio/consulta_da_base.dart';
+import '../dominio/etapas_da_sessao.dart';
 import '../dominio/leitura_da_analise.dart' show faixaDaPessoa;
 import '../dominio/rating_dos_adversarios.dart';
 import '../dominio/repertorio.dart';
@@ -152,7 +153,8 @@ class FluxoDaMontagem {
     SessaoDaVariante presa, {
     required BaseDeLances base,
     required ConsultaDaBase consulta,
-    required Future<void>? Function(ArvoreDoRepertorio) treinar,
+    required Future<void>? Function(ArvoreDoRepertorio, List<EtapaDaSessao>)
+    treinar,
   }) async {
     final navegador = Navigator.of(context);
     Future<void>? treino;
@@ -169,8 +171,8 @@ class FluxoDaMontagem {
           carregarAberturas: carregarAberturas,
           presa: presa,
           aoAbrirEstudo: (_, {required treinar}) => navegador.pop(),
-          aoAcabar: (arvore) {
-            treino = treinar(arvore);
+          aoAcabar: (arvore, etapas) {
+            treino = treinar(arvore, etapas);
             if (treino == null) navegador.pop();
           },
         ),

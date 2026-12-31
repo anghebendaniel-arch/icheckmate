@@ -14,7 +14,7 @@ const _linha = 5.0;
 const _antesDaPrimeira = 12.0;
 
 /// As medalhas de uma abertura (R12b), ligadas por uma linha que passa atrás dos
-/// discos e se enche de verde até a última ganha, em sequência, mais a parte
+/// discos e se enche de roxo até a última ganha, em sequência, mais a parte
 /// feita do nível atual. Nível sem nenhuma variante não tem medalha. Sem
 /// [andamento], a conta não chegou.
 class TrilhoDosNiveis extends StatelessWidget {
@@ -78,7 +78,7 @@ class TrilhoDosNiveis extends StatelessWidget {
               centro(medalhas.length - 1),
               linhaPorFazer(context, noTrilho: true),
             ),
-            if (fim > 0) trecho(fim, corDoFeito(context)),
+            if (fim > 0) trecho(fim, Theme.of(context).colorScheme.primary),
             for (final (i, nivel) in medalhas.indexed)
               Positioned(
                 left: centro(i) - largura / 2,

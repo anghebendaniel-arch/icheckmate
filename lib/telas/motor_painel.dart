@@ -56,22 +56,31 @@ class AltoDoPainel extends StatelessWidget {
 /// toque de 40 × 40, a 4 dp da borda. Com o motor indisponível (modo plano),
 /// apagado.
 class IconeDoMotor extends StatelessWidget {
-  const IconeDoMotor({super.key, required this.motor, this.aoTocar});
+  const IconeDoMotor({
+    super.key,
+    required this.motor,
+    this.aoTocar,
+    this.ligavel = true,
+  });
 
   final ControleDoMotor motor;
 
   /// Nula: liga e desliga o [motor]. No treino, quem decide é o controle dele.
   final VoidCallback? aoTocar;
 
+  /// Apagado também com o motor disponível (R14c).
+  final bool ligavel;
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: motor,
     builder: (context, _) {
+      final disponivel = ligavel && motor.disponivel;
       final textos = AppLocalizations.of(context);
       final tema = Theme.of(context);
       final cores = tema.colorScheme;
       final ligado = motor.mostra;
-      final corDesligado = motor.disponivel
+      final corDesligado = disponivel
           ? cores.onSurfaceVariant
           : tema.disabledColor;
       return Padding(
@@ -79,7 +88,7 @@ class IconeDoMotor extends StatelessWidget {
         child: IconButton(
           key: const Key('motor'),
           tooltip: ligado ? textos.desligarOStockfish : textos.ligarOStockfish,
-          onPressed: motor.disponivel ? aoTocar ?? motor.ligarOuDesligar : null,
+          onPressed: disponivel ? aoTocar ?? motor.ligarOuDesligar : null,
           style: IconButton.styleFrom(
             fixedSize: const Size.square(_ladoDoIcone),
             minimumSize: const Size.square(_ladoDoIcone),

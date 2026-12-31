@@ -98,10 +98,13 @@ mixin AjudaNoTreino on ChangeNotifier, ReverALinha {
     notifyListeners();
   }
 
+  /// No cartão "Agora, testar" (R14c), o ícone do motor fica apagado.
+  bool get motorNoTreino => fase != FaseDoTreino.cartao;
+
   /// O toque no ícone do motor. Abrir na pergunta conta como a dica, mesmo que
   /// ele falhe; depois de responder, não conta nada.
   void ligarOuDesligarOMotor() {
-    if (!motor.disponivel || _naFolga) return;
+    if (!motorNoTreino || !motor.disponivel || _naFolga) return;
     recolherAPeca();
     if (!motor.ligado && fase == FaseDoTreino.suaVez && sessao.abrirOMotor()) {
       mensagem = const ComOMotorAberto();
@@ -114,6 +117,7 @@ mixin AjudaNoTreino on ChangeNotifier, ReverALinha {
   /// na vez do app, no fim e revendo a linha, ele não vale.
   void mostrarNoMotor() => motor.mostrar(
     revendo ||
+            fase == FaseDoTreino.cartao ||
             fase == FaseDoTreino.vezDoApp ||
             fase == FaseDoTreino.parada ||
             fase == FaseDoTreino.fim

@@ -5440,13 +5440,13 @@ abstract class AppLocalizations {
   /// Cabeçalho da lista de Aprender (R14).
   ///
   /// In pt, this message translates to:
-  /// **'Com as brancas'**
+  /// **'Aberturas de brancas'**
   String get aprenderDeBrancas;
 
   /// Cabeçalho da lista de Aprender (R14).
   ///
   /// In pt, this message translates to:
-  /// **'Com as pretas'**
+  /// **'Defesas de pretas'**
   String get aprenderDePretas;
 
   /// Título de Aprender sem nenhuma abertura (R14).
@@ -5657,24 +5657,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{nome} · relembrando'**
   String relembrando(String nome);
-
-  /// Na passagem até o lance novo, depois do lance do adversário (R14b).
-  ///
-  /// In pt, this message translates to:
-  /// **'Jogue o seu lance.'**
-  String get jogueOSeuLance;
-
-  /// Embaixo da frase, na passagem até o lance novo (R14b).
-  ///
-  /// In pt, this message translates to:
-  /// **'Você já sabe até o lance {antes}. O novo é o {novo}.'**
-  String jaSabeENovo(int antes, int novo);
-
-  /// Embaixo da frase, na passagem até o lance novo (R14b).
-  ///
-  /// In pt, this message translates to:
-  /// **'O lance novo é o {novo}.'**
-  String lanceNovoE(int novo);
 
   /// Botão da passagem até o lance novo (R14b).
   ///
@@ -6023,6 +6005,126 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Lances mais comuns:'**
   String get lancesMaisComuns;
+
+  /// Título da aba Aprender (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprenda aberturas'**
+  String get tituloDeAprender;
+
+  /// Título da aba Treinar (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Treine seus repertórios'**
+  String get tituloDeTreinar;
+
+  /// Título da aba Analisar (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Analise suas partidas'**
+  String get tituloDeAnalisar;
+
+  /// Uma etapa do trilho de Aprender (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'{etapa, select, relembrar{Relembrar} aprender{Aprender} testar{Testar} other{Corrigir}}'**
+  String nomeDaEtapa(String etapa);
+
+  /// O trilho das etapas no leitor de tela (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Etapa {numero} de {total}: {nome}'**
+  String etapaFalada(int numero, int total, String nome);
+
+  /// Começo da faixa do relembrar (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Relembre.'**
+  String get relembre;
+
+  /// Fim da faixa do relembrar (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogue o lance que você já sabe.'**
+  String get jogueOLanceQueSabe;
+
+  /// Começo da faixa da pergunta do treino de uma variante (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'De memória.'**
+  String get deMemoria;
+
+  /// Começo da faixa da pergunta da repetição de uma variante (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Para corrigir.'**
+  String get paraCorrigir;
+
+  /// No relembrar: o número, na partida, do lance da vez e o do lance novo (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Lance {numero} de {total}'**
+  String lanceNDeM(int numero, int total);
+
+  /// No relembrar: o número, na partida, do lance novo (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'o novo é o {numero}'**
+  String oNovoEO(int numero);
+
+  /// No treino, enquanto o app joga os lances até a pergunta (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Indo até a próxima pergunta.'**
+  String get indoAteAPergunta;
+
+  /// O mesmo, na repetição de uma variante (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Indo até o lance para corrigir.'**
+  String get indoAteOLance;
+
+  /// Embaixo do tabuleiro, enquanto o app joga os lances até a pergunta (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no tabuleiro para pular.'**
+  String get toqueParaPular;
+
+  /// Título do cartão entre escolher os lances e o treino deles (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora, testar'**
+  String get agoraTestar;
+
+  /// No cartão "Agora, testar" (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você guardou {quantos, plural, =1{1 lance novo} other{{quantos} lances novos}}.'**
+  String voceGuardou(int quantos);
+
+  /// No cartão "Agora, testar" (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogue a variante de memória, do lance 1:'**
+  String get jogueDeMemoria;
+
+  /// No cartão "Agora, testar": "2 linhas, 6 lances seus." (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'{linhas}, {lances}.'**
+  String linhasELancesDoTeste(String linhas, String lances);
+
+  /// Botão do cartão "Agora, testar" (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar'**
+  String get comecarOTeste;
+
+  /// Botão do fim do treino de uma variante e da lista dele, no lugar de "Repetir os N" (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantidade, plural, =1{Corrigir 1 lance} other{Corrigir os {quantidade} lances}}'**
+  String corrigirOsLances(int quantidade);
 }
 
 class _AppLocalizationsDelegate

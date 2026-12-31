@@ -21,9 +21,10 @@ import 'motor_de_analise.dart';
 import 'pagina_no_navegador.dart';
 import 'preferencias.dart';
 import 'registro_de_erros.dart';
+import 'tema.dart';
 import 'versao.dart';
 
-/// O app: tema padrão do Material 3 (claro, escuro ou igual ao celular, como a
+/// O app: o tema (lib/app/tema.dart; claro, escuro ou igual ao celular, como a
 /// pessoa escolheu, TEC-07) e textos em português.
 class ICheckmateApp extends StatefulWidget {
   const ICheckmateApp({
@@ -144,8 +145,8 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
       valueListenable: widget.preferencias.aoMudarOTema,
       builder: (context, tema, _) => MaterialApp(
         onGenerateTitle: (context) => AppLocalizations.of(context).tituloDoApp,
-        theme: ThemeData(brightness: Brightness.light),
-        darkTheme: ThemeData(brightness: Brightness.dark),
+        theme: temaDoApp(Brightness.light),
+        darkTheme: temaDoApp(Brightness.dark),
         themeMode: switch (tema) {
           TemaDoApp.claro => ThemeMode.light,
           TemaDoApp.escuro => ThemeMode.dark,

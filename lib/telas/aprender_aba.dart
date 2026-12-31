@@ -9,6 +9,7 @@ import 'aprender_contas.dart';
 import 'aprender_fluxo.dart';
 import 'cartao_de_repertorio.dart' show BolinhaDaCor;
 import 'meus_treinos_estados.dart' show TextoNoCentro;
+import 'titulo_da_barra.dart';
 
 /// O aviso de uma [falha].
 String textoDaFalha(AppLocalizations textos, FalhaDeAprender falha) =>
@@ -65,7 +66,7 @@ class _AbaDeAprenderState extends State<AbaDeAprender> {
     final textos = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(textos.aprender),
+        title: TituloDaAba(textos.tituloDeAprender),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),

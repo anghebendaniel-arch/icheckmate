@@ -13,6 +13,7 @@ import '../dominio/base_de_lances.dart';
 import '../dominio/comeco_da_montagem.dart';
 import '../dominio/consulta_da_base.dart';
 import '../dominio/diagnostico.dart';
+import '../dominio/etapas_da_sessao.dart';
 import '../dominio/relembrar.dart';
 import '../dominio/sessao_da_variante.dart';
 import '../l10n/app_localizations.dart';
@@ -66,9 +67,10 @@ class TelaDaMontagem extends StatefulWidget {
   final ConsultaDaBase? consulta;
 
   /// Só as perguntas de uma variante (R14). No fim delas, sem a tela "Etapa
-  /// pronta", [aoAcabar] recebe a árvore e tira esta tela.
+  /// pronta", [aoAcabar] recebe a árvore e as etapas da sessão (R14c) e tira esta
+  /// tela.
   final SessaoDaVariante? presa;
-  final void Function(ArvoreDoRepertorio)? aoAcabar;
+  final void Function(ArvoreDoRepertorio, List<EtapaDaSessao>)? aoAcabar;
 
   @override
   State<TelaDaMontagem> createState() => _TelaDaMontagemState();
@@ -121,18 +123,25 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
 
   bool _abriu = false;
 
+  /// As da sessão, numa presa; vazias até a 1ª conta acabar (R14c).
+  List<EtapaDaSessao> _etapas = const [];
+
   /// Uma vez, quando a 1ª pergunta aparece: a conta de antes dela é em passos
   /// (R14c).
   void _comecarARelembrar() {
     if (_abriu || _controle.calculando) return;
     _abriu = true;
-    if (widget.presa == null || !_controle.perguntando) return;
+    if (widget.presa == null) return;
+    final escolhe = _controle.perguntando;
+    _etapas = EtapaDaSessao.daSessao(escolhe: escolhe);
+    if (!escolhe) return;
     final passagem = Relembrar(
       linha: _controle.aqui.caminho,
       cor: widget.comeco.cor,
       arvore: _controle.arvore,
     );
     if (passagem.total == 0) return;
+    _etapas = EtapaDaSessao.daSessao(escolhe: true, relembra: true);
     _controle.relembrando = true;
     _relembrar = ControleDoRelembrar(passagem, aoAcabar: _pararDeRelembrar)
       ..addListener(_aoMudar)
@@ -183,7 +192,7 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
     // Trocar esta tela não passa pelo PopScope.
     _controle.sair();
     ScaffoldMessenger.of(context).removeCurrentSnackBar();
-    aoAcabar(_controle.arvore);
+    aoAcabar(_controle.arvore, _etapas);
   }
 
   bool _acabou = false;
@@ -272,6 +281,7 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
               : CorpoDaMontagem(
                   controle: _controle,
                   relembrar: relembrar,
+                  etapas: _etapas,
                   tabuleiro: _tabuleiro,
                   aberturas: _aberturas,
                 ),

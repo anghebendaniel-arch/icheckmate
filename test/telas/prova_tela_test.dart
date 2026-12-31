@@ -66,6 +66,7 @@ Future<_Gravador> _abrir(
   double fonte = 1,
   Brightness brilho = Brightness.light,
   RitmoDoResultado ritmo = const RitmoDoResultado(),
+  bool ateValer = true,
 }) async {
   await carregarRoboto(tester);
   resultadoNoRitmo(ritmo);
@@ -103,8 +104,12 @@ Future<_Gravador> _abrir(
     ),
   );
   await tester.pump();
+  if (ateValer) await _ateValer(tester);
   return gravador;
 }
+
+/// Espera a peça do adversário andar (R14c).
+Future<void> _ateValer(WidgetTester tester) => tester.pump(antesDoAdversario);
 
 ControleDaProva _controle(WidgetTester tester) =>
     tester.widget<CorpoDaProva>(find.byType(CorpoDaProva)).controle;
@@ -121,7 +126,57 @@ Future<void> _certo(WidgetTester tester) => jogar(
 Future<void> _passar(WidgetTester tester, int ms) =>
     tester.pump(Duration(milliseconds: ms));
 
+String _pecas(WidgetTester tester) =>
+    _tabuleiro(tester).controller.fen.split(' ').first;
+
 void main() {
+  testWidgets('a pergunta abre antes do lance do adversário, que anda 0,4 s '
+      'depois; "Fazer de novo" e "Remover animações" também (R14c)', (
+    tester,
+  ) async {
+    await _abrir(tester, ateValer: false);
+    Future<void> conferir() async {
+      final pergunta = _controle(tester).pergunta;
+      final depois = pergunta.posicao.chave.split(' ').first;
+      expect(texto(tester, 'prova-frase'), 'As brancas jogam…');
+      expect(texto(tester, 'prova-numero'), startsWith('1 de'));
+      expect(_pecas(tester), isNot(depois));
+      expect(_tabuleiro(tester).controller.game.playerSide, PlayerSide.none);
+      expect(
+        tester.widget<OutlinedButton>(chave('prova-nao-sei')).onPressed,
+        isNull,
+      );
+      final fichas = pergunta.posicao.caminho.length;
+      expect(chave('ficha-${fichas - 2}'), findsOneWidget);
+      expect(chave('ficha-${fichas - 1}'), findsNothing);
+      await _passar(tester, 390);
+      expect(_pecas(tester), isNot(depois));
+      await _passar(tester, 20);
+      expect(_pecas(tester), depois);
+      expect(texto(tester, 'prova-frase'), endsWith('Qual é o seu lance?'));
+      expect(_tabuleiro(tester).controller.game.playerSide, PlayerSide.black);
+      expect(chave('ficha-${fichas - 1}'), findsOneWidget);
+    }
+
+    await conferir();
+    for (var i = 0; i < 2; i++) {
+      await _ateValer(tester);
+      await tester.tap(chave('prova-nao-sei'));
+      await _passar(tester, 1100);
+    }
+    await _passar(tester, 900);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(chave('prova-de-novo'));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.tap(chave('prova-de-novo'));
+    await tester.pump();
+    await conferir();
+    // Sair no intervalo não deixa espera para trás.
+    await tester.tap(chave('prova-nao-sei'));
+    await _passar(tester, 1100);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
   testWidgets('certo: ✓ e a próxima na pausa da velocidade; "Não sei": a seta '
       'do guardado, a espera do erro ou um toque; a parada antes do resultado, '
       'que sobe', (tester) async {
@@ -134,6 +189,7 @@ void main() {
     expect(texto(tester, 'prova-numero'), '1 de 3');
     await _passar(tester, 100);
     expect(texto(tester, 'prova-numero'), '2 de 3');
+    await _ateValer(tester);
 
     final guardado = _controle(tester).pergunta.guardados.first;
     await tester.tap(chave('prova-nao-sei'));
@@ -148,6 +204,7 @@ void main() {
     await tester.tap(chave('prova-seguir'));
     await tester.pump();
     expect(texto(tester, 'prova-numero'), '3 de 3');
+    await _ateValer(tester);
 
     await _certo(tester);
     expect(texto(tester, 'parada-frase'), 'Prova completa');
@@ -195,6 +252,7 @@ void main() {
     expect(texto(tester, 'prova-numero'), '1 de 2');
     await _passar(tester, 100);
     expect(texto(tester, 'prova-numero'), '2 de 2');
+    await _ateValer(tester);
     await _certo(tester);
     expect(chave('parada-frase'), findsOneWidget);
     await tester.tapAt(const Offset(200, 300));
@@ -278,6 +336,7 @@ void main() {
     await _certo(tester);
     await _passar(tester, 700);
     expect(find.bySemanticsLabel('Pergunta 2 de 2, 1 certa'), findsOneWidget);
+    await _ateValer(tester);
     await _certo(tester);
     await tester.pumpAndSettle();
     expect(

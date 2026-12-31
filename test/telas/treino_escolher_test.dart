@@ -2,6 +2,7 @@
 // tamanho e o "Continuar", também depois de "Repetir os N", e o ramo mais
 // fraco. A folha: estudo_treinar_test.dart; as regras: rodada_do_treino_test e
 // ramo_mais_fraco_test.dart.
+import 'package:chessground/chessground.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/tamanho_do_treino.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
@@ -27,8 +28,8 @@ Future<void> _primeiraLinha(TreinoDeTeste t, {bool aRever = false}) async {
 
 /// Espera o app jogar sozinho até a pergunta.
 Future<void> _ateAPergunta(TreinoDeTeste t) async {
-  for (var i = 0; i < 25 && t.mensagem.isEmpty; i++) {
-    await t.passar(120);
+  for (var i = 0; i < 25 && t.quemMove == PlayerSide.none; i++) {
+    await t.passar(200);
   }
 }
 

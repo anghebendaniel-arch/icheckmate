@@ -435,12 +435,12 @@ void main() {
       for (var i = 0; i < 10 && find.text('0%').evaluate().isEmpty; i++) {
         await esperar(tester);
       }
-      expect(find.text('Com as brancas'), findsOneWidget);
+      expect(find.text('Aberturas de brancas'), findsOneWidget);
       final botao = tester.getRect(chave('aprender-nova'));
-      final titulo = tester.getRect(find.text('Aprender'));
+      final titulo = tester.getRect(find.text('Aprenda aberturas'));
       expect(botao.right, lessThanOrEqualTo(320));
       expect(titulo.right, lessThanOrEqualTo(botao.left));
-      await tester.scrollUntilVisible(find.text('Com as pretas'), 200);
+      await tester.scrollUntilVisible(find.text('Defesas de pretas'), 200);
 
       await tester.ensureVisible(chave('aprender-1'));
       await tester.pumpAndSettle();

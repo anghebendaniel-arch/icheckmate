@@ -7,15 +7,19 @@ import 'package:material_ui/material_ui.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/treino.dart';
 import '../l10n/app_localizations.dart';
+import 'etapas_cartao.dart';
+import 'etapas_trilho.dart';
 import 'icone_do_treino.dart';
 import 'motor_barra.dart';
 import 'nome_da_abertura.dart';
+import 'relevo_do_botao.dart';
 import 'treino_ajuda.dart';
 import 'treino_altura.dart';
 import 'treino_controle.dart';
 import 'treino_painel.dart';
 
-/// O corpo do treino, de cima para baixo: progresso, nome da abertura,
+/// O corpo do treino, de cima para baixo: em Aprender, o trilho das etapas
+/// (R14c); progresso, nome da abertura,
 /// tabuleiro, botões e painel. O tabuleiro tem dois tamanhos: com o motor
 /// fechado e com ele aberto (E01b).
 class CorpoDoTreino extends StatelessWidget {
@@ -39,30 +43,42 @@ class CorpoDoTreino extends StatelessWidget {
   Widget _corpo(BuildContext context, Widget? _) {
     final motor = controle.motor;
     final comMotor = motor.noTabuleiro.value.mostra;
+    final etapa = controle.etapa;
+    final comFaixa = etapa != null;
     final progresso = MediaQuery.textScalerOf(context).scale(20) + 14;
-    final pretasEmbaixo =
-        (controle.sessao.cor == CorDoRepertorio.pretas) != virado;
-    final marca = controle.marca;
     return LayoutBuilder(
       builder: (context, limites) {
         final altura = limites.maxHeight;
-        final painel =
+        final largura = limites.maxWidth;
+        final doMeio = progresso + 50 + _alturaDosBotoes;
+        final semMotor =
             MediaQuery.paddingOf(context).bottom +
-            (comMotor
-                ? alturaDoPainelComMotor(context, motor.linhasEscolhidas)
-                : alturaDoPainelSemMotor(context, limites.maxWidth));
-        final livre = math.max(
-          altura * 0.4,
-          altura - progresso - 50 - _alturaDosBotoes - painel,
-        );
+            alturaDoPainelSemMotor(context, largura, comFaixa: comFaixa);
+        final painel = comMotor
+            ? MediaQuery.paddingOf(context).bottom +
+                  alturaDoPainelComMotor(
+                    context,
+                    motor.linhasEscolhidas,
+                    largura,
+                    comFaixa: comFaixa,
+                  )
+            : semMotor;
+        // A margem do trilho não muda com o motor: ele não sai do lugar.
+        final justo =
+            comFaixa &&
+            altura - alturaDoTrilho(context) - doMeio - semMotor <
+                math.min(largura, altura * 0.6);
+        final resto =
+            altura - (comFaixa ? alturaDoTrilho(context, justo: justo) : 0);
+        final livre = math.max(resto * 0.4, resto - doMeio - painel);
         // Como no estudo; se faltar altura para o painel, menor. Com o motor,
         // o tabuleiro tem a altura do quadrado menos a barra.
         final lado = [
-          limites.maxWidth,
+          largura,
           altura * 0.6,
           livre + (comMotor ? larguraDaBarraDoMotor : 0),
         ].reduce(math.min);
-        return Column(
+        final colunas = Column(
           children: [
             SizedBox(
               height: progresso,
@@ -72,32 +88,75 @@ class CorpoDoTreino extends StatelessWidget {
               abertura: controle.abertura,
               posicaoInicial: controle.posicaoInicial,
             ),
-            TabuleiroComMotor(
-              motor: motor,
-              lado: lado,
-              pretasEmbaixo: pretasEmbaixo,
-              // Sem a seta do motor: ela seria a resposta.
-              tabuleiro: (lado, _) => Chessboard(
-                key: const Key('treino-tabuleiro'),
-                size: lado,
-                controller: controle.tabuleiro,
-                settings: ChessboardSettings(
-                  animationDuration: controle.animacao,
-                ),
-                orientation: pretasEmbaixo ? Side.black : Side.white,
-                shapes: controle.formas,
-                annotations: {
-                  if (marca != null)
-                    marca.casa: marca.certo ? _acertou : _errou,
-                },
-                onMove: controle.aoMover,
-              ),
-            ),
+            _tabuleiro(lado),
             _Botoes(controle: controle, aoVirar: aoVirar),
             Expanded(child: PainelDoTreino(controle: controle)),
           ],
         );
+        if (etapa == null) return colunas;
+        return Column(
+          children: [
+            TrilhoDasEtapas(
+              controle.deAprender!.etapas,
+              atual: etapa,
+              justo: justo,
+            ),
+            Expanded(
+              child: Stack(
+                children: [
+                  colunas,
+                  if (controle.fase == FaseDoTreino.cartao)
+                    Positioned.fill(
+                      child: CartaoAgoraTestar(
+                        guardados: controle.deAprender!.guardados!,
+                        linhas: controle.sessao.totalDeLinhas,
+                        lances: controle.sessao.total,
+                        aoComecar: controle.comecarDoCartao,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        );
       },
+    );
+  }
+
+  Widget _tabuleiro(double lado) {
+    final pretasEmbaixo =
+        (controle.sessao.cor == CorDoRepertorio.pretas) != virado;
+    final marca = controle.marca;
+    return Stack(
+      children: [
+        TabuleiroComMotor(
+          motor: controle.motor,
+          lado: lado,
+          pretasEmbaixo: pretasEmbaixo,
+          // Sem a seta do motor: ela seria a resposta.
+          tabuleiro: (lado, _) => Chessboard(
+            key: const Key('treino-tabuleiro'),
+            size: lado,
+            controller: controle.tabuleiro,
+            settings: ChessboardSettings(animationDuration: controle.animacao),
+            orientation: pretasEmbaixo ? Side.black : Side.white,
+            shapes: controle.formas,
+            annotations: {
+              if (marca != null) marca.casa: marca.certo ? _acertou : _errou,
+            },
+            onMove: controle.aoMover,
+          ),
+        ),
+        // Sem aceitar lances, o tabuleiro não avisa do toque.
+        if (controle.podePular)
+          Positioned.fill(
+            child: GestureDetector(
+              key: const Key('treino-pular'),
+              behavior: HitTestBehavior.opaque,
+              onTap: controle.pular,
+            ),
+          ),
+      ],
     );
   }
 }
@@ -293,18 +352,23 @@ class _Botao extends StatelessWidget {
     final cores = Theme.of(context).colorScheme;
     return TextButton(
       onPressed: aoTocar,
-      style: TextButton.styleFrom(
-        fixedSize: const Size.fromHeight(36),
-        minimumSize: const Size(0, 36),
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        backgroundColor: cores.surfaceContainer,
-        foregroundColor: cores.onSurfaceVariant,
-        disabledBackgroundColor: cores.surfaceContainer,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(10)),
-        ),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
+      style:
+          TextButton.styleFrom(
+            fixedSize: const Size.fromHeight(36),
+            minimumSize: const Size(0, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            backgroundColor: cores.surfaceContainer,
+            foregroundColor: cores.onSurfaceVariant,
+            disabledBackgroundColor: cores.surfaceContainer,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ).copyWith(
+            shape: formaDoBotao(
+              Theme.of(context).brightness,
+              const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(10)),
+              ),
+            ),
+          ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(

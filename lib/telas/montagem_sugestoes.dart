@@ -12,6 +12,7 @@ import 'montagem_lance_novo.dart';
 import 'montagem_linha.dart';
 import 'montagem_textos.dart';
 import 'motor_bloco.dart';
+import 'relevo_do_botao.dart';
 
 /// Da frase da pergunta, com a letra comum.
 const _alturaDaPergunta = 28.0;
@@ -189,7 +190,7 @@ double alturaDasSugestoes(
   final botao = medir(
     TextSpan(
       text: textos.maisSugestoes(maximoDeSugestoes),
-      style: Theme.of(context).textTheme.labelLarge,
+      style: letraDoBotao(context),
     ),
     cabe,
   );

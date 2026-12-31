@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import 'partidas_contas.dart';
 import 'partidas_fluxo.dart';
 import 'partidas_resumo.dart';
+import 'titulo_da_barra.dart';
 
 /// A aba Análise (C02a, C02d): sem partidas guardadas, as contas; com partidas, o
 /// resumo. As contas viram o resumo quando a busca dá certo em todos os sites
@@ -79,9 +80,9 @@ class _AbaDaAnaliseState extends State<AbaDaAnalise> {
 
   @override
   Widget build(BuildContext context) {
-    final titulo = AppLocalizations.of(context).analise;
+    final titulo = AppLocalizations.of(context).tituloDeAnalisar;
     return switch (_noResumo) {
-      null => Scaffold(appBar: AppBar(title: Text(titulo))),
+      null => Scaffold(appBar: AppBar(title: TituloDaAba(titulo))),
       true => ResumoDasPartidas(fluxo: widget.fluxo),
       false => TelaDasContas(
         key: ValueKey(_apagadas), // outra depois de apagar: os campos, vazios

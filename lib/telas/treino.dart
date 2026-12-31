@@ -9,6 +9,7 @@ import '../app/relatar_erro.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
 import '../dominio/diagnostico.dart';
+import '../dominio/etapas_da_sessao.dart';
 import '../dominio/ramo_mais_fraco.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/rodada_do_treino.dart';
@@ -17,11 +18,12 @@ import '../dominio/treino_antigo.dart';
 import '../l10n/app_localizations.dart';
 import 'avaliacoes_do_treino.dart';
 import 'campos_do_repertorio.dart';
-import 'cartao_de_repertorio.dart';
+
 import 'efeito_do_resultado.dart';
 import 'motor_controle.dart';
 import 'motor_na_tela.dart';
-import 'titulo_da_barra.dart';
+
+import 'treino_barra.dart';
 import 'treino_controle.dart';
 import 'treino_corpo.dart';
 import 'treino_datas.dart';
@@ -31,7 +33,6 @@ import 'treino_guardar.dart';
 import 'treino_lista.dart';
 import 'treino_para_rever.dart';
 import 'treino_revisao.dart';
-import 'treino_tipo.dart';
 
 /// O treino (T01b, T03, T04, T12, T14, T15), em tela cheia por cima do estudo
 /// ou do treino antigo que se repete. O treino e o fim dele são a mesma rota;
@@ -49,6 +50,7 @@ class TelaDoTreino extends StatefulWidget {
     required this.carregarAberturas,
     required this.lerArvore,
     required this.acoes,
+    this.deAprender,
   });
 
   final Repertorio repertorio;
@@ -66,6 +68,9 @@ class TelaDoTreino extends StatefulWidget {
 
   /// Vêm de quem abriu o treino, para este arquivo não importar o estudo.
   final AcoesParaRever acoes;
+
+  /// Nulo nos treinos de Treinar (R14c).
+  final TreinoDeAprender? deAprender;
 
   @override
   State<TelaDoTreino> createState() => _TelaDoTreinoState();
@@ -94,6 +99,7 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
     _avaliacoes,
     aoResponder: gravar,
     aoAcabar: () => unawaited(lerHistorico()),
+    deAprender: widget.deAprender,
   );
   late final _arvore = ValueNotifier<ArvoreDoRepertorio>(
     widget.rodada.sessao.arvore,
@@ -193,6 +199,7 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
       data: em == null
           ? null
           : dataDoTreino(textos, em, widget.treinos.agora(), noMeio: true),
+      corrige: controle.etapa != null,
     );
     ocupado = false;
     if (mounted && repetir) await _repetir();
@@ -255,54 +262,17 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
         _saiu = true;
         controle.parar();
       },
-      child: Scaffold(appBar: _barra(context), body: _corpo()),
+      child: Scaffold(
+        appBar: barraDoTreino(
+          context,
+          controle,
+          widget.repertorio,
+          aoFechar: controle.noFim ? _sairDoFim : _sairDoTreino,
+        ),
+        body: _corpo(),
+      ),
     ),
   );
-
-  AppBar _barra(BuildContext context) {
-    final textos = AppLocalizations.of(context);
-    final noFim = controle.noFim;
-    return AppBar(
-      // No treino, o que rola é o painel, longe da barra: ela não muda de cor.
-      notificationPredicate: (rolagem) =>
-          noFim && defaultScrollNotificationPredicate(rolagem),
-      leading: IconButton(
-        key: const Key('treino-fechar'),
-        tooltip: textos.fecharOTreino,
-        onPressed: noFim ? _sairDoFim : _sairDoTreino,
-        icon: const Icon(Icons.close),
-      ),
-      titleSpacing: 0,
-      title: Row(
-        children: [
-          BolinhaDaCor(cor: widget.repertorio.cor),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TituloDaBarra(
-              widget.repertorio.nome,
-              embaixo: textos.treinoETipo(
-                textoDoTipoDeTreino(
-                  textos,
-                  controle.rodada.tipo,
-                  controle.rodada.rotulo,
-                ),
-              ),
-              chaveDeBaixo: const Key('treino-tipo'),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        if (!noFim)
-          IconButton(
-            key: const Key('treino-rever-linha'),
-            tooltip: textos.reverALinha,
-            onPressed: controle.podeRever ? controle.reverOuParar : null,
-            icon: const Icon(Icons.replay),
-          ),
-      ],
-    );
-  }
 
   Widget _corpo() {
     if (controle.noFim) {
@@ -352,6 +322,7 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
     return CorpoDoFim(
       numeros: rodada.numeros,
       paraRever: paraRever.length,
+      corrige: controle.etapa != null,
       marcados: paraRever
           .where((r) => rodada.marcaDe(r.resposta.lance.id) != null)
           .length,

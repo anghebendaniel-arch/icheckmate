@@ -57,6 +57,19 @@ void main() {
     expect(registro.erros, isEmpty);
   });
 
+  test('a velocidade de Aprender é outra e começa em 1x, também para quem já '
+      'tem 2x em Treinar (R14c)', () async {
+    arquivo.writeAsStringSync('{"velocidade_do_treino":"2x"}');
+    final preferencias = await Preferencias.abrir(arquivo);
+    expect(preferencias.velocidade, VelocidadeDoTreino.duasVezes);
+    expect(preferencias.velocidadeDeAprender, VelocidadeDoTreino.umaVez);
+    preferencias.velocidadeDeAprender = VelocidadeDoTreino.tresVezes;
+    await preferencias.gravado;
+    final depois = await Preferencias.abrir(arquivo);
+    expect(depois.velocidade, VelocidadeDoTreino.duasVezes);
+    expect(depois.velocidadeDeAprender, VelocidadeDoTreino.tresVezes);
+  });
+
   test('ausente, corrompido ou com valor desconhecido: 1x', () async {
     expect(await lida(), VelocidadeDoTreino.umaVez);
     for (final texto in [
@@ -94,6 +107,7 @@ void main() {
     );
     expect(jsonDecode(arquivo.readAsStringSync()), {
       'velocidade_do_treino': '3x',
+      'velocidade_de_aprender': '1x',
       'tamanho_do_treino': 'tudo',
       'proxima_linha_do_treino': 'bifurcacao',
       'motor_ligado': false,

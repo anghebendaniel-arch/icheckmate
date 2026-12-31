@@ -19,44 +19,48 @@ Future<bool> _voltar(WidgetTester tester) async {
 
 String _titulo(WidgetTester tester) {
   final barras = find.byType(AppBar).hitTestable();
-  return (tester.widget<AppBar>(barras.first).title! as Text).data!;
+  final textos = find.descendant(of: barras.first, matching: find.byType(Text));
+  return tester.widget<Text>(textos.first).data!;
 }
 
 void main() {
   testWidgets('abre em Treinar; as 5 abas, com o "voltar"', (tester) async {
     final banco = await abrirAppDeTeste(tester);
-    expect(_titulo(tester), 'Treinar');
-    for (final rotulo in ['Aprender', 'Analisar', 'Tabuleiro', 'Ajustar']) {
-      expect(find.text(rotulo), findsOneWidget);
-    }
+    expect(_titulo(tester), 'Treine seus repertórios');
+    // Aprender antes de Treinar (R14c).
+    final rotulos = ['Aprender', 'Treinar', 'Analisar', 'Tabuleiro', 'Ajustar'];
+    final aEsquerda = [
+      for (final r in rotulos) tester.getCenter(find.text(r)).dx,
+    ];
+    expect(aEsquerda, [...aEsquerda]..sort());
 
     expect(find.byType(AbaDeAprender, skipOffstage: false), findsNothing);
     await tester.tap(_chave('aba-aprender'));
     await tester.pumpAndSettle();
-    expect(_titulo(tester), 'Aprender');
+    expect(_titulo(tester), 'Aprenda aberturas');
     expect(await _voltar(tester), isTrue);
-    expect(_titulo(tester), 'Treinar');
+    expect(_titulo(tester), 'Treine seus repertórios');
 
     expect(find.byType(AbaDaAnalise, skipOffstage: false), findsNothing);
     await tester.tap(_chave('aba-analise'));
     await tester.pumpAndSettle();
-    expect(_titulo(tester), 'Analisar');
+    expect(_titulo(tester), 'Analise suas partidas');
     expect(find.byType(BackButton).hitTestable(), findsNothing);
     expect(await _voltar(tester), isTrue);
-    expect(_titulo(tester), 'Treinar');
+    expect(_titulo(tester), 'Treine seus repertórios');
 
     await tester.tap(_chave('aba-tabuleiro-livre'));
     await tester.pumpAndSettle();
     expect(_titulo(tester), 'Tabuleiro livre');
     expect(_chave('tabuleiro').hitTestable(), findsOneWidget);
     expect(await _voltar(tester), isTrue);
-    expect(_titulo(tester), 'Treinar');
+    expect(_titulo(tester), 'Treine seus repertórios');
 
     await tester.tap(_chave('aba-configuracoes'));
     await tester.pumpAndSettle();
     expect(_titulo(tester), 'Ajustar');
     expect(await _voltar(tester), isTrue);
-    expect(_titulo(tester), 'Treinar');
+    expect(_titulo(tester), 'Treine seus repertórios');
 
     // Em Treinar, o "voltar" não é tratado: o Android fecha o app.
     expect(await _voltar(tester), isFalse);

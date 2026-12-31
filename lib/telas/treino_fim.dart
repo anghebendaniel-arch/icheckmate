@@ -20,6 +20,7 @@ class CorpoDoFim extends StatelessWidget {
     required this.aoRepetir,
     required this.aoConcluir,
     this.marcados = 0,
+    this.corrige = false,
     this.embaixoDoResumo = const [],
     this.voltas,
     this.proxima,
@@ -28,6 +29,9 @@ class CorpoDoFim extends StatelessWidget {
 
   final NumerosDoFim numeros;
   final int paraRever;
+
+  /// Numa sessão de variante (R14c), "Corrigir" no lugar de "Repetir".
+  final bool corrige;
 
   /// Quantos deles a pessoa marcou com "Rever no fim" (T22).
   final int marcados;
@@ -140,7 +144,7 @@ class CorpoDoFim extends StatelessWidget {
                 FilledButton(
                   key: const Key('fim-repetir'),
                   onPressed: aoRepetir,
-                  child: Text(textos.repetirOsLances(paraRever)),
+                  child: Text(repetirOuCorrigir(textos, paraRever, corrige)),
                 )
               else if (continuar != null)
                 FilledButton(
@@ -218,6 +222,12 @@ class CorpoDoFim extends StatelessWidget {
     ],
   );
 }
+
+/// "Repetir os N" ou, numa sessão de variante, "Corrigir os N lances" (R14c).
+String repetirOuCorrigir(AppLocalizations textos, int quantos, bool corrige) =>
+    corrige
+    ? textos.corrigirOsLances(quantos)
+    : textos.repetirOsLances(quantos);
 
 /// Embaixo do resumo do fim: alguma resposta não foi gravada (T06).
 class AvisoDeNaoGuardado extends StatelessWidget {

@@ -4100,10 +4100,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get novaAbertura => 'Abertura';
 
   @override
-  String get aprenderDeBrancas => 'Com as brancas';
+  String get aprenderDeBrancas => 'Aberturas de brancas';
 
   @override
-  String get aprenderDePretas => 'Com as pretas';
+  String get aprenderDePretas => 'Defesas de pretas';
 
   @override
   String get oQueVoceQuerAprender => 'O que você quer aprender?';
@@ -4286,19 +4286,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String relembrando(String nome) {
     return '$nome · relembrando';
-  }
-
-  @override
-  String get jogueOSeuLance => 'Jogue o seu lance.';
-
-  @override
-  String jaSabeENovo(int antes, int novo) {
-    return 'Você já sabe até o lance $antes. O novo é o $novo.';
-  }
-
-  @override
-  String lanceNovoE(int novo) {
-    return 'O lance novo é o $novo.';
   }
 
   @override
@@ -4580,4 +4567,96 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lancesMaisComuns => 'Lances mais comuns:';
+
+  @override
+  String get tituloDeAprender => 'Aprenda aberturas';
+
+  @override
+  String get tituloDeTreinar => 'Treine seus repertórios';
+
+  @override
+  String get tituloDeAnalisar => 'Analise suas partidas';
+
+  @override
+  String nomeDaEtapa(String etapa) {
+    String _temp0 = intl.Intl.selectLogic(etapa, {
+      'relembrar': 'Relembrar',
+      'aprender': 'Aprender',
+      'testar': 'Testar',
+      'other': 'Corrigir',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String etapaFalada(int numero, int total, String nome) {
+    return 'Etapa $numero de $total: $nome';
+  }
+
+  @override
+  String get relembre => 'Relembre.';
+
+  @override
+  String get jogueOLanceQueSabe => 'Jogue o lance que você já sabe.';
+
+  @override
+  String get deMemoria => 'De memória.';
+
+  @override
+  String get paraCorrigir => 'Para corrigir.';
+
+  @override
+  String lanceNDeM(int numero, int total) {
+    return 'Lance $numero de $total';
+  }
+
+  @override
+  String oNovoEO(int numero) {
+    return 'o novo é o $numero';
+  }
+
+  @override
+  String get indoAteAPergunta => 'Indo até a próxima pergunta.';
+
+  @override
+  String get indoAteOLance => 'Indo até o lance para corrigir.';
+
+  @override
+  String get toqueParaPular => 'Toque no tabuleiro para pular.';
+
+  @override
+  String get agoraTestar => 'Agora, testar';
+
+  @override
+  String voceGuardou(int quantos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantos,
+      locale: localeName,
+      other: '$quantos lances novos',
+      one: '1 lance novo',
+    );
+    return 'Você guardou $_temp0.';
+  }
+
+  @override
+  String get jogueDeMemoria => 'Jogue a variante de memória, do lance 1:';
+
+  @override
+  String linhasELancesDoTeste(String linhas, String lances) {
+    return '$linhas, $lances.';
+  }
+
+  @override
+  String get comecarOTeste => 'Começar';
+
+  @override
+  String corrigirOsLances(int quantidade) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantidade,
+      locale: localeName,
+      other: 'Corrigir os $quantidade lances',
+      one: 'Corrigir 1 lance',
+    );
+    return '$_temp0';
+  }
 }

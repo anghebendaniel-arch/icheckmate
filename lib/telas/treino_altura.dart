@@ -8,9 +8,11 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'etapas_pecas.dart';
 import 'medida_do_texto.dart';
 import 'motor_bloco.dart';
 import 'motor_painel.dart';
+import 'relevo_do_botao.dart';
 import 'treino_aviso.dart';
 
 /// O texto das mensagens do treino.
@@ -19,6 +21,9 @@ const tamanhoDaMensagem = 14.5;
 /// Em volta da mensagem, em cima e embaixo; com o botão que muda de onde sai a
 /// próxima linha, menos embaixo dela.
 const respiroDaMensagem = (cima: 6.0, baixo: 10.0, baixoComBotao: 4.0);
+
+/// Em cima e embaixo da faixa da etapa (R14c).
+const respiroDaFaixa = 8.0;
 
 /// Dos lados da mensagem e entre ela e o botão.
 const ladosDaMensagem = 14.0;
@@ -34,26 +39,38 @@ const embaixoDaAvaliacao = 6.0;
 /// O lance mais comprido que se espera no fim de uma linha.
 const _lanceComprido = '10… Nbxd7+';
 
+/// O do adversário, numa pergunta.
+const _lanceDaPergunta = '10. Nxf6+';
+
 /// O motor aberto: o que a pergunta precisa (o ícone, o bloco inteiro e 2
 /// linhas de mensagem). No comentário e no fim da linha, o bloco pode rolar.
-double alturaDoPainelComMotor(BuildContext context, int linhas) =>
+double alturaDoPainelComMotor(
+  BuildContext context,
+  int linhas,
+  double largura, {
+  bool comFaixa = false,
+}) =>
     fimDoIconeDoPainel(context) +
     alturaDoBlocoDoMotor(context, linhas) +
-    2 * _linhaDaMensagem(context) +
-    respiroDaMensagem.cima +
-    respiroDaMensagem.baixo +
+    math.max(
+      2 * _linhaDaMensagem(context) +
+          respiroDaMensagem.cima +
+          respiroDaMensagem.baixo,
+      comFaixa ? _alturaDaFaixa(context, largura) : 0,
+    ) +
     _folga;
 
 /// O motor fechado: o ícone e a mensagem maior, a do fim da linha com "Mudar
 /// para o começo" ou a do lance errado com a avaliação (T22).
-double alturaDoPainelSemMotor(BuildContext context, double largura) {
+double alturaDoPainelSemMotor(
+  BuildContext context,
+  double largura, {
+  bool comFaixa = false,
+}) {
   final textos = AppLocalizations.of(context);
   final botao = medirTexto(
     context,
-    TextSpan(
-      text: textos.proximaLinha,
-      style: Theme.of(context).textTheme.labelLarge,
-    ),
+    TextSpan(text: textos.proximaLinha, style: letraDoBotao(context)),
   ).width;
   // Os lados do FilledButton: 24, menos com a fonte grande.
   final ladosDoBotao = ButtonStyleButton.scaledPadding(
@@ -94,8 +111,27 @@ double alturaDoPainelSemMotor(BuildContext context, double largura) {
       alturaDoBotaoDeMudar +
       embaixoDoBotaoDeMudar;
   return fimDoIconeDoPainel(context) +
-      math.max(doFimDaLinha, _alturaDoAviso(context, largura)) +
+      [
+        doFimDaLinha,
+        _alturaDoAviso(context, largura),
+        if (comFaixa) _alturaDaFaixa(context, largura),
+      ].reduce(math.max) +
       _folga;
+}
+
+/// A pergunta na faixa da etapa (R14c).
+double _alturaDaFaixa(BuildContext context, double largura) {
+  final textos = AppLocalizations.of(context);
+  return 2 * respiroDaFaixa +
+      FaixaDaEtapa.altura(
+        context,
+        largura,
+        comeco: textos.deMemoria,
+        resto: [
+          textos.jogaramOLance('brancas', _lanceDaPergunta),
+          textos.qualEOSeuLance,
+        ],
+      );
 }
 
 /// O lance errado, com a avaliação embaixo.

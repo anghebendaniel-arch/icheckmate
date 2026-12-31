@@ -9,6 +9,7 @@ enum VelocidadeDoTreino {
     Duration(milliseconds: 900),
     Duration(milliseconds: 600),
     Duration(milliseconds: 450),
+    Duration(milliseconds: 250),
     Duration(milliseconds: 1500),
   ),
   duasVezes(
@@ -16,6 +17,7 @@ enum VelocidadeDoTreino {
     Duration(milliseconds: 600),
     Duration(milliseconds: 400),
     Duration(milliseconds: 300),
+    Duration(milliseconds: 200),
     Duration(seconds: 1),
   ),
   tresVezes(
@@ -23,6 +25,7 @@ enum VelocidadeDoTreino {
     Duration(milliseconds: 300),
     Duration(milliseconds: 200),
     Duration(milliseconds: 150),
+    Duration(milliseconds: 120),
     Duration(milliseconds: 700),
   );
 
@@ -31,6 +34,7 @@ enum VelocidadeDoTreino {
     this.pausa,
     this.animacao,
     this.passoDaRepeticao,
+    this.passoDaCorrida,
     this.esperaDoErro,
   );
 
@@ -49,6 +53,11 @@ enum VelocidadeDoTreino {
   final Duration passoDaRepeticao;
   Duration get animacaoDaRepeticao => passoDaRepeticao * 2 ~/ 3;
 
+  /// Entre um lance e outro quando o app vai até a próxima pergunta (R14c), e o
+  /// movimento da peça ali: dois terços disso.
+  final Duration passoDaCorrida;
+  Duration get animacaoDaCorrida => passoDaCorrida * 2 ~/ 3;
+
   /// Quanto a peça do lance errado fica na casa, com o ✕, depois de chegar
   /// (T22).
   final Duration esperaDoErro;
@@ -64,6 +73,6 @@ enum VelocidadeDoTreino {
       values.where((v) => v.texto == texto).firstOrNull ?? umaVez;
 }
 
-/// Entre os lances seguidos do app, em qualquer velocidade: no "Repetir os N"
-/// eles podem passar de 100.
-const entreLancesSeguidosDoApp = Duration(milliseconds: 120);
+/// Quantos lances o app joga um a um até a pergunta, no máximo: com mais, vai de
+/// uma vez até faltarem estes (R14c). Na repetição eles podem passar de 100.
+const lancesDaCorrida = 8;

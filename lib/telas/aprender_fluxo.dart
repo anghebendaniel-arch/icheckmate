@@ -10,6 +10,7 @@ import '../dominio/arvore.dart';
 import '../dominio/comeco_da_montagem.dart';
 import '../dominio/conta_dos_niveis.dart';
 import '../dominio/diagnostico.dart';
+import '../dominio/etapas_da_sessao.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/montagem_do_repertorio.dart';
 import '../dominio/niveis_da_abertura.dart';
@@ -171,7 +172,14 @@ class FluxoDeAprender {
         mapa.arvore,
         alvosDoTreino(mapa, variante, treinados),
       );
-      if (daVariante != null) await treinos.abrirTreino(daVariante);
+      if (daVariante != null) {
+        await treinos.abrirTreino(
+          daVariante,
+          deAprender: TreinoDeAprender(
+            etapas: EtapaDaSessao.daSessao(escolhe: false),
+          ),
+        );
+      }
     } else {
       final sessao = SessaoDaVariante(
         mapa: mapa,
@@ -189,7 +197,7 @@ class FluxoDeAprender {
         sessao,
         base: bases.lances,
         consulta: bases.consulta,
-        treinar: (arvore) {
+        treinar: (arvore, etapas) {
           final depois = ContaDosNiveis(
             MontagemDoRepertorio(
               consulta: bases.consulta,
@@ -204,7 +212,14 @@ class FluxoDeAprender {
           final daVariante = rodada(arvore, sessao.alvos(depois, treinados));
           return daVariante == null
               ? null
-              : treinos.abrirTreino(daVariante, noLugar: true);
+              : treinos.abrirTreino(
+                  daVariante,
+                  noLugar: true,
+                  deAprender: TreinoDeAprender(
+                    etapas: etapas,
+                    guardados: sessao.guardadosEm(arvore),
+                  ),
+                );
         },
       );
     }
@@ -235,7 +250,7 @@ class FluxoDeAprender {
           repertorio: r,
           andamento: andamento,
           nivel: nivel,
-          velocidade: contas.preferencias.velocidade,
+          velocidade: contas.preferencias.velocidadeDeAprender,
           comecar: () => contas.treinos.comecar(
             id,
             tipo: TipoDeTreino.prova,
@@ -253,6 +268,7 @@ class FluxoDeAprender {
               tipo: TipoDeTreino.repeticao,
             ),
             noLugar: true,
+            deAprender: const TreinoDeAprender(),
           ),
         ),
       ),

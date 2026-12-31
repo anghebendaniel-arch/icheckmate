@@ -13,6 +13,7 @@ import '../dados/repositorio_de_treinos.dart';
 import '../dominio/aberturas.dart';
 import '../dominio/arvore.dart';
 import '../dominio/comeco_da_montagem.dart';
+import '../dominio/etapas_da_sessao.dart';
 import '../dominio/linha_do_estudo.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/revisao_do_dia.dart';
@@ -85,13 +86,19 @@ class FluxoDosTreinos {
   /// Termina quando a pessoa volta para onde o treino foi aberto: se a revisão
   /// de outro repertório entrou no lugar dele (T07), na volta da última.
   /// [noLugar]: o treino toma o lugar da tela de cima, a montagem de uma
-  /// variante (R14).
-  Future<void> abrirTreino(RodadaDoTreino rodada, {bool noLugar = false}) {
+  /// variante (R14). [deAprender]: vai em cada chamada, e não no fluxo, que a
+  /// revisão de outro repertório copia (R14c).
+  Future<void> abrirTreino(
+    RodadaDoTreino rodada, {
+    bool noLugar = false,
+    TreinoDeAprender? deAprender,
+  }) {
     final volta = Completer<void>();
     _porTreino(
       rodada,
       volta,
       noLugar ? _navegador.pushReplacement<void, void> : _navegador.push,
+      deAprender: deAprender,
     );
     return volta.future;
   }
@@ -101,8 +108,9 @@ class FluxoDosTreinos {
   void _porTreino(
     RodadaDoTreino rodada,
     Completer<void> volta,
-    Future<void> Function(Route<void>) abrir,
-  ) {
+    Future<void> Function(Route<void>) abrir, {
+    TreinoDeAprender? deAprender,
+  }) {
     var trocado = false;
     late final Route<void> rota;
 
@@ -120,6 +128,7 @@ class FluxoDosTreinos {
       builder: (_) => TelaDoTreino(
         repertorio: repertorio,
         rodada: rodada,
+        deAprender: deAprender,
         treinos: TreinosDaTela(
           agora: treinos.agora,
           comecar: (rodada) => treinos.comecar(

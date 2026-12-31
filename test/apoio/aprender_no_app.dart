@@ -110,6 +110,10 @@ List<String> bolinhas(WidgetTester tester) => [
         '${b.feita ? ' ✓' : ''}${b.escolhida ? ' <' : ''}',
 ];
 
+/// O "Começar" do cartão entre a escolha dos lances e o treino (R14c).
+Future<void> comecarOTeste(WidgetTester tester) =>
+    tocar(tester, 'agora-comecar');
+
 /// Joga no treino: as brancas levam um tempo para responder.
 Future<void> responderNoTreino(WidgetTester tester, String uci) async {
   await tester.pump(const Duration(seconds: 2));

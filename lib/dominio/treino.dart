@@ -195,6 +195,15 @@ class SessaoDeTreino {
     return VezDoApp(pendentes.passagemEm(_trilha.last)!);
   }
 
+  /// Quantos lances o app ainda joga no tabuleiro até a próxima pergunta (R14c),
+  /// sem mudar a sessão. A espera de um plano não mexe no tabuleiro: não conta.
+  int get lancesAteAPergunta => vez is VezDoApp
+      ? _pendentes!
+            .ateAPerguntaDe(_trilha.last)
+            .where((l) => !l.ehEspera)
+            .length
+      : 0;
+
   bool get _chegouAoTamanho => switch (tamanho) {
     final n? => _respostas.length >= n,
     null => false,

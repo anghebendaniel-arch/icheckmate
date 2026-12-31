@@ -14,6 +14,7 @@ import 'motor_painel.dart';
 import 'treino_altura.dart';
 import 'treino_aviso.dart';
 import 'treino_controle.dart';
+import 'treino_faixa.dart';
 import 'treino_mensagem.dart';
 
 /// O painel do treino: as fichas da linha com o ícone do motor, o comentário do
@@ -143,6 +144,7 @@ class _PainelDoTreinoState extends State<PainelDoTreino> {
   Widget _icone() => IconeDoMotor(
     motor: _controle.motor,
     aoTocar: _controle.ligarOuDesligarOMotor,
+    ligavel: _controle.motorNoTreino,
   );
 
   /// Tocar numa linha não joga: a resposta é da pessoa.
@@ -198,6 +200,12 @@ class _Mensagem extends StatelessWidget {
       FaseDoTreino.fimDaLinha => (textos.proximaLinha, controle.proximaLinha),
       _ => null,
     };
+    if (faixaDoTreino(textos, controle) case final faixa?) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: respiroDaFaixa),
+        child: faixa,
+      );
+    }
     if (controle.mensagem is TreinoAcabou) {
       return Padding(
         padding: EdgeInsets.fromLTRB(
@@ -354,6 +362,10 @@ class _Mensagem extends StatelessWidget {
       RespostaVista(:final lance) => [
         forte(textos.respostaRotulo),
         TextSpan(text: textos.respostaTexto(lance)),
+      ],
+      IndoAteAPergunta() => [
+        forte(textos.indoAteAPergunta, cores.primary),
+        TextSpan(text: textos.toqueParaPular),
       ],
       Repetindo(:final ate) => [forte(textos.repetindoAte(ate), cores.primary)],
       LinhaCompleta(:final saiDe, :final doComeco) => [

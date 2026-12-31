@@ -46,6 +46,14 @@ class RodadaDoTreino extends TreinoFeito {
   bool get saiuDaRevisao =>
       tipo == TipoDeTreino.revisaoDoDia || (anterior?.saiuDaRevisao ?? false);
 
+  /// O nome da variante de Aprender (R14c): o rótulo do treino dela, também na
+  /// repetição que saiu dele, que não grava rótulo.
+  String? get nomeDaVariante => switch (tipo) {
+    TipoDeTreino.variante => rotulo,
+    TipoDeTreino.repeticao => anterior?.nomeDaVariante,
+    _ => null,
+  };
+
   /// De onde a sessão partiu.
   final LinhaDoEstudo comeco;
 

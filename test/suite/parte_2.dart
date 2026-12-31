@@ -20,6 +20,7 @@ import '../dominio/comeco_da_montagem_test.dart' as dominio_comeco_da_montagem;
 import '../dominio/continuar_test.dart' as dominio_continuar;
 import '../dominio/diagnostico_test.dart' as dominio_diagnostico;
 import '../dominio/duracao_da_teoria_test.dart' as dominio_duracao_da_teoria;
+import '../dominio/etapas_da_sessao_test.dart' as dominio_etapas_da_sessao;
 import '../dominio/lances_a_conferir_test.dart' as dominio_lances_a_conferir;
 import '../dominio/lances_conferidos_test.dart' as dominio_lances_conferidos;
 import '../dominio/leitura_da_analise_test.dart' as dominio_leitura_da_analise;
@@ -50,6 +51,7 @@ import '../guarda_de_textos_test.dart' as guarda_de_textos;
 import '../guarda_do_dominio_test.dart' as guarda_do_dominio;
 import '../telas/analise_layout_test.dart' as telas_analise_layout;
 import '../telas/aprender_layout_test.dart' as telas_aprender_layout;
+import '../telas/botoes_test.dart' as telas_botoes;
 import '../telas/montagem_ordem_test.dart' as telas_montagem_ordem;
 import '../telas/partidas_alto_test.dart' as telas_partidas_alto;
 import '../telas/conferir_controle_test.dart' as telas_conferir_controle;
@@ -74,6 +76,7 @@ import '../telas/saidas_no_app_test.dart' as telas_saidas_no_app;
 import '../telas/tabuleiro_livre_test.dart' as telas_tabuleiro_livre;
 import '../telas/tela_principal_test.dart' as telas_tela_principal;
 import '../telas/treino_escolher_test.dart' as telas_treino_escolher;
+import '../telas/treino_etapas_test.dart' as telas_treino_etapas;
 import '../telas/treino_motor_test.dart' as telas_treino_motor;
 import '../telas/treino_plano_test.dart' as telas_treino_plano;
 import '../telas/treino_test.dart' as telas_treino;
@@ -84,6 +87,7 @@ void main() {
   group('dominio/arvore_test.dart', dominio_arvore.main);
   group('dominio/continuar_test.dart', dominio_continuar.main);
   group('dominio/diagnostico_test.dart', dominio_diagnostico.main);
+  group('dominio/etapas_da_sessao_test.dart', dominio_etapas_da_sessao.main);
   group('dominio/plano_test.dart', dominio_plano.main);
   group('dominio/planos_para_o_pgn_test.dart', dominio_planos_para_o_pgn.main);
   group('dominio/posicao_montada_test.dart', dominio_posicao_montada.main);
@@ -97,6 +101,7 @@ void main() {
   group('guarda_de_tamanho_test.dart', guarda_de_tamanho.main);
   group('guarda_de_textos_test.dart', guarda_de_textos.main);
   group('guarda_do_dominio_test.dart', guarda_do_dominio.main);
+  group('telas/botoes_test.dart', telas_botoes.main);
   group(
     'telas/dialogo_de_repertorio_test.dart',
     telas_dialogo_de_repertorio.main,
@@ -116,6 +121,7 @@ void main() {
   group('telas/tabuleiro_livre_test.dart', telas_tabuleiro_livre.main);
   group('telas/tela_principal_test.dart', telas_tela_principal.main);
   group('telas/treino_escolher_test.dart', telas_treino_escolher.main);
+  group('telas/treino_etapas_test.dart', telas_treino_etapas.main);
   group('telas/treino_motor_test.dart', telas_treino_motor.main);
   group('telas/treino_test.dart', telas_treino.main);
   group('telas/treino_plano_test.dart', telas_treino_plano.main);

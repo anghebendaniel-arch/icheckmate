@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import 'partidas_avisos.dart';
 import 'partidas_pecas.dart';
 import 'partidas_textos.dart';
+import 'titulo_da_barra.dart';
 
 /// Os nomes de usuário e a busca (C02a). Sair e voltar encontra o andamento: a
 /// busca é do app, não daqui.
@@ -116,7 +117,7 @@ class _TelaDasContasState extends State<TelaDasContas> {
     final textos = AppLocalizations.of(context);
     final andamento = widget.partidas.andamento;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.titulo)),
+      appBar: AppBar(title: TituloDaAba(widget.titulo)),
       bottomNavigationBar: Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,

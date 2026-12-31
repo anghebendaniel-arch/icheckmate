@@ -9,6 +9,7 @@ import 'conferir_selos.dart';
 import 'medida_do_texto.dart';
 import 'montagem_etiquetas.dart';
 import 'motor_bloco.dart';
+import 'relevo_do_botao.dart';
 import 'treino_controle.dart';
 import 'treino_selos.dart';
 
@@ -115,10 +116,7 @@ double alturaDaLinhaDoAviso(BuildContext context, double largura) {
   final selo = medirSelo(textos.tambemEBom);
   final doBotao = medirTexto(
     context,
-    TextSpan(
-      text: textos.reverNoFim,
-      style: Theme.of(context).textTheme.labelLarge,
-    ),
+    TextSpan(text: textos.reverNoFim, style: letraDoBotao(context)),
   );
   final botao = Size(
     doBotao.width + _iconeDoBotao + _entre + 2 * _ladosDoBotao,

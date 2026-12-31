@@ -136,8 +136,8 @@ void main() {
         alturas.add(barra.height);
         _semPalavraPartida(tester, find.byType(NavigationBar));
         for (final (i, rotulo) in const [
-          'Treinar',
           'Aprender',
+          'Treinar',
           'Analisar',
           'Tabuleiro',
           'Ajustar',

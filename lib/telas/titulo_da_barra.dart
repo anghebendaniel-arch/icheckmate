@@ -41,3 +41,18 @@ class TituloDaBarra extends StatelessWidget {
     ],
   );
 }
+
+/// O título de uma das abas (R14c): inteiro. Se não cabe ao lado dos botões,
+/// diminui.
+class TituloDaAba extends StatelessWidget {
+  const TituloDaAba(this.texto, {super.key});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: Alignment.centerLeft,
+    child: Text(texto),
+  );
+}

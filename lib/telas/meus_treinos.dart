@@ -31,6 +31,7 @@ import 'meus_treinos_estados.dart';
 import 'meus_treinos_toque.dart';
 import 'meus_treinos_treinos.dart';
 import 'prontos_fluxo.dart';
+import 'titulo_da_barra.dart';
 
 /// Meus treinos (R01), o botão "Treinar" da barra desde a R14: repertórios em cartões (capa e contagem desde a
 /// R02b), pesquisa, filtro por cor, criar, montar com ajuda (R09b), importar
@@ -206,7 +207,7 @@ class _TelaMeusTreinosState extends State<TelaMeusTreinos>
     final textos = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(textos.meusTreinos),
+        title: TituloDaAba(textos.tituloDeTreinar),
         actions: [
           if (!_bancoMaisNovo)
             Padding(

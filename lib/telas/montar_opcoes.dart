@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'medida_do_texto.dart';
 import 'montar_faixa.dart';
+import 'relevo_do_botao.dart';
 
 const _lados = 14.0;
 const _alturaDoRoque = 32.0;
@@ -209,11 +210,8 @@ class OpcoesDeMontar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           backgroundColor: cores.surfaceContainer,
           foregroundColor: cores.onSurfaceVariant,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(10)),
-          ),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
+        ).copyWith(shape: _forma(context)),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(
@@ -229,6 +227,14 @@ class OpcoesDeMontar extends StatelessWidget {
     );
   }
 }
+
+WidgetStateProperty<OutlinedBorder> _forma(BuildContext context) =>
+    formaDoBotao(
+      Theme.of(context).brightness,
+      const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(10)),
+      ),
+    );
 
 /// Um roque: ligado, com fundo; desligado, só o contorno; impossível, apagado.
 class _Roque extends StatelessWidget {

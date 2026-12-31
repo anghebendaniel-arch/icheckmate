@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dartchess/dartchess.dart' show Move, Square;
 import 'package:flutter/foundation.dart';
 
+import '../dominio/consulta_da_base.dart' show LanceDaMontagem;
 import '../dominio/linha_do_estudo.dart' show lanceNumerado, textoDaFicha;
 import '../dominio/niveis_da_abertura.dart';
 import '../dominio/prova.dart';
@@ -11,6 +12,9 @@ import '../dominio/velocidade_do_treino.dart';
 import 'efeito_do_resultado.dart';
 
 enum FaseDaProva {
+  /// A posição de antes do último lance do adversário (R14c): a pergunta já é a
+  /// da vez, mas só vale quando a peça dele anda.
+  adversario,
   pergunta,
 
   /// O lance certo no tabuleiro, com o ✓.
@@ -24,6 +28,9 @@ enum FaseDaProva {
   fim,
 }
 
+/// Quanto a posição de antes do lance do adversário fica parada.
+const antesDoAdversario = Duration(milliseconds: 400);
+
 /// Conduz uma prova na tela (R12b): as esperas entre uma pergunta e outra e o que
 /// o tabuleiro mostra. [aoResponder]: a cada resposta; [aoAcabar]: na parada.
 class ControleDaProva extends ChangeNotifier {
@@ -32,7 +39,9 @@ class ControleDaProva extends ChangeNotifier {
     required this.velocidade,
     required this.aoResponder,
     required this.aoAcabar,
-  });
+  }) {
+    _abrirPergunta();
+  }
 
   final Prova prova;
   final VelocidadeDoTreino velocidade;
@@ -42,7 +51,11 @@ class ControleDaProva extends ChangeNotifier {
   Timer? _espera;
 
   FaseDaProva get fase => _fase;
-  FaseDaProva _fase = FaseDaProva.pergunta;
+  late FaseDaProva _fase;
+
+  /// Ainda sem resposta.
+  bool get aberta =>
+      _fase == FaseDaProva.adversario || _fase == FaseDaProva.pergunta;
   bool get noFim => _fase == FaseDaProva.fim;
 
   /// O fim acabou de abrir: o ✕ dele ainda não vale, por causa do 2º de dois
@@ -50,14 +63,12 @@ class ControleDaProva extends ChangeNotifier {
   bool get fimRecente => noFim && (_espera?.isActive ?? false);
 
   /// A da pergunta na tela: a respondida, até a próxima abrir.
-  int get numero =>
-      prova.respostas.length + (_fase == FaseDaProva.pergunta ? 1 : 0);
+  int get numero => prova.respostas.length + (aberta ? 1 : 0);
 
   PosicaoDaVariante get pergunta => prova.perguntas[numero - 1];
 
   /// A resposta da pergunta na tela; nula enquanto ela está aberta.
-  LanceTreinado? get resposta =>
-      _fase == FaseDaProva.pergunta ? null : prova.respostas.last;
+  LanceTreinado? get resposta => aberta ? null : prova.respostas.last;
 
   bool get acertou => resposta?.resultado == ResultadoDoLance.certo;
 
@@ -65,9 +76,19 @@ class ControleDaProva extends ChangeNotifier {
   ({Square casa, bool certo})? get marca => _marca;
   ({Square casa, bool certo})? _marca;
 
+  /// Os lances que estão no tabuleiro.
+  List<LanceDaMontagem> get _caminho {
+    final caminho = pergunta.posicao.caminho;
+    return _fase == FaseDaProva.adversario
+        ? caminho.sublist(0, caminho.length - 1)
+        : caminho;
+  }
+
+  /// O último lance no tabuleiro; nulo na posição inicial.
+  LanceDaMontagem? get ultimo => _caminho.lastOrNull;
+
   List<String> get fichas => [
-    for (final (i, l) in pergunta.posicao.caminho.indexed)
-      textoDaFicha(i, l.san),
+    for (final (i, l) in _caminho.indexed) textoDaFicha(i, l.san),
   ];
 
   /// "4. Nxe4", o lance que trouxe até a pergunta; nulo na posição inicial.
@@ -117,8 +138,15 @@ class ControleDaProva extends ChangeNotifier {
   }
 
   void _abrirPergunta() {
-    _fase = FaseDaProva.pergunta;
     _marca = null;
+    // Já conta como aberta: é dela a posição.
+    _fase = FaseDaProva.pergunta;
+    if (pergunta.posicao.lance == null) return;
+    _fase = FaseDaProva.adversario;
+    _esperar(antesDoAdversario, () {
+      _fase = FaseDaProva.pergunta;
+      notifyListeners();
+    });
   }
 
   void _parar() {
@@ -146,7 +174,10 @@ class ControleDaProva extends ChangeNotifier {
       case FaseDaProva.parada:
         _abrirOFim();
         notifyListeners();
-      case FaseDaProva.pergunta || FaseDaProva.certo || FaseDaProva.fim:
+      case FaseDaProva.adversario ||
+          FaseDaProva.pergunta ||
+          FaseDaProva.certo ||
+          FaseDaProva.fim:
         break;
     }
   }

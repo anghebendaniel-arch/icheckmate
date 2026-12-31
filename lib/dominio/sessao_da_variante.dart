@@ -117,6 +117,11 @@ class SessaoDaVariante {
         !_antes.contains(guardado.id);
   }
 
+  /// Quantos lances da pessoa a [arvore] ganhou nesta sessão (R14c).
+  int guardadosEm(ArvoreDoRepertorio arvore) => arvore.lances
+      .where((l) => !_antes.contains(l.id) && arvore.ehDaCor(l, variante.cor))
+      .length;
+
   /// Quantas perguntas ainda vêm, depois das [feitas].
   int faltam(int feitas) =>
       min(_perguntas.length, max(0, perguntasPorVez - feitas));

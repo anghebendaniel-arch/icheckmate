@@ -82,7 +82,10 @@ void main() {
 
     // O treino no lugar da montagem, do lance 1, com o nome da variante.
     expect(find.byType(TelaDoTreino), findsOneWidget);
-    expect(find.text('Treino · Variante: Advance Variation'), findsOneWidget);
+    expect(texto(tester, 'treino-tipo'), 'Advance Variation');
+    expect(texto(tester, 'agora-guardados'), 'Você guardou 2 lances novos.');
+    expect(texto(tester, 'agora-quantos'), '1 linha, 3 lances seus.');
+    await comecarOTeste(tester);
     // O 3… c5 é o do Stockfish falso: no empate, vem antes do 3… Bf5 (R14c).
     for (final uci in ['c7c6', 'd7d5', 'c6c5']) {
       await responderNoTreino(tester, uci);
@@ -367,7 +370,7 @@ void main() {
     expect(app.preferencias.aprendendo.value, {1: partidaDaCaroKann});
     // Um caminho só: o voltar cai na aba.
     await voltar(tester);
-    expect(find.widgetWithText(AppBar, 'Aprender'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Aprenda aberturas'), findsOneWidget);
     await fecharApp(tester, app.banco);
   });
 

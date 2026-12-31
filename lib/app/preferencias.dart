@@ -22,6 +22,7 @@ const nomeDoArquivoDasPreferencias = 'preferencias.json';
 
 /// Nunca renomear: são as chaves do JSON gravado.
 const _chaveDaVelocidade = 'velocidade_do_treino';
+const _chaveDaVelocidadeDeAprender = 'velocidade_de_aprender';
 const _chaveDoTamanho = 'tamanho_do_treino';
 const _chaveDaProxima = 'proxima_linha_do_treino';
 const _chaveDoMotorLigado = 'motor_ligado';
@@ -39,14 +40,17 @@ const _chavesDasContas = {
 /// O que a pessoa escolheu e o app guarda (T03: a velocidade do treino; T16: o
 /// tamanho dele; T20: de onde sai a próxima linha; E01 e E05: o Stockfish ligado,
 /// o tempo e as linhas dele; R09b: o rating dos adversários; R09c: de onde cada
-/// montagem partiu; C02a: os nomes de usuário; TEC-07: o tema; R14: o que está
-/// em Aprender), num JSON pequeno.
+/// montagem partiu; C02a: os nomes de usuário; TEC-07: o tema; R14 e
+/// R14c: o que está em Aprender e a velocidade de lá), num JSON pequeno.
 /// Ausente, corrompido ou com valor desconhecido: o padrão. Falha ao ler ou
 /// gravar vai ao Diagnóstico e nunca impede o app de abrir nem o treino: a
 /// escolha vale até fechar o app.
 class Preferencias {
   Preferencias._(this._arquivo, Map<Object?, Object?> dados)
     : _velocidade = VelocidadeDoTreino.doTexto(dados[_chaveDaVelocidade]),
+      _velocidadeDeAprender = VelocidadeDoTreino.doTexto(
+        dados[_chaveDaVelocidadeDeAprender],
+      ),
       _tamanho = TamanhoDoTreino.doTexto(dados[_chaveDoTamanho]),
       _proximaLinha = ProximaLinha.doTexto(dados[_chaveDaProxima]),
       _motorLigado = dados[_chaveDoMotorLigado] == true,
@@ -88,6 +92,16 @@ class Preferencias {
   set velocidade(VelocidadeDoTreino nova) {
     if (nova == _velocidade) return;
     _velocidade = nova;
+    unawaited(_gravar());
+  }
+
+  VelocidadeDoTreino _velocidadeDeAprender;
+
+  /// A dos treinos e da prova de Aprender (R14c), à parte da de Treinar.
+  VelocidadeDoTreino get velocidadeDeAprender => _velocidadeDeAprender;
+  set velocidadeDeAprender(VelocidadeDoTreino nova) {
+    if (nova == _velocidadeDeAprender) return;
+    _velocidadeDeAprender = nova;
     unawaited(_gravar());
   }
 
@@ -252,6 +266,7 @@ class Preferencias {
         _deNovo = false;
         final texto = jsonEncode({
           _chaveDaVelocidade: _velocidade.texto,
+          _chaveDaVelocidadeDeAprender: _velocidadeDeAprender.texto,
           _chaveDoTamanho: _tamanho.texto,
           _chaveDaProxima: _proximaLinha.texto,
           _chaveDoMotorLigado: _motorLigado,

@@ -52,10 +52,18 @@ Future<AprenderNoApp> _comOBronze(
 ControleDaProva _controle(WidgetTester tester) =>
     tester.widget<CorpoDaProva>(find.byType(CorpoDaProva)).controle;
 
+/// Espera a peça do adversário andar (R14c).
+Future<void> _ateValer(WidgetTester tester) async {
+  while (_controle(tester).fase == FaseDaProva.adversario) {
+    await tester.pump(antesDoAdversario);
+  }
+}
+
 /// Responde o que falta, errando as [erradas] primeiras com "Não sei".
 Future<int> _responderTudo(WidgetTester tester, {int erradas = 0}) async {
   var feitas = 0;
   while (find.byType(CorpoDaProva).evaluate().isNotEmpty) {
+    await _ateValer(tester);
     feitas < erradas
         ? await tester.tap(chave('prova-nao-sei'))
         : await jogar(
@@ -121,6 +129,7 @@ void main() {
     expect(texto(tester, 'prova-numero'), '1 de $total');
     expect(texto(tester, 'prova-certas'), '0 certas');
     expect(texto(tester, 'prova-repertorio'), 'Caro-Kann Defense');
+    await _ateValer(tester);
     expect(texto(tester, 'prova-frase'), endsWith('Qual é o seu lance?'));
     expect(await _responderTudo(tester), total);
 
@@ -226,6 +235,7 @@ void main() {
     expect((await _ultimo(tester, app)).tipo.name, 'variante');
 
     await tocar(tester, 'aprender-fazer-prova');
+    await _ateValer(tester);
     // Um lance que não é o guardado: vale como errado.
     final guardado = _controle(tester).pergunta.guardados.first;
     await jogar(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../dominio/aberturas.dart';
@@ -5,6 +7,7 @@ import '../dominio/saida_do_motor.dart';
 import '../dominio/sugestoes_da_montagem.dart';
 import '../dominio/variante_do_lance.dart';
 import '../l10n/app_localizations.dart';
+import 'medida_do_texto.dart';
 import 'montagem_controle.dart';
 import 'montagem_etiquetas.dart';
 import 'montagem_textos.dart';
@@ -21,6 +24,9 @@ const aDireitaDaLinha = 44.0;
 
 /// O ✓ e a linha de um lance guardado.
 const corDoGuardado = Color(0xFF15781B);
+
+/// Entre o lance, a variante e a parte.
+const _entre = 8.0;
 
 /// Das linhas que não são a do lance guardado, na espera (R09d).
 const _opacidadeDasOutras = 0.32;
@@ -184,6 +190,63 @@ class LinhaDaSugestao extends StatelessWidget {
     ),
   };
 
+  /// O lance, a variante e a parte. Com a letra enorme, o lance diminui antes de
+  /// estourar.
+  Widget _lance(BuildContext context, AppLocalizations textos) {
+    final cores = Theme.of(context).colorScheme;
+    final parte = TextSpan(
+      text: textoDaParte(textos, sugestao.parte),
+      style: TextStyle(
+        fontSize: 13,
+        height: 1.25,
+        color: cores.onSurfaceVariant,
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, espaco) => Row(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.max(
+                0,
+                espaco.maxWidth -
+                    2 * _entre -
+                    medirTexto(context, parte).width.ceil(),
+              ),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                numerado,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  height: 1.25,
+                  fontWeight: FontWeight.w600,
+                  color: cores.onSurface,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: _entre),
+          Expanded(
+            child: Text(
+              variante ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.25,
+                color: cores.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(width: _entre),
+          Text(parte.text!, style: parte.style),
+        ],
+      ),
+    );
+  }
+
   Widget _linha(BuildContext context) {
     final textos = AppLocalizations.of(context);
     final cores = Theme.of(context).colorScheme;
@@ -210,41 +273,7 @@ class LinhaDaSugestao extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                numerado,
-                style: TextStyle(
-                  fontSize: 14.5,
-                  height: 1.25,
-                  fontWeight: FontWeight.w600,
-                  color: cores.onSurface,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  variante ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.25,
-                    color: cores.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                textoDaParte(textos, sugestao.parte),
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.25,
-                  color: cores.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
+          _lance(context, textos),
           if (etiquetas.isNotEmpty) ...[
             const SizedBox(height: 2),
             Wrap(

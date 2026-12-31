@@ -1,4 +1,4 @@
-// Cenários da aba Aprender (R14), 154 a 161 (relembrar e a prova, 162 a 169:
+// Cenários da aba Aprender (R14), 154 a 161 e 173 (as etapas e a prova, 162 a 172:
 // cenarios_da_prova.dart), com a base de lances do app e o
 // motor falso de cenarios_da_montagem.dart. Chamados pelo main() de
 // cenarios_test.dart. Do Android, usam só o toque, a rolagem, o voltar e a
@@ -35,7 +35,7 @@ Future<List<int>> comAberturas(
   final banco = BancoDoApp(NativeDatabase.memory());
   // Em 3x: são muitas perguntas, e o tempo do emulador é contado.
   final preferencias = Preferencias.emMemoria()
-    ..velocidade = VelocidadeDoTreino.tresVezes;
+    ..velocidadeDeAprender = VelocidadeDoTreino.tresVezes;
   final base = await carregarBaseDeLancesDosAssets();
   final nomes = await carregarAberturasDosAssets();
   final ids = [
@@ -132,16 +132,19 @@ void cenariosDeAprender() {
       preferencias: comRating(_faixa),
     );
     for (final (aba, titulo) in [
-      ('analise', 'Analisar'),
+      ('analise', 'Analise suas partidas'),
       ('tabuleiro-livre', 'Tabuleiro livre'),
       ('configuracoes', 'Ajustar'),
-      ('aprender', 'Aprender'),
+      ('aprender', 'Aprenda aberturas'),
     ]) {
       await tocar(tester, 'aba-$aba');
       expect(find.widgetWithText(AppBar, titulo), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Treinar'), findsOneWidget);
+      expect(
+        find.widgetWithText(AppBar, 'Treine seus repertórios'),
+        findsOneWidget,
+      );
     }
     await tocar(tester, 'aba-aprender');
     await esperar(tester, chave('aprender-primeira'));
@@ -181,8 +184,10 @@ void cenariosDeAprender() {
     await capturar(tester, '157-aprender-variante-feita');
   });
 
-  testWidgets('158-aprender-nivel-seguinte', (tester) async {
-    // CT-224.
+  testWidgets('158-aprender-nivel-seguinte e 173-medalhas-ajuda', (
+    tester,
+  ) async {
+    // CT-224 e CT-242.
     final ids = await comAberturas(
       tester,
       {'Caro-Kann Defense': asDoBronze},
@@ -202,6 +207,11 @@ void cenariosDeAprender() {
       isNotEmpty,
     );
     await capturar(tester, '158-aprender-nivel-seguinte');
+
+    await tocar(tester, 'aprender-ajuda');
+    await esperar(tester, chave('medalhas-entendi'));
+    await esperarAsMedalhas(tester);
+    await capturar(tester, '173-medalhas-ajuda');
   });
 
   for (final (nome, escuro) in [

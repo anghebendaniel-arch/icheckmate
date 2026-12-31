@@ -5442,11 +5442,11 @@
   "@novaAbertura": {
     "description": "Botão \"+\" da aba Aprender (R14)."
   },
-  "aprenderDeBrancas": "Com as brancas",
+  "aprenderDeBrancas": "Aberturas de brancas",
   "@aprenderDeBrancas": {
     "description": "Cabeçalho da lista de Aprender (R14)."
   },
-  "aprenderDePretas": "Com as pretas",
+  "aprenderDePretas": "Defesas de pretas",
   "@aprenderDePretas": {
     "description": "Cabeçalho da lista de Aprender (R14)."
   },
@@ -5709,31 +5709,6 @@
     "placeholders": {
       "nome": {
         "type": "String"
-      }
-    }
-  },
-  "jogueOSeuLance": "Jogue o seu lance.",
-  "@jogueOSeuLance": {
-    "description": "Na passagem até o lance novo, depois do lance do adversário (R14b)."
-  },
-  "jaSabeENovo": "Você já sabe até o lance {antes}. O novo é o {novo}.",
-  "@jaSabeENovo": {
-    "description": "Embaixo da frase, na passagem até o lance novo (R14b).",
-    "placeholders": {
-      "antes": {
-        "type": "int"
-      },
-      "novo": {
-        "type": "int"
-      }
-    }
-  },
-  "lanceNovoE": "O lance novo é o {novo}.",
-  "@lanceNovoE": {
-    "description": "Embaixo da frase, na passagem até o lance novo (R14b).",
-    "placeholders": {
-      "novo": {
-        "type": "int"
       }
     }
   },
@@ -6129,5 +6104,132 @@
   "lancesMaisComuns": "Lances mais comuns:",
   "@lancesMaisComuns": {
     "description": "Acima dos lances de uma variante ainda não treinada, no cartão de baixo (R14c)."
+  },
+  "tituloDeAprender": "Aprenda aberturas",
+  "@tituloDeAprender": {
+    "description": "Título da aba Aprender (R14c)."
+  },
+  "tituloDeTreinar": "Treine seus repertórios",
+  "@tituloDeTreinar": {
+    "description": "Título da aba Treinar (R14c)."
+  },
+  "tituloDeAnalisar": "Analise suas partidas",
+  "@tituloDeAnalisar": {
+    "description": "Título da aba Analisar (R14c)."
+  },
+  "nomeDaEtapa": "{etapa, select, relembrar{Relembrar} aprender{Aprender} testar{Testar} other{Corrigir}}",
+  "@nomeDaEtapa": {
+    "description": "Uma etapa do trilho de Aprender (R14c).",
+    "placeholders": {
+      "etapa": {
+        "type": "String"
+      }
+    }
+  },
+  "etapaFalada": "Etapa {numero} de {total}: {nome}",
+  "@etapaFalada": {
+    "description": "O trilho das etapas no leitor de tela (R14c).",
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "relembre": "Relembre.",
+  "@relembre": {
+    "description": "Começo da faixa do relembrar (R14c)."
+  },
+  "jogueOLanceQueSabe": "Jogue o lance que você já sabe.",
+  "@jogueOLanceQueSabe": {
+    "description": "Fim da faixa do relembrar (R14c)."
+  },
+  "deMemoria": "De memória.",
+  "@deMemoria": {
+    "description": "Começo da faixa da pergunta do treino de uma variante (R14c)."
+  },
+  "paraCorrigir": "Para corrigir.",
+  "@paraCorrigir": {
+    "description": "Começo da faixa da pergunta da repetição de uma variante (R14c)."
+  },
+  "lanceNDeM": "Lance {numero} de {total}",
+  "@lanceNDeM": {
+    "description": "No relembrar: o número, na partida, do lance da vez e o do lance novo (R14c).",
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "oNovoEO": "o novo é o {numero}",
+  "@oNovoEO": {
+    "description": "No relembrar: o número, na partida, do lance novo (R14c).",
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      }
+    }
+  },
+  "indoAteAPergunta": "Indo até a próxima pergunta.",
+  "@indoAteAPergunta": {
+    "description": "No treino, enquanto o app joga os lances até a pergunta (R14c)."
+  },
+  "indoAteOLance": "Indo até o lance para corrigir.",
+  "@indoAteOLance": {
+    "description": "O mesmo, na repetição de uma variante (R14c)."
+  },
+  "toqueParaPular": "Toque no tabuleiro para pular.",
+  "@toqueParaPular": {
+    "description": "Embaixo do tabuleiro, enquanto o app joga os lances até a pergunta (R14c)."
+  },
+  "agoraTestar": "Agora, testar",
+  "@agoraTestar": {
+    "description": "Título do cartão entre escolher os lances e o treino deles (R14c)."
+  },
+  "voceGuardou": "Você guardou {quantos, plural, =1{1 lance novo} other{{quantos} lances novos}}.",
+  "@voceGuardou": {
+    "description": "No cartão \"Agora, testar\" (R14c).",
+    "placeholders": {
+      "quantos": {
+        "type": "int"
+      }
+    }
+  },
+  "jogueDeMemoria": "Jogue a variante de memória, do lance 1:",
+  "@jogueDeMemoria": {
+    "description": "No cartão \"Agora, testar\" (R14c)."
+  },
+  "linhasELancesDoTeste": "{linhas}, {lances}.",
+  "@linhasELancesDoTeste": {
+    "description": "No cartão \"Agora, testar\": \"2 linhas, 6 lances seus.\" (R14c).",
+    "placeholders": {
+      "linhas": {
+        "type": "String"
+      },
+      "lances": {
+        "type": "String"
+      }
+    }
+  },
+  "comecarOTeste": "Começar",
+  "@comecarOTeste": {
+    "description": "Botão do cartão \"Agora, testar\" (R14c)."
+  },
+  "corrigirOsLances": "{quantidade, plural, =1{Corrigir 1 lance} other{Corrigir os {quantidade} lances}}",
+  "@corrigirOsLances": {
+    "description": "Botão do fim do treino de uma variante e da lista dele, no lugar de \"Repetir os N\" (R14c).",
+    "placeholders": {
+      "quantidade": {
+        "type": "int"
+      }
+    }
   }
 }
