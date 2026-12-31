@@ -4712,4 +4712,143 @@ class AppLocalizationsPt extends AppLocalizations {
   String oLanceQueEscolhe(int numero) {
     return 'o $numero você escolhe';
   }
+
+  @override
+  String analiseComSinal(String analise, int porcento) {
+    return '$analise, análise em $porcento%';
+  }
+
+  @override
+  String porcento(int porcento) {
+    return '$porcento%';
+  }
+
+  @override
+  String get pausadaPeloCalor =>
+      'Pausada: o celular está quente. Volta sozinha quando ele esfriar.';
+
+  @override
+  String get pausadaPeloCalorNoCartao => 'Pausada: o celular está quente';
+
+  @override
+  String get notificacaoPausada => 'Análise pausada';
+
+  @override
+  String get notificacaoPausadaTexto =>
+      'O celular está quente. Volta sozinha quando ele esfriar.';
+
+  @override
+  String get usoDoProcessador => 'Uso do processador';
+
+  @override
+  String get stockfishAgora => 'Stockfish agora';
+
+  @override
+  String get stockfishParado => 'Parado';
+
+  @override
+  String get stockfishParadoEAberto => 'Parado, fecha em até 1 minuto';
+
+  @override
+  String stockfishTrabalhando(String uso) {
+    return 'Trabalhando: $uso';
+  }
+
+  @override
+  String get stockfishNaoFechou => 'Não fechou. Feche o app e abra de novo.';
+
+  @override
+  String usoDoStockfish(String uso) {
+    String _temp0 = intl.Intl.selectLogic(uso, {
+      'analise': 'Análise',
+      'conferir': 'Conferir',
+      'aprender': 'Aprender',
+      'montar': 'Montar',
+      'treinar': 'Treinar',
+      'estudo': 'Estudo',
+      'tabuleiro': 'Tabuleiro',
+      'other': '$uso',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get stockfishHoje => 'Stockfish hoje';
+
+  @override
+  String get stockfishNaoTrabalhou => 'Não trabalhou hoje';
+
+  @override
+  String stockfishMinutosPorUso(int total, String usos) {
+    return '$total min · $usos';
+  }
+
+  @override
+  String usoEMinutos(String uso, int minutos) {
+    return '$uso $minutos';
+  }
+
+  @override
+  String get appInteiroAgora => 'App inteiro agora';
+
+  @override
+  String get medindoOProcessador => 'Medindo…';
+
+  @override
+  String get menosDeUmPorcento => 'Menos de 1% de um núcleo';
+
+  @override
+  String porcentoDeUmNucleo(int porcento) {
+    return '$porcento% de um núcleo';
+  }
+
+  @override
+  String get naoDeuParaMedir => 'Não deu para medir';
+
+  @override
+  String get calorDoCelular => 'Calor do celular';
+
+  @override
+  String get calorNormal => 'Normal';
+
+  @override
+  String get calorMorno => 'Morno';
+
+  @override
+  String get calorQuente => 'Quente';
+
+  @override
+  String get calorNaoInformado => 'Este Android não informa';
+
+  @override
+  String get trabalhoSemMotivo => 'Trabalho sem motivo';
+
+  @override
+  String get nenhumaVez => 'Nenhuma vez';
+
+  @override
+  String semMotivoNaAba(int porcento, String aba, String stockfish) {
+    return 'O app usou $porcento% de um núcleo por 2 minutos sem ninguém pedir, com a aba $aba aberta. $stockfish';
+  }
+
+  @override
+  String semMotivoForaDaTela(int porcento, String stockfish) {
+    return 'O app usou $porcento% de um núcleo por 2 minutos sem ninguém pedir, com o app fora da tela. $stockfish';
+  }
+
+  @override
+  String get stockfishEstavaParado => 'O Stockfish estava parado.';
+
+  @override
+  String get stockfishFoiFechado =>
+      'O Stockfish estava parado, mas aberto, e foi fechado.';
+
+  @override
+  String get stockfishNaoFechouQuandoDevia =>
+      'O Stockfish não fechou quando devia.';
+
+  @override
+  String tituloEValor(String titulo, String valor) {
+    return '$titulo: $valor';
+  }
 }

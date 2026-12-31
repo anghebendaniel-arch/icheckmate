@@ -131,6 +131,7 @@ class TelaDaAnalise extends StatelessWidget {
       botao: botao,
       parte: comBarra ? vistas / total : null,
       erro: erro,
+      pausada: _analise.pausadaPorCalor,
       margem: _margem,
     );
     return switch (_analise.situacao) {
@@ -157,7 +158,11 @@ class TelaDaAnalise extends StatelessWidget {
       ),
       SituacaoDaAnalise.rodando => andamento(
         titulo: textos.partidasVistas(vistas, total),
-        embaixo: _analise.podeSairDoApp ? textos.faltaEPodeSair(falta) : falta,
+        embaixo: _analise.pausadaPorCalor
+            ? textos.pausadaPeloCalor
+            : _analise.podeSairDoApp
+            ? textos.faltaEPodeSair(falta)
+            : falta,
         botao: OutlinedButton(
           key: const Key('analise-parar'),
           onPressed: _analise.parar,

@@ -4,6 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'relevo.dart';
 
+({Color texto, Color barra}) corDaPausa(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.light
+    ? (texto: const Color(0xFF8A4B12), barra: const Color(0xFFB9862F))
+    : (texto: const Color(0xFFFFB866), barra: const Color(0xFFFFB866));
+
 const margemDoQuadro = EdgeInsets.fromLTRB(14, 4, 14, 8);
 
 class FundoDoQuadro extends StatelessWidget {
@@ -106,6 +111,7 @@ class QuadroDoAndamento extends StatelessWidget {
     this.botao,
     this.parte,
     this.erro = false,
+    this.pausada = false,
     this.margem = margemDoQuadro,
   });
 
@@ -117,6 +123,9 @@ class QuadroDoAndamento extends StatelessWidget {
   /// A da barra, de 0 a 1; nula, sem barra.
   final double? parte;
   final bool erro;
+
+  /// Na pausa por calor (TEC-10): [embaixo] e a barra na cor de aviso.
+  final bool pausada;
   final EdgeInsets margem;
 
   @override
@@ -147,7 +156,9 @@ class QuadroDoAndamento extends StatelessWidget {
                         key: Key('$prefixo-tempo'),
                         style: TextStyle(
                           fontSize: 12.5,
-                          color: cores.onSurfaceVariant,
+                          color: pausada
+                              ? corDaPausa(context).texto
+                              : cores.onSurfaceVariant,
                         ),
                       ),
                   ],
@@ -162,7 +173,11 @@ class QuadroDoAndamento extends StatelessWidget {
           if (parte case final parte?)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: BarraDoAndamento(parte, chave: Key('$prefixo-barra')),
+              child: BarraDoAndamento(
+                parte,
+                chave: Key('$prefixo-barra'),
+                cor: pausada ? corDaPausa(context).barra : null,
+              ),
             ),
         ],
       ),
@@ -171,12 +186,20 @@ class QuadroDoAndamento extends StatelessWidget {
 }
 
 class BarraDoAndamento extends StatelessWidget {
-  const BarraDoAndamento(this.parte, {super.key, required this.chave});
+  const BarraDoAndamento(
+    this.parte, {
+    super.key,
+    required this.chave,
+    this.cor,
+  });
 
   final double parte;
 
   /// A do indicador, de onde os testes leem o valor.
   final Key chave;
+
+  /// Nula, a do tema.
+  final Color? cor;
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +208,7 @@ class BarraDoAndamento extends StatelessWidget {
       key: chave,
       value: parte,
       minHeight: 6,
-      color: cores.primary,
+      color: cor ?? cores.primary,
       backgroundColor: cores.secondaryContainer,
       borderRadius: const BorderRadius.all(Radius.circular(3)),
     );

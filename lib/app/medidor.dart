@@ -1,3 +1,4 @@
+import 'package:flutter/animation.dart' show AlwaysStoppedAnimation;
 import 'package:flutter/foundation.dart';
 
 import '../dominio/calor_do_celular.dart';
@@ -8,6 +9,11 @@ export '../dominio/calor_do_celular.dart';
 export '../dominio/uso_do_dia.dart';
 export '../dominio/vigia_do_processador.dart'
     show StockfishNoTrabalho, TrabalhoSemMotivo;
+
+/// De quem não lê o calor: nada pausa.
+const ValueListenable<CalorDoCelular> semCalor = AlwaysStoppedAnimation(
+  CalorDoCelular.naoInforma,
+);
 
 /// Quanto o app inteiro usa agora, em porcentagem de um núcleo. As duas coisas
 /// vazias: a 1ª conta ainda não chegou.

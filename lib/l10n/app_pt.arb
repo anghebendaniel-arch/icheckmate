@@ -6294,5 +6294,216 @@
         "type": "int"
       }
     }
+  },
+  "analiseComSinal": "{analise}, análise em {porcento}%",
+  "@analiseComSinal": {
+    "description": "Leitor de tela: o botão Analisar com a análise completa em curso (TEC-10).",
+    "placeholders": {
+      "analise": {
+        "type": "String"
+      },
+      "porcento": {
+        "type": "int"
+      }
+    }
+  },
+  "porcento": "{porcento}%",
+  "@porcento": {
+    "description": "A etiqueta do botão Analisar (TEC-10).",
+    "placeholders": {
+      "porcento": {
+        "type": "int"
+      }
+    }
+  },
+  "pausadaPeloCalor": "Pausada: o celular está quente. Volta sozinha quando ele esfriar.",
+  "@pausadaPeloCalor": {
+    "description": "Quadro do andamento da análise e da conferência, na pausa por calor (TEC-10)."
+  },
+  "pausadaPeloCalorNoCartao": "Pausada: o celular está quente",
+  "@pausadaPeloCalorNoCartao": {
+    "description": "Cartão da análise completa na aba Analisar, na pausa por calor (TEC-10)."
+  },
+  "notificacaoPausada": "Análise pausada",
+  "@notificacaoPausada": {
+    "description": "Título da notificação do andamento, na pausa por calor (TEC-10)."
+  },
+  "notificacaoPausadaTexto": "O celular está quente. Volta sozinha quando ele esfriar.",
+  "@notificacaoPausadaTexto": {
+    "description": "Notificação do andamento, na pausa por calor (TEC-10)."
+  },
+  "usoDoProcessador": "Uso do processador",
+  "@usoDoProcessador": {
+    "description": "Seção do Diagnóstico (TEC-10)."
+  },
+  "stockfishAgora": "Stockfish agora",
+  "@stockfishAgora": {
+    "description": "Diagnóstico (TEC-10)."
+  },
+  "stockfishParado": "Parado",
+  "@stockfishParado": {
+    "description": "Stockfish agora: o processo está fechado (TEC-10)."
+  },
+  "stockfishParadoEAberto": "Parado, fecha em até 1 minuto",
+  "@stockfishParadoEAberto": {
+    "description": "Stockfish agora: ninguém pede, e o processo ainda está aberto (TEC-10)."
+  },
+  "stockfishTrabalhando": "Trabalhando: {uso}",
+  "@stockfishTrabalhando": {
+    "description": "Stockfish agora. uso: usoDoStockfish (TEC-10).",
+    "placeholders": {
+      "uso": {
+        "type": "String"
+      }
+    }
+  },
+  "stockfishNaoFechou": "Não fechou. Feche o app e abra de novo.",
+  "@stockfishNaoFechou": {
+    "description": "Stockfish agora: mandado fechar, o processo continua (TEC-10)."
+  },
+  "usoDoStockfish": "{uso, select, analise{Análise} conferir{Conferir} aprender{Aprender} montar{Montar} treinar{Treinar} estudo{Estudo} tabuleiro{Tabuleiro} other{{uso}}}",
+  "@usoDoStockfish": {
+    "description": "Quem pediu ao Stockfish; os nomes são os do enum UsoDoMotor (TEC-10).",
+    "placeholders": {
+      "uso": {
+        "type": "String"
+      }
+    }
+  },
+  "stockfishHoje": "Stockfish hoje",
+  "@stockfishHoje": {
+    "description": "Diagnóstico (TEC-10)."
+  },
+  "stockfishNaoTrabalhou": "Não trabalhou hoje",
+  "@stockfishNaoTrabalhou": {
+    "description": "Stockfish hoje (TEC-10)."
+  },
+  "stockfishMinutosPorUso": "{total} min · {usos}",
+  "@stockfishMinutosPorUso": {
+    "description": "Stockfish hoje. usos: usoEMinutos separados por vírgula (TEC-10).",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "usos": {
+        "type": "String"
+      }
+    }
+  },
+  "usoEMinutos": "{uso} {minutos}",
+  "@usoEMinutos": {
+    "description": "Um uso do Stockfish e os minutos dele (TEC-10).",
+    "placeholders": {
+      "uso": {
+        "type": "String"
+      },
+      "minutos": {
+        "type": "int"
+      }
+    }
+  },
+  "appInteiroAgora": "App inteiro agora",
+  "@appInteiroAgora": {
+    "description": "Diagnóstico: quanto o app usa do processador (TEC-10)."
+  },
+  "medindoOProcessador": "Medindo…",
+  "@medindoOProcessador": {
+    "description": "App inteiro agora, até a 1ª conta (TEC-10)."
+  },
+  "menosDeUmPorcento": "Menos de 1% de um núcleo",
+  "@menosDeUmPorcento": {
+    "description": "App inteiro agora (TEC-10)."
+  },
+  "porcentoDeUmNucleo": "{porcento}% de um núcleo",
+  "@porcentoDeUmNucleo": {
+    "description": "App inteiro agora (TEC-10).",
+    "placeholders": {
+      "porcento": {
+        "type": "int"
+      }
+    }
+  },
+  "naoDeuParaMedir": "Não deu para medir",
+  "@naoDeuParaMedir": {
+    "description": "App inteiro agora, quando o Android não responde (TEC-10)."
+  },
+  "calorDoCelular": "Calor do celular",
+  "@calorDoCelular": {
+    "description": "Diagnóstico (TEC-10)."
+  },
+  "calorNormal": "Normal",
+  "@calorNormal": {
+    "description": "Calor do celular (TEC-10)."
+  },
+  "calorMorno": "Morno",
+  "@calorMorno": {
+    "description": "Calor do celular (TEC-10)."
+  },
+  "calorQuente": "Quente",
+  "@calorQuente": {
+    "description": "Calor do celular (TEC-10)."
+  },
+  "calorNaoInformado": "Este Android não informa",
+  "@calorNaoInformado": {
+    "description": "Calor do celular: antes do Android 10, ou falha ao ler (TEC-10)."
+  },
+  "trabalhoSemMotivo": "Trabalho sem motivo",
+  "@trabalhoSemMotivo": {
+    "description": "Diagnóstico: o app usou o processador sem ninguém pedir (TEC-10)."
+  },
+  "nenhumaVez": "Nenhuma vez",
+  "@nenhumaVez": {
+    "description": "Trabalho sem motivo (TEC-10)."
+  },
+  "semMotivoNaAba": "O app usou {porcento}% de um núcleo por 2 minutos sem ninguém pedir, com a aba {aba} aberta. {stockfish}",
+  "@semMotivoNaAba": {
+    "description": "Trabalho sem motivo. stockfish: uma das três frases (TEC-10).",
+    "placeholders": {
+      "porcento": {
+        "type": "int"
+      },
+      "aba": {
+        "type": "String"
+      },
+      "stockfish": {
+        "type": "String"
+      }
+    }
+  },
+  "semMotivoForaDaTela": "O app usou {porcento}% de um núcleo por 2 minutos sem ninguém pedir, com o app fora da tela. {stockfish}",
+  "@semMotivoForaDaTela": {
+    "description": "Trabalho sem motivo. stockfish: uma das três frases (TEC-10).",
+    "placeholders": {
+      "porcento": {
+        "type": "int"
+      },
+      "stockfish": {
+        "type": "String"
+      }
+    }
+  },
+  "stockfishEstavaParado": "O Stockfish estava parado.",
+  "@stockfishEstavaParado": {
+    "description": "Fim do trabalho sem motivo (TEC-10)."
+  },
+  "stockfishFoiFechado": "O Stockfish estava parado, mas aberto, e foi fechado.",
+  "@stockfishFoiFechado": {
+    "description": "Fim do trabalho sem motivo (TEC-10)."
+  },
+  "stockfishNaoFechouQuandoDevia": "O Stockfish não fechou quando devia.",
+  "@stockfishNaoFechouQuandoDevia": {
+    "description": "Fim do trabalho sem motivo (TEC-10)."
+  },
+  "tituloEValor": "{titulo}: {valor}",
+  "@tituloEValor": {
+    "description": "Uma linha do uso do processador no texto copiado (TEC-10).",
+    "placeholders": {
+      "titulo": {
+        "type": "String"
+      },
+      "valor": {
+        "type": "String"
+      }
+    }
   }
 }

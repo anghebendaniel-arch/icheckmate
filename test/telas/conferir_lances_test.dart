@@ -7,8 +7,10 @@ import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart' show NormalMove, Side;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/conferencias.dart';
+import 'package:icheckmate/app/medidor.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
@@ -48,6 +50,7 @@ Future<_App> _abrir(
   List<String> linhas = defesasContraE4,
   MotorFalso? motor,
   bool motorLigado = false,
+  ValueListenable<CalorDoCelular> calor = semCalor,
 }) async {
   if (tester.view.physicalSize.width > 1080) telaDeCelular(tester);
   final (banco, id) = (await tester.runAsync(() async {
@@ -73,6 +76,7 @@ Future<_App> _abrir(
     preferencias: app.preferencias,
     conferencias: Conferencias.emMemoria(
       manterTelaAcesa: ({required acesa}) async => app.acesa.add(acesa),
+      calor: calor,
     ),
   );
   await esperar(tester);
@@ -158,9 +162,11 @@ void main() {
 
   testWidgets('o quadro do alto: calculando, parado, continuar, novos e o '
       'motor que falha', (tester) async {
+    final calor = ValueNotifier(CalorDoCelular.normal);
     final app = await _abrir(
       tester,
       motor: motorDaConferencia(segurarDesde: antesDoVigesimoPrimeiro),
+      calor: calor,
     );
     await _pelosCartoes(tester, app);
     await tocar(tester, 'conferir-comecar');
@@ -172,9 +178,29 @@ void main() {
     expect(find.text('ERROS GRAVES (1)'), findsOneWidget);
     expect(find.text('ERROS (1)'), findsOneWidget);
     expect(find.textContaining('IMPRECISÕES'), findsNothing);
+    // O celular esquenta (TEC-10).
+    calor.value = CalorDoCelular.quente;
+    await esperar(tester);
+    expect(_quadro(tester), (
+      '20 de 26 lances',
+      'Pausada: o celular está quente. Volta sozinha quando ele esfriar.',
+    ));
+    expect(
+      tester.widget<Text>(chave('conferir-tempo')).style!.color,
+      const Color(0xFF8A4B12),
+    );
+    expect(
+      tester.widget<LinearProgressIndicator>(chave('conferir-barra')).color,
+      const Color(0xFFB9862F),
+    );
+    expect(app.motor.abertos, isEmpty);
+    expect(app.acesa, [true, false]);
+    calor.value = CalorDoCelular.normal;
+    await esperar(tester);
+    expect(_quadro(tester), ('20 de 26 lances', 'Falta menos de 1 minuto'));
     await tocar(tester, 'conferir-parar');
     expect(texto(tester, 'conferir-titulo'), 'Parado em 20 de 26');
-    expect(app.acesa, [true, false]);
+    expect(app.acesa, [true, false, true, false]);
     await _voltar(tester);
     app.motor.soltar();
     await _pelosCartoes(tester, app);

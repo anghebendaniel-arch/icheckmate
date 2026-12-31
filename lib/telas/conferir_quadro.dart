@@ -80,7 +80,7 @@ class QuadroDaConferencia extends StatelessWidget {
     } else if (controle.ligada) {
       quadro = (
         titulo: textos.conferidosDeTotal(conferidos, total),
-        embaixo: tempo,
+        embaixo: controle.pausadaPorCalor ? textos.pausadaPeloCalor : tempo,
         botao: OutlinedButton(
           key: const Key('conferir-parar'),
           onPressed: controle.parar,
@@ -120,6 +120,7 @@ class QuadroDaConferencia extends StatelessWidget {
       botao: quadro.botao,
       parte: quadro.barra ? conferidos / total : null,
       erro: controle.falhou,
+      pausada: controle.pausadaPorCalor,
     );
   }
 

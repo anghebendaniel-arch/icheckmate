@@ -14,12 +14,19 @@ AndamentoDaAnalise andamentoDaAnalise(
   required int vistas,
   required int total,
   required Duration tempoQueResta,
+  required bool pausada,
 }) => (
-  titulo: textos.notificacaoAnalisando,
-  texto: switch (minutosNaTela(tempoQueResta)) {
-    final minutos? => textos.notificacaoFaltamMinutos(vistas, total, minutos),
-    null => textos.notificacaoFaltaPouco(vistas, total),
-  },
+  titulo: pausada ? textos.notificacaoPausada : textos.notificacaoAnalisando,
+  texto: pausada
+      ? textos.notificacaoPausadaTexto
+      : switch (minutosNaTela(tempoQueResta)) {
+          final minutos? => textos.notificacaoFaltamMinutos(
+            vistas,
+            total,
+            minutos,
+          ),
+          null => textos.notificacaoFaltaPouco(vistas, total),
+        },
   vistas: vistas,
   total: total,
   parar: textos.conferirParar,

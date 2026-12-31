@@ -4,12 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/licencas.dart';
 import 'package:icheckmate/app/versao.dart';
+import 'package:icheckmate/l10n/app_localizations.dart';
+import 'package:icheckmate/telas/barra_de_baixo.dart';
 import 'package:icheckmate/telas/configuracoes.dart';
 import 'package:icheckmate/telas/aprender_aba.dart';
 import 'package:icheckmate/telas/partidas_aba.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/app_de_teste.dart';
+import '../apoio/medidor_falso.dart';
+import '../apoio/roboto.dart';
 
 Finder _chave(String chave) => find.byKey(Key(chave));
 
@@ -65,6 +69,80 @@ void main() {
 
     // Em Aprender, o "voltar" não é tratado: o Android fecha o app.
     expect(await _voltar(tester), isFalse);
+    await fecharApp(tester, banco);
+  });
+
+  testWidgets(
+    'o sinal com 320 de largura e a letra a 2,0: não cobre o ícone do '
+    'botão vizinho, e a barra não muda (TEC-10)',
+    (tester) async {
+      await carregarRoboto(tester);
+      tester.view
+        ..physicalSize = const Size(320, 640)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final brilho in Brightness.values) {
+        Future<double> com(int? porcento) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: ThemeData(brightness: brilho, fontFamily: robotoDosTestes),
+              home: MediaQuery.withClampedTextScaling(
+                minScaleFactor: 2,
+                child: Scaffold(
+                  bottomNavigationBar: BarraDeBaixo(
+                    aba: AbaDoApp.analise,
+                    aoEscolher: (_) {},
+                    porcentoDaAnalise: porcento,
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          return tester.getSize(find.byType(NavigationBar)).height;
+        }
+
+        final altura = await com(null);
+        expect(_chave('sinal-da-analise'), findsNothing);
+        for (final porcento in [0, 33, 99]) {
+          expect(await com(porcento), altura);
+          final sinal = tester.getRect(_chave('sinal-da-analise'));
+          final icone = tester.getRect(find.byIcon(Icons.query_stats).first);
+          expect(sinal.left, greaterThanOrEqualTo(icone.center.dx));
+          expect(sinal.top, lessThan(icone.center.dy));
+          for (final vizinho in [
+            Icons.grid_on_outlined,
+            Icons.menu_book_outlined,
+          ]) {
+            expect(
+              sinal.overlaps(tester.getRect(find.byIcon(vizinho).first)),
+              isFalse,
+            );
+          }
+          final cores = Theme.of(tester.element(find.byType(NavigationBar)))
+              .colorScheme;
+          final etiqueta = tester.widget<Badge>(find.byType(Badge).first);
+          expect(
+            (etiqueta.backgroundColor, etiqueta.textColor),
+            (cores.primary, cores.onPrimary),
+          );
+        }
+      }
+    },
+  );
+
+  testWidgets('o medidor sabe a aba aberta (TEC-10)', (tester) async {
+    final medidor = MedidorFalso();
+    final banco = await abrirAppDeTeste(tester, medidor: medidor);
+    expect(medidor.aba, 'meusTreinos');
+    await tester.tap(_chave('aba-tabuleiro-livre'));
+    await tester.pumpAndSettle();
+    expect(medidor.aba, 'tabuleiroLivre');
+    await _voltar(tester);
+    expect(medidor.aba, 'meusTreinos');
     await fecharApp(tester, banco);
   });
 

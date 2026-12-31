@@ -15,6 +15,7 @@ import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/carregar_base_de_lances.dart';
 import 'package:icheckmate/app/carregar_tabela_de_niveis.dart';
 import 'package:icheckmate/app/conferencias.dart';
+import 'package:icheckmate/app/medidor.dart';
 import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/pagina_no_navegador.dart';
@@ -69,10 +70,15 @@ void main() {
 
   test('o main.dart guarda as conferências no aparelho e mantém a tela dele '
       'acesa (E06)', () {
-    expect(main, contains('final conferencias = Conferencias.doAparelho();'));
+    expect(
+      main,
+      contains(
+        'final conferencias = Conferencias.doAparelho(calor: medidor.calor);',
+      ),
+    );
     expect(main, contains('conferencias: conferencias,'));
     expect(
-      Conferencias.doAparelho().manterTelaAcesa,
+      Conferencias.doAparelho(calor: semCalor).manterTelaAcesa,
       manterTelaAcesaNoAparelho,
     );
     final canal = File('lib/app/tela_acesa.dart').readAsStringSync();
@@ -138,7 +144,8 @@ void main() {
         'final analise = AnaliseCompleta.doAparelho(\n'
         '    partidas: partidas,\n'
         '    motor: motor,\n'
-        '    manterTelaAcesa: conferencias.manterTelaAcesa,\n',
+        '    manterTelaAcesa: conferencias.manterTelaAcesa,\n'
+        '    calor: medidor.calor,\n',
       ),
     );
     expect('AnaliseCompleta.'.allMatches(main), hasLength(1));
@@ -148,6 +155,7 @@ void main() {
       lerVersao: lerVersaoDoAparelho,
     );
     final analise = AnaliseCompleta.doAparelho(
+      calor: semCalor,
       partidas: partidas,
       motor: ServicoDoMotor(abrir: abrirStockfish),
       manterTelaAcesa: manterTelaAcesaNoAparelho,

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/conferencias.dart';
+import 'package:icheckmate/app/medidor.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/app/tela_acesa.dart';
@@ -44,7 +45,8 @@ void main() {
       pasta.deleteSync(recursive: true);
     });
 
-    Conferencias abrir() => Conferencias.doAparelho(pasta: () async => pasta);
+    Conferencias abrir() =>
+        Conferencias.doAparelho(pasta: () async => pasta, calor: semCalor);
     AcaoDoApp? acao() => registro.erros[AreaDoDiagnostico.outros]?.acao;
 
     test('grava em conferencias/<id>.json, um por repertório, e relê com o app '
@@ -83,6 +85,7 @@ void main() {
     test('sem a pasta ou sem poder gravar: vale na memória, e o erro vai ao '
         'Diagnóstico', () async {
       final sem = Conferencias.doAparelho(
+        calor: semCalor,
         pasta: () async => throw const FileSystemException('sem pasta'),
       );
       final guardada = await sem.abrir(7);

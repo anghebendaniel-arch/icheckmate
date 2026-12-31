@@ -6168,6 +6168,216 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'o {numero} você escolhe'**
   String oLanceQueEscolhe(int numero);
+
+  /// Leitor de tela: o botão Analisar com a análise completa em curso (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'{analise}, análise em {porcento}%'**
+  String analiseComSinal(String analise, int porcento);
+
+  /// A etiqueta do botão Analisar (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'{porcento}%'**
+  String porcento(int porcento);
+
+  /// Quadro do andamento da análise e da conferência, na pausa por calor (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausada: o celular está quente. Volta sozinha quando ele esfriar.'**
+  String get pausadaPeloCalor;
+
+  /// Cartão da análise completa na aba Analisar, na pausa por calor (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausada: o celular está quente'**
+  String get pausadaPeloCalorNoCartao;
+
+  /// Título da notificação do andamento, na pausa por calor (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise pausada'**
+  String get notificacaoPausada;
+
+  /// Notificação do andamento, na pausa por calor (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'O celular está quente. Volta sozinha quando ele esfriar.'**
+  String get notificacaoPausadaTexto;
+
+  /// Seção do Diagnóstico (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Uso do processador'**
+  String get usoDoProcessador;
+
+  /// Diagnóstico (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Stockfish agora'**
+  String get stockfishAgora;
+
+  /// Stockfish agora: o processo está fechado (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Parado'**
+  String get stockfishParado;
+
+  /// Stockfish agora: ninguém pede, e o processo ainda está aberto (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Parado, fecha em até 1 minuto'**
+  String get stockfishParadoEAberto;
+
+  /// Stockfish agora. uso: usoDoStockfish (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Trabalhando: {uso}'**
+  String stockfishTrabalhando(String uso);
+
+  /// Stockfish agora: mandado fechar, o processo continua (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não fechou. Feche o app e abra de novo.'**
+  String get stockfishNaoFechou;
+
+  /// Quem pediu ao Stockfish; os nomes são os do enum UsoDoMotor (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'{uso, select, analise{Análise} conferir{Conferir} aprender{Aprender} montar{Montar} treinar{Treinar} estudo{Estudo} tabuleiro{Tabuleiro} other{{uso}}}'**
+  String usoDoStockfish(String uso);
+
+  /// Diagnóstico (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Stockfish hoje'**
+  String get stockfishHoje;
+
+  /// Stockfish hoje (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não trabalhou hoje'**
+  String get stockfishNaoTrabalhou;
+
+  /// Stockfish hoje. usos: usoEMinutos separados por vírgula (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'{total} min · {usos}'**
+  String stockfishMinutosPorUso(int total, String usos);
+
+  /// Um uso do Stockfish e os minutos dele (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'{uso} {minutos}'**
+  String usoEMinutos(String uso, int minutos);
+
+  /// Diagnóstico: quanto o app usa do processador (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'App inteiro agora'**
+  String get appInteiroAgora;
+
+  /// App inteiro agora, até a 1ª conta (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Medindo…'**
+  String get medindoOProcessador;
+
+  /// App inteiro agora (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Menos de 1% de um núcleo'**
+  String get menosDeUmPorcento;
+
+  /// App inteiro agora (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'{porcento}% de um núcleo'**
+  String porcentoDeUmNucleo(int porcento);
+
+  /// App inteiro agora, quando o Android não responde (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para medir'**
+  String get naoDeuParaMedir;
+
+  /// Diagnóstico (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Calor do celular'**
+  String get calorDoCelular;
+
+  /// Calor do celular (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Normal'**
+  String get calorNormal;
+
+  /// Calor do celular (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Morno'**
+  String get calorMorno;
+
+  /// Calor do celular (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Quente'**
+  String get calorQuente;
+
+  /// Calor do celular: antes do Android 10, ou falha ao ler (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Este Android não informa'**
+  String get calorNaoInformado;
+
+  /// Diagnóstico: o app usou o processador sem ninguém pedir (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Trabalho sem motivo'**
+  String get trabalhoSemMotivo;
+
+  /// Trabalho sem motivo (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma vez'**
+  String get nenhumaVez;
+
+  /// Trabalho sem motivo. stockfish: uma das três frases (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'O app usou {porcento}% de um núcleo por 2 minutos sem ninguém pedir, com a aba {aba} aberta. {stockfish}'**
+  String semMotivoNaAba(int porcento, String aba, String stockfish);
+
+  /// Trabalho sem motivo. stockfish: uma das três frases (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'O app usou {porcento}% de um núcleo por 2 minutos sem ninguém pedir, com o app fora da tela. {stockfish}'**
+  String semMotivoForaDaTela(int porcento, String stockfish);
+
+  /// Fim do trabalho sem motivo (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'O Stockfish estava parado.'**
+  String get stockfishEstavaParado;
+
+  /// Fim do trabalho sem motivo (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'O Stockfish estava parado, mas aberto, e foi fechado.'**
+  String get stockfishFoiFechado;
+
+  /// Fim do trabalho sem motivo (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'O Stockfish não fechou quando devia.'**
+  String get stockfishNaoFechouQuandoDevia;
+
+  /// Uma linha do uso do processador no texto copiado (TEC-10).
+  ///
+  /// In pt, this message translates to:
+  /// **'{titulo}: {valor}'**
+  String tituloEValor(String titulo, String valor);
 }
 
 class _AppLocalizationsDelegate

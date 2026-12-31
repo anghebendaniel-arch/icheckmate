@@ -45,7 +45,7 @@ class AnaliseEmSegundoPlano {
   bool get soNaTela => _vez == null || _ligou == false;
 
   /// O que a notificação mostra.
-  (int, int)? _mostrado;
+  (int, int, bool)? _mostrado;
   bool _haviaVistas = false;
 
   /// Uma vez por análise: com o serviço ruim, cada partida daria o mesmo erro.
@@ -107,20 +107,22 @@ class AnaliseEmSegundoPlano {
   }
 
   void _atualizar() {
-    final AnaliseCompleta(:vistas, :total) = _analise;
-    if (_mostrado == (vistas, total)) return;
+    final AnaliseCompleta(:vistas, :total, :pausadaPorCalor) = _analise;
+    if (_mostrado == (vistas, total, pausadaPorCalor)) return;
     final andamento = _andamento();
     _tentar(() => _servico.atualizar(andamento));
   }
 
   AndamentoDaAnalise _andamento() {
-    final AnaliseCompleta(:vistas, :total, :tempoQueResta) = _analise;
-    _mostrado = (vistas, total);
+    final AnaliseCompleta(:vistas, :total, :tempoQueResta, :pausadaPorCalor) =
+        _analise;
+    _mostrado = (vistas, total, pausadaPorCalor);
     return andamentoDaAnalise(
       _textos,
       vistas: vistas,
       total: total,
       tempoQueResta: tempoQueResta,
+      pausada: pausadaPorCalor,
     );
   }
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../dominio/analise_guardada.dart';
@@ -14,6 +15,7 @@ import '../telas/analise_avisos.dart' show canaisDaAnalise;
 import 'analise_em_segundo_plano.dart';
 import 'arquivo_da_analise.dart';
 import 'carregar_tabela_de_niveis.dart';
+import 'medidor.dart';
 import 'minhas_partidas.dart';
 import 'motor_de_analise.dart';
 import 'relatar_erro.dart';
@@ -35,12 +37,14 @@ class AnaliseCompleta extends ChangeNotifier {
     required MinhasPartidas partidas,
     required MotorDeAnalise motor,
     required ManterTelaAcesa manterTelaAcesa,
+    required ValueListenable<CalorDoCelular> calor,
   }) : this(
          partidas: partidas,
          motor: motor,
          arquivo: ArquivoDaAnalise(foraDaTela: MinhasPartidas.noutroIsolate),
          carregarTabela: carregarTabelaDeNiveisDosAssets,
          manterTelaAcesa: manterTelaAcesa,
+         calor: calor,
          servico: ServicoDaAnaliseNoAndroid(
            canaisDaAnalise(lookupAppLocalizations(const Locale('pt'))),
          ),
@@ -52,6 +56,7 @@ class AnaliseCompleta extends ChangeNotifier {
     required MotorDeAnalise motor,
     required Future<TabelaDeNiveis> Function() carregarTabela,
     ManterTelaAcesa manterTelaAcesa = _semTela,
+    ValueListenable<CalorDoCelular> calor = semCalor,
     ServicoDaAnalise servico = const SemServicoDaAnalise(),
     AnaliseGuardada guardada = nenhumaAnalise,
   }) : this(
@@ -63,6 +68,7 @@ class AnaliseCompleta extends ChangeNotifier {
          ),
          carregarTabela: carregarTabela,
          manterTelaAcesa: manterTelaAcesa,
+         calor: calor,
          servico: servico,
          guardada: guardada,
        );
@@ -74,6 +80,7 @@ class AnaliseCompleta extends ChangeNotifier {
     required this.arquivo,
     required this.carregarTabela,
     required ManterTelaAcesa manterTelaAcesa,
+    this.calor = semCalor,
     this.servico = const SemServicoDaAnalise(),
     AnaliseGuardada guardada = nenhumaAnalise,
   }) : _telas = TelasDaAnalise(manterTelaAcesa: manterTelaAcesa),
@@ -81,6 +88,7 @@ class AnaliseCompleta extends ChangeNotifier {
        _terminouEm = guardada.terminouEm {
     _fundo = AnaliseEmSegundoPlano(this, servico, aoMudar: _avisar);
     partidas.addListener(_aoMudarAsPartidas);
+    calor.addListener(_aoMudarOCalor);
   }
 
   static Future<void> _semTela({required bool acesa}) async {}
@@ -93,6 +101,9 @@ class AnaliseCompleta extends ChangeNotifier {
   final ArquivoDaAnalise arquivo;
   final Future<TabelaDeNiveis> Function() carregarTabela;
   final ServicoDaAnalise servico;
+
+  /// O do celular: quente, a análise espera (TEC-10).
+  final ValueListenable<CalorDoCelular> calor;
   final TelasDaAnalise _telas;
   late final AnaliseEmSegundoPlano _fundo;
 
@@ -143,6 +154,13 @@ class AnaliseCompleta extends ChangeNotifier {
     if (terminouEm != null) return SituacaoDaAnalise.novas;
     return vistas == 0 ? SituacaoDaAnalise.antes : SituacaoDaAnalise.parada;
   }
+
+  /// Rodando, mas à espera de o celular esfriar: volta sozinha. "Parar" vale, e o
+  /// serviço do Android continua ligado.
+  bool get pausadaPorCalor => _ligada && _quente;
+
+  /// A porcentagem das partidas vistas, para baixo; nula sem a análise rodando.
+  int? get porcentoVisto => _ligada ? vistas * 100 ~/ total : null;
 
   bool _carregada = false;
   bool _falhou = false;
@@ -217,14 +235,43 @@ class AnaliseCompleta extends ChangeNotifier {
     emVista?.pedido.cancelar();
     _ciclo?.dispose();
     _ciclo = null;
+    _seguir();
     _gravar();
     if (!partidas.preferencias.motorLigado) unawaited(motor.desligarSemUso());
+    _mudou();
+  }
+
+  // A pausa por calor.
+
+  bool get _quente => calor.value == CalorDoCelular.quente;
+
+  /// Quem roda espera por ele durante a pausa.
+  Completer<void>? _esfriando;
+
+  void _seguir() {
+    _esfriando?.complete();
+    _esfriando = null;
+  }
+
+  /// A partida em vista solta o motor e recomeça do início, na volta.
+  void _aoMudarOCalor() {
+    if (!_ligada) return;
+    if (_quente) {
+      _emVista?.pedido.cancelar();
+      _gravar();
+    } else {
+      _seguir();
+    }
     _mudou();
   }
 
   Future<void> _rodar(Object esta) async {
     try {
       while (identical(esta, _rodada)) {
+        if (_quente) {
+          await (_esfriando ??= Completer()).future;
+          continue;
+        }
         final partida = _lista
             .where((p) => !_medidas.containsKey(p.endereco))
             .firstOrNull;
@@ -243,7 +290,7 @@ class AnaliseCompleta extends ChangeNotifier {
         } else {
           texto = deFora;
         }
-        // Cancelada: saiu das 300.
+        // Cancelada: saiu das 300, ou o celular esquentou.
         if (texto != null) _registrar(partida, texto);
       }
     } catch (erro, pilha) {
@@ -341,7 +388,8 @@ class AnaliseCompleta extends ChangeNotifier {
   bool get naFrente => _telas.naFrente;
 
   /// [tela], da análise, entrou na frente ou saiu dela. A do aparelho fica acesa
-  /// só com uma delas na frente e a análise rodando sem o serviço do Android.
+  /// só com uma delas na frente e a análise rodando, sem a pausa por calor nem o
+  /// serviço do Android.
   void telaNaFrente(Object tela, {required bool naFrente}) => _telas.mudar(
     tela,
     naFrente: naFrente,
@@ -352,7 +400,7 @@ class AnaliseCompleta extends ChangeNotifier {
   );
 
   void _acenderOuNao() =>
-      _telas.acenderOuNao(precisa: _ligada && _fundo.soNaTela);
+      _telas.acenderOuNao(precisa: _ligada && !_quente && _fundo.soNaTela);
 
   void _mudou() {
     _leitura = null;
@@ -368,6 +416,7 @@ class AnaliseCompleta extends ChangeNotifier {
   @override
   void dispose() {
     partidas.removeListener(_aoMudarAsPartidas);
+    calor.removeListener(_aoMudarOCalor);
     _pararDeRodar();
     _fundo.fechar();
     super.dispose();

@@ -179,10 +179,19 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               preferencias: widget.preferencias,
               partidas: widget.partidas,
               analise: widget.analise,
+              medidor: widget.medidor,
+              motor: widget.motor,
             ),
           ],
         ),
-        bottomNavigationBar: BarraDeBaixo(aba: _aba, aoEscolher: _escolher),
+        bottomNavigationBar: ListenableBuilder(
+          listenable: widget.analise,
+          builder: (_, _) => BarraDeBaixo(
+            aba: _aba,
+            aoEscolher: _escolher,
+            porcentoDaAnalise: widget.analise.porcentoVisto,
+          ),
+        ),
       ),
     );
   }

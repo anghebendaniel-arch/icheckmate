@@ -228,6 +228,7 @@ Future<AppDoCenario> abrirApp(
     await bancoDoCenario.close();
   });
   final oMotor = motor ?? MotorFalso();
+  final oMedidor = medidor ?? MedidorFalso();
   final asPartidas =
       partidas ?? MinhasPartidas.emMemoria(preferencias: asPreferencias);
   await tester.pumpWidget(
@@ -243,7 +244,8 @@ Future<AppDoCenario> abrirApp(
       registro: registro ?? RegistroDeErros.emMemoria(),
       preferencias: asPreferencias,
       motor: oMotor,
-      conferencias: conferencias ?? Conferencias.emMemoria(),
+      conferencias:
+          conferencias ?? Conferencias.emMemoria(calor: oMedidor.calor),
       partidas: asPartidas,
       analise:
           analise ??
@@ -251,8 +253,9 @@ Future<AppDoCenario> abrirApp(
             partidas: asPartidas,
             motor: oMotor,
             carregarTabela: () async => tabelaDaAnalise,
+            calor: oMedidor.calor,
           ),
-      medidor: medidor ?? MedidorFalso(),
+      medidor: oMedidor,
     ),
   );
   await tester.pumpAndSettle();

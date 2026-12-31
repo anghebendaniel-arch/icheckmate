@@ -13,10 +13,18 @@ enum AbaDoApp { aprender, meusTreinos, analise, tabuleiroLivre, configuracoes }
 /// (1,3): os de duas palavras quebram, com a barra mais alta, e nenhuma palavra
 /// passa da largura do botão.
 class BarraDeBaixo extends StatelessWidget {
-  const BarraDeBaixo({super.key, required this.aba, required this.aoEscolher});
+  const BarraDeBaixo({
+    super.key,
+    required this.aba,
+    required this.aoEscolher,
+    this.porcentoDaAnalise,
+  });
 
   final AbaDoApp aba;
   final ValueChanged<AbaDoApp> aoEscolher;
+
+  /// O sinal no botão Analisar (TEC-10); nulo, sem ele.
+  final int? porcentoDaAnalise;
 
   static const _maiorEscala = 1.3; // a do NavigationBar
   static const _altura = 80.0; // a do Material 3, com uma linha de rótulo
@@ -71,17 +79,55 @@ class BarraDeBaixo extends StatelessWidget {
               // O rótulo de duas linhas fica centrado.
               DefaultTextStyle.merge(
                 textAlign: TextAlign.center,
-                child: NavigationDestination(
-                  key: Key(chave),
-                  icon: Icon(icone),
-                  selectedIcon: Icon(marcado),
-                  label: rotulos[destino.index],
+                child: _comSinal(
+                  context,
+                  destino,
+                  (enfeitar) => NavigationDestination(
+                    key: Key(chave),
+                    icon: enfeitar(Icon(icone)),
+                    selectedIcon: enfeitar(Icon(marcado)),
+                    label: rotulos[destino.index],
+                  ),
                 ),
               ),
           ],
         );
       });
     });
+  }
+
+  /// Põe a etiqueta no ícone de Analisar. O leitor de tela lê o rótulo antes da
+  /// porcentagem: por isso a frase inteira vem daqui.
+  Widget _comSinal(
+    BuildContext context,
+    AbaDoApp destino,
+    Widget Function(Widget Function(Widget icone) enfeitar) fazer,
+  ) {
+    final porcento = porcentoDaAnalise;
+    if (destino != AbaDoApp.analise || porcento == null) {
+      return Semantics(child: fazer((icone) => icone));
+    }
+    final textos = AppLocalizations.of(context);
+    final cores = Theme.of(context).colorScheme;
+    final qual = MaterialLocalizations.of(context)
+        .tabLabel(tabIndex: destino.index + 1, tabCount: _botoes.length);
+    return Semantics(
+      excludeSemantics: true,
+      button: true,
+      label: '${textos.analiseComSinal(textos.analise, porcento)}\n$qual',
+      onTap: () => aoEscolher(destino),
+      child: fazer(
+        (icone) => Badge(
+          backgroundColor: cores.primary,
+          textColor: cores.onPrimary,
+          label: Text(
+            textos.porcento(porcento),
+            key: const Key('sinal-da-analise'),
+          ),
+          child: icone,
+        ),
+      ),
+    );
   }
 
   static const _botoes = [

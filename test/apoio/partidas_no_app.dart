@@ -21,6 +21,7 @@ import 'package:icheckmate/dominio/saidas_do_repertorio.dart';
 import 'app_de_teste.dart';
 import 'arvore_com_planos.dart';
 import 'lances_de_teste.dart';
+import 'medidor_falso.dart';
 import 'motor_falso.dart';
 import 'partidas_online_de_teste.dart';
 import 'tabela_de_niveis_de_teste.dart';
@@ -101,6 +102,7 @@ class AppComPartidas {
       abrirPagina: app._abrirPagina,
       preferencias: app.preferencias,
       registro: app.registro,
+      medidor: app.medidor,
       partidas: app.partidas,
       analise: app.analise = AnaliseCompleta.emMemoria(
         partidas: app.partidas,
@@ -112,6 +114,7 @@ class AppComPartidas {
         manterTelaAcesa: ({required acesa}) async => app.telaAcesa.add(acesa),
         servico: servico,
         guardada: analisadas,
+        calor: app.medidor.calor,
       ),
       baseDeLances: baseDeLances ?? () async => baseDaCaroKann(),
     );
@@ -122,6 +125,7 @@ class AppComPartidas {
   final PartidasGuardadas guardadas;
   final banco = BancoDoApp(NativeDatabase.memory());
   final registro = RegistroDeErros.emMemoria();
+  final medidor = MedidorFalso();
   final preferencias = Preferencias.emMemoria();
   final rede = RedeFalsa();
   final Map<String, int> ids = {};

@@ -3,9 +3,11 @@
 // e apagar. O que cabe em cada tela fica em analise_layout_test.dart; quem
 // começa, para e guarda, em analise_completa_test.dart.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/app/analise_completa.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/app/servico_da_analise.dart';
 import 'package:icheckmate/dominio/analise_guardada.dart';
+import 'package:icheckmate/dominio/calor_do_celular.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/telas/analise_detalhe.dart';
@@ -293,6 +295,89 @@ void main() {
       );
     }
     leitor.dispose();
+    await fecharApp(tester, app.banco);
+  });
+
+  testWidgets('o sinal no botão Analisar: em todas as abas, na pausa por calor '
+      'também, e some ao parar (TEC-10)', (tester) async {
+    final leitor = tester.ensureSemantics();
+    final app = await _abrir(tester, segurarDepoisDe: 40);
+    final sinal = chave('sinal-da-analise');
+    expect(sinal, findsNothing);
+    await tocar(tester, 'cartao-da-analise');
+    await tocar(tester, 'analise-comecar');
+    await _voltar(tester);
+    for (final aba in [
+      'aprender',
+      'meus-treinos',
+      'tabuleiro-livre',
+      'configuracoes',
+      'analise',
+    ]) {
+      await tocar(tester, 'aba-$aba');
+      expect(texto(tester, 'sinal-da-analise'), '33%', reason: aba);
+      expect(
+        find.descendant(of: chave('aba-analise'), matching: sinal),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.semantics.byLabel(RegExp(r'^Analisar, análise em 33%\n')),
+      isSemantics(isButton: true, isSelected: true, hasTapAction: true),
+    );
+    expect(find.semantics.byLabel(RegExp(r'^Aprender\n')), findsOne);
+    leitor.dispose();
+
+    app.medidor.calor.value = CalorDoCelular.quente;
+    await esperar(tester);
+    expect(texto(tester, 'sinal-da-analise'), '33%');
+    app.medidor.calor.value = CalorDoCelular.normal;
+    await esperar(tester);
+    // 41 de 120 é 34,1%; 47, 39,1%.
+    app.motor.soltarPartidas(7);
+    await esperar(tester);
+    expect(texto(tester, 'sinal-da-analise'), '39%');
+    await tocar(tester, 'cartao-da-analise');
+    await tocar(tester, 'analise-parar');
+    await _voltar(tester);
+    expect(sinal, findsNothing);
+    await fecharApp(tester, app.banco);
+  });
+
+  testWidgets('a pausa por calor no quadro e no cartão; volta sozinha '
+      '(TEC-10)', (tester) async {
+    final app = await _abrir(tester, segurarDepoisDe: 40);
+    await tocar(tester, 'cartao-da-analise');
+    await tocar(tester, 'analise-comecar');
+    app.medidor.calor.value = CalorDoCelular.quente;
+    await esperar(tester);
+    expect(texto(tester, 'analise-titulo'), '40 de 120 partidas');
+    expect(
+      texto(tester, 'analise-tempo'),
+      'Pausada: o celular está quente. Volta sozinha quando ele esfriar.',
+    );
+    expect(chave('analise-parar'), findsOneWidget);
+    expect(_corDe(tester, 'analise-tempo'), const Color(0xFF8A4B12));
+    final barra = tester.widget<LinearProgressIndicator>(
+      chave('analise-barra'),
+    );
+    expect((barra.value, barra.color), (40 / 120, const Color(0xFFB9862F)));
+    expect(app.telaAcesa, [true, false]);
+
+    await _voltar(tester);
+    expect(
+      texto(tester, 'cartao-da-analise-como'),
+      'Pausada: o celular está quente',
+    );
+    app.medidor.calor.value = CalorDoCelular.morno;
+    await esperar(tester);
+    expect(
+      texto(tester, 'cartao-da-analise-como'),
+      'Analisando: 40 de 120 partidas',
+    );
+    app.motor.soltarPartidas(80);
+    await esperar(tester);
+    expect(app.analise.situacao, SituacaoDaAnalise.pronta);
     await fecharApp(tester, app.banco);
   });
 

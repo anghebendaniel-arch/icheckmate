@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../dominio/diagnostico.dart';
 import '../dominio/lances_conferidos.dart';
+import 'medidor.dart';
 import 'relatar_erro.dart';
 import 'tela_acesa.dart';
 
@@ -21,15 +23,22 @@ class Conferencias {
   Conferencias.doAparelho({
     this._pasta = getApplicationSupportDirectory,
     this.manterTelaAcesa = manterTelaAcesaNoAparelho,
+    required this.calor,
   });
 
   /// Sem arquivo (testes e cenários).
-  Conferencias.emMemoria({this.manterTelaAcesa = _semTela}) : _pasta = null;
+  Conferencias.emMemoria({
+    this.manterTelaAcesa = _semTela,
+    this.calor = semCalor,
+  }) : _pasta = null;
 
   static Future<void> _semTela({required bool acesa}) async {}
 
   final Future<Directory> Function()? _pasta;
   final ManterTelaAcesa manterTelaAcesa;
+
+  /// O do celular: quente, a conferência espera (TEC-10).
+  final ValueListenable<CalorDoCelular> calor;
 
   final Map<int, Future<ConferenciaGuardada>> _abertas = {};
 

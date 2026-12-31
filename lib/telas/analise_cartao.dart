@@ -75,7 +75,9 @@ class CartaoDaAnalise extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        rodando
+                        analise.pausadaPorCalor
+                            ? textos.pausadaPeloCalorNoCartao
+                            : rodando
                             ? textos.analisandoPartidas(
                                 analise.vistas,
                                 analise.total,

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app/analise_completa.dart';
+import '../app/medidor.dart';
 import '../app/minhas_partidas.dart';
+import '../app/motor_de_analise.dart';
 import '../app/pagina_no_navegador.dart';
 import '../app/preferencias.dart';
 import '../app/registro_de_erros.dart';
@@ -28,6 +30,8 @@ class TelaConfiguracoes extends StatefulWidget {
     required this.preferencias,
     required this.partidas,
     required this.analise,
+    required this.medidor,
+    required this.motor,
   });
 
   final LeitorDeVersao lerVersao;
@@ -36,6 +40,8 @@ class TelaConfiguracoes extends StatefulWidget {
   final Preferencias preferencias;
   final MinhasPartidas partidas;
   final AnaliseCompleta analise;
+  final Medidor medidor;
+  final MotorDeAnalise motor;
 
   @override
   State<TelaConfiguracoes> createState() => _TelaConfiguracoesState();
@@ -111,19 +117,27 @@ class _TelaConfiguracoesState extends State<TelaConfiguracoes> {
           ),
           TituloDaSecao(textos.ajuda),
           ListenableBuilder(
-            listenable: widget.registro,
+            listenable: Listenable.merge([
+              widget.registro,
+              widget.medidor.semMotivo,
+            ]),
             builder: (context, _) => ListTile(
               key: const Key('diagnostico'),
               leading: const Icon(Icons.troubleshoot),
               title: Text(textos.diagnostico),
               subtitle: Text(
-                textos.errosRegistrados(widget.registro.quantidade),
+                textos.errosRegistrados(
+                  widget.registro.quantidade +
+                      (widget.medidor.semMotivo.value == null ? 0 : 1),
+                ),
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => TelaDiagnostico(
                     registro: widget.registro,
+                    medidor: widget.medidor,
+                    motor: widget.motor,
                     versao: _versao,
                   ),
                 ),

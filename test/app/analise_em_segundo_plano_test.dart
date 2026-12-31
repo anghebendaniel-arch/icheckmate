@@ -13,6 +13,7 @@ import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/app/servico_da_analise.dart';
+import 'package:icheckmate/dominio/calor_do_celular.dart';
 import 'package:icheckmate/dominio/erro_do_segundo_plano.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 
@@ -54,6 +55,7 @@ class _App {
           semTabela ? throw StateError('sem o asset') : tabelaDaAnalise,
       manterTelaAcesa: ({required acesa}) async => telaAcesa.add(acesa),
       servico: servico,
+      calor: calor,
     );
   }
 
@@ -62,6 +64,7 @@ class _App {
   final servico = ServicoDaAnaliseFalso();
   final MotorFalso motor;
   final List<bool> telaAcesa = [];
+  final calor = ValueNotifier(CalorDoCelular.normal);
   late final MinhasPartidas partidas;
   late final AnaliseCompleta analise;
 
@@ -142,6 +145,36 @@ void main() {
       servico.andamentos.map((a) => a.vistas).toSet(),
       hasLength(servico.andamentos.length),
     );
+  });
+
+  test('a pausa por calor na notificação, com o mesmo andamento e o serviço '
+      'ligado; esfriou, volta a de antes (TEC-10)', () async {
+    final app = await comecar();
+    final servico = app.servico;
+    final antes = servico.andamento!;
+    sairDoApp();
+    app.calor.value = CalorDoCelular.quente;
+    await assentar();
+    expect(servico.andamento, (
+      titulo: 'Análise pausada',
+      texto: 'O celular está quente. Volta sozinha quando ele esfriar.',
+      vistas: 40,
+      total: 120,
+      parar: 'Parar',
+      parou: _avisoDeParou.aviso,
+    ));
+    expect(servico.ligado, isTrue);
+    expect(servico.pedidos, ['ligar']);
+    expect(app.motor.segundoPlano, isTrue);
+    app.calor.value = CalorDoCelular.morno;
+    await assentar();
+    expect(servico.andamento, antes);
+    app.calor.value = CalorDoCelular.quente;
+    await assentar();
+    servico.pararPeloAndroid();
+    await assentar();
+    expect(app.onde, (SituacaoDaAnalise.parada, 40));
+    expect(servico.pedidos, ['ligar', 'desligar']);
   });
 
   group('quando para:', () {
@@ -261,7 +294,10 @@ void main() {
       () async {
         final app = await comecar();
         sairDoApp();
-        app.rede.porNoChessCom(variasPartidas(3, data: hojeDosTestes()), conta: 'outra');
+        app.rede.porNoChessCom(
+          variasPartidas(3, data: hojeDosTestes()),
+          conta: 'outra',
+        );
         await app.partidas.buscar({SiteDePartidas.chessCom: 'outra'});
         await assentar();
         expect(app.analise.situacao, SituacaoDaAnalise.poucas);

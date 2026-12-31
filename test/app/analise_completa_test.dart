@@ -11,6 +11,7 @@ import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dominio/analise_guardada.dart';
+import 'package:icheckmate/dominio/calor_do_celular.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 
 import '../apoio/motor_falso.dart';
@@ -60,6 +61,7 @@ class _App {
       carregarTabela: () async =>
           erroDaTabela == null ? tabelaDaAnalise : throw erroDaTabela,
       manterTelaAcesa: ({required acesa}) async => telaAcesa.add(acesa),
+      calor: calor,
     );
     _apps.add(this);
   }
@@ -69,6 +71,7 @@ class _App {
   final preferencias = Preferencias.emMemoria();
   final rede = RedeFalsa();
   final List<bool> telaAcesa = [];
+  final calor = ValueNotifier(CalorDoCelular.normal);
   DateTime agora = hojeDosTestes();
   late final MinhasPartidas partidas;
   late final AnaliseCompleta analise;
@@ -502,5 +505,102 @@ void main() {
     app.analise.parar();
     await _assentar();
     expect(app.telaAcesa, [true, false, true, false]);
+  });
+
+  group('a pausa por calor (TEC-10):', () {
+    Future<_App> rodando({int ate = 8}) async {
+      final app = await _abrir(
+        pasta,
+        motor: MotorFalso(partidasAteSegurar: ate),
+      );
+      app.analise.telaNaFrente(app, naFrente: true);
+      app.analise.comecar();
+      await _assentar();
+      expect(app.onde, (SituacaoDaAnalise.rodando, ate, 25));
+      return app;
+    }
+
+    test('quente solta o motor na hora, grava e apaga a tela; morno volta da '
+        'mesma partida, sem repetir nem perder nenhuma', () async {
+      final app = await rodando();
+      expect(app.analise.pausadaPorCalor, isFalse);
+      expect(app.analise.porcentoVisto, 32);
+      app.calor.value = CalorDoCelular.quente;
+      expect(app.motor.partidaAberta?.acabou ?? true, isTrue);
+      await _assentar();
+      expect(app.analise.pausadaPorCalor, isTrue);
+      expect(app.onde, (SituacaoDaAnalise.rodando, 8, 25));
+      expect(app.analise.porcentoVisto, 32);
+      expect(app.gravada.vistas, hasLength(8));
+      expect(app.telaAcesa, [true, false]);
+      expect(app.motor.partidasPedidas, hasLength(9), reason: 'nada mais');
+
+      app.motor.partidasAteSegurar = null;
+      app.calor.value = CalorDoCelular.morno;
+      await _assentar();
+      expect(app.onde, (SituacaoDaAnalise.pronta, 25, 25));
+      // A 9ª, interrompida, foi pedida de novo do começo; as outras, uma vez.
+      expect(app.motor.partidasPedidas, hasLength(26));
+      expect(app.motor.partidasPedidas[9], app.motor.partidasPedidas[8]);
+      expect(app.telaAcesa, [true, false, true, false]);
+      expect(app.analise.porcentoVisto, isNull);
+      expect(relatados, isEmpty);
+    });
+
+    test('esquenta e esfria na mesma hora: uma partida por vez', () async {
+      final app = await rodando();
+      for (var i = 0; i < 3; i++) {
+        app.calor.value = CalorDoCelular.quente;
+        app.calor.value = CalorDoCelular.normal;
+      }
+      await _assentar();
+      expect(app.motor.partidasPedidas, hasLength(10));
+      app.motor.soltarPartidas(17);
+      await _assentar();
+      expect(app.onde, (SituacaoDaAnalise.pronta, 25, 25));
+    });
+
+    test('começar com o celular quente: já entra pausada', () async {
+      final app = await _abrir(pasta);
+      app.calor.value = CalorDoCelular.quente;
+      app.analise.comecar();
+      await _assentar();
+      expect(app.onde, (SituacaoDaAnalise.rodando, 0, 25));
+      expect(app.analise.pausadaPorCalor, isTrue);
+      expect(app.motor.partidasPedidas, isEmpty);
+      app.calor.value = CalorDoCelular.normal;
+      await _assentar();
+      expect(app.onde, (SituacaoDaAnalise.pronta, 25, 25));
+    });
+
+    test('"Parar" na pausa: esfriar não a traz de volta', () async {
+      final app = await rodando();
+      app.calor.value = CalorDoCelular.quente;
+      await _assentar();
+      app.analise.parar();
+      expect(app.analise.pausadaPorCalor, isFalse);
+      app.calor.value = CalorDoCelular.normal;
+      await _assentar();
+      expect(app.onde, (SituacaoDaAnalise.parada, 8, 25));
+      expect(app.motor.partidasPedidas, hasLength(9));
+      // E continuar depois segue dali.
+      app.motor.partidasAteSegurar = null;
+      app.analise.comecar();
+      await _assentar();
+      expect(app.onde, (SituacaoDaAnalise.pronta, 25, 25));
+    });
+
+    test('menos partidas que o mínimo, ou apagar, na pausa: para', () async {
+      final app = await rodando();
+      app.calor.value = CalorDoCelular.quente;
+      await _assentar();
+      await Future.wait([app.analise.apagar(), app.partidas.apagar()]);
+      await _assentar();
+      expect(app.onde, (SituacaoDaAnalise.poucas, 0, 0));
+      expect(app.analise.porcentoVisto, isNull);
+      app.calor.value = CalorDoCelular.normal;
+      await _assentar();
+      expect(app.motor.partidasPedidas, hasLength(9));
+    });
   });
 }

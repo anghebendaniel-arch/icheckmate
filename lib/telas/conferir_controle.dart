@@ -7,6 +7,7 @@ import '../app/motor_de_analise.dart';
 import '../app/preferencias.dart';
 import '../app/relatar_erro.dart';
 import '../dominio/arvore.dart';
+import '../dominio/calor_do_celular.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/lances_a_conferir.dart';
 import '../dominio/lances_conferidos.dart';
@@ -15,7 +16,7 @@ import 'avaliar_lance.dart';
 
 /// O que segura uma conferência que a pessoa mandou calcular. Somam: na volta
 /// do segundo plano com o estudo por cima, ela continua parada.
-enum PausaDaConferencia { estudo, segundoPlano }
+enum PausaDaConferencia { estudo, segundoPlano, calor }
 
 /// Por posição: primeiro a curta; os lances suspeitos, de novo com a longa.
 const tempoCurto = Duration(milliseconds: 200);
@@ -42,7 +43,15 @@ class ControleDaConferencia extends ChangeNotifier {
       onHide: () => pausar(PausaDaConferencia.segundoPlano),
       onShow: () => despausar(PausaDaConferencia.segundoPlano),
     );
+    conferencias.calor.addListener(_aoMudarOCalor);
+    if (_quente) _pausas.add(PausaDaConferencia.calor);
   }
+
+  bool get _quente => conferencias.calor.value == CalorDoCelular.quente;
+
+  void _aoMudarOCalor() => _quente
+      ? pausar(PausaDaConferencia.calor)
+      : despausar(PausaDaConferencia.calor);
 
   /// Entre uma gravação e a próxima, enquanto calcula.
   static const _entreGravacoes = Duration(seconds: 5);
@@ -75,6 +84,10 @@ class ControleDaConferencia extends ChangeNotifier {
   bool _falhou = false;
 
   final Set<PausaDaConferencia> _pausas = {};
+
+  /// Ligada, à espera de o celular esfriar: volta sozinha (TEC-10).
+  bool get pausadaPorCalor =>
+      _ligada && _pausas.contains(PausaDaConferencia.calor);
 
   /// Saiu da tela: nada mais recomeça.
   bool _saiu = false;
@@ -286,6 +299,7 @@ class ControleDaConferencia extends ChangeNotifier {
     _descartado = true;
     if (!_saiu) _pararDeVez();
     _ciclo.dispose();
+    conferencias.calor.removeListener(_aoMudarOCalor);
     super.dispose();
   }
 }

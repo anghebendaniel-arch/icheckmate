@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/conferencias.dart';
+import 'package:icheckmate/app/medidor.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
@@ -51,6 +52,8 @@ class _Bancada {
   final preferencias = Preferencias.emMemoria();
   DateTime agora = DateTime(2026, 12, 26, 11, 52);
 
+  final calor = ValueNotifier(CalorDoCelular.normal);
+
   /// O que a tela do aparelho recebeu.
   final List<bool> acesa = [];
   late Conferencias conferencias = Conferencias.emMemoria(
@@ -58,6 +61,7 @@ class _Bancada {
       this.acesa.add(acesa);
       if (falhaATela) throw StateError('sem janela');
     },
+    calor: calor,
   );
   late ControleDaConferencia controle;
 
@@ -336,6 +340,59 @@ void main() {
     c.dispose();
   });
 
+  test('celular quente: solta o motor na hora, apaga a tela e volta do mesmo '
+      'lance; soma com o estudo e o segundo plano (TEC-10)', () async {
+    final b = _Bancada();
+    b.motor.segurarDesde = chaveDepoisDe('e4 c5');
+    final c = await b.abrir();
+    c.comecar();
+    await _andar();
+    expect(b.motor.abertos, hasLength(1));
+    final antes = b.conta;
+    b.calor.value = CalorDoCelular.quente;
+    expect(b.motor.abertos, isEmpty);
+    expect((c.ligada, c.pausadaPorCalor), (true, true));
+    expect(b.acesa, [true, false]);
+    segundoPlano();
+    voltarDoSegundoPlano();
+    c
+      ..pausar(PausaDaConferencia.estudo)
+      ..despausar(PausaDaConferencia.estudo);
+    await _andar();
+    expect(b.motor.abertos, isEmpty, reason: 'continua quente');
+    expect(b.conta, antes);
+    b.calor.value = CalorDoCelular.morno;
+    await _andar();
+    expect(c.pausadaPorCalor, isFalse);
+    expect(b.motor.abertos, hasLength(1));
+    expect(b.acesa, [true, false, true]);
+    b.motor.soltar();
+    await _andar();
+    expect(b.conta, (3, 3));
+    c.dispose();
+    b.calor.value = CalorDoCelular.quente;
+  });
+
+  test('começar com o celular quente: já entra pausada; "Parar" vale na '
+      'pausa (TEC-10)', () async {
+    final b = _Bancada()..calor.value = CalorDoCelular.quente;
+    final c = await b.abrir();
+    expect(c.pausadaPorCalor, isFalse, reason: 'ninguém mandou começar');
+    c.comecar();
+    await _andar();
+    expect((c.ligada, c.pausadaPorCalor), (true, true));
+    expect(b.motor.pedidos, isEmpty);
+    expect(b.acesa, isEmpty);
+    c.parar();
+    b.calor.value = CalorDoCelular.normal;
+    await _andar();
+    expect(b.motor.pedidos, isEmpty);
+    c.comecar();
+    await _andar();
+    expect(b.conta, (3, 3));
+    c.dispose();
+  });
+
   test('parada pela pessoa, a volta do segundo plano não a continua', () async {
     final b = _Bancada();
     b.motor.segurar = true;
@@ -560,6 +617,7 @@ void main() {
     Conferencias doArquivo() => Conferencias.doAparelho(
       pasta: () async => pasta,
       manterTelaAcesa: ({required acesa}) async {},
+      calor: semCalor,
     );
     final conferencias = doArquivo();
     final b = _Bancada(

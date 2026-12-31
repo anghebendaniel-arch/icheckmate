@@ -79,6 +79,7 @@ Future<BancoDoApp> abrirAppDeTeste(
   preferencias ??= Preferencias.emMemoria()
     ..velocidade = VelocidadeDoTreino.duasVezes;
   motor ??= MotorFalso();
+  medidor ??= MedidorFalso();
   partidas ??= MinhasPartidas.emMemoria(preferencias: preferencias);
   await tester.pumpWidget(
     DefaultAssetBundle(
@@ -97,7 +98,8 @@ Future<BancoDoApp> abrirAppDeTeste(
         registro: registro ?? RegistroDeErros.emMemoria(),
         preferencias: preferencias,
         motor: motor,
-        conferencias: conferencias ?? Conferencias.emMemoria(),
+        conferencias:
+            conferencias ?? Conferencias.emMemoria(calor: medidor.calor),
         partidas: partidas,
         analise:
             analise ??
@@ -105,8 +107,9 @@ Future<BancoDoApp> abrirAppDeTeste(
               partidas: partidas,
               motor: motor,
               carregarTabela: () async => tabelaDaAnalise,
+              calor: medidor.calor,
             ),
-        medidor: medidor ?? MedidorFalso(),
+        medidor: medidor,
       ),
     ),
   );

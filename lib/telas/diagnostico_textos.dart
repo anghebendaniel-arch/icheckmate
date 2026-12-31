@@ -66,11 +66,12 @@ String quandoDoErro(AppLocalizations textos, DateTime quando) {
 }
 
 /// O texto de "Copiar tudo": versão do app ([versao] nula = não lida), versão
-/// do banco e as 6 áreas na ordem da tela, com erro ou sem.
+/// do banco, o uso do processador ([uso]: linhasDoUso) e as 6 áreas na ordem da tela, com erro ou sem.
 String textoDoDiagnostico(
   AppLocalizations textos, {
   required VersaoDoApp? versao,
   required int versaoDoBanco,
+  required List<String> uso,
   required ErrosPorArea erros,
 }) {
   final linhas = [
@@ -81,6 +82,8 @@ String textoDoDiagnostico(
           : textos.versaoEBuild(versao.versao, versao.build),
     ),
     textos.textoCopiadoVersaoDoBanco(versaoDoBanco),
+    '',
+    ...uso,
   ];
   for (final area in AreaDoDiagnostico.values) {
     linhas

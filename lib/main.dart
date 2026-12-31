@@ -35,7 +35,7 @@ Future<void> main() async {
   // O processador, o calor e quanto o Stockfish trabalha (TEC-10).
   final processador = CanalDoProcessadorDoAndroid();
   final medidor = MedidorDoAparelho(motor: motor, canal: processador);
-  final conferencias = Conferencias.doAparelho();
+  final conferencias = Conferencias.doAparelho(calor: medidor.calor);
   final partidas = MinhasPartidas.doAparelho(
     preferencias: preferencias,
     lerVersao: lerVersaoDoAparelho,
@@ -45,6 +45,7 @@ Future<void> main() async {
     partidas: partidas,
     motor: motor,
     manterTelaAcesa: conferencias.manterTelaAcesa,
+    calor: medidor.calor,
   );
   final banco = abrirBancoDoAparelho();
   EncerrarComOMotorPreso(
