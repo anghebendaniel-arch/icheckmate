@@ -15,12 +15,14 @@ import '../dominio/consulta_da_base.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/linha_do_estudo.dart' show lanceNumerado;
 import '../dominio/montagem_do_repertorio.dart';
+import '../dominio/plano.dart' show vezDaCor;
 import '../dominio/sessao_da_variante.dart';
 import 'avaliar_lance.dart';
 import 'montagem_conferencia.dart';
 import 'montagem_conta.dart';
 import 'montagem_espera.dart';
 import 'montagem_linhas.dart';
+import 'montagem_ordem.dart';
 import 'montagem_tipos.dart';
 
 export 'montagem_espera.dart';
@@ -81,6 +83,19 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     if (!_saiu) _espera.pular();
   }
 
+  /// Do [comecar] em diante.
+  ContagemDaDuracao? _duracao;
+  @override
+  bool get duracaoPronta => _duracao?.pronta ?? false;
+
+  late final RelogioDaOrdem _relogio = RelogioDaOrdem(
+    vale: () => perguntando && !relembrando && !conferencia.escondido,
+    aoPassar: () => _avisar(comOQueHa: true),
+  );
+
+  /// A tela ainda está no relembrar: a pergunta não vale.
+  bool relembrando = false;
+
   /// Nulo até o 1º lance guardado, num repertório novo.
   int? get repertorioId => _repertorioId;
   late int? _repertorioId = comeco.existente?.id;
@@ -126,11 +141,32 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
   bool _saiu = false;
   bool _descartado = false;
 
-  /// Com a tela já desenhada: a conta da etapa lê a base.
+  /// Com a tela já desenhada: as contas leem a base. A 1ª pergunta só vem no fim
+  /// da conta da duração, ou no limite dela.
   void comecar() {
-    if (_saiu || !calculando) return;
-    _conta.comecar(_arvore);
-    _irParaAProxima();
+    if (_saiu || _duracao != null) return;
+    final partida = montagem.comeco.chave;
+    final duracao = _duracao = ContagemDaDuracao(
+      montagem.consulta,
+      partida,
+      daPessoa: vezDaCor(partida, comeco.cor),
+      fatia: _espera.ritmo.fatia,
+      aoAbrir: () {
+        _conta.comecar(_arvore);
+        _irParaAProxima();
+      },
+      aoAcabar: _aoSaberADuracao,
+    );
+    duracao.comecar();
+  }
+
+  /// A conta acabou depois do limite. Uma pergunta que ainda não vale ganha as
+  /// linhas dela; as da que está na tela não mudam.
+  void _aoSaberADuracao() {
+    final naoVale = relembrando || espera != null;
+    if (!naoVale || _ocupado || _fim != null || ordemDecidida) return;
+    mostrarLinhas();
+    _avisar();
   }
 
   /// A próxima da fila; sem nenhuma, o fim da etapa. Com [respondida], a tela
@@ -157,6 +193,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     _jogado = null;
     _aDecidir = null;
     mostrarLinhas();
+    _relogio.comecar();
     _avisar();
   }
 
@@ -260,14 +297,14 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
   }
 
   /// Grava [novo] na posição da tela e vai para a próxima pergunta, com a
-  /// espera. Se ela já
-  /// tem um lance, pergunta antes; com dois, vale o último guardado.
+  /// espera. Se ela já tem um lance, pergunta antes; com dois, vale o último.
   Future<void> _guardar(LanceDaMontagem novo) async {
     if (_ocupado) return;
     _ocupado = true;
     conferencia.pausar();
     _avisar();
     final aqui = _aqui;
+    final naTela = sugestoes;
     final respondida = respondidaCom(novo, jaAndou: _jogado != null);
     try {
       final plano = _conta.planejar(_arvore, aqui, novo);
@@ -308,6 +345,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     if (_saiu) return;
     _ocupado = false;
     _ultimo = novo;
+    congelarAOrdem(aqui.chave, naTela);
     _conta
       ..puladas.remove(aqui.chave)
       ..refazer(_arvore, respondida: aqui.chave);
@@ -331,12 +369,23 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     if (_saiu) return;
     _saiu = true;
     _espera.parar();
+    _pararAsContas();
     conferencia.pausar();
     if (!preferencias.motorLigado) unawaited(motor.desligar());
   }
 
-  void _avisar() {
-    if (!_descartado) notifyListeners();
+  void _pararAsContas() {
+    _duracao?.parar();
+    _relogio.parar();
+  }
+
+  void _avisar({bool comOQueHa = false}) {
+    if (_descartado) return;
+    if (!calculando && !_saiu && _fim == null) {
+      cuidarDaOrdem(comOQueHa: comOQueHa);
+    }
+    if (_fim != null || !calculando && ordemDecidida) _relogio.parar();
+    notifyListeners();
   }
 
   @override
@@ -344,6 +393,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
     _descartado = true;
     _saiu = true;
     _espera.parar();
+    _pararAsContas();
     conferencia.dispose();
     super.dispose();
   }

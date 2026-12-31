@@ -71,6 +71,7 @@ void main() {
 
     await verETocar(tester, chave('variante-bronze-1'));
     expect(texto(tester, 'aprender-nome'), 'Advance Variation');
+    expect(find.text('Lances mais comuns:'), findsOneWidget);
     await tocar(tester, 'aprender-treinar');
     expect(find.byType(TelaDaMontagem), findsOneWidget);
     // Nova: a pessoa já joga o 1… c6 dela (R14b).
@@ -82,7 +83,8 @@ void main() {
     // O treino no lugar da montagem, do lance 1, com o nome da variante.
     expect(find.byType(TelaDoTreino), findsOneWidget);
     expect(find.text('Treino · Variante: Advance Variation'), findsOneWidget);
-    for (final uci in ['c7c6', 'd7d5', 'c8f5']) {
+    // O 3… c5 é o do Stockfish falso: no empate, vem antes do 3… Bf5 (R14c).
+    for (final uci in ['c7c6', 'd7d5', 'c6c5']) {
       await responderNoTreino(tester, uci);
     }
     await voltar(tester);

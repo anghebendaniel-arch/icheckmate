@@ -39,7 +39,8 @@ class SugestoesDaMontagem extends StatelessWidget {
       return ListView(children: [_emCima(context, _fraseDaEspera(context))]);
     }
     final respondida = espera?.respondida;
-    final (:aVista, :reserva, :mais) = respondida?.linhas ?? controle.sugestoes;
+    final LinhasNaTela(:aVista, :reserva, :mais) =
+        respondida?.linhas ?? controle.sugestoes;
     final comTodas = respondida?.comTodas ?? controle.comTodas;
     LinhaDaSugestao linha(Sugestao s) => respondida == null
         ? LinhaDaSugestao.daPergunta(s, controle: controle, base: base)

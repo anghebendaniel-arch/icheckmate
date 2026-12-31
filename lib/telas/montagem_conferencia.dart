@@ -40,6 +40,9 @@ class ConferenciaDaMontagem {
   final VoidCallback aoMudar;
   final AvaliadorDeLances _avaliador;
   late final AppLifecycleListener _ciclo;
+
+  /// O app está em segundo plano.
+  bool get escondido => _escondido;
   bool _escondido = false;
 
   /// Ver [pausar].

@@ -250,7 +250,7 @@ void main() {
         ),
       );
       expect(b.controle.lanceDoAdversario, isNull);
-      expect(b.linhas, ['e4', 'd4', 'Na3 M']);
+      expect(b.linhas, ['Na3 M', 'e4', 'd4']);
       await b.guardar('d4');
       expect((await b.gravada()).lances.single.san, 'd4');
     });

@@ -104,10 +104,9 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
     // A conta da etapa lê a base: só com a tela já desenhada.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _controle.comecar();
-      _comecarARelembrar();
-      _controle.addListener(_aoMudar);
-      _aoMudar();
+      _controle
+        ..addListener(_aoMudar)
+        ..comecar();
     });
     widget.carregarAberturas().then(
       (base) {
@@ -120,7 +119,13 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
     );
   }
 
+  bool _abriu = false;
+
+  /// Uma vez, quando a 1ª pergunta aparece: a conta de antes dela é em passos
+  /// (R14c).
   void _comecarARelembrar() {
+    if (_abriu || _controle.calculando) return;
+    _abriu = true;
     if (widget.presa == null || !_controle.perguntando) return;
     final passagem = Relembrar(
       linha: _controle.aqui.caminho,
@@ -128,6 +133,7 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
       arvore: _controle.arvore,
     );
     if (passagem.total == 0) return;
+    _controle.relembrando = true;
     _relembrar = ControleDoRelembrar(passagem, aoAcabar: _pararDeRelembrar)
       ..addListener(_aoMudar)
       ..comecar();
@@ -137,6 +143,7 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
   void _pararDeRelembrar() {
     final relembrar = _relembrar;
     _relembrar = null;
+    _controle.relembrando = false;
     _aoMudar();
     // Ele ainda está avisando desta mudança.
     scheduleMicrotask(() => relembrar?.dispose());
@@ -153,6 +160,7 @@ class _TelaDaMontagemState extends State<TelaDaMontagem> {
   }
 
   void _aoMudar() {
+    _comecarARelembrar();
     _tabuleiro.updatePosition(
       dadosDaMontagem(_controle, _relembrar),
       // Para outra linha, o tabuleiro troca de uma vez (R09d).

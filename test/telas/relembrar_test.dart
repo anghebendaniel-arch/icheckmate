@@ -32,13 +32,15 @@ int _pedacos(WidgetTester tester) =>
 
 Future<AprenderNoApp> _naAdvance(
   WidgetTester tester,
-  List<String> linhas,
-) async {
+  List<String> linhas, {
+  RitmoDaMontagem? ritmo,
+}) async {
   final app = await abrirEmAprender(
     tester,
     linhas: linhas,
     emAprender: partidaDaCaroKann,
   );
+  if (ritmo != null) montarNoRitmo(ritmo);
   await tocar(tester, 'aba-aprender');
   await tocar(tester, 'aprender-1');
   await verETocar(tester, chave('variante-bronze-1'));
@@ -89,6 +91,24 @@ void main() {
     );
     expect(_pedacos(tester), 2);
     expect(await app.treinos(tester), isEmpty);
+    await fecharApp(tester, app.banco);
+  });
+
+  testWidgets('com a conta da duração em passos, o relembrar começa quando ela '
+      'acaba (R14c)', (tester) async {
+    final app = await _naAdvance(
+      tester,
+      ['e4 c6 d4 d5'],
+      ritmo: const RitmoDaMontagem(
+        andar: Duration.zero,
+        guardado: Duration.zero,
+        mudanca: Duration.zero,
+        fatia: Duration.zero,
+      ),
+    );
+    expect(find.text('Advance Variation · relembrando'), findsOneWidget);
+    await relembrar(tester, ['c7c6', 'd7d5']);
+    expect(chave('montagem-lance-novo'), findsOneWidget);
     await fecharApp(tester, app.banco);
   });
 

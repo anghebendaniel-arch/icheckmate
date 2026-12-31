@@ -27,6 +27,7 @@ BaseDeAberturas baseDeAberturasDeVerdade() => BaseDeAberturas.deTsv([
 BaseDeLances baseDeLancesPequena(
   Map<String, Map<String, int>> respostas, {
   List<String> teoria = const [],
+  Map<String, int> mestres = const {},
 }) {
   String chaveDe(String sans) =>
       sans.isEmpty ? chaveInicial : chaveDepoisDe(sans);
@@ -58,6 +59,10 @@ BaseDeLances baseDeLancesPequena(
       deTeoria.add(chaveDe(sans.take(i).join(' ')));
     }
   }
+  final deMestres = {
+    for (final MapEntry(key: sans, value: n) in mestres.entries)
+      chaveDe(sans): n,
+  };
   final Uint8List bytes = escreverBase(
     [
       for (final chave in {...partidas.keys, ...deTeoria})
@@ -67,7 +72,7 @@ BaseDeLances baseDeLancesPequena(
             FaixaDeRating.values.length,
             partidas[chave] ?? 0,
           ),
-          mestres: 0,
+          mestres: deMestres[chave] ?? 0,
           marcas: deTeoria.contains(chave) ? FormatoDaBase.marcaDoScid : 0,
           lances: lances[chave],
         ),

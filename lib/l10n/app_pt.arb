@@ -6117,5 +6117,17 @@
   "medalhaRevisao": "Para não esquecer os lances, faça a Revisão do dia.",
   "@medalhaRevisao": {
     "description": "Depois de \"A medalha é sua para sempre.\" (R12c)."
+  },
+  "setaForte": "Seta forte",
+  "@setaForte": {
+    "description": "Na legenda da montagem (R14c)."
+  },
+  "setaForteTexto": "A 1ª da lista: a teoria que dura mais; depois, a maior vantagem.",
+  "@setaForteTexto": {
+    "description": "Na legenda da montagem (R14c)."
+  },
+  "lancesMaisComuns": "Lances mais comuns:",
+  "@lancesMaisComuns": {
+    "description": "Acima dos lances de uma variante ainda não treinada, no cartão de baixo (R14c)."
   }
 }

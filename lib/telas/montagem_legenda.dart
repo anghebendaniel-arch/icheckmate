@@ -6,6 +6,7 @@ import '../dominio/saida_do_motor.dart';
 import '../l10n/app_localizations.dart';
 import 'campos_do_repertorio.dart';
 import 'montagem_etiquetas.dart';
+import 'motor_barra.dart' show corDaSetaDoMotor;
 
 /// Os exemplos da explicação.
 const _avaliacao = Avaliacao.centipeoes(30);
@@ -87,6 +88,15 @@ class _OQueQuerDizer extends StatelessWidget {
               ),
               nome: textos.quantoEJogado,
               texto: textos.quantoEJogadoTexto(_emCem),
+            ),
+            _Item(
+              desenho: const Icon(
+                Icons.arrow_upward,
+                size: 20,
+                color: corDaSetaDoMotor,
+              ),
+              nome: textos.setaForte,
+              texto: textos.setaForteTexto,
             ),
             const SizedBox(height: 14),
             FilledButton(

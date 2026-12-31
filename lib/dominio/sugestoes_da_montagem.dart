@@ -6,6 +6,7 @@ import 'arvore.dart';
 import 'arvore_em_ensaio.dart';
 import 'consulta_da_base.dart';
 import 'montagem_do_repertorio.dart';
+import 'ordem_das_sugestoes.dart';
 import 'regua_da_perda.dart';
 import 'saida_do_motor.dart';
 
@@ -51,10 +52,13 @@ class Sugestao {
 /// As primeiras linhas da base e as outras.
 typedef SugestoesDaPosicao = ({List<Sugestao> aVista, List<Sugestao> mais});
 
-/// As linhas da tela e as que abrem com o "Mais N". [reserva]: antes de qual
+/// As linhas da tela e as que abrem com o "Mais N". [sugeridas]: quantas das
+/// linhas entram na ordem (R14c); as outras são guardadas que não estão entre
+/// elas. [reserva]: antes de qual
 /// das linhas fica o lugar da 4ª, enquanto o melhor do Stockfish não se sabe.
 typedef LinhasNaTela = ({
   List<Sugestao> aVista,
+  int sugeridas,
   int? reserva,
   List<Sugestao> mais,
 });
@@ -66,14 +70,16 @@ typedef MelhorDoStockfish = ({bool sabido, Sugestao? lance});
 const MelhorDoStockfish melhorPorSaber = (sabido: false, lance: null);
 const MelhorDoStockfish semMelhor = (sabido: true, lance: null);
 
-/// As sugestões da base em [aqui], na ordem: teoria, do mais jogado para o
-/// menos; depois os outros. O mais jogado aparece sempre: fora das primeiras
-/// linhas, toma o lugar da última delas.
+/// As sugestões da base em [aqui], na ordem: teoria, da que dura mais para a que
+/// dura menos e, no empate ou sem [duracao], da mais jogada para a menos; depois
+/// os outros. O mais jogado aparece sempre: fora das primeiras linhas, toma o
+/// lugar da última delas.
 SugestoesDaPosicao sugestoesDaBase(
   ConsultaDaBase consulta,
   PosicaoDaMontagem aqui,
-  ArvoreDoRepertorio arvore,
-) {
+  ArvoreDoRepertorio arvore, {
+  DuracaoDoLance? duracao,
+}) {
   final lugar = consulta.lugar(aqui.chave);
   final partes = {for (final r in lugar.respostas) r.uci: r.parte};
   final maisJogado = _jogaveis(lugar, aqui, arvore).firstOrNull;
@@ -99,7 +105,17 @@ SugestoesDaPosicao sugestoesDaBase(
         sugestao(l, teoria: false),
   ];
   bool rara(Sugestao s) => s.parte < parteDaTeoriaAVista && !s.ehMaisJogado;
-  final emOrdem = [...teoria.where((s) => !rara(s)), ...outros];
+  final comum = teoria.where((s) => !rara(s)).toList();
+  if (duracao != null) {
+    final dura = {
+      for (final s in comum) s.lance.uci: emMeiosLances(duracao(s.lance)),
+    };
+    comum.sort((a, b) {
+      final ordem = dura[b.lance.uci]!.compareTo(dura[a.lance.uci]!);
+      return ordem != 0 ? ordem : _porParte(a, b);
+    });
+  }
+  final emOrdem = [...comum, ...outros];
   final aVista = emOrdem.take(linhasDaBase).toList();
   final mais = emOrdem.skip(linhasDaBase).toList();
   final escondido = mais.indexWhere((s) => s.ehMaisJogado);
@@ -115,8 +131,10 @@ SugestoesDaPosicao sugestoesDaBase(
   );
 }
 
-/// A 1ª de [sugestoesDaBase], sem olhar os lances que não estão na base: um de
-/// teoria à vista está sempre nela.
+/// O lance que a conta dos níveis e a das que faltam seguem: o de teoria à vista
+/// mais jogado; sem nenhum, o mais jogado. Pode não ser a 1ª da tela, que olha a
+/// duração (R14c). Só lê os lances que estão na base: um de teoria à vista está
+/// sempre nela.
 Sugestao? primeiraSugestao(
   ConsultaDaBase consulta,
   PosicaoDaMontagem aqui,
@@ -228,6 +246,7 @@ LinhasNaTela linhasNaTela(
       ? ficam.skip(linhasDaBase).firstOrNull
       : daMaquina;
   if (melhor.sabido && quarta != null) aVista.add(quarta);
+  final sugeridas = aVista.length;
   for (final s in guardados) {
     if (!tem(aVista, s)) {
       aVista.add(s.lance.uci == daMaquina?.lance.uci ? daMaquina! : s);
@@ -237,6 +256,7 @@ LinhasNaTela linhasNaTela(
   final cabem = maximoDeSugestoes - aVista.length - (reserva == null ? 0 : 1);
   return (
     aVista: List.unmodifiable(aVista),
+    sugeridas: sugeridas,
     reserva: reserva,
     mais: List.unmodifiable(
       ficam.where((s) => !tem(aVista, s)).take(cabem < 0 ? 0 : cabem),

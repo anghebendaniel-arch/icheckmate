@@ -4570,4 +4570,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get medalhaRevisao =>
       'Para não esquecer os lances, faça a Revisão do dia.';
+
+  @override
+  String get setaForte => 'Seta forte';
+
+  @override
+  String get setaForteTexto =>
+      'A 1ª da lista: a teoria que dura mais; depois, a maior vantagem.';
+
+  @override
+  String get lancesMaisComuns => 'Lances mais comuns:';
 }

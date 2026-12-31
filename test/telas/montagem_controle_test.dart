@@ -10,6 +10,7 @@ import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/montagem_do_repertorio.dart';
 import 'package:icheckmate/dominio/regua_da_perda.dart';
+import 'package:icheckmate/dominio/sugestoes_da_montagem.dart';
 import 'package:icheckmate/telas/montagem_controle.dart';
 
 import '../apoio/bancada_da_montagem.dart';
@@ -67,8 +68,8 @@ void main() {
     });
 
     test(
-      'as linhas à vista são conferidas por 0,2 s, uma por vez; o "+" acende '
-      'com cada uma, e o chip aparece no fim',
+      'as linhas à vista são conferidas por 0,2 s, uma por vez; os "+" acendem '
+      'juntos, com a ordem, e o chip aparece no fim',
       () async {
         b = BancadaDaMontagem(motor: MotorFalso(segurar: true));
         b.controle.comecar();
@@ -83,16 +84,20 @@ void main() {
         b.motor.mandar([(30, 'd7d5')], terminou: true);
         await andar();
         // O 2… d5 é o do motor: vale a avaliação da posição. Falta o 2… g6.
-        expect(b.controle.podeGuardar(d5), isTrue);
+        // Nenhum "+" acende antes da ordem (R14c).
+        expect(b.controle.podeGuardar(d5), isFalse);
         expect(b.controle.avaliacaoDe(d5)!.texto, '+0.3');
         expect(b.controle.podeGuardar(g6), isFalse);
         expect(b.linhas, ['d5', 'g6'], reason: 'sem a etiqueta ainda');
         expect(b.controle.sugestoes.reserva, 2);
+        expect(b.controle.ordemDecidida, isFalse);
 
         b.motor.mandar([(35, 'b1c3')], terminou: true);
         await andar();
         expect(b.linhas, ['d5 M', 'g6']);
         expect(b.controle.sugestoes.reserva, isNull);
+        expect(b.controle.podeGuardar(d5), isTrue);
+        expect(b.controle.podeGuardar(g6), isTrue);
         expect(b.motor.tempos, everyElement(_curto));
         expect(b.motor.pedidos, hasLength(2));
         expect(b.motor.abertos, isEmpty);
@@ -179,12 +184,26 @@ void main() {
     test('dois toques rápidos gravam uma vez, e as buscas que sobraram são '
         'canceladas', () async {
       final motor = MotorFalso(segurar: true);
-      b = BancadaDaMontagem(motor: motor);
+      b = BancadaDaMontagem(
+        motor: motor,
+        base: baseDeLancesPequena(const {
+          'e4 c6': {'d4': 1000},
+          'e4 c6 d4': {
+            'd5': 300, 'g6': 200, 'e6': 200, 'd6': 160, 'a6': 140, //
+          },
+          'e4 c6 d4 d5': {'e5': 300},
+        }),
+      );
       b.controle.comecar();
       await andar();
+      // As quatro à vista já têm resultado, e falta o "Mais N".
       motor.mandar([(30, 'd7d5')], terminou: true);
       await andar();
-      expect(motor.abertos.single.$1, c6('d4 g6'));
+      for (var i = 0; i < 3; i++) {
+        motor.mandar([(35, 'b1c3')], terminou: true);
+        await andar();
+      }
+      expect(motor.abertos.single.$1, c6('d4 a6'));
       final d5 = b.lance('d5');
       b.controle
         ..escolher(d5)
@@ -631,7 +650,15 @@ void main() {
       await abrir();
       final total = b.uns;
       while (b.controle.fim == null) {
-        await b.guardar(b.controle.sugestoes.aVista.first.lance.san);
+        // O que a conta espera: o de teoria mais jogado.
+        await b.guardar(
+          primeiraSugestao(
+                b.controle.montagem.consulta,
+                b.controle.aqui,
+                b.controle.arvore,
+              )?.lance.san ??
+              b.controle.sugestoes.aVista.first.lance.san,
+        );
       }
       final fim = b.controle.fim!;
       expect(fim.guardados, total);

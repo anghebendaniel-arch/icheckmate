@@ -19,6 +19,7 @@ import '../dominio/base_do_app_test.dart' as dominio_base_do_app;
 import '../dominio/comeco_da_montagem_test.dart' as dominio_comeco_da_montagem;
 import '../dominio/continuar_test.dart' as dominio_continuar;
 import '../dominio/diagnostico_test.dart' as dominio_diagnostico;
+import '../dominio/duracao_da_teoria_test.dart' as dominio_duracao_da_teoria;
 import '../dominio/lances_a_conferir_test.dart' as dominio_lances_a_conferir;
 import '../dominio/lances_conferidos_test.dart' as dominio_lances_conferidos;
 import '../dominio/leitura_da_analise_test.dart' as dominio_leitura_da_analise;
@@ -26,6 +27,8 @@ import '../dominio/leitura_de_partidas_test.dart'
     as dominio_leitura_de_partidas;
 import '../dominio/montagem_do_repertorio_test.dart'
     as dominio_montagem_do_repertorio;
+import '../dominio/ordem_das_sugestoes_test.dart'
+    as dominio_ordem_das_sugestoes;
 import '../dominio/plano_test.dart' as dominio_plano;
 import '../dominio/planos_para_o_pgn_test.dart' as dominio_planos_para_o_pgn;
 import '../dominio/posicao_montada_test.dart' as dominio_posicao_montada;
@@ -47,6 +50,7 @@ import '../guarda_de_textos_test.dart' as guarda_de_textos;
 import '../guarda_do_dominio_test.dart' as guarda_do_dominio;
 import '../telas/analise_layout_test.dart' as telas_analise_layout;
 import '../telas/aprender_layout_test.dart' as telas_aprender_layout;
+import '../telas/montagem_ordem_test.dart' as telas_montagem_ordem;
 import '../telas/partidas_alto_test.dart' as telas_partidas_alto;
 import '../telas/conferir_controle_test.dart' as telas_conferir_controle;
 import '../telas/dialogo_de_repertorio_test.dart'
@@ -172,4 +176,10 @@ void main() {
     'dominio/leitura_da_analise_test.dart',
     dominio_leitura_da_analise.main,
   );
+  group('dominio/duracao_da_teoria_test.dart', dominio_duracao_da_teoria.main);
+  group(
+    'dominio/ordem_das_sugestoes_test.dart',
+    dominio_ordem_das_sugestoes.main,
+  );
+  group('telas/montagem_ordem_test.dart', telas_montagem_ordem.main);
 }

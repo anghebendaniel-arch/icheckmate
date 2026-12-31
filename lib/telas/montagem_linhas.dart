@@ -5,6 +5,7 @@ import '../dominio/arvore_em_ensaio.dart';
 import '../dominio/consulta_da_base.dart';
 import '../dominio/linha_do_estudo.dart' show lanceNumerado;
 import '../dominio/montagem_do_repertorio.dart';
+import '../dominio/ordem_das_sugestoes.dart';
 import '../dominio/saida_do_motor.dart';
 import '../dominio/sugestoes_da_montagem.dart';
 import 'montagem_conferencia.dart';
@@ -19,6 +20,9 @@ mixin LinhasDaMontagem on ChangeNotifier {
 
   /// A posição na tela.
   PosicaoDaMontagem get aqui;
+
+  /// A conta da duração já acabou (R14c).
+  bool get duracaoPronta;
 
   SugestoesDaPosicao _daBase = const (aVista: [], mais: []);
 
@@ -39,7 +43,12 @@ mixin LinhasDaMontagem on ChangeNotifier {
   /// Lê da base as linhas de [aqui] e começa a conferi-las.
   void mostrarLinhas() {
     _comOCaminho = arvore.comLances(aqui.caminho);
-    _daBase = sugestoesDaBase(montagem.consulta, aqui, _comOCaminho);
+    _daBase = sugestoesDaBase(
+      montagem.consulta,
+      aqui,
+      _comOCaminho,
+      duracao: _duracao,
+    );
     conferirLinhas();
   }
 
@@ -57,8 +66,49 @@ mixin LinhasDaMontagem on ChangeNotifier {
       sugestaoDe(montagem.consulta.lugar(aqui.chave).lance(l.uci)!),
   ];
 
-  /// As linhas de agora, com o que o Stockfish já disse.
-  LinhasNaTela get sugestoes => linhasNaTela(
+  DuracaoDoLance? get _duracao =>
+      duracaoPronta ? montagem.consulta.duracao.doLance : null;
+
+  /// A ordem de cada pergunta (R14c), pelo UCI das linhas à vista: decidida uma
+  /// vez, só ganha linhas no fim.
+  final Map<String, List<String>> _ordens = {};
+  bool get ordemDecidida => _ordens.containsKey(aqui.chave);
+
+  /// Decide a ordem da pergunta quando já se sabe o que falta: o melhor do
+  /// Stockfish e o resultado de todas as linhas à vista, ou que ele não vem.
+  /// [comOQueHa]: não espera mais. Depois de decidida, quem chega vai para o fim.
+  void cuidarDaOrdem({bool comOQueHa = false}) {
+    final linhas = _semOrdem;
+    final aVista = [for (final s in linhas.aVista) s.lance.uci];
+    if (_ordens[aqui.chave] case final ordem?) {
+      ordem.addAll(aVista.where((uci) => !ordem.contains(uci)));
+    } else if (semStockfish) {
+      _ordens[aqui.chave] = aVista;
+    } else if (comOQueHa ||
+        linhas.reserva == null &&
+            linhas.aVista.every((s) => _temResultado(s.lance))) {
+      _ordens[aqui.chave] = ordemDasSugestoes(
+        linhas,
+        cor: montagem.cor,
+        avaliacaoDe: avaliacaoDe,
+        duracao: _duracao,
+      );
+    }
+  }
+
+  /// A pergunta em [chave] foi respondida: sem ordem ainda, fica a da tela.
+  void congelarAOrdem(String chave, LinhasNaTela naTela) => _ordens.putIfAbsent(
+    chave,
+    () => [for (final s in naTela.aVista) s.lance.uci],
+  );
+
+  /// As linhas de agora, com o que o Stockfish já disse, na ordem delas.
+  LinhasNaTela get sugestoes => switch (_ordens[aqui.chave]) {
+    null => _semOrdem,
+    final ordem => naOrdem(_semOrdem, ordem),
+  };
+
+  LinhasNaTela get _semOrdem => linhasNaTela(
     _daBase,
     conferencia.conferidos,
     melhor: !conferencia.melhorSabido
@@ -75,7 +125,7 @@ mixin LinhasDaMontagem on ChangeNotifier {
 
   /// As linhas que a pessoa vê, com as do "Mais N" se ele está aberto.
   bool estaAVista(LanceDaMontagem lance) {
-    final (:aVista, reserva: _, :mais) = sugestoes;
+    final LinhasNaTela(:aVista, :mais) = sugestoes;
     return [
       ...aVista,
       if (comTodas) ...mais,
@@ -106,6 +156,7 @@ mixin LinhasDaMontagem on ChangeNotifier {
     if (!estaAVista(novo)) {
       linhas = (
         aVista: [sugestaoDe(novo), ...linhas.aVista],
+        sugeridas: linhas.sugeridas + 1,
         reserva: switch (linhas.reserva) {
           final i? => i + 1,
           null => null,
@@ -140,9 +191,12 @@ mixin LinhasDaMontagem on ChangeNotifier {
   bool estaGuardado(LanceDaMontagem lance) =>
       arvore.lanceGuardado(lance.origem, lance.uci) != null;
 
-  /// O "+" aceso: o lance já foi conferido, ou não há Stockfish.
+  /// O "+" aceso: a ordem já saiu, e o lance foi conferido; ou não há Stockfish.
   bool podeGuardar(LanceDaMontagem lance) =>
-      semStockfish ||
+      semStockfish || ordemDecidida && _temResultado(lance);
+
+  /// Um lance que acaba o jogo pode ter resultado sem avaliação.
+  bool _temResultado(LanceDaMontagem lance) =>
       conferencia.resultadoDe(lance) != null ||
       conferencia.melhor?.lance.uci == lance.uci;
 

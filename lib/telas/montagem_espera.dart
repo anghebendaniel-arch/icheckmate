@@ -14,6 +14,7 @@ class RitmoDaMontagem {
     this.andar = const Duration(milliseconds: 500),
     this.guardado = const Duration(milliseconds: 900),
     this.mudanca = const Duration(milliseconds: 1200),
+    this.fatia = const Duration(milliseconds: 8),
   });
 
   /// Tudo de uma vez: um passo que dura zero não aparece.
@@ -21,6 +22,7 @@ class RitmoDaMontagem {
     andar: Duration.zero,
     guardado: Duration.zero,
     mudanca: Duration.zero,
+    fatia: Duration(days: 1),
   );
 
   /// O das montagens abertas daqui em diante. O app nunca o troca; testes e
@@ -35,6 +37,9 @@ class RitmoDaMontagem {
 
   /// "Agora, outra linha." ou "Mais adiante, nesta linha.".
   final Duration mudanca;
+
+  /// Quanto a 1ª conta toma de cada quadro (R14c).
+  final Duration fatia;
 }
 
 enum PassoDaEspera {

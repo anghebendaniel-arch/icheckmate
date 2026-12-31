@@ -7,6 +7,7 @@ import 'package:dartchess/dartchess.dart';
 
 import 'arvore.dart';
 import 'base_de_lances.dart';
+import 'duracao_da_teoria.dart';
 
 /// Um lance legal, na forma padrão (ver [LanceNormalizado]), e de onde ele sai.
 typedef LanceDaMontagem = ({
@@ -31,12 +32,19 @@ LanceDaMontagem? lanceDaMontagem(String origem, Move lance, [Position? de]) {
 
 /// Uma posição na faixa da consulta.
 class LugarNaBase {
-  LugarNaBase._(this.chave, this.partidas, this.respostas, this.ehTeoria);
+  LugarNaBase._(
+    this.chave,
+    this.partidas,
+    this.partidasDeMestres,
+    this.respostas,
+    this.ehTeoria,
+  );
 
   final String chave;
 
   /// As partidas da faixa; 0 se a posição não está na base.
   final int partidas;
+  final int partidasDeMestres;
 
   /// Os lances jogados na faixa, do mais jogado ao menos.
   final List<LanceDaFaixa> respostas;
@@ -75,11 +83,15 @@ class ConsultaDaBase {
   final FaixaDeRating faixa;
   final Map<String, LugarNaBase> _lugares = {};
 
+  /// Quanto a teoria ainda dura, com o que já foi contado (R14c).
+  late final DuracaoDaTeoria duracao = DuracaoDaTeoria(this);
+
   LugarNaBase lugar(String chave) => _lugares.putIfAbsent(chave, () {
     final posicao = _base.daChave(chave);
     return LugarNaBase._(
       chave,
       posicao?.partidas(faixa) ?? 0,
+      posicao?.partidasDeMestres ?? 0,
       posicao?.lancesDaFaixa(faixa) ?? const [],
       _base.ehTeoria(chave),
     );

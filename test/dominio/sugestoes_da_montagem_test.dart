@@ -99,7 +99,28 @@ void main() {
     expect(_sans(m.sugestoes.aVista), ['d5 J', 'g6']);
   });
 
-  test('a 1ª sugestão da contagem é a 1ª da lista, na base de verdade', () {
+  test('com a duração, a teoria vai da que dura mais para a que dura menos; no '
+      'empate, a mais jogada; a rara segue no "Mais N"', () {
+    final m = _comRespostas(
+      {'d5': 400, 'g6': 300, 'e6': 200, 'd6': 500, 'a6': 60},
+      teoria: ['d5', 'g6', 'e6', 'h6'],
+    );
+    SugestoesDaPosicao com(Map<String, double> dura) => sugestoesDaBase(
+      m.montagem.consulta,
+      m.pergunta!,
+      m.arvore,
+      duracao: (l) => dura[l.san]!,
+    );
+    var lista = com({'d5': 1, 'g6': 2, 'e6': 3});
+    // O mais jogado tem sempre o lugar dele.
+    expect(_sans(lista.aVista), ['e6 T', 'g6 T', 'd6 J']);
+    expect(_sans(lista.mais), ['d5 T', 'h6 T']);
+    lista = com({'d5': 2.9, 'g6': 1, 'e6': 3.1});
+    expect(_sans(lista.aVista), ['d5 T', 'e6 T', 'd6 J']);
+  });
+
+  test('o lance que a conta segue é o da lista sem a duração, na base de '
+      'verdade', () {
     final base = baseDeLancesDeVerdade();
     for (final nome in ['Caro-Kann Defense', 'London System', 'Italian Game']) {
       final m = MontagemDeTeste(base, nome);

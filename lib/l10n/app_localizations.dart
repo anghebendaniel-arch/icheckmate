@@ -6005,6 +6005,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Para não esquecer os lances, faça a Revisão do dia.'**
   String get medalhaRevisao;
+
+  /// Na legenda da montagem (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Seta forte'**
+  String get setaForte;
+
+  /// Na legenda da montagem (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'A 1ª da lista: a teoria que dura mais; depois, a maior vantagem.'**
+  String get setaForteTexto;
+
+  /// Acima dos lances de uma variante ainda não treinada, no cartão de baixo (R14c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Lances mais comuns:'**
+  String get lancesMaisComuns;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,6 @@
 // O que cabe em cada tela de "Montar com ajuda" (R09b, R09c), com a Roboto de
 // verdade: cada tela sozinha, sem o app.
+import 'package:chessground/chessground.dart' show Arrow, Chessboard;
 import 'package:dartchess/dartchess.dart' show Move;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ import 'package:icheckmate/telas/montagem_o_que_falta.dart';
 import 'package:icheckmate/telas/montagem_outra_posicao.dart';
 import 'package:icheckmate/telas/montagem_rating.dart';
 import 'package:icheckmate/telas/montagem_tela.dart';
+import 'package:icheckmate/telas/motor_barra.dart' show corDaSetaDoMotor;
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/arvore_com_planos.dart';
@@ -193,7 +195,7 @@ void main() {
     }
 
     testWidgets('a linha reservada tem a altura das outras, e a máquina entra '
-        'no lugar dela', (tester) async {
+        'sem mudar o tamanho de nada', (tester) async {
       final motor = MotorFalso(
         segurar: true,
         responderTudo: true,
@@ -211,10 +213,30 @@ void main() {
       expect(reserva.height, 44);
       final tabuleiro = _onde(tester, 'montagem-tabuleiro');
       expect(find.text('Mais 2'), findsOneWidget);
+      // Antes da ordem, nenhuma seta forte e nenhum "+" aceso (R14c).
+      Set<Color> cores() => {
+        for (final s
+            in tester.widget<Chessboard>(chave('montagem-tabuleiro')).shapes)
+          (s as Arrow).color,
+      };
+      expect(cores(), hasLength(1));
+      expect(cores(), isNot(contains(corDaSetaDoMotor)));
+      expect(
+        tester.widget<IconButton>(chave('guardar-d7d5')).onPressed,
+        isNull,
+      );
       motor.soltar();
       await esperar(tester);
       expect(chave('montagem-reserva'), findsNothing);
-      expect(_onde(tester, 'sugestao-e7e5'), reserva);
+      // Todos em 0.0: a da máquina é a 1ª das que não são de teoria (R14c).
+      expect(_onde(tester, 'sugestao-e7e5').size, reserva.size);
+      final forte = tester
+          .widget<Chessboard>(chave('montagem-tabuleiro'))
+          .shapes
+          .whereType<Arrow>()
+          .singleWhere((s) => s.color == corDaSetaDoMotor);
+      expect('${forte.orig.name}${forte.dest.name}', 'd7d5');
+      expect(_onde(tester, 'sugestao-e7e5').top, lessThan(reserva.top));
       expect(_icones(tester, 'e7e5'), [IconeDaSugestao.maquina]);
       expect(_onde(tester, 'montagem-tabuleiro'), tabuleiro);
       await tocar(tester, 'montagem-mais');
@@ -257,6 +279,12 @@ void main() {
       _dentroDaTela(tester, 'cancelar-a-troca');
       await tocar(tester, 'guardar-os-dois');
       await tocar(tester, 'montagem-ajuda');
+      expect(
+        find.text(
+          'A 1ª da lista: a teoria que dura mais; depois, a maior vantagem.',
+        ),
+        findsOneWidget,
+      );
       await tester.ensureVisible(chave('montagem-entendi'));
       await tocar(tester, 'montagem-entendi');
       while (chave('montagem-fim').evaluate().isEmpty) {

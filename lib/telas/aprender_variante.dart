@@ -100,7 +100,7 @@ class CartaoDaVariante extends StatelessWidget {
                 else if (variante.jaSabida(andamento.treinados))
                   ..._volta(context, textos)
                 else
-                  ..._nova(textos),
+                  ..._nova(context, textos),
                 if (!feita) ?_quantos(textos),
               ],
             ),
@@ -136,9 +136,10 @@ class CartaoDaVariante extends StatelessWidget {
     ];
   }
 
-  List<Widget> _nova(AppLocalizations textos) {
+  List<Widget> _nova(BuildContext context, AppLocalizations textos) {
     final mapa = andamento.mapa;
     final consulta = mapa.montagem.consulta;
+    final lances = variante.primeirosLances(consulta);
     return [
       Text(textoDaChance(textos, variante.chance)),
       Text(
@@ -148,11 +149,23 @@ class CartaoDaVariante extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 6),
+      // Na montagem, a seta pode ir para outro lance (R14c).
+      if (lances.any((l) => !l.guardado))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            textos.lancesMaisComuns,
+            style: TextStyle(
+              fontSize: 12.6,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
       Wrap(
         spacing: 10,
         runSpacing: 6,
         children: [
-          for (final l in variante.primeirosLances(consulta))
+          for (final l in lances)
             _Lance(
               l,
               sugestao: sugestaoDoLance(

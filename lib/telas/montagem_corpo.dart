@@ -58,7 +58,7 @@ GameData dadosDaMontagem(
   );
 }
 
-/// As setas das sugestões ou, com um lance a decidir, a dele e as melhores.
+/// As setas das sugestões, com a da 1ª mais forte depois que a ordem sai; ou, com um lance a decidir, a dele e as melhores.
 Set<Shape> _setasDasSugestoes(ControleDaMontagem controle) {
   if (controle.calculando ||
       controle.jogado != null ||
@@ -86,7 +86,7 @@ Set<Shape> _setasDasSugestoes(ControleDaMontagem controle) {
         s.lance.uci,
         controle.estaGuardado(s.lance)
             ? corDasSetas
-            : i == 0
+            : i == 0 && controle.ordemDecidida
             ? corDaSetaDoMotor
             : _corDasOutras,
       ),
