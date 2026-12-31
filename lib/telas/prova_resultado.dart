@@ -37,7 +37,7 @@ class ResultadoDaProva extends StatelessWidget {
   /// Alguma resposta não foi gravada.
   final bool naoGuardado;
 
-  /// Também "Começar o bronze": na tela da abertura, a vez já é a dele.
+  /// Também "Começar o nível Prata": na tela da abertura, a vez já é a dele.
   final VoidCallback aoConcluir;
   final VoidCallback aoRepetir;
   final VoidCallback aoFazerDeNovo;
@@ -85,7 +85,9 @@ class ResultadoDaProva extends StatelessWidget {
                 FilledButton(
                   key: const Key('prova-comecar'),
                   onPressed: aoConcluir,
-                  child: Text(textos.comecarONivel(proxima.name)),
+                  child: Text(
+                    textos.comecarONivel(textos.nomeDoNivel(proxima.name)),
+                  ),
                 ),
               if (!prova.passou) ...[
                 FilledButton.tonal(
@@ -125,10 +127,16 @@ class ResultadoDaProva extends StatelessWidget {
   ) => [
     _medalha(context, medalhaQuePassou, ganha: true),
     Text(
-      textos.ganhouAMedalha(textos.nomeDoNivel(prova.nivel.name)),
+      textos.parabens,
       key: const Key('prova-titulo'),
       textAlign: TextAlign.center,
       style: _titulo,
+    ),
+    Text(
+      textos.conquistouAMedalha(textos.nomeDoNivel(prova.nivel.name)),
+      key: const Key('prova-conquistou'),
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 18),
     ),
     const SizedBox(height: 2),
     Text(
@@ -152,7 +160,7 @@ class ResultadoDaProva extends StatelessWidget {
             if (proxima != null) ...[
               const Divider(height: 20),
               Text(
-                textos.proximaMedalha(proxima.name),
+                textos.proximaMedalha(textos.nomeDoNivel(proxima.name)),
                 key: const Key('prova-proxima'),
                 style: const TextStyle(
                   fontSize: 14,
@@ -192,15 +200,15 @@ class ResultadoDaProva extends StatelessWidget {
     ];
   }
 
-  /// As dos níveis que esta abertura tem e a de diamante, numa fileira ou, com a
-  /// letra grande, em duas.
+  /// As dos níveis que esta abertura tem, numa fileira ou, com a letra grande, em
+  /// duas.
   Widget _asMedalhas(
     BuildContext context,
     AppLocalizations textos,
     AndamentoDaAbertura depois,
   ) {
-    final niveis = <NivelDaAbertura?>[...depois.mapa.niveis, null];
-    String nome(NivelDaAbertura? n) => textos.nomeDoNivel(Medalha.nomeDe(n));
+    final niveis = depois.mapa.niveis;
+    String nome(NivelDaAbertura n) => textos.nomeDoNivel(n.name);
     return LayoutBuilder(
       builder: (context, espaco) {
         final cabem = niveis.every(
@@ -220,7 +228,7 @@ class ResultadoDaProva extends StatelessWidget {
           children: [
             for (final n in niveis)
               SizedBox(
-                key: Key('prova-medalha-${Medalha.nomeDe(n)}'),
+                key: Key('prova-medalha-${n.name}'),
                 width: espaco.maxWidth / porFileira,
                 child: Column(
                   children: [

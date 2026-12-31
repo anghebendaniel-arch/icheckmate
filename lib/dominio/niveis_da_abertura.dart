@@ -17,13 +17,21 @@ import 'repertorio.dart';
 /// Cada variante dele vai no mínimo até o lance [ateOLance] da pessoa, contado do
 /// lance 1 da partida (R14b).
 enum NivelDaAbertura {
-  latao(10, 6),
-  bronze(20, 7),
-  prata(50, 8),
-  ouro(100, 9),
-  platina(200, 10);
+  bronze(10, 6, 'latao'),
+  prata(20, 7, 'bronze'),
+  ouro(50, 8, 'prata'),
+  platina(100, 9, 'ouro'),
+  diamante(200, 10, 'platina');
 
-  const NivelDaAbertura(this.umaEmCada, this.ateOLance);
+  const NivelDaAbertura(this.umaEmCada, this.ateOLance, this.chaveGravada);
+
+  /// O que a prova grava em `treinos.desde`: nunca mudar. São os nomes de antes
+  /// da R12c, quando o 1º nível era o Latão: "bronze" é o 2º nível, e não o 1º.
+  final String chaveGravada;
+
+  /// O da [chave] gravada; nulo se ela não é de nenhum.
+  static NivelDaAbertura? daChave(String? chave) =>
+      values.where((n) => n.chaveGravada == chave).firstOrNull;
 
   final int umaEmCada;
   final int ateOLance;

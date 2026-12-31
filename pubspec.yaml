@@ -69,7 +69,6 @@ flutter:
     - assets/repertorios/
     # Medalhas de Aprender (R12b), com as peças do cburnett (GPL); origem em
     # assets/medalhas/ORIGEM.md, que não vai no APK.
-    - assets/medalhas/latao.webp
     - assets/medalhas/bronze.webp
     - assets/medalhas/prata.webp
     - assets/medalhas/ouro.webp

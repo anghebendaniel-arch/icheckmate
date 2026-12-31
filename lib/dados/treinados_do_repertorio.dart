@@ -63,10 +63,10 @@ Future<Map<int, Set<NivelDaAbertura>>> _medalhas(BancoDoApp banco) async {
         "WHERE tipo = '${TipoDeTreino.prova.name}'",
       )
       .get();
-  final niveis = NivelDaAbertura.values.asNameMap();
   final medalhas = <int, Set<NivelDaAbertura>>{};
   for (final p in provas) {
-    if (niveis[p.readNullable<String>('desde')] case final nivel?
+    if (NivelDaAbertura.daChave(p.readNullable<String>('desde'))
+        case final nivel?
         when passaNaProva(
           certos: p.read<int>('certos'),
           total: p.read<int>('pedidos'),

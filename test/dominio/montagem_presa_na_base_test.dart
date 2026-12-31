@@ -62,21 +62,21 @@ void main() {
     return (arvore: arvore, perguntas: perguntas);
   }
 
-  test('o latão e, no bronze, a Main Line até o lance 7 e a Advance só no 7, '
+  test('o Bronze e, na Prata, a Main Line até o lance 7 e a Advance só no 7, '
       'com perguntas abaixo do corte', () {
     var arvore = arvoreCom(['e4 c6']);
     for (final nome in ['2. Nf3', 'Advance Variation', 'Exchange Variation']) {
-      arvore = responder(arvore, NivelDaAbertura.latao, nome).arvore;
+      arvore = responder(arvore, NivelDaAbertura.bronze, nome).arvore;
     }
-    final main = responder(arvore, NivelDaAbertura.bronze, 'Main Line');
+    final main = responder(arvore, NivelDaAbertura.prata, 'Main Line');
     List<int> numeros(List<PosicaoDaMontagem> perguntas) => [
       for (final p in perguntas) p.caminho.length ~/ 2 + 1,
     ];
     expect(numeros(main.perguntas), [3, 4, 5, 6, 7]);
-    expect(main.perguntas.last.chance, lessThan(NivelDaAbertura.bronze.corte));
+    expect(main.perguntas.last.chance, lessThan(NivelDaAbertura.prata.corte));
     final advance = responder(
       main.arvore,
-      NivelDaAbertura.bronze,
+      NivelDaAbertura.prata,
       'Advance Variation',
     );
     expect(numeros(advance.perguntas), [7]);
@@ -98,7 +98,7 @@ void main() {
     );
     final sessao = SessaoDaVariante(
       mapa: mapa,
-      variante: mapa.variantes[NivelDaAbertura.latao]!.firstWhere(
+      variante: mapa.variantes[NivelDaAbertura.bronze]!.firstWhere(
         (v) => v.nomeNaTela == 'Advance Variation',
       ),
       aberturas: aberturas,
@@ -118,7 +118,7 @@ void main() {
       depoisDe: linhaDe('e4 c6 d4 d5 e5 Bf5').last.destino,
     )!;
     expect(quarta.caminho.length ~/ 2 + 1, 4);
-    expect(quarta.chance, lessThan(NivelDaAbertura.latao.corte));
+    expect(quarta.chance, lessThan(NivelDaAbertura.bronze.corte));
     final h6 = consulta.lugar(quarta.chave).lance('h7h6')!;
     conta.caminho.add(quarta.chave);
     arvore = conta.planejar(arvore, quarta, h6).depois;

@@ -13,8 +13,8 @@ import 'package:icheckmate/dominio/treino.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/niveis_de_teste.dart';
 
-const _latao = NivelDaAbertura.latao;
 const _bronze = NivelDaAbertura.bronze;
+const _prata = NivelDaAbertura.prata;
 
 void main() {
   final base = baseDeLancesDeVerdade();
@@ -50,24 +50,24 @@ void main() {
   });
 
   test('com sobra dos dois lados: 8 do nível e 4 dos anteriores, em rodízio; o '
-      'latão, sem nível antes, completa com o dele', () {
-    final a = caroKann(_bronze);
-    expect((a.completo(_latao), a.completo(_bronze)), (true, true));
-    expect(quantasNaProva(a, _latao), 12);
+      'Bronze, sem nível antes, completa com o dele', () {
+    final a = caroKann(_prata);
+    expect((a.completo(_bronze), a.completo(_prata)), (true, true));
+    expect(quantasNaProva(a, _bronze), 12);
     for (var i = 0; i < 40; i++) {
       final acaso = Random(i);
-      expect(lados(a, _latao, sortearProva(a, _latao, sorteio: acaso)), (
+      expect(lados(a, _bronze, sortearProva(a, _bronze, sorteio: acaso)), (
         12,
         0,
       ));
-      final bronze = sortearProva(a, _bronze, sorteio: acaso);
-      expect(lados(a, _bronze, bronze), (8, 4));
-      expect(bronze.map((p) => p.posicao.chave).toSet(), hasLength(12));
+      final prata = sortearProva(a, _prata, sorteio: acaso);
+      expect(lados(a, _prata, prata), (8, 4));
+      expect(prata.map((p) => p.posicao.chave).toSet(), hasLength(12));
       // Cinco variantes, oito perguntas: pelo menos uma de cada, e ninguém passa
       // de duas (a "Advance" só tem uma).
-      final chaves = {for (final p in bronze) p.posicao.chave};
+      final chaves = {for (final p in prata) p.posicao.chave};
       final porVariante = [
-        for (final v in a.mapa.variantes[_bronze]!)
+        for (final v in a.mapa.variantes[_prata]!)
           v.posicoes.where((p) => chaves.contains(p.posicao.chave)).length,
       ];
       expect(porVariante.reduce(min), greaterThanOrEqualTo(1));
@@ -77,9 +77,9 @@ void main() {
 
   test('nenhuma pergunta vem depois de outra mais funda do mesmo caminho, em '
       'muitos sorteios, e a ordem muda de um para outro', () {
-    final a = caroKann(NivelDaAbertura.prata);
+    final a = caroKann(NivelDaAbertura.ouro);
     final ordens = <String>{};
-    for (final nivel in [_latao, _bronze, NivelDaAbertura.prata]) {
+    for (final nivel in [_bronze, _prata, NivelDaAbertura.ouro]) {
       for (var i = 0; i < 300; i++) {
         final prova = sortearProva(a, nivel, sorteio: Random(i));
         for (final (j, funda) in prova.indexed) {
@@ -98,7 +98,7 @@ void main() {
   });
 
   group('na base pequena:', () {
-    // Latão: d4 (4 respostas), Nf3 (1); prata: a4 (1).
+    // Bronze: d4 (4 respostas), Nf3 (1); Ouro: a4 (1).
     final pequena = baseDeLancesPequena(const {
       'e4 c6': {'d4': 700, 'Nf3': 280, 'a4': 20},
       'e4 c6 d4': {'d5': 700},
@@ -113,29 +113,29 @@ void main() {
       pequena,
       semNomes,
       partida: 'e4 c6',
-      ate: NivelDaAbertura.platina,
+      ate: NivelDaAbertura.diamante,
     );
 
     test('com falta dos dois lados, entram todas', () {
-      final daPrata = a.mapa.variantes[NivelDaAbertura.prata]!
+      final daOuro = a.mapa.variantes[NivelDaAbertura.ouro]!
           .expand((v) => v.posicoes)
           .length;
-      final doLatao = a.mapa.variantes[_latao]!
+      final doBronze = a.mapa.variantes[_bronze]!
           .expand((v) => v.posicoes)
           .length;
-      expect(daPrata, greaterThan(0));
-      expect(doLatao + daPrata, lessThan(12));
-      final prova = sortearProva(a, NivelDaAbertura.prata, sorteio: Random(1));
-      expect(lados(a, NivelDaAbertura.prata, prova), (daPrata, doLatao));
-      expect(quantasNaProva(a, NivelDaAbertura.prata), prova.length);
+      expect(daOuro, greaterThan(0));
+      expect(doBronze + daOuro, lessThan(12));
+      final prova = sortearProva(a, NivelDaAbertura.ouro, sorteio: Random(1));
+      expect(lados(a, NivelDaAbertura.ouro, prova), (daOuro, doBronze));
+      expect(quantasNaProva(a, NivelDaAbertura.ouro), prova.length);
     });
 
     test('de antes, só o que já foi treinado', () {
       final d5 = idDe(a.mapa.arvore, 'e4 c6 Nf3 d5');
       final semUma = AndamentoDaAbertura(a.mapa, a.treinados.difference({d5}));
       expect(
-        quantasNaProva(semUma, NivelDaAbertura.prata),
-        quantasNaProva(a, NivelDaAbertura.prata) - 1,
+        quantasNaProva(semUma, NivelDaAbertura.ouro),
+        quantasNaProva(a, NivelDaAbertura.ouro) - 1,
       );
     });
 
@@ -151,7 +151,7 @@ void main() {
       PosicaoDaVariante em(String sans) => mapa.todas
           .expand((v) => v.posicoes)
           .singleWhere((p) => p.posicao.chave == linhaDe(sans).last.destino);
-      final prova = Prova(_latao, [
+      final prova = Prova(_bronze, [
         em('e4 c6 d4 d5 e5'),
         em('e4 c6 d4 d5 exd5'),
         em('e4 c6 Nf3'),
@@ -184,19 +184,19 @@ void main() {
     'a vez: a 1ª por fazer do nível atual, a prova dele, e o seguinte só com '
     'a medalha',
     () {
-      final a = caroKann(_latao);
-      expect(a.atual, _latao);
+      final a = caroKann(_bronze);
+      expect(a.atual, _bronze);
       expect(
         a.aVez,
-        isA<ProvaEscolhida>().having((p) => p.nivel, 'nivel', _latao),
+        isA<ProvaEscolhida>().having((p) => p.nivel, 'nivel', _bronze),
       );
-      final com = a.comMedalha(_latao);
-      expect(com.atual, _bronze);
+      final com = a.comMedalha(_bronze);
+      expect(com.atual, _prata);
       final vez = com.aVez! as VarianteEscolhida;
-      expect(vez.variante, same(a.mapa.variantes[_bronze]!.first));
-      expect(com.lancesNovos(_latao), 0);
-      expect(com.lancesNovos(_bronze), 20);
-      expect(com.ultimoLance(_bronze), 7);
+      expect(vez.variante, same(a.mapa.variantes[_prata]!.first));
+      expect(com.lancesNovos(_bronze), 0);
+      expect(com.lancesNovos(_prata), 20);
+      expect(com.ultimoLance(_prata), 7);
 
       // Todas as medalhas: a 1ª por fazer de qualquer nível ou, sem nenhuma, a
       // última. A medalha fica com o nível reaberto.
@@ -206,15 +206,15 @@ void main() {
         medalhas: NivelDaAbertura.values.toSet(),
       );
       expect(todas.atual, isNull);
-      expect((todas.aVez! as VarianteEscolhida).nivel, _bronze);
+      expect((todas.aVez! as VarianteEscolhida).nivel, _prata);
       final reaberta = AndamentoDaAbertura(
         a.mapa,
         const {},
-        medalhas: const {_latao},
+        medalhas: const {_bronze},
       );
-      expect(reaberta.completo(_latao), isFalse);
-      expect(reaberta.temMedalha(_latao), isTrue);
-      expect(reaberta.atual, _bronze);
+      expect(reaberta.completo(_bronze), isFalse);
+      expect(reaberta.temMedalha(_bronze), isTrue);
+      expect(reaberta.atual, _prata);
       final semFalta = AndamentoDaAbertura(a.mapa, {
         for (final l in a.mapa.arvore.lances) l.id,
       }, medalhas: NivelDaAbertura.values.toSet());

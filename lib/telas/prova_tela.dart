@@ -223,7 +223,7 @@ class _TelaDaProvaState extends State<TelaDaProva> {
           ),
           titleSpacing: 0,
           title: TituloDaBarra(
-            textos.provaDoNivel(widget.nivel.name),
+            textos.provaDoNivel(textos.nomeDoNivel(widget.nivel.name)),
             embaixo: widget.repertorio.nome,
             chaveDeBaixo: const Key('prova-repertorio'),
           ),

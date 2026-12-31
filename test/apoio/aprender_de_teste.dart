@@ -89,7 +89,7 @@ Future<int> prepararEmAprender(
       id,
       tipo: TipoDeTreino.prova,
       comeco: LinhaDoEstudo.inicial,
-      rotulo: nivel.name,
+      rotulo: nivel.chaveGravada,
     );
     for (final (i, l) in meus.take(perguntasDaProva).indexed) {
       await prova.responder(
@@ -106,9 +106,9 @@ Future<int> prepararEmAprender(
   return id;
 }
 
-/// Quantas variantes o latão tem.
-int asDoLatao(MapaDosNiveis mapa) =>
-    mapa.variantes[NivelDaAbertura.latao]!.length;
+/// Quantas variantes o Bronze tem.
+int asDoBronze(MapaDosNiveis mapa) =>
+    mapa.variantes[NivelDaAbertura.bronze]!.length;
 
 /// Quantas variantes há até o [nivel], com ele.
 int Function(MapaDosNiveis) ateONivel(NivelDaAbertura nivel) =>

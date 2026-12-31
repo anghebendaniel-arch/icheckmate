@@ -60,14 +60,14 @@ void cenariosDaProva() {
     // CT-231.
     final ids = await comAberturas(
       tester,
-      {_caroKann: asDoLatao},
+      {_caroKann: asDoBronze},
       provas: {
-        _caroKann: {NivelDaAbertura.latao},
+        _caroKann: {NivelDaAbertura.bronze},
       },
     );
     await tocar(tester, 'aprender-${ids.single}');
     await esperarOsNiveis(tester);
-    await verETocar(tester, 'variante-bronze-1');
+    await verETocar(tester, 'variante-prata-1');
     expect(textoDe(tester, 'aprender-nome'), 'Advance Variation');
     await tocar(tester, 'aprender-treinar');
     await esperar(tester, chave('relembrar-mostrar'));
@@ -111,10 +111,10 @@ void cenariosDaProva() {
   testWidgets('165-prova-pronta, 166-prova-pergunta, 167-prova-medalha e '
       '168-prova-nao-passou', (tester) async {
     // CT-234. A 1ª prova não passa; a 2ª dá a medalha.
-    final ids = await comAberturas(tester, {_caroKann: asDoLatao});
+    final ids = await comAberturas(tester, {_caroKann: asDoBronze});
     await tocar(tester, 'aprender-${ids.single}');
     await esperarOsNiveis(tester);
-    expect(textoDe(tester, 'aprender-nome'), 'Prova do latão');
+    expect(textoDe(tester, 'aprender-nome'), 'Prova da medalha de Bronze');
     await capturar(tester, '165-prova-pronta');
 
     await tocar(tester, 'aprender-fazer-prova');
@@ -138,24 +138,24 @@ void cenariosDaProva() {
     while (chave('prova-titulo').evaluate().isEmpty) {
       await _acertar(tester);
     }
-    expect(textoDe(tester, 'prova-titulo'), 'Latão!');
+    expect(textoDe(tester, 'prova-titulo'), 'Parabéns!');
     await esperarAsMedalhas(tester);
     await capturar(tester, '167-prova-medalha');
     await tocar(tester, 'prova-comecar');
-    await esperar(tester, chave('nivel-bronze'));
+    await esperar(tester, chave('nivel-prata'));
   });
 
   testWidgets('169-aprender-medalhas', (tester) async {
     await comAberturas(
       tester,
       {
-        _caroKann: ateONivel(NivelDaAbertura.bronze),
-        'London System': asDoLatao,
+        _caroKann: ateONivel(NivelDaAbertura.prata),
+        'London System': asDoBronze,
         'Italian Game': (_) => 0,
       },
       provas: {
-        _caroKann: {NivelDaAbertura.latao, NivelDaAbertura.bronze},
-        'London System': {NivelDaAbertura.latao},
+        _caroKann: {NivelDaAbertura.bronze, NivelDaAbertura.prata},
+        'London System': {NivelDaAbertura.bronze},
       },
     );
     await esperarAsMedalhas(tester);

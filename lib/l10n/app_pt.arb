@@ -5507,9 +5507,9 @@
   "@primeiroLance": {
     "description": "A variante que é a própria posição de partida (R14)."
   },
-  "nomeDoNivel": "{nivel, select, latao{Latão} bronze{Bronze} prata{Prata} ouro{Ouro} platina{Platina} other{Diamante}}",
+  "nomeDoNivel": "{nivel, select, bronze{Bronze} prata{Prata} ouro{Ouro} platina{Platina} other{Diamante}}",
   "@nomeDoNivel": {
-    "description": "Os cinco níveis de uma abertura (R14) e a medalha de diamante (R12b).",
+    "description": "Os cinco níveis de uma abertura, que são as medalhas (R14, R12c).",
     "placeholders": {
       "nivel": {
         "type": "String"
@@ -5798,7 +5798,7 @@
   "@treinoCompleto": {
     "description": "No lugar da frase, antes do resultado (R14b)."
   },
-  "apareceAoGanhar": "Aparece quando você ganhar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}",
+  "apareceAoGanhar": "Aparece quando você ganhar a medalha de {nivel}",
   "@apareceAoGanhar": {
     "description": "Num nível coberto (R12b).",
     "placeholders": {
@@ -5807,9 +5807,9 @@
       }
     }
   },
-  "provaDoNivel": "Prova {nivel, select, latao{do latão} bronze{do bronze} prata{da prata} ouro{do ouro} other{da platina}}",
+  "provaDoNivel": "Prova da medalha de {nivel}",
   "@provaDoNivel": {
-    "description": "O título da prova, no cartão de baixo, no alto dela e em \"Treinos anteriores\" (R12b).",
+    "description": "O título da prova, no cartão de baixo, no alto dela e em \"Treinos anteriores\" (R12b, R12c).",
     "placeholders": {
       "nivel": {
         "type": "String"
@@ -5832,7 +5832,7 @@
   "@nivelConquistado": {
     "description": "No alto do cartão de um nível com medalha (R12b)."
   },
-  "medalhaDoNivel": "{nivel, select, latao{Medalha de latão} bronze{Medalha de bronze} prata{Medalha de prata} ouro{Medalha de ouro} platina{Medalha de platina} other{Medalha de diamante}}, {ganha, select, sim{ganha} other{por ganhar}}",
+  "medalhaDoNivel": "Medalha de {nivel}, {ganha, select, sim{ganha} other{por ganhar}}",
   "@medalhaDoNivel": {
     "description": "Leitor de tela (R12b).",
     "placeholders": {
@@ -5869,7 +5869,7 @@
   "@jaGanhouAMedalha": {
     "description": "No cartão de baixo, com a prova de um nível com medalha (R12b)."
   },
-  "fazerAProva": "Fazer a prova {nivel, select, latao{do latão} bronze{do bronze} prata{da prata} ouro{do ouro} other{da platina}}",
+  "fazerAProva": "Fazer a prova da medalha de {nivel}",
   "@fazerAProva": {
     "description": "Botão do cartão de baixo (R12b).",
     "placeholders": {
@@ -5967,15 +5967,6 @@
   "@sair": {
     "description": "Botão da janela \"Sair da prova?\" (R12b)."
   },
-  "ganhouAMedalha": "{medalha}!",
-  "@ganhouAMedalha": {
-    "description": "Título do resultado da prova: \"Latão!\" (R12b).",
-    "placeholders": {
-      "medalha": {
-        "type": "String"
-      }
-    }
-  },
   "notaNaProva": "{certas} de {total} na prova · {nome}",
   "@notaNaProva": {
     "description": "Embaixo do título do resultado; o nome é o do repertório (R12b).",
@@ -5991,7 +5982,7 @@
       }
     }
   },
-  "proximaMedalha": "Próxima: {nivel, select, latao{latão} bronze{bronze} prata{prata} ouro{ouro} other{platina}}",
+  "proximaMedalha": "Próxima: medalha de {nivel}",
   "@proximaMedalha": {
     "description": "No resultado da prova (R12b).",
     "placeholders": {
@@ -6031,7 +6022,7 @@
   "@ateOndeVai": {
     "description": "Embaixo de \"lance 7\", no resultado da prova (R12b)."
   },
-  "comecarONivel": "Começar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}",
+  "comecarONivel": "Começar o nível {nivel}",
   "@comecarONivel": {
     "description": "Botão do resultado da prova (R12b).",
     "placeholders": {
@@ -6065,5 +6056,66 @@
   "fazerAProvaDeNovo": "Fazer a prova de novo",
   "@fazerAProvaDeNovo": {
     "description": "Botão do resultado da prova que não passou (R12b)."
+  },
+  "parabens": "Parabéns!",
+  "@parabens": {
+    "description": "Título do resultado da prova em que a pessoa passou (R12c)."
+  },
+  "conquistouAMedalha": "Você conquistou a medalha de {nivel}",
+  "@conquistouAMedalha": {
+    "description": "Embaixo de \"Parabéns!\" (R12c).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      }
+    }
+  },
+  "comoFuncionamAsMedalhas": "Como funcionam as medalhas",
+  "@comoFuncionamAsMedalhas": {
+    "description": "O \"?\" da tela da abertura e o título da folha dele (R12c)."
+  },
+  "medalhasTexto": "Treine as variantes do nível e faça a prova: até {perguntas} posições, sem dica. Passa com {porCento}% de acerto.",
+  "@medalhasTexto": {
+    "description": "Na folha \"Como funcionam as medalhas\" (R12c).",
+    "placeholders": {
+      "perguntas": {
+        "type": "int"
+      },
+      "porCento": {
+        "type": "int"
+      }
+    }
+  },
+  "medalhaPrimeira": "variantes de 1 em {partidas} partidas, até o lance {lance} ou mais",
+  "@medalhaPrimeira": {
+    "description": "A linha do 1º nível na folha das medalhas (R12c).",
+    "placeholders": {
+      "partidas": {
+        "type": "int"
+      },
+      "lance": {
+        "type": "int"
+      }
+    }
+  },
+  "medalhaSeguinte": "1 em {partidas}, até o lance {lance} ou mais",
+  "@medalhaSeguinte": {
+    "description": "A linha dos outros níveis na folha das medalhas (R12c).",
+    "placeholders": {
+      "partidas": {
+        "type": "int"
+      },
+      "lance": {
+        "type": "int"
+      }
+    }
+  },
+  "medalhaParaSempre": "A medalha é sua para sempre.",
+  "@medalhaParaSempre": {
+    "description": "No fim da folha das medalhas, em destaque (R12c)."
+  },
+  "medalhaRevisao": "Para não esquecer os lances, faça a Revisão do dia.",
+  "@medalhaRevisao": {
+    "description": "Depois de \"A medalha é sua para sempre.\" (R12c)."
   }
 }

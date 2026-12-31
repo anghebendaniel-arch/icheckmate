@@ -20,7 +20,7 @@ class ContaDosNiveis {
     this.montagem,
     this.arvore, {
     required this.aberturas,
-    this.ate = NivelDaAbertura.platina,
+    this.ate = NivelDaAbertura.diamante,
     Set<String> puladas = const {},
   }) : _puladas = puladas {
     _andar = montagem.andar(

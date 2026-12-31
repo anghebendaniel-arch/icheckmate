@@ -151,9 +151,9 @@ void cenariosDeAprender() {
     await esperar(tester, chave('montagem-pretas'));
     await escolherAbertura(tester, 'e4 c6');
     await esperarOsNiveis(tester);
-    expect(chave('nivel-latao'), findsOneWidget);
-    expect(chave('variante-latao-2'), findsOneWidget);
-    expect(chave('variante-latao-3'), findsNothing);
+    expect(chave('nivel-bronze'), findsOneWidget);
+    expect(chave('variante-bronze-2'), findsOneWidget);
+    expect(chave('variante-bronze-3'), findsNothing);
     await capturar(tester, '155-aprender-abertura');
 
     final nome = textoDe(tester, 'aprender-nome');
@@ -171,11 +171,11 @@ void cenariosDeAprender() {
     await tocar(tester, 'aprender-${ids.single}');
     await esperarOsNiveis(tester);
     expect(
-      tester.widget<BolinhaDaVariante>(chave('variante-latao-0')).feita,
+      tester.widget<BolinhaDaVariante>(chave('variante-bronze-0')).feita,
       isTrue,
     );
     expect(
-      tester.widget<BolinhaDaVariante>(chave('variante-latao-1')).escolhida,
+      tester.widget<BolinhaDaVariante>(chave('variante-bronze-1')).escolhida,
       isTrue,
     );
     await capturar(tester, '157-aprender-variante-feita');
@@ -185,16 +185,16 @@ void cenariosDeAprender() {
     // CT-224.
     final ids = await comAberturas(
       tester,
-      {'Caro-Kann Defense': asDoLatao},
+      {'Caro-Kann Defense': asDoBronze},
       provas: {
-        'Caro-Kann Defense': {NivelDaAbertura.latao},
+        'Caro-Kann Defense': {NivelDaAbertura.bronze},
       },
     );
     await tocar(tester, 'aprender-${ids.single}');
     await esperarOsNiveis(tester);
-    expect(textoDe(tester, 'nivel-direita-latao'), 'Conquistado');
-    expect(chave('nivel-bronze'), findsOneWidget);
-    expect(chave('nivel-coberto-prata'), findsOneWidget);
+    expect(textoDe(tester, 'nivel-direita-bronze'), 'Conquistado');
+    expect(chave('nivel-prata'), findsOneWidget);
+    expect(chave('nivel-coberto-ouro'), findsOneWidget);
     expect(
       tester
           .widgetList<BolinhaDaVariante>(find.byType(BolinhaDaVariante))
@@ -213,12 +213,12 @@ void cenariosDeAprender() {
       final ids = await comAberturas(
         tester,
         {
-          'London System': (mapa) => asDoLatao(mapa) + 2,
+          'London System': (mapa) => asDoBronze(mapa) + 2,
           'Italian Game': (_) => 0,
           'Caro-Kann Defense': (_) => 1,
         },
         provas: {
-          'London System': {NivelDaAbertura.latao},
+          'London System': {NivelDaAbertura.bronze},
         },
       );
       expect(find.text('Por começar'), findsOneWidget);

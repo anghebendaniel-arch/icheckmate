@@ -15,9 +15,9 @@ import 'package:icheckmate/dominio/repertorio.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/niveis_de_teste.dart';
 
-const _latao = NivelDaAbertura.latao;
 const _bronze = NivelDaAbertura.bronze;
 const _prata = NivelDaAbertura.prata;
+const _ouro = NivelDaAbertura.ouro;
 
 Abertura _a(String nome) => Abertura('A00', nome);
 
@@ -32,7 +32,22 @@ void main() {
         NivelDaAbertura.values.elementAtOrNull(nivel.index + 1),
       );
     }
-    expect(NivelDaAbertura.daChance(1), _latao);
+    expect(NivelDaAbertura.daChance(1), _bronze);
+  });
+
+  test('a chave que a prova grava nunca muda: é o nome de antes da R12c', () {
+    const gravadas = ['latao', 'bronze', 'prata', 'ouro', 'platina'];
+    expect(NivelDaAbertura.values.map((n) => n.name), [
+      'bronze',
+      'prata',
+      'ouro',
+      'platina',
+      'diamante',
+    ]);
+    expect(NivelDaAbertura.values.map((n) => n.chaveGravada), gravadas);
+    expect(gravadas.map(NivelDaAbertura.daChave), NivelDaAbertura.values);
+    expect(NivelDaAbertura.daChave('diamante'), isNull);
+    expect(NivelDaAbertura.daChave(null), isNull);
   });
 
   test('o nome próprio: 1ª parte, família, 2ª parte e o que não conta', () {
@@ -76,7 +91,7 @@ void main() {
       final m = mapa();
       // 2. d4 d5 não tem nome e entra na Advance, que é a mais provável; a
       // chance dela não conta.
-      expect(resumoDoNivel(m, _latao), [
+      expect(resumoDoNivel(m, _bronze), [
         '2. Nf3 30% 2-3',
         'Advance Variation 20% 2-3',
         // Desce até 2… d5 3. Nf3: 3. d4 cai na 2. d4.
@@ -85,7 +100,7 @@ void main() {
         '2. d4 10% 3-3',
         'Exchange Variation 10% 3-3',
       ]);
-      final advance = m.variantes[_latao]![1];
+      final advance = m.variantes[_bronze]![1];
       expect(advance.posicoes.map((p) => p.doTronco), [true, false]);
       expect(advance.maisProvavel.posicao.lance!.san, 'e5');
       expect(
@@ -101,7 +116,7 @@ void main() {
       ];
       expect(chaves.toSet().length, chaves.length);
       // 2. a4 tem 20 de 1.000 partidas: 1 em 50, bem na borda.
-      expect(m.variantes[_prata]!.map((v) => v.nomeNaTela), contains('2. a4'));
+      expect(m.variantes[_ouro]!.map((v) => v.nomeNaTela), contains('2. a4'));
     });
 
     test('a posição de partida na vez da pessoa: "Primeiro lance"', () {
@@ -118,8 +133,8 @@ void main() {
         BaseDeAberturas.deTsv(const []),
         partida: 'e4 c6 d4',
       );
-      expect(n.variantes[_latao]!.first.nome, primeiroLance);
-      expect(n.variantes[_latao]!.first.chance, 1);
+      expect(n.variantes[_bronze]!.first.nome, primeiroLance);
+      expect(n.variantes[_bronze]!.first.chance, 1);
     });
 
     test('feita, completa e reaberta por uma troca de lance', () {
@@ -128,7 +143,7 @@ void main() {
         'e4 c6 Nf3 d5 exd5 cxd5',
       ]);
       final m = mapa(arvore);
-      final advance = m.variantes[_latao]!.firstWhere(
+      final advance = m.variantes[_bronze]!.firstWhere(
         (v) => v.nomeNaTela == 'Advance Variation',
       );
       final d5 = idDe(arvore, 'e4 c6 d4 d5');
@@ -136,14 +151,14 @@ void main() {
       expect(advance.feita({d5}), isFalse);
       expect(advance.feita({d5, bf5}), isTrue);
       final andamento = AndamentoDaAbertura(m, {d5, bf5});
-      expect(andamento.atual, _latao);
+      expect(andamento.atual, _bronze);
       expect(andamento.feitas, 1);
       expect(andamento.porCento, 100 ~/ m.todas.length);
       // Outro lance na mesma posição: todos os guardados contam.
       final trocada = arvoreCom(['e4 c6 d4 d5 e5 Bf5', 'e4 c6 d4 d5 e5 c5']);
       final depois = mapa(trocada);
       expect(
-        depois.variante(_latao, advance.nome)!.feita({
+        depois.variante(_bronze, advance.nome)!.feita({
           idDe(trocada, 'e4 c6 d4 d5'),
           idDe(trocada, 'e4 c6 d4 d5 e5 Bf5'),
         }),
@@ -165,14 +180,14 @@ void main() {
         partida: 'e4 c6',
         arvore: arvoreCom(['e4 c6 d4 d5']),
       );
-      expect(m.niveis, [_latao, _prata]);
+      expect(m.niveis, [_bronze, _ouro]);
       final andamento = AndamentoDaAbertura(
         m,
         {idDe(m.arvore, 'e4 c6 d4 d5')},
-        medalhas: const {_latao},
+        medalhas: const {_bronze},
       );
-      expect(andamento.completo(_bronze), isTrue);
-      expect(andamento.atual, _prata);
+      expect(andamento.completo(_prata), isTrue);
+      expect(andamento.atual, _ouro);
       expect(
         (andamento.aVez! as VarianteEscolhida).variante.nomeNaTela,
         '2. a4',
@@ -187,13 +202,13 @@ void main() {
       partida: 'e4 c6',
       arvore: arvoreCom(['e4 c6 d4 d5']),
     );
-    final avanco = m.variantes[_latao]!.firstWhere(
+    final avanco = m.variantes[_bronze]!.firstWhere(
       (v) => v.nomeNaTela == 'Advance Variation',
     );
     expect(m.profundidade(avanco), 2);
     // O peão do 3. e5; o 2… d5, do tronco, vem antes e já está guardado.
     expect(avanco.maisProvavel.pecaQueChegou, Role.pawn);
-    final cavalo = m.variantes[_latao]!.firstWhere(
+    final cavalo = m.variantes[_bronze]!.firstWhere(
       (v) => v.nomeNaTela == '2. Nf3',
     );
     expect(cavalo.maisProvavel.pecaQueChegou, Role.knight);
@@ -206,7 +221,7 @@ void main() {
       partida: 'e4 c6',
       arvore: arvoreCom(['e4 c6 Nf3 h6']),
     );
-    final v = m.variantes[_latao]!.firstWhere((v) => v.nomeNaTela == '2. Nf3');
+    final v = m.variantes[_bronze]!.firstWhere((v) => v.nomeNaTela == '2. Nf3');
     expect(v.posicoes, hasLength(1));
     expect(v.feita({idDe(m.arvore, 'e4 c6 Nf3 h6')}), isTrue);
   });
@@ -226,12 +241,12 @@ void main() {
     test('a mesma variante em dois níveis: uma bolinha em cada, e a que volta '
         'vem primeiro', () {
       final m = mapaDe(base, aberturas, partida: 'e4 c6', consulta: consulta);
-      final bronze = m.variantes[_bronze]!;
-      expect(bronze.first.jaApareceu, isTrue);
-      final volta = bronze.map((v) => v.jaApareceu).toList();
+      final prata = m.variantes[_prata]!;
+      expect(prata.first.jaApareceu, isTrue);
+      final volta = prata.map((v) => v.jaApareceu).toList();
       expect(volta, [...volta]..sort((a, b) => a == b ? 0 : (a ? -1 : 1)));
-      for (final v in bronze.where((v) => v.jaApareceu)) {
-        expect(v.antes.single, same(m.variante(_latao, v.nome)));
+      for (final v in prata.where((v) => v.jaApareceu)) {
+        expect(v.antes.single, same(m.variante(_bronze, v.nome)));
       }
     });
 
@@ -243,7 +258,7 @@ void main() {
         partida: 'e4 c6',
         consulta: consulta,
       );
-      expect(resumoDoNivel(caro, _latao), [
+      expect(resumoDoNivel(caro, _bronze), [
         '2. Nf3 31% 2-6',
         'Advance Variation 19% 2-6',
         'Exchange Variation 10% 3-6',

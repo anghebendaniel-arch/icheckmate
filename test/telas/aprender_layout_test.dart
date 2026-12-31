@@ -22,6 +22,7 @@ import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/l10n/app_localizations.dart';
+import 'package:icheckmate/telas/aprender_ajuda.dart';
 import 'package:icheckmate/telas/aprender_aba.dart';
 import 'package:icheckmate/telas/aprender_bolinha.dart';
 import 'package:icheckmate/telas/aprender_cartao.dart';
@@ -34,6 +35,7 @@ import 'package:icheckmate/telas/aprender_variante.dart';
 import 'package:icheckmate/telas/montagem_fluxo.dart';
 import 'package:icheckmate/telas/treino_tipo.dart';
 import 'package:icheckmate/telas/treinos_fluxo.dart';
+import 'package:icheckmate/telas/medalha.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apoio/lances_de_teste.dart';
@@ -211,12 +213,12 @@ void main() {
     final andamento = AndamentoDaAbertura(_mapa('Caro-Kann Defense'), const {});
     await _mostrar(
       tester,
-      _nivel(andamento, NivelDaAbertura.prata),
+      _nivel(andamento, NivelDaAbertura.ouro),
       largura: 412,
       fonte: 1,
     );
     _conferirAsBolinhas(tester, 412);
-    Offset onde(int i) => tester.getTopLeft(chave('variante-prata-$i'));
+    Offset onde(int i) => tester.getTopLeft(chave('variante-ouro-$i'));
     final naPrimeira = [
       for (var i = 0; i < 7; i++)
         if (onde(i).dy == onde(0).dy) i,
@@ -270,7 +272,7 @@ void main() {
     final andamento = AndamentoDaAbertura(_mapa('Caro-Kann Defense'), const {});
     for (final medalhas in [
       <NivelDaAbertura>{},
-      {NivelDaAbertura.platina},
+      {NivelDaAbertura.diamante},
     ]) {
       await _mostrar(
         tester,
@@ -279,7 +281,7 @@ void main() {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 320),
             child: CartaoDaProva(
-              NivelDaAbertura.platina,
+              NivelDaAbertura.diamante,
               andamento: AndamentoDaAbertura(
                 andamento.mapa,
                 const {},
@@ -290,13 +292,44 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Prova da platina'), findsOneWidget);
+      expect(find.text('Prova da medalha de Diamante'), findsOneWidget);
       expect(
         tester.getRect(chave('aprender-fazer-prova')).bottom,
         lessThanOrEqualTo(640),
       );
       expect(find.text('Faltam 7 variantes para a prova.'), findsOneWidget);
     }
+  });
+
+  testWidgets('"Como funcionam as medalhas", a 320 com a letra a 2,0', (
+    tester,
+  ) async {
+    await _mostrar(tester, const AjudaDasMedalhas());
+    expect(
+      find.text(
+        'Treine as variantes do nível e faça a prova: até 12 posições, sem '
+        'dica. Passa com 80% de acerto.',
+      ),
+      findsOneWidget,
+    );
+    for (final texto in [
+      'variantes de 1 em 10 partidas, até o lance 6 ou mais',
+      '1 em 20, até o lance 7 ou mais',
+      '1 em 50, até o lance 8 ou mais',
+      '1 em 100, até o lance 9 ou mais',
+      '1 em 200, até o lance 10 ou mais',
+    ]) {
+      expect(find.text(texto), findsOneWidget);
+    }
+    expect(
+      tester.widgetList<Medalha>(find.byType(Medalha)).map((m) => m.nivel),
+      NivelDaAbertura.values,
+    );
+    expect(
+      find.textContaining('A medalha é sua para sempre. Para não esquecer'),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(chave('medalhas-entendi'));
   });
 
   testWidgets('o cartão da lista e o nível coberto a 320 com a letra a 2,0; o '
@@ -337,29 +370,32 @@ void main() {
               aoTocar: nada,
             ),
             NivelCoberto(
-              NivelDaAbertura.prata,
-              depoisDe: NivelDaAbertura.bronze,
+              NivelDaAbertura.ouro,
+              depoisDe: NivelDaAbertura.prata,
               aoTocar: nada,
             ),
           ],
         ),
       ),
     );
-    expect(find.text('Aparece quando você ganhar o bronze'), findsOneWidget);
+    expect(
+      find.text('Aparece quando você ganhar a medalha de Prata'),
+      findsOneWidget,
+    );
     expect(TrilhoDosNiveis.cheios(andamento), 0);
     // Até a última ganha, em sequência, mais a parte feita do atual: as cinco do
-    // bronze, e a prova conta como mais uma.
+    // Prata, e a prova conta como mais uma.
     AndamentoDaAbertura com(Set<NivelDaAbertura> medalhas) => andamentoCompleto(
       _lances,
       _nomes,
       partida: 'e4 c6',
-      ate: NivelDaAbertura.bronze,
+      ate: NivelDaAbertura.prata,
       medalhas: medalhas,
     );
-    const ouro = NivelDaAbertura.ouro;
-    expect(TrilhoDosNiveis.cheios(com({ouro})), 3 / 4);
+    const platina = NivelDaAbertura.platina;
+    expect(TrilhoDosNiveis.cheios(com({platina})), 3 / 4);
     expect(
-      TrilhoDosNiveis.cheios(com({NivelDaAbertura.latao, ouro})),
+      TrilhoDosNiveis.cheios(com({NivelDaAbertura.bronze, platina})),
       1 + 5 / 6,
     );
     expect(TrilhoDosNiveis.cheios(com({...NivelDaAbertura.values})), 5);
@@ -411,7 +447,7 @@ void main() {
       await tocar(tester, 'aprender-1');
       final mapa = fluxo.contas.abertura(1)!.andamento!.mapa;
       expect(mapa.todas, hasLength(36));
-      // Aberto no latão, com o cartão de baixo até a metade.
+      // Aberto no Bronze, com o cartão de baixo até a metade.
       final cartao = tester.getRect(find.byType(CartaoDaVariante));
       expect(cartao.bottom, 640);
       expect(cartao.height, lessThanOrEqualTo(320));
@@ -420,12 +456,12 @@ void main() {
         await tester.pumpAndSettle();
         await tocar(tester, 'nivel-coberto-${nivel.name}');
       }
-      final ultima = mapa.variantes[NivelDaAbertura.platina]!.length - 1;
-      await tester.ensureVisible(chave('variante-platina-$ultima'));
+      final ultima = mapa.variantes[NivelDaAbertura.diamante]!.length - 1;
+      await tester.ensureVisible(chave('variante-diamante-$ultima'));
       await tester.pumpAndSettle();
-      await tocar(tester, 'variante-platina-$ultima');
+      await tocar(tester, 'variante-diamante-$ultima');
       expect(
-        tester.getRect(chave('variante-platina-$ultima')).bottom,
+        tester.getRect(chave('variante-diamante-$ultima')).bottom,
         lessThanOrEqualTo(
           tester.getRect(find.byType(CartaoDaVariante)).top + 1,
         ),
@@ -457,27 +493,26 @@ void main() {
     });
   }
 
-  test('os nomes dos níveis, com o artigo de cada um', () async {
+  test('os nomes dos níveis, com a chave que a prova grava', () async {
     final textos = await AppLocalizations.delegate.load(const Locale('pt'));
     expect(
       [
         for (final n in NivelDaAbertura.values)
           // Como em "Treinos anteriores".
-          textoDoTipoDeTreino(textos, TipoDeTreino.prova, n.name),
+          textoDoTipoDeTreino(textos, TipoDeTreino.prova, n.chaveGravada),
       ],
       [
-        'Prova do latão',
-        'Prova do bronze',
-        'Prova da prata',
-        'Prova do ouro',
-        'Prova da platina',
+        'Prova da medalha de Bronze',
+        'Prova da medalha de Prata',
+        'Prova da medalha de Ouro',
+        'Prova da medalha de Platina',
+        'Prova da medalha de Diamante',
       ],
     );
-    expect(textos.fazerAProva('platina'), 'Fazer a prova da platina');
-    expect(textos.comecarONivel('ouro'), 'Começar o ouro');
+    // Uma chave que não é de nenhum.
     expect(
-      textos.apareceAoGanhar('prata'),
-      'Aparece quando você ganhar a prata',
+      textoDoTipoDeTreino(textos, TipoDeTreino.prova, 'diamante'),
+      'Prova',
     );
   });
 

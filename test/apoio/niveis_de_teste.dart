@@ -40,7 +40,7 @@ MapaDosNiveis mapaDe(
   ArvoreDoRepertorio? arvore,
   FaixaDeRating faixa = FaixaDeRating.de1400a1599,
   ConsultaDaBase? consulta,
-  NivelDaAbertura ate = NivelDaAbertura.platina,
+  NivelDaAbertura ate = NivelDaAbertura.diamante,
   Set<String> puladas = const {},
 }) => ContaDosNiveis(
   MontagemDoRepertorio(
@@ -67,7 +67,7 @@ AndamentoDaAbertura andamentoCompleto(
   BaseDeAberturas aberturas, {
   required String partida,
   CorDoRepertorio cor = CorDoRepertorio.pretas,
-  NivelDaAbertura ate = NivelDaAbertura.latao,
+  NivelDaAbertura ate = NivelDaAbertura.bronze,
   Set<NivelDaAbertura> medalhas = const {},
 }) {
   final consulta = ConsultaDaBase(base, FaixaDeRating.de1400a1599);

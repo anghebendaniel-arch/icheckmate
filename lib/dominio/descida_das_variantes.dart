@@ -26,7 +26,7 @@ typedef VarianteDescida = ({
   List<PosicaoDaVariante> posicoes,
 });
 
-/// Do latão à platina. De cada nível saem as posições que já entraram num
+/// Do Bronze ao Diamante. De cada nível saem as posições que já entraram num
 /// anterior; depois, uma variante de cada vez, na ordem da tela, desce de onde
 /// parou no nível de antes ou, na 1ª vez, da mais provável dela. A posição a que
 /// ela chega é dela, seja qual for o nome próprio ou a chance. Uma posição por

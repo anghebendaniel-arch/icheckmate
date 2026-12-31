@@ -240,7 +240,7 @@ class FluxoDeAprender {
             id,
             tipo: TipoDeTreino.prova,
             comeco: LinhaDoEstudo.inicial,
-            rotulo: nivel.name,
+            rotulo: nivel.chaveGravada,
           ),
           repetir: (errados) => repeticao = treinos.abrirTreino(
             RodadaDoTreino(

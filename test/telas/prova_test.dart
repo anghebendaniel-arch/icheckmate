@@ -24,8 +24,8 @@ import '../apoio/treino_no_app.dart' show chave, esperar, jogar, texto, tocar;
 final _lances = baseDeLancesDeVerdade();
 final _nomes = baseDeAberturasDeVerdade();
 
-/// A Caro-Kann com o latão completo, menos [faltam] variantes, na tela dela.
-Future<AprenderNoApp> _comOLatao(
+/// A Caro-Kann com o Bronze completo, menos [faltam] variantes, na tela dela.
+Future<AprenderNoApp> _comOBronze(
   WidgetTester tester, {
   int faltam = 0,
   Set<NivelDaAbertura> provas = const {},
@@ -40,7 +40,7 @@ Future<AprenderNoApp> _comOLatao(
       'Caro-Kann Defense',
       base: _lances,
       aberturas: _nomes,
-      feitas: (mapa) => asDoLatao(mapa) - faltam,
+      feitas: (mapa) => asDoBronze(mapa) - faltam,
       provas: provas,
     ),
   );
@@ -91,27 +91,30 @@ bool _ganha(WidgetTester tester, String nivel) => tester
 void main() {
   testWidgets('falta uma variante: a prova pode ser escolhida, com o botão '
       'apagado', (tester) async {
-    final app = await _comOLatao(tester, faltam: 1);
-    await verETocar(tester, chave('prova-latao'));
-    expect(texto(tester, 'aprender-nome'), 'Prova do latão');
+    final app = await _comOBronze(tester, faltam: 1);
+    await verETocar(tester, chave('prova-bronze'));
+    expect(texto(tester, 'aprender-nome'), 'Prova da medalha de Bronze');
     expect(find.text('Falta 1 variante para a prova.'), findsOneWidget);
     expect(
       tester.widget<FilledButton>(chave('aprender-fazer-prova')).onPressed,
       isNull,
     );
-    expect(_ganha(tester, 'latao'), isFalse);
+    expect(_ganha(tester, 'bronze'), isFalse);
     expect(bolinhas(tester).where((b) => b.endsWith('<')), isEmpty);
     await fecharApp(tester, app.banco);
   });
 
-  testWidgets('latão completo: a prova é a vez; passar dá a medalha, que fica '
-      'no caminho e no trilho, e o bronze abre com a 1ª dele', (tester) async {
-    final app = await _comOLatao(tester);
-    expect(texto(tester, 'aprender-nome'), 'Prova do latão');
-    expect(texto(tester, 'nivel-direita-latao'), 'Falta a prova');
-    expect(find.text('Fazer a prova do latão'), findsOneWidget);
-    expect(find.text('Aparece quando você ganhar o latão'), findsOneWidget);
-    expect(chave('nivel-bronze'), findsNothing);
+  testWidgets('Bronze completo: a prova é a vez; passar dá a medalha, que fica '
+      'no caminho e no trilho, e a Prata abre com a 1ª dela', (tester) async {
+    final app = await _comOBronze(tester);
+    expect(texto(tester, 'aprender-nome'), 'Prova da medalha de Bronze');
+    expect(texto(tester, 'nivel-direita-bronze'), 'Falta a prova');
+    expect(find.text('Fazer a prova da medalha de Bronze'), findsOneWidget);
+    expect(
+      find.text('Aparece quando você ganhar a medalha de Bronze'),
+      findsOneWidget,
+    );
+    expect(chave('nivel-prata'), findsNothing);
 
     await tocar(tester, 'aprender-fazer-prova');
     final total = _controle(tester).prova.total;
@@ -121,12 +124,16 @@ void main() {
     expect(texto(tester, 'prova-frase'), endsWith('Qual é o seu lance?'));
     expect(await _responderTudo(tester), total);
 
-    expect(texto(tester, 'prova-titulo'), 'Latão!');
+    expect(texto(tester, 'prova-titulo'), 'Parabéns!');
+    expect(
+      texto(tester, 'prova-conquistou'),
+      'Você conquistou a medalha de Bronze',
+    );
     expect(
       texto(tester, 'prova-nota'),
       '$total de $total na prova · Caro-Kann Defense',
     );
-    expect(texto(tester, 'prova-proxima'), 'Próxima: bronze');
+    expect(texto(tester, 'prova-proxima'), 'Próxima: medalha de Prata');
     expect(chave('fim-nao-guardado'), findsNothing);
     final treino = await _ultimo(tester, app);
     expect(
@@ -136,14 +143,14 @@ void main() {
 
     await tocar(tester, 'prova-comecar');
     expect(find.byType(TelaDaAbertura), findsOneWidget);
-    expect(chave('nivel-bronze'), findsOneWidget);
-    expect(texto(tester, 'nivel-direita-latao'), 'Conquistado');
-    expect(_ganha(tester, 'latao'), isTrue);
+    expect(chave('nivel-prata'), findsOneWidget);
+    expect(texto(tester, 'nivel-direita-bronze'), 'Conquistado');
+    expect(_ganha(tester, 'bronze'), isTrue);
     expect(
       bolinhas(tester).singleWhere((b) => b.endsWith('<')),
-      startsWith('bronze '),
+      startsWith('prata '),
     );
-    await verETocar(tester, chave('prova-latao'));
+    await verETocar(tester, chave('prova-bronze'));
     expect(find.text('Você já ganhou esta medalha.'), findsOneWidget);
     expect(find.text('Fazer de novo'), findsOneWidget);
 
@@ -163,7 +170,7 @@ void main() {
 
   testWidgets('não passar: repetir só os errados volta à abertura; fazer de '
       'novo começa outra prova', (tester) async {
-    final app = await _comOLatao(tester);
+    final app = await _comOBronze(tester);
     await tocar(tester, 'aprender-fazer-prova');
     final total = _controle(tester).prova.total;
     final minimo = _controle(tester).prova.minimo;
@@ -189,15 +196,15 @@ void main() {
     expect(treino.rodada.sessao.total, 3);
     await voltar(tester);
     expect(find.byType(TelaDaAbertura), findsOneWidget);
-    expect(texto(tester, 'aprender-nome'), 'Prova do latão');
-    expect(_ganha(tester, 'latao'), isFalse);
+    expect(texto(tester, 'aprender-nome'), 'Prova da medalha de Bronze');
+    expect(_ganha(tester, 'bronze'), isFalse);
     await fecharApp(tester, app.banco);
   });
 
   testWidgets('quem já tinha a medalha e refez: ela continua', (tester) async {
-    final app = await _comOLatao(tester, provas: {NivelDaAbertura.latao});
-    expect(texto(tester, 'nivel-direita-latao'), 'Conquistado');
-    await verETocar(tester, chave('prova-latao'));
+    final app = await _comOBronze(tester, provas: {NivelDaAbertura.bronze});
+    expect(texto(tester, 'nivel-direita-bronze'), 'Conquistado');
+    await verETocar(tester, chave('prova-bronze'));
     await tocar(tester, 'aprender-fazer-prova');
     await _responderTudo(tester, erradas: 99);
     expect(
@@ -206,13 +213,13 @@ void main() {
     );
     expect(tester.widget<Medalha>(find.byType(Medalha)).ganha, isTrue);
     await tocar(tester, 'prova-concluir');
-    expect(_ganha(tester, 'latao'), isTrue);
+    expect(_ganha(tester, 'bronze'), isTrue);
     await fecharApp(tester, app.banco);
   });
 
   testWidgets('sair: sem resposta, direto; com alguma, pergunta, e o que foi '
       'respondido fica no banco', (tester) async {
-    final app = await _comOLatao(tester);
+    final app = await _comOBronze(tester);
     await tocar(tester, 'aprender-fazer-prova');
     await tocar(tester, 'prova-fechar');
     expect(find.byType(TelaDaAbertura), findsOneWidget);
@@ -236,7 +243,7 @@ void main() {
     await tocar(tester, 'prova-fechar');
     await tocar(tester, 'prova-sair');
     expect(find.byType(TelaDaAbertura), findsOneWidget);
-    expect(_ganha(tester, 'latao'), isFalse);
+    expect(_ganha(tester, 'bronze'), isFalse);
 
     final treino = await _ultimo(tester, app);
     expect((treino.tipo.name, treino.desde), ('prova', 'latao'));

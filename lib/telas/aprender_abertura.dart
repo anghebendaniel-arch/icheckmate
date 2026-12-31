@@ -7,12 +7,14 @@ import '../dominio/niveis_da_abertura.dart';
 import '../dominio/nome_da_variante.dart';
 import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
+import 'aprender_ajuda.dart';
 import 'aprender_aba.dart' show textoDaFalha;
 import 'aprender_contas.dart';
 import 'aprender_fluxo.dart';
 import 'aprender_nivel.dart';
 import 'aprender_prova.dart';
 import 'aprender_variante.dart';
+import 'folha_de_ajuda.dart' show BotaoDeAjuda;
 import 'meus_treinos_estados.dart' show TextoNoCentro;
 import 'titulo_da_barra.dart';
 
@@ -135,6 +137,11 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
                 chaveDeBaixo: const Key('aprender-cor'),
               ),
         actions: [
+          BotaoDeAjuda(
+            key: const Key('aprender-ajuda'),
+            dica: textos.comoFuncionamAsMedalhas,
+            folha: (_) => const AjudaDasMedalhas(),
+          ),
           IconButton(
             key: const Key('aprender-estudo'),
             tooltip: textos.verNoEstudo,

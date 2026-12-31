@@ -11,7 +11,7 @@ import '../apoio/arvore_de_teste.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/niveis_de_teste.dart';
 
-const _latao = NivelDaAbertura.latao;
+const _bronze = NivelDaAbertura.bronze;
 
 void main() {
   final aberturas = baseDeAberturasDeVerdade();
@@ -19,7 +19,7 @@ void main() {
   MapaDosNiveis mapa(ArvoreDoRepertorio arvore) =>
       mapaDe(base, aberturas, partida: 'e4 c6', arvore: arvore);
   VarianteDoNivel variante(MapaDosNiveis mapa, String nome) =>
-      mapa.variantes[_latao]!.firstWhere((v) => v.nomeNaTela == nome);
+      mapa.variantes[_bronze]!.firstWhere((v) => v.nomeNaTela == nome);
   Set<String> chaves(Iterable<String> linhas) => {
     for (final l in linhas) chaveDepoisDe(l),
   };

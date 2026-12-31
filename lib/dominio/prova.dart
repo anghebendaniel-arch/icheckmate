@@ -18,12 +18,13 @@ import 'treino.dart' show LanceTreinado, ResultadoDoLance;
 const perguntasDaProva = 12;
 const _doNivel = 8;
 
-/// Passa com 80%, arredondado para cima.
+/// Passa com esta parte de acertos, arredondada para cima.
+const porCentoDaProva = 80;
 bool passaNaProva({required int certos, required int total}) =>
-    total > 0 && certos * 10 >= total * 8;
+    total > 0 && certos * 100 >= total * porCentoDaProva;
 
 /// Com quantos acertos se passa: 10 de 12, 7 de 8.
-int minimoDaProva(int total) => (total * 8 + 9) ~/ 10;
+int minimoDaProva(int total) => (total * porCentoDaProva + 99) ~/ 100;
 
 /// As posições já treinadas das [variantes], pelo nome delas: uma variante que
 /// volta em outro nível é a mesma no rodízio.

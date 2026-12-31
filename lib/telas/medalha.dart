@@ -4,9 +4,8 @@ import '../dominio/niveis_da_abertura.dart';
 import '../l10n/app_localizations.dart';
 import 'relevo.dart';
 
-/// A medalha de um nível (R12b); [nivel] nulo: a de diamante. Por ganhar, a mesma
-/// imagem em cinza claro, meio transparente: um disco da cor do cartão por baixo
-/// esconde a linha do caminho.
+/// A medalha de um nível (R12b). Por ganhar, a mesma imagem em cinza claro, meio
+/// transparente: um disco da cor do cartão por baixo esconde a linha do caminho.
 class Medalha extends StatelessWidget {
   const Medalha(
     this.nivel, {
@@ -16,7 +15,7 @@ class Medalha extends StatelessWidget {
     this.escolhida = false,
   });
 
-  final NivelDaAbertura? nivel;
+  final NivelDaAbertura nivel;
   final bool ganha;
 
   /// Com a fita.
@@ -35,15 +34,13 @@ class Medalha extends StatelessWidget {
   static double larguraDe(double altura) =>
       altura * _tamanho.width / _tamanho.height;
 
-  static String nomeDe(NivelDaAbertura? nivel) => nivel?.name ?? 'diamante';
-
   /// Lida no tamanho em que aparece.
   static ImageProvider imagem(
     BuildContext context,
-    NivelDaAbertura? nivel,
+    NivelDaAbertura nivel,
     double altura,
   ) => ResizeImage(
-    AssetImage('assets/medalhas/${nomeDe(nivel)}.webp'),
+    AssetImage('assets/medalhas/${nivel.name}.webp'),
     height: (altura * MediaQuery.devicePixelRatioOf(context)).ceil(),
   );
 
@@ -58,6 +55,7 @@ class Medalha extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context);
     final largura = larguraDe(altura);
     final doDisco = raio * altura;
     final desenho = Image(
@@ -78,8 +76,10 @@ class Medalha extends StatelessWidget {
     return Semantics(
       // Uma por uma, também quando várias estão lado a lado.
       container: true,
-      label: AppLocalizations.of(context)
-          .medalhaDoNivel(nomeDe(nivel), ganha ? 'sim' : 'nao'),
+      label: textos.medalhaDoNivel(
+        textos.nomeDoNivel(nivel.name),
+        ganha ? 'sim' : 'nao',
+      ),
       child: SizedBox(
         width: largura,
         height: altura,

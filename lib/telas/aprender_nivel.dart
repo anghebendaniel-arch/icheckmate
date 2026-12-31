@@ -7,7 +7,7 @@ import 'aprender_caminho.dart';
 import 'aprender_pecas.dart';
 import 'relevo.dart';
 
-/// Um nível da abertura (R14): "Latão · até o lance 4", quantas variantes já
+/// Um nível da abertura (R14): "Bronze · até o lance 4", quantas variantes já
 /// foram feitas ou o que falta para a medalha (R12b) e o caminho delas.
 class CartaoDoNivel extends StatelessWidget {
   const CartaoDoNivel(
@@ -173,7 +173,9 @@ class NivelCoberto extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          textos.apareceAoGanhar(depoisDe.name),
+                          textos.apareceAoGanhar(
+                            textos.nomeDoNivel(depoisDe.name),
+                          ),
                           style: TextStyle(
                             fontSize: 12,
                             height: 1.25,

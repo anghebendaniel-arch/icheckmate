@@ -27,9 +27,9 @@ import '../apoio/ritmo_do_resultado.dart';
 import '../apoio/roboto.dart';
 import '../apoio/treino_no_app.dart' show chave, jogar, texto;
 
-const _latao = NivelDaAbertura.latao;
+const _bronze = NivelDaAbertura.bronze;
 
-final AndamentoDaAbertura _comOLatao = andamentoCompleto(
+final AndamentoDaAbertura _comOBronze = andamentoCompleto(
   baseDeLancesDeVerdade(),
   baseDeAberturasDeVerdade(),
   partida: 'e4 c6',
@@ -57,7 +57,7 @@ class _Gravador implements GravadorDoTreino {
   Future<void> gravarOQueFalta() async {}
 }
 
-/// A prova do latão, com [perguntas] das 12, em 2x.
+/// A prova do Bronze, com [perguntas] das 12, em 2x.
 Future<_Gravador> _abrir(
   WidgetTester tester, {
   AndamentoDaAbertura? andamento,
@@ -92,8 +92,8 @@ Future<_Gravador> _abrir(
           criadoEm: agora,
           atualizadoEm: agora,
         ),
-        andamento: andamento ?? _comOLatao,
-        nivel: _latao,
+        andamento: andamento ?? _comOBronze,
+        nivel: _bronze,
         velocidade: VelocidadeDoTreino.duasVezes,
         comecar: () => gravador,
         repetir: (_) {},
@@ -212,7 +212,7 @@ void main() {
     await _passar(tester, 850);
     expect(chave('parada-frase'), findsOneWidget);
     await _passar(tester, 60);
-    expect(texto(tester, 'prova-titulo'), 'Latão!');
+    expect(texto(tester, 'prova-titulo'), 'Parabéns!');
     expect(
       tester
           .widget<ScaleTransition>(
@@ -250,8 +250,8 @@ void main() {
     await _abrir(
       tester,
       andamento: AndamentoDaAbertura(
-        _comOLatao.mapa,
-        _comOLatao.treinados,
+        _comOBronze.mapa,
+        _comOBronze.treinados,
         medalhas: {...NivelDaAbertura.values.skip(1)},
       ),
       perguntas: 1,
@@ -262,13 +262,13 @@ void main() {
     expect(chave('prova-proxima'), findsNothing);
     expect(chave('prova-comecar'), findsNothing);
     expect(chave('prova-concluir'), findsOneWidget);
-    // A de diamante, sempre por ganhar.
+    // As cinco, com a do Bronze ganha agora.
     expect(
       tester
           .widgetList<Medalha>(find.byType(Medalha))
           .where((m) => m.altura == 52)
           .map((m) => m.ganha),
-      [true, true, true, true, true, false],
+      [true, true, true, true, true],
     );
   });
 
@@ -281,12 +281,12 @@ void main() {
     await _certo(tester);
     await tester.pumpAndSettle();
     expect(
-      find.bySemanticsLabel('Medalha de latão, ganha', skipOffstage: false),
+      find.bySemanticsLabel('Medalha de Bronze, ganha', skipOffstage: false),
       findsWidgets,
     );
-    await tester.scrollUntilVisible(chave('prova-medalha-prata'), 100);
+    await tester.scrollUntilVisible(chave('prova-medalha-ouro'), 100);
     expect(
-      find.bySemanticsLabel('Medalha de prata, por ganhar'),
+      find.bySemanticsLabel('Medalha de Ouro, por ganhar'),
       findsOneWidget,
     );
     leitor.dispose();
@@ -324,7 +324,7 @@ void main() {
       await tester.pumpAndSettle();
       dentro(chave('prova-comecar'));
       dentro(chave('prova-concluir'));
-      // As seis medalhas em duas fileiras; os quadros, um embaixo do outro.
+      // As cinco medalhas em duas fileiras; os quadros, um embaixo do outro.
       await tester.scrollUntilVisible(chave('prova-medalha-diamante'), 80);
       expect(
         tester.getRect(chave('prova-medalha-diamante')).top,
@@ -332,7 +332,7 @@ void main() {
           tester
               .getRect(
                 find.byKey(
-                  const Key('prova-medalha-latao'),
+                  const Key('prova-medalha-bronze'),
                   skipOffstage: false,
                 ),
               )

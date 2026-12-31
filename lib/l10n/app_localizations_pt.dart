@@ -4152,7 +4152,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String nomeDoNivel(String nivel) {
     String _temp0 = intl.Intl.selectLogic(nivel, {
-      'latao': 'Latão',
       'bronze': 'Bronze',
       'prata': 'Prata',
       'ouro': 'Ouro',
@@ -4348,26 +4347,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String apareceAoGanhar(String nivel) {
-    String _temp0 = intl.Intl.selectLogic(nivel, {
-      'latao': 'o latão',
-      'bronze': 'o bronze',
-      'prata': 'a prata',
-      'ouro': 'o ouro',
-      'other': 'a platina',
-    });
-    return 'Aparece quando você ganhar $_temp0';
+    return 'Aparece quando você ganhar a medalha de $nivel';
   }
 
   @override
   String provaDoNivel(String nivel) {
-    String _temp0 = intl.Intl.selectLogic(nivel, {
-      'latao': 'do latão',
-      'bronze': 'do bronze',
-      'prata': 'da prata',
-      'ouro': 'do ouro',
-      'other': 'da platina',
-    });
-    return 'Prova $_temp0';
+    return 'Prova da medalha de $nivel';
   }
 
   @override
@@ -4384,19 +4369,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String medalhaDoNivel(String nivel, String ganha) {
-    String _temp0 = intl.Intl.selectLogic(nivel, {
-      'latao': 'Medalha de latão',
-      'bronze': 'Medalha de bronze',
-      'prata': 'Medalha de prata',
-      'ouro': 'Medalha de ouro',
-      'platina': 'Medalha de platina',
-      'other': 'Medalha de diamante',
-    });
-    String _temp1 = intl.Intl.selectLogic(ganha, {
+    String _temp0 = intl.Intl.selectLogic(ganha, {
       'sim': 'ganha',
       'other': 'por ganhar',
     });
-    return '$_temp0, $_temp1';
+    return 'Medalha de $nivel, $_temp0';
   }
 
   @override
@@ -4426,14 +4403,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String fazerAProva(String nivel) {
-    String _temp0 = intl.Intl.selectLogic(nivel, {
-      'latao': 'do latão',
-      'bronze': 'do bronze',
-      'prata': 'da prata',
-      'ouro': 'do ouro',
-      'other': 'da platina',
-    });
-    return 'Fazer a prova $_temp0';
+    return 'Fazer a prova da medalha de $nivel';
   }
 
   @override
@@ -4500,25 +4470,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sair => 'Sair';
 
   @override
-  String ganhouAMedalha(String medalha) {
-    return '$medalha!';
-  }
-
-  @override
   String notaNaProva(int certas, int total, String nome) {
     return '$certas de $total na prova · $nome';
   }
 
   @override
   String proximaMedalha(String nivel) {
-    String _temp0 = intl.Intl.selectLogic(nivel, {
-      'latao': 'latão',
-      'bronze': 'bronze',
-      'prata': 'prata',
-      'ouro': 'ouro',
-      'other': 'platina',
-    });
-    return 'Próxima: $_temp0';
+    return 'Próxima: medalha de $nivel';
   }
 
   @override
@@ -4554,14 +4512,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String comecarONivel(String nivel) {
-    String _temp0 = intl.Intl.selectLogic(nivel, {
-      'latao': 'o latão',
-      'bronze': 'o bronze',
-      'prata': 'a prata',
-      'ouro': 'o ouro',
-      'other': 'a platina',
-    });
-    return 'Começar $_temp0';
+    return 'Começar o nível $nivel';
   }
 
   @override
@@ -4586,4 +4537,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fazerAProvaDeNovo => 'Fazer a prova de novo';
+
+  @override
+  String get parabens => 'Parabéns!';
+
+  @override
+  String conquistouAMedalha(String nivel) {
+    return 'Você conquistou a medalha de $nivel';
+  }
+
+  @override
+  String get comoFuncionamAsMedalhas => 'Como funcionam as medalhas';
+
+  @override
+  String medalhasTexto(int perguntas, int porCento) {
+    return 'Treine as variantes do nível e faça a prova: até $perguntas posições, sem dica. Passa com $porCento% de acerto.';
+  }
+
+  @override
+  String medalhaPrimeira(int partidas, int lance) {
+    return 'variantes de 1 em $partidas partidas, até o lance $lance ou mais';
+  }
+
+  @override
+  String medalhaSeguinte(int partidas, int lance) {
+    return '1 em $partidas, até o lance $lance ou mais';
+  }
+
+  @override
+  String get medalhaParaSempre => 'A medalha é sua para sempre.';
+
+  @override
+  String get medalhaRevisao =>
+      'Para não esquecer os lances, faça a Revisão do dia.';
 }

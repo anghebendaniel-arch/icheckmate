@@ -10,13 +10,13 @@ import 'medalha.dart';
 const _altura = 38.0;
 const _linha = 5.0;
 
-/// Quanto a linha anda antes da 1ª medalha: a parte feita do latão.
+/// Quanto a linha anda antes da 1ª medalha: a parte feita do Bronze.
 const _antesDaPrimeira = 12.0;
 
 /// As medalhas de uma abertura (R12b), ligadas por uma linha que passa atrás dos
 /// discos e se enche de verde até a última ganha, em sequência, mais a parte
-/// feita do nível atual. No fim, a de diamante, ainda por ganhar. Nível sem
-/// nenhuma variante não tem medalha. Sem [andamento], a conta não chegou.
+/// feita do nível atual. Nível sem nenhuma variante não tem medalha. Sem
+/// [andamento], a conta não chegou.
 class TrilhoDosNiveis extends StatelessWidget {
   const TrilhoDosNiveis(this.andamento, {super.key});
 
@@ -37,27 +37,27 @@ class TrilhoDosNiveis extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, espaco) {
       final andamento = this.andamento;
-      final medalhas = <NivelDaAbertura?>[
-        ...andamento == null || andamento.total == 0
-            ? NivelDaAbertura.values
-            : andamento.mapa.niveis,
-        null,
-      ];
+      final medalhas = andamento == null || andamento.total == 0
+          ? NivelDaAbertura.values
+          : andamento.mapa.niveis;
       final livre = espaco.maxWidth - _antesDaPrimeira;
       final altura = min(
         _altura,
         livre / medalhas.length / Medalha.larguraDe(1),
       );
       final largura = Medalha.larguraDe(altura);
-      final passo = (livre - largura) / (medalhas.length - 1);
+      final passo = medalhas.length == 1
+          ? 0.0
+          : (livre - largura) / (medalhas.length - 1);
       double centro(int i) => _antesDaPrimeira + largura / 2 + passo * i;
       final quanto = andamento == null ? 0.0 : cheios(andamento);
       final inteiras = quanto.floor();
       // O 1º trecho vai do começo da linha à 1ª medalha.
       double ate(int i) => i == 0 ? 0 : centro(i - 1);
-      final fim =
-          ate(inteiras) +
-          (centro(inteiras) - ate(inteiras)) * (quanto - inteiras);
+      final fim = inteiras == medalhas.length
+          ? centro(inteiras - 1)
+          : ate(inteiras) +
+                (centro(inteiras) - ate(inteiras)) * (quanto - inteiras);
       Widget trecho(double largura, Color cor) => Positioned(
         left: 0,
         top: altura * Medalha.centro - _linha / 2,
@@ -85,8 +85,7 @@ class TrilhoDosNiveis extends StatelessWidget {
                 child: Medalha(
                   nivel,
                   altura: altura,
-                  ganha:
-                      nivel != null && (andamento?.temMedalha(nivel) ?? false),
+                  ganha: andamento?.temMedalha(nivel) ?? false,
                 ),
               ),
           ],

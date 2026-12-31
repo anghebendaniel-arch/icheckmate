@@ -56,20 +56,20 @@ void main() {
     expect(app.preferencias.aprendendo.value, {1: partidaDaCaroKann});
     expect(app.preferencias.comecoDaMontagem(1), partidaDaCaroKann);
     expect(bolinhas(tester), [
-      'latao 2. Nf3 <',
-      'latao Advance Variation',
-      'latao 2. Nc3',
-      'latao 2. d4',
-      'latao Exchange Variation',
+      'bronze 2. Nf3 <',
+      'bronze Advance Variation',
+      'bronze 2. Nc3',
+      'bronze 2. d4',
+      'bronze Exchange Variation',
     ]);
     expect(
       find.text('Aparece em 30 de cada 100 partidas desta abertura.'),
       findsOneWidget,
     );
     expect(find.text('Profundidade 2: vai até o lance 3.'), findsOneWidget);
-    expect(chave('nivel-coberto-bronze'), findsOneWidget);
+    expect(chave('nivel-coberto-prata'), findsOneWidget);
 
-    await verETocar(tester, chave('variante-latao-1'));
+    await verETocar(tester, chave('variante-bronze-1'));
     expect(texto(tester, 'aprender-nome'), 'Advance Variation');
     await tocar(tester, 'aprender-treinar');
     expect(find.byType(TelaDaMontagem), findsOneWidget);
@@ -88,16 +88,16 @@ void main() {
     await voltar(tester);
     expect(find.byType(TelaDaAbertura), findsOneWidget);
     expect(bolinhas(tester).take(3), [
-      'latao 2. Nf3 <',
-      'latao Advance Variation ✓',
-      'latao 2. Nc3',
+      'bronze 2. Nf3 <',
+      'bronze Advance Variation ✓',
+      'bronze 2. Nc3',
     ]);
     final treino = (await app.treinos(tester)).single;
     expect(treino.tipo.name, 'variante');
     expect(treino.desde, 'Advance Variation');
 
     // Feita: direto ao treino, com o botão "Treinar de novo".
-    await verETocar(tester, chave('variante-latao-1'));
+    await verETocar(tester, chave('variante-bronze-1'));
     expect(find.text('Você já treinou esta variante.'), findsOneWidget);
     expect(find.text('Treinar de novo'), findsOneWidget);
     await tocar(tester, 'aprender-treinar');
@@ -138,7 +138,7 @@ void main() {
       );
       await tocar(tester, 'aba-aprender');
       await tocar(tester, 'aprender-1');
-      await tester.tap(chave('variante-latao-1'));
+      await tester.tap(chave('variante-bronze-1'));
       await esperar(tester);
       await tocar(tester, 'aprender-treinar');
       await relembrar(tester, ['c7c6']);
@@ -175,7 +175,7 @@ void main() {
     await tocar(tester, 'aba-aprender');
     await tocar(tester, 'aprender-1');
     Future<void> treinar() async {
-      await verETocar(tester, chave('variante-latao-1'));
+      await verETocar(tester, chave('variante-bronze-1'));
       expect(texto(tester, 'aprender-nome'), 'Advance Variation');
       await tocar(tester, 'aprender-treinar');
       expect(find.byType(TelaDaMontagem), findsNothing);
@@ -187,7 +187,7 @@ void main() {
       await responderNoTreino(tester, uci);
     }
     await verETocar(tester, chave('fim-concluir'));
-    expect(bolinhas(tester)[1], 'latao Advance Variation');
+    expect(bolinhas(tester)[1], 'bronze Advance Variation');
 
     // 3… Bf5 já foi: o treino pede só até 2… d5, que falta.
     await treinar();
@@ -196,7 +196,7 @@ void main() {
     await responderNoTreino(tester, 'd7d5');
     expect(chave('fim-repetir'), findsOneWidget);
     await voltar(tester);
-    expect(bolinhas(tester)[1], 'latao Advance Variation ✓');
+    expect(bolinhas(tester)[1], 'bronze Advance Variation ✓');
     await voltar(tester);
     await tocar(tester, 'aba-meus-treinos');
     // Nenhum repertório em Treinar: a tela vazia, com a revisão em cima.
@@ -213,7 +213,7 @@ void main() {
     );
     await tocar(tester, 'aba-aprender');
     await tocar(tester, 'aprender-1');
-    await verETocar(tester, chave('variante-latao-1'));
+    await verETocar(tester, chave('variante-bronze-1'));
     await tocar(tester, 'aprender-treinar');
     for (final uci in ['c7c6', 'g7g6', 'd7d5', 'c8f5']) {
       await responderNoTreino(tester, uci);
@@ -225,7 +225,7 @@ void main() {
       await responderNoTreino(tester, 'd7d5');
     }
     await voltar(tester);
-    expect(bolinhas(tester)[1], 'latao Advance Variation ✓');
+    expect(bolinhas(tester)[1], 'bronze Advance Variation ✓');
     await fecharApp(tester, app.banco);
   });
 
@@ -296,7 +296,11 @@ void main() {
     expect(texto(tester, 'aprender-quanto-1'), '0%');
     await tocar(tester, 'aprender-1');
     expect(bolinhas(tester), hasLength(1));
-    await tocar(tester, 'nivel-coberto-bronze');
+    await tocar(tester, 'aprender-ajuda');
+    expect(find.text('Como funcionam as medalhas'), findsOneWidget);
+    await verETocar(tester, chave('medalhas-entendi'));
+    expect(find.text('Como funcionam as medalhas'), findsNothing);
+    await tocar(tester, 'nivel-coberto-prata');
     expect(bolinhas(tester), hasLength(2));
     await tocar(tester, 'aprender-estudo');
     expect(find.byType(TelaDoEstudo), findsOneWidget);
@@ -385,13 +389,13 @@ void main() {
     );
     await tocar(tester, 'aba-aprender');
     await tocar(tester, 'aprender-1');
-    await verETocar(tester, chave('variante-latao-1'));
+    await verETocar(tester, chave('variante-bronze-1'));
     await tocar(tester, 'aprender-treinar');
     await responderNoTreino(tester, 'c7c6');
     await tocar(tester, 'treino-fechar');
     await verETocar(tester, chave('fim-concluir'));
     // No meio do treino, nada se perde: a bolinha segue por fazer.
-    expect(bolinhas(tester)[1], 'latao Advance Variation');
+    expect(bolinhas(tester)[1], 'bronze Advance Variation');
     await voltar(tester);
     await tocar(tester, 'menu-1');
     await tocar(tester, 'treinos-1');

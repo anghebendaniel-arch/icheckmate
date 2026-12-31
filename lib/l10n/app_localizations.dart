@@ -5515,10 +5515,10 @@ abstract class AppLocalizations {
   /// **'Primeiro lance'**
   String get primeiroLance;
 
-  /// Os cinco níveis de uma abertura (R14) e a medalha de diamante (R12b).
+  /// Os cinco níveis de uma abertura, que são as medalhas (R14, R12c).
   ///
   /// In pt, this message translates to:
-  /// **'{nivel, select, latao{Latão} bronze{Bronze} prata{Prata} ouro{Ouro} platina{Platina} other{Diamante}}'**
+  /// **'{nivel, select, bronze{Bronze} prata{Prata} ouro{Ouro} platina{Platina} other{Diamante}}'**
   String nomeDoNivel(String nivel);
 
   /// No alto do cartão de um nível (R14).
@@ -5739,13 +5739,13 @@ abstract class AppLocalizations {
   /// Num nível coberto (R12b).
   ///
   /// In pt, this message translates to:
-  /// **'Aparece quando você ganhar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}'**
+  /// **'Aparece quando você ganhar a medalha de {nivel}'**
   String apareceAoGanhar(String nivel);
 
-  /// O título da prova, no cartão de baixo, no alto dela e em "Treinos anteriores" (R12b).
+  /// O título da prova, no cartão de baixo, no alto dela e em "Treinos anteriores" (R12b, R12c).
   ///
   /// In pt, this message translates to:
-  /// **'Prova {nivel, select, latao{do latão} bronze{do bronze} prata{da prata} ouro{do ouro} other{da platina}}'**
+  /// **'Prova da medalha de {nivel}'**
   String provaDoNivel(String nivel);
 
   /// Embaixo da medalha por ganhar, no fim do caminho de um nível (R12b).
@@ -5775,7 +5775,7 @@ abstract class AppLocalizations {
   /// Leitor de tela (R12b).
   ///
   /// In pt, this message translates to:
-  /// **'{nivel, select, latao{Medalha de latão} bronze{Medalha de bronze} prata{Medalha de prata} ouro{Medalha de ouro} platina{Medalha de platina} other{Medalha de diamante}}, {ganha, select, sim{ganha} other{por ganhar}}'**
+  /// **'Medalha de {nivel}, {ganha, select, sim{ganha} other{por ganhar}}'**
   String medalhaDoNivel(String nivel, String ganha);
 
   /// No cartão de baixo, com a prova de um nível completo (R12b).
@@ -5799,7 +5799,7 @@ abstract class AppLocalizations {
   /// Botão do cartão de baixo (R12b).
   ///
   /// In pt, this message translates to:
-  /// **'Fazer a prova {nivel, select, latao{do latão} bronze{do bronze} prata{da prata} ouro{do ouro} other{da platina}}'**
+  /// **'Fazer a prova da medalha de {nivel}'**
   String fazerAProva(String nivel);
 
   /// Botão da prova de um nível com medalha (R12b).
@@ -5892,12 +5892,6 @@ abstract class AppLocalizations {
   /// **'Sair'**
   String get sair;
 
-  /// Título do resultado da prova: "Latão!" (R12b).
-  ///
-  /// In pt, this message translates to:
-  /// **'{medalha}!'**
-  String ganhouAMedalha(String medalha);
-
   /// Embaixo do título do resultado; o nome é o do repertório (R12b).
   ///
   /// In pt, this message translates to:
@@ -5907,7 +5901,7 @@ abstract class AppLocalizations {
   /// No resultado da prova (R12b).
   ///
   /// In pt, this message translates to:
-  /// **'Próxima: {nivel, select, latao{latão} bronze{bronze} prata{prata} ouro{ouro} other{platina}}'**
+  /// **'Próxima: medalha de {nivel}'**
   String proximaMedalha(String nivel);
 
   /// Embaixo do número, no resultado da prova (R12b).
@@ -5937,7 +5931,7 @@ abstract class AppLocalizations {
   /// Botão do resultado da prova (R12b).
   ///
   /// In pt, this message translates to:
-  /// **'Começar {nivel, select, latao{o latão} bronze{o bronze} prata{a prata} ouro{o ouro} other{a platina}}'**
+  /// **'Começar o nível {nivel}'**
   String comecarONivel(String nivel);
 
   /// No resultado da prova que não passou (R12b).
@@ -5963,6 +5957,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Fazer a prova de novo'**
   String get fazerAProvaDeNovo;
+
+  /// Título do resultado da prova em que a pessoa passou (R12c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Parabéns!'**
+  String get parabens;
+
+  /// Embaixo de "Parabéns!" (R12c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você conquistou a medalha de {nivel}'**
+  String conquistouAMedalha(String nivel);
+
+  /// O "?" da tela da abertura e o título da folha dele (R12c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Como funcionam as medalhas'**
+  String get comoFuncionamAsMedalhas;
+
+  /// Na folha "Como funcionam as medalhas" (R12c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Treine as variantes do nível e faça a prova: até {perguntas} posições, sem dica. Passa com {porCento}% de acerto.'**
+  String medalhasTexto(int perguntas, int porCento);
+
+  /// A linha do 1º nível na folha das medalhas (R12c).
+  ///
+  /// In pt, this message translates to:
+  /// **'variantes de 1 em {partidas} partidas, até o lance {lance} ou mais'**
+  String medalhaPrimeira(int partidas, int lance);
+
+  /// A linha dos outros níveis na folha das medalhas (R12c).
+  ///
+  /// In pt, this message translates to:
+  /// **'1 em {partidas}, até o lance {lance} ou mais'**
+  String medalhaSeguinte(int partidas, int lance);
+
+  /// No fim da folha das medalhas, em destaque (R12c).
+  ///
+  /// In pt, this message translates to:
+  /// **'A medalha é sua para sempre.'**
+  String get medalhaParaSempre;
+
+  /// Depois de "A medalha é sua para sempre." (R12c).
+  ///
+  /// In pt, this message translates to:
+  /// **'Para não esquecer os lances, faça a Revisão do dia.'**
+  String get medalhaRevisao;
 }
 
 class _AppLocalizationsDelegate

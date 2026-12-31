@@ -23,6 +23,7 @@ class CartaoDaProva extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
+    final nome = textos.nomeDoNivel(nivel.name);
     final ganha = andamento.temMedalha(nivel);
     final faltam =
         andamento.mapa.variantes[nivel]!.length - andamento.feitasEm(nivel);
@@ -42,7 +43,7 @@ class CartaoDaProva extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    textos.provaDoNivel(nivel.name),
+                    textos.provaDoNivel(nome),
                     key: const Key('aprender-nome'),
                     style: nomeNoCartaoDeBaixo,
                   ),
@@ -61,9 +62,7 @@ class CartaoDaProva extends StatelessWidget {
       botao: botao(
         key: const Key('aprender-fazer-prova'),
         onPressed: faltam > 0 ? null : aoFazer,
-        child: Text(
-          ganha ? textos.fazerDeNovo : textos.fazerAProva(nivel.name),
-        ),
+        child: Text(ganha ? textos.fazerDeNovo : textos.fazerAProva(nome)),
       ),
     );
   }

@@ -15,8 +15,8 @@ import 'package:icheckmate/dominio/repertorio.dart';
 import '../apoio/lances_de_teste.dart';
 import '../apoio/niveis_de_teste.dart';
 
-const _latao = NivelDaAbertura.latao;
 const _bronze = NivelDaAbertura.bronze;
+const _prata = NivelDaAbertura.prata;
 
 /// As linhas até cada posição da variante [nome], sem a de partida.
 List<String> _linhas(MapaDosNiveis mapa, NivelDaAbertura nivel, String nome) =>
@@ -66,7 +66,7 @@ void main() {
       Map<String, Map<String, int>> trocas, {
       String guardado = 'e4 c6',
       Set<String> puladas = const {},
-      NivelDaAbertura ate = NivelDaAbertura.platina,
+      NivelDaAbertura ate = NivelDaAbertura.diamante,
     }) => mapaDe(
       baseDeLancesPequena({...respostas, ...trocas}),
       BaseDeAberturas.deTsv(const []),
@@ -83,11 +83,11 @@ void main() {
     test('desce até o lance 6, pela resposta mais jogada, e a posição da '
         'própria variante serve de passo', () {
       final m = mapa(const {});
-      expect(_linhas(m, _latao, '2. Nf3'), ateOSexto);
-      final v = m.variantes[_latao]!.single;
+      expect(_linhas(m, _bronze, '2. Nf3'), ateOSexto);
+      final v = m.variantes[_bronze]!.single;
       expect((v.primeiroLance, v.ultimoLance), (2, 6));
-      // Abaixo do corte do latão.
-      expect(v.posicoes.last.posicao.chance, lessThan(_latao.corte));
+      // Abaixo do corte do Bronze.
+      expect(v.posicoes.last.posicao.chance, lessThan(_bronze.corte));
       expect(v.posicoes.last.sugerido!.san, 'e6');
     });
 
@@ -98,7 +98,7 @@ void main() {
           'a4': 9, 'b4': 9, 'h4': 9, 'Be2': 9, 'Bd3': 9, 'Nc3': 9,
         },
       });
-      expect(_linhas(m, _latao, '2. Nf3'), ateOQuarto);
+      expect(_linhas(m, _bronze, '2. Nf3'), ateOQuarto);
     });
 
     test('poucas partidas depois da resposta: não tenta a outra', () {
@@ -106,14 +106,14 @@ void main() {
         'e4 c6 Nf3 d5 exd5 cxd5 d4 Nc6': {'c4': 60, 'h3': 50},
         'e4 c6 Nf3 d5 exd5 cxd5 d4 Nc6 c4': {'Nf6': 19},
       });
-      expect(_linhas(m, _latao, '2. Nf3'), ateOQuarto);
+      expect(_linhas(m, _bronze, '2. Nf3'), ateOQuarto);
     });
 
     test('poucas partidas depois do lance da pessoa: para', () {
       final m = mapa(const {
         'e4 c6 Nf3 d5 exd5 cxd5 d4 Nc6 c4 Nf6': {'h3': 19},
       });
-      expect(_linhas(m, _latao, '2. Nf3'), ateOQuinto);
+      expect(_linhas(m, _bronze, '2. Nf3'), ateOQuinto);
     });
 
     test('a partida acaba: para', () {
@@ -127,12 +127,12 @@ void main() {
         partida: 'f3 e5',
         cor: CorDoRepertorio.brancas,
       );
-      expect(m.variantes[_latao]!.single.ultimoLance, 2);
+      expect(m.variantes[_bronze]!.single.ultimoLance, 2);
     });
 
     test('com lance guardado, a linha é a dele, e não a da sugestão', () {
       final m = mapa(const {}, guardado: 'e4 c6 Nf3 d5 exd5 Qxd5');
-      expect(_linhas(m, _latao, '2. Nf3'), [
+      expect(_linhas(m, _bronze, '2. Nf3'), [
         ...ateOTerceiro,
         'Nf3 d5 exd5 Qxd5 Nc3',
       ]);
@@ -140,7 +140,7 @@ void main() {
       expect(
         _linhas(
           mapa(const {}, guardado: 'e4 c6 Nf3 d5 exd5 Nf6'),
-          _latao,
+          _bronze,
           '2. Nf3',
         ),
         ateOTerceiro,
@@ -154,7 +154,7 @@ void main() {
             const {},
             puladas: {linhaDe('e4 c6 Nf3 d5 exd5 cxd5 d4').last.destino},
           ),
-          _latao,
+          _bronze,
           '2. Nf3',
         ),
         ateOQuarto,
@@ -167,20 +167,20 @@ void main() {
         'e4 c6 Nf3 d5 exd5 cxd5 d4 Nc6 c4 Nf6 h3 e6': {'a3': 60},
         'e4 c6 Nf3 d5 exd5 cxd5 d4 Nc6 c4 Nf6 h3 e6 a3': {'a6': 60},
       });
-      final bronze = m.variantes[_bronze]!.single;
-      expect(bronze.nomeNaTela, '2. Nf3');
-      expect(bronze.jaApareceu, isTrue);
-      expect(bronze.chance, m.variantes[_latao]!.single.chance);
-      expect(bronze.ultimoLance, 7);
-      expect(bronze.posicoes.last.posicao.chance, lessThan(_bronze.corte));
+      final prata = m.variantes[_prata]!.single;
+      expect(prata.nomeNaTela, '2. Nf3');
+      expect(prata.jaApareceu, isTrue);
+      expect(prata.chance, m.variantes[_bronze]!.single.chance);
+      expect(prata.ultimoLance, 7);
+      expect(prata.posicoes.last.posicao.chance, lessThan(_prata.corte));
       expect(
-        _linhas(m, _bronze, '2. Nf3').toSet().intersection(ateOSexto.toSet()),
+        _linhas(m, _prata, '2. Nf3').toSet().intersection(ateOSexto.toSet()),
         isEmpty,
       );
-      // Só com o latão, o latão é o mesmo.
-      final soLatao = mapa(const {}, ate: _latao);
-      expect(_linhas(soLatao, _latao, '2. Nf3'), ateOSexto);
-      expect(soLatao.niveis, [_latao]);
+      // Só com o Bronze, ele é o mesmo.
+      final soBronze = mapa(const {}, ate: _bronze);
+      expect(_linhas(soBronze, _bronze, '2. Nf3'), ateOSexto);
+      expect(soBronze.niveis, [_bronze]);
     });
   });
 
@@ -200,8 +200,8 @@ void main() {
       BaseDeAberturas.deTsv(const []),
       partida: 'e4 c6',
     );
-    expect(_linhas(m, _latao, '2. d4'), ['d4', 'd4 d5 Nf3']);
-    expect(_linhas(m, _latao, '2. Nf3'), ['Nf3', 'Nf3 d5 a3']);
+    expect(_linhas(m, _bronze, '2. d4'), ['d4', 'd4 d5 Nf3']);
+    expect(_linhas(m, _bronze, '2. Nf3'), ['Nf3', 'Nf3 d5 a3']);
   });
 
   group('na base do app, de 1400 a 1600', () {
@@ -234,18 +234,18 @@ void main() {
       expect(quantas('e4 c5'), '[3, 6, 8, 9, 14] [14, 27, 23, 25, 55]');
     });
 
-    test('a Caro-Kann: os lances do latão e do bronze', () {
+    test('a Caro-Kann: os lances do Bronze e da Prata', () {
       final m = mapa('e4 c6');
       Map<String, List<int>> lances(NivelDaAbertura nivel) => {
         for (final v in m.variantes[nivel]!)
           v.nomeNaTela: [for (final p in v.posicoes) p.numero]..sort(),
       };
-      expect(lances(_latao), {
+      expect(lances(_bronze), {
         '2. Nf3': [2, 3, 4, 5, 6],
         'Advance Variation': [2, 3, 4, 5, 6],
         'Exchange Variation': [3, 4, 5, 6],
       });
-      expect(lances(_bronze), {
+      expect(lances(_prata), {
         '2. Nf3': [3, 4, 7],
         'Advance Variation': [7],
         'Hillbilly Attack': [2, 3, 4, 5, 6, 7],
@@ -277,7 +277,7 @@ void main() {
             );
           }
         }
-        for (final ate in [_latao, _bronze, NivelDaAbertura.ouro]) {
+        for (final ate in [_bronze, _prata, NivelDaAbertura.platina]) {
           final so = mapaDe(
             base,
             aberturas,
@@ -308,7 +308,7 @@ void main() {
       var daChance = 0;
       final andar = montagem.andar(
         arvore,
-        corte: NivelDaAbertura.platina.corte,
+        corte: NivelDaAbertura.diamante.corte,
         responder: (_) => null,
       );
       while (andar.passo()) {

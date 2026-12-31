@@ -19,6 +19,9 @@ import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/revisao_do_dia.dart';
 import 'package:icheckmate/dominio/tipo_de_treino.dart';
 import 'package:icheckmate/dominio/treino.dart';
+import 'package:icheckmate/l10n/app_localizations.dart';
+import 'package:icheckmate/telas/treino_tipo.dart';
+import 'package:material_ui/material_ui.dart' show Locale;
 
 import '../apoio/arvore_de_teste.dart';
 import '../apoio/treinos_de_teste.dart';
@@ -687,7 +690,7 @@ void main() {
           rep,
           tipo: TipoDeTreino.prova,
           comeco: LinhaDoEstudo.inicial,
-          rotulo: nivel.name,
+          rotulo: nivel.chaveGravada,
         );
         for (var i = 0; i < certos + errados; i++) {
           await gravador.responder(
@@ -707,32 +710,41 @@ void main() {
       Future<Set<NivelDaAbertura>?> medalhas() async =>
           (await treinos.lerTreinados())[rep]?.medalhas;
 
-      await prova(NivelDaAbertura.latao, certos: 7, errados: 3, pedidos: 10);
+      await prova(NivelDaAbertura.bronze, certos: 7, errados: 3, pedidos: 10);
       expect(await medalhas(), isEmpty);
-      await prova(NivelDaAbertura.latao, certos: 8, errados: 0, pedidos: 10);
-      await prova(NivelDaAbertura.prata, certos: 3, errados: 1, pedidos: 4);
-      await prova(NivelDaAbertura.ouro, certos: 2, errados: 0, pedidos: 2);
-      expect(await medalhas(), {NivelDaAbertura.latao, NivelDaAbertura.ouro});
+      await prova(NivelDaAbertura.bronze, certos: 8, errados: 0, pedidos: 10);
+      await prova(NivelDaAbertura.ouro, certos: 3, errados: 1, pedidos: 4);
+      await prova(NivelDaAbertura.platina, certos: 2, errados: 0, pedidos: 2);
+      expect(await medalhas(), {
+        NivelDaAbertura.bronze,
+        NivelDaAbertura.platina,
+      });
       // Não passar depois não a tira, e um treino comum com o mesmo nome não a dá.
-      await prova(NivelDaAbertura.latao, certos: 0, errados: 10, pedidos: 10);
+      await prova(NivelDaAbertura.bronze, certos: 0, errados: 10, pedidos: 10);
       final comum = treinos.comecar(
         rep,
         tipo: TipoDeTreino.variante,
         comeco: LinhaDoEstudo.inicial,
-        rotulo: NivelDaAbertura.bronze.name,
+        rotulo: NivelDaAbertura.prata.chaveGravada,
       );
       await comum.responder(
         LanceTreinado(lance: um, indice: 1, resultado: ResultadoDoLance.certo),
         linhas: 1,
         pedidos: 1,
       );
-      expect(await medalhas(), {NivelDaAbertura.latao, NivelDaAbertura.ouro});
+      expect(await medalhas(), {
+        NivelDaAbertura.bronze,
+        NivelDaAbertura.platina,
+      });
 
       // Todos os lances apagados do repertório: as respostas e a medalha ficam.
       await banco.customStatement(
         'DELETE FROM lances WHERE repertorio_id = $rep',
       );
-      expect(await medalhas(), {NivelDaAbertura.latao, NivelDaAbertura.ouro});
+      expect(await medalhas(), {
+        NivelDaAbertura.bronze,
+        NivelDaAbertura.platina,
+      });
       expect((await treinos.lerTreinados())[outro], isNull);
 
       await repertorios.moverParaALixeira(rep);
@@ -743,4 +755,37 @@ void main() {
       expect((daLista.tipo, daLista.desde), (TipoDeTreino.prova, 'latao'));
     },
   );
+
+  test('as provas gravadas antes da R12c: "latao" é o Bronze, e "bronze", a '
+      'Prata; uma chave desconhecida não dá medalha', () async {
+    for (final chave in ['latao', 'bronze', 'cobre']) {
+      final gravador = treinos.comecar(
+        rep,
+        tipo: TipoDeTreino.prova,
+        comeco: LinhaDoEstudo.inicial,
+        rotulo: chave,
+      );
+      await gravador.responder(
+        LanceTreinado(
+          lance: arvore.lances.firstWhere((l) => l.san == 'c6'),
+          indice: 1,
+          resultado: ResultadoDoLance.certo,
+        ),
+        linhas: 1,
+        pedidos: 1,
+      );
+    }
+    expect((await treinos.lerTreinados())[rep]!.medalhas, {
+      NivelDaAbertura.bronze,
+      NivelDaAbertura.prata,
+    });
+    final textos = await AppLocalizations.delegate.load(const Locale('pt'));
+    expect(
+      {
+        for (final t in await treinos.lerTreinos(rep))
+          textoDoTipoDeTreino(textos, t.tipo, t.desde),
+      },
+      {'Prova da medalha de Bronze', 'Prova da medalha de Prata', 'Prova'},
+    );
+  });
 }
