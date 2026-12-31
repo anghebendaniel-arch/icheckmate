@@ -46,6 +46,9 @@ class CanalDeArquivos(private val activity: Activity, mensageiro: BinaryMessenge
     /** Só na thread principal. */
     private var pendente: Pedido? = null
 
+    /** O seletor está aberto, ou o arquivo ainda não acabou: o app não pode fechar. */
+    val ocupado get() = pendente != null
+
     init {
         MethodChannel(mensageiro, CANAL).setMethodCallHandler(this)
     }

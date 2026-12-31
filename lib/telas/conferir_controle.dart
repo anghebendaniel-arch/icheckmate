@@ -84,6 +84,7 @@ class ControleDaConferencia extends ChangeNotifier {
   Object? _calculo;
   late final AvaliadorDeLances _avaliador = AvaliadorDeLances(
     motor,
+    uso: UsoDoMotor.conferir,
     curto: tempoCurto,
     longo: tempoLongo,
   );

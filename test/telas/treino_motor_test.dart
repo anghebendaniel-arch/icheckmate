@@ -7,6 +7,7 @@ import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/erro_do_motor.dart';
 import 'package:icheckmate/dominio/proxima_linha.dart';
+import 'package:icheckmate/dominio/uso_do_motor.dart';
 import 'package:icheckmate/telas/motor_bloco.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -110,6 +111,7 @@ void main() {
     expect(_aberto(), isTrue);
     expect(_linhas(), 3);
     expect(t.motor.pedidos.single, (chave: _d4, linhas: 3, segundos: 15));
+    expect(t.motor.usos, [UsoDoMotor.treinar]);
     expect(find.textContaining('2… d5'), findsOneWidget);
     expect(t.mensagem, _comOMotor);
     expect(t.placar, startsWith('Linha 1 de 2 | 1 | 1'));

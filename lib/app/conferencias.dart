@@ -38,6 +38,13 @@ class Conferencias {
   /// gravando.
   Future<ConferenciaGuardada> abrir(int id) => _abertas[id] ??= _ler(id);
 
+  /// Termina quando nenhuma tem uma gravação em curso.
+  Future<void> get gravado async {
+    for (final aberta in [..._abertas.values]) {
+      await (await aberta).gravado;
+    }
+  }
+
   /// Falha ao ler vai ao Diagnóstico, e a conferência começa do zero.
   Future<ConferenciaGuardada> _ler(int id) async {
     if (_pasta == null) return ConferenciaGuardada._(null, LancesConferidos());

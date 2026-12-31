@@ -9,6 +9,7 @@ import 'package:icheckmate/app/analise_completa.dart';
 import 'package:icheckmate/app/arquivos_do_aparelho.dart';
 import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
+import 'package:icheckmate/app/medidor.dart';
 import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/pagina_no_navegador.dart';
@@ -22,6 +23,7 @@ import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 import 'package:icheckmate/telas/barra_de_baixo.dart' show AbaDoApp;
 
 import 'lances_de_teste.dart';
+import 'medidor_falso.dart';
 import 'motor_falso.dart';
 import 'tabela_de_niveis_de_teste.dart';
 
@@ -49,6 +51,7 @@ final BaseDeLances baseDeLancesDeTeste = baseDeLancesPequena(const {
 /// mesmas [preferencias]).
 /// [analise]: a completa (o padrão é uma nova, em memória, com as mesmas
 /// [partidas] e o mesmo [motor]).
+/// [medidor]: o do processador (o padrão é um falso, com valores fixos).
 /// [assets]: os arquivos do app (o padrão são os de verdade).
 /// [registro]: o registro do Diagnóstico (o padrão é um novo, em memória).
 /// [abaInicial]: onde abre e aonde o voltar leva (o padrão é Treinar; a do app é
@@ -67,6 +70,7 @@ Future<BancoDoApp> abrirAppDeTeste(
   Conferencias? conferencias,
   MinhasPartidas? partidas,
   AnaliseCompleta? analise,
+  Medidor? medidor,
   AssetBundle? assets,
   Future<BaseDeLances> Function()? baseDeLances,
   AbaDoApp abaInicial = AbaDoApp.meusTreinos,
@@ -102,6 +106,7 @@ Future<BancoDoApp> abrirAppDeTeste(
               motor: motor,
               carregarTabela: () async => tabelaDaAnalise,
             ),
+        medidor: medidor ?? MedidorFalso(),
       ),
     ),
   );

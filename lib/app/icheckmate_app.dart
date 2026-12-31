@@ -17,6 +17,7 @@ import '../telas/tela_principal.dart';
 import 'analise_completa.dart';
 import 'arquivos_do_aparelho.dart';
 import 'conferencias.dart';
+import 'medidor.dart';
 import 'minhas_partidas.dart';
 import 'motor_de_analise.dart';
 import 'pagina_no_navegador.dart';
@@ -43,6 +44,7 @@ class ICheckmateApp extends StatefulWidget {
     required this.conferencias,
     required this.partidas,
     required this.analise,
+    required this.medidor,
     this.abaInicial = abaDeFabrica,
   });
 
@@ -100,6 +102,10 @@ class ICheckmateApp extends StatefulWidget {
   /// O Stockfish nas [partidas] (C02b2); no app, [AnaliseCompleta.doAparelho];
   /// nos testes, em memória, com as mesmas [partidas] e o mesmo [motor].
   final AnaliseCompleta analise;
+
+  /// O processador, o calor e quanto o Stockfish trabalha (TEC-10); no app, o
+  /// MedidorDoAparelho; nos testes, um falso.
+  final Medidor medidor;
 
   @override
   State<ICheckmateApp> createState() => _ICheckmateAppState();
@@ -183,6 +189,7 @@ class _ICheckmateAppState extends State<ICheckmateApp> {
           conferencias: widget.conferencias,
           partidas: widget.partidas,
           analise: widget.analise,
+          medidor: widget.medidor,
         ),
       ),
     );

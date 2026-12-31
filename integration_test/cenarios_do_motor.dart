@@ -367,4 +367,7 @@ class ProcessoVigiado implements ProcessoDoMotor {
     await _processo.fechar();
     _aoFechar();
   }
+
+  @override
+  bool get saiu => _processo.saiu;
 }

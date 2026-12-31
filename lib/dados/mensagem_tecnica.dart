@@ -12,6 +12,7 @@ import '../dominio/erro_da_rede.dart';
 import '../dominio/erro_da_tela_acesa.dart';
 import '../dominio/erro_de_arquivo.dart';
 import '../dominio/erro_de_pagina.dart';
+import '../dominio/erro_do_medidor.dart';
 import '../dominio/erro_do_motor.dart';
 import '../dominio/erro_do_segundo_plano.dart';
 import 'erros_do_banco.dart';
@@ -63,6 +64,8 @@ String mensagemTecnica(Object erro) {
     ErroDePagina(:final codigo) => codigo,
     // Falha ao manter a tela acesa (E06): só o código curto.
     ErroDaTelaAcesa(:final codigo) => codigo,
+    // Falha ao medir o processador ou ler o calor (TEC-10): só o código curto.
+    ErroDoMedidor(:final codigo) => codigo,
     // Falha do serviço da análise no Android (C02b3): só o código curto.
     ErroDoSegundoPlano(:final codigo) => codigo,
     // Falha ao buscar partidas (C02a): só o código curto.

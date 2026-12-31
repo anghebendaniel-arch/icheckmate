@@ -164,8 +164,12 @@ class AnaliseEmSegundoPlano {
     _aoMudar();
   });
 
+  /// Termina quando o Android recebeu tudo o que foi pedido (TEC-10).
+  Future<void> get avisado => _pedidos;
+  Future<void> _pedidos = Future.value();
+
   void _tentar(Future<void> Function() fazer) =>
-      unawaited(fazer().onError(_relatar));
+      _pedidos = Future.wait([_pedidos, fazer().onError(_relatar)]);
 
   void _relatar(Object erro, StackTrace pilha) {
     if (_relatado) return;

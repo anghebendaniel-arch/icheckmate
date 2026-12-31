@@ -18,6 +18,11 @@ const nomeDoArquivoDoBanco = 'icheckmate.sqlite';
 BancoDoApp abrirBancoDoAparelho() =>
     BancoDoApp(driftDatabase(name: 'icheckmate'));
 
+/// Termina quando as gravações pedidas antes acabaram: o banco atende um pedido
+/// por vez, e uma transação segura os outros (TEC-10).
+Future<void> terminarGravacoes(BancoDoApp banco) =>
+    banco.customSelect('SELECT 1').get();
+
 /// Caminho do banco do aparelho, calculado à parte, como o drift_flutter.
 /// Se estiver errado, a cópia só não acha o arquivo; o banco continua onde
 /// está (o cenário banco_real_abre confere que o arquivo existe aqui).

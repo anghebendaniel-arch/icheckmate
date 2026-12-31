@@ -24,7 +24,7 @@ typedef MotorNoTabuleiro = ({bool mostra, NormalMove? melhor});
 /// tela diz a posição ([mostrar]) e quando está à vista ([aVista]). Um
 /// resultado de outra posição nunca entra.
 class ControleDoMotor extends ChangeNotifier {
-  ControleDoMotor(this._motor, this._preferencias)
+  ControleDoMotor(this._motor, this._preferencias, {required this.uso})
     : _noTreino = false,
       _ligado = _preferencias.motorLigado;
 
@@ -33,13 +33,14 @@ class ControleDoMotor extends ChangeNotifier {
   /// não desliga o motor: a conferência de baixo já voltou a pedir.
   ControleDoMotor.jaLigado(this._motor, this._preferencias)
     : _noTreino = false,
+      uso = UsoDoMotor.estudo,
       _semEscolha = true,
       _ligado = true;
 
   /// O do treino (E01b): começa desligado, não lê nem grava a escolha das
   /// outras telas e mostra até [linhasDoMotorNoTreino] linhas. Fechado, só para
   /// o cálculo: a próxima pergunta não espera o motor abrir de novo.
-  ControleDoMotor.doTreino(this._motor, this._preferencias)
+  ControleDoMotor.doTreino(this._motor, this._preferencias, {required this.uso})
     : _noTreino = true,
       _ligado = false;
 
@@ -49,6 +50,9 @@ class ControleDoMotor extends ChangeNotifier {
   final MotorDeAnalise _motor;
   final Preferencias _preferencias;
   final bool _noTreino;
+
+  /// A tela de onde vem o pedido.
+  final UsoDoMotor uso;
 
   /// [ControleDoMotor.jaLigado], antes do 1º toque no ícone.
   bool _semEscolha = false;
@@ -206,6 +210,7 @@ class ControleDoMotor extends ChangeNotifier {
           posicao.chave,
           linhas: _linhasPedidas,
           tempo: _preferencias.tempoDoMotor.duracao,
+          uso: uso,
         )
         .listen(_aoChegar, onError: _aoFalhar);
     aoPedir?.call();

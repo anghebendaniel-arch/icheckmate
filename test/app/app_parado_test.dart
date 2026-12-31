@@ -26,6 +26,7 @@ import 'package:icheckmate/dominio/aberturas.dart' show chaveDaPosicao;
 import 'package:icheckmate/dominio/arvore_em_ensaio.dart';
 import 'package:icheckmate/dominio/leitor_de_pgn.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/uso_do_motor.dart';
 import 'package:icheckmate/telas/aprender_abertura.dart';
 import 'package:icheckmate/telas/estudo.dart';
 import 'package:icheckmate/telas/montagem_tela.dart';
@@ -326,5 +327,7 @@ Future<void> _roteiro(
   await voltar(tester);
   await voltar(tester);
   await medirAsAbas('no fim');
+  // Quem pediu ao Stockfish: a sessão da variante e a conferência.
+  expect(motor.usos.toSet(), {UsoDoMotor.aprender, UsoDoMotor.conferir});
   await fecharApp(tester, banco);
 }

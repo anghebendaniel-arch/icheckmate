@@ -14,9 +14,10 @@ import 'avaliar_lance.dart';
 /// ordem, e guarda os resultados até a tela sair; não passa pelo motor do bloco.
 /// Em segundo plano, para, e continua na volta.
 class AvaliacoesDoTreino {
-  AvaliacoesDoTreino(this._motor, this._preferencias)
+  AvaliacoesDoTreino(this._motor, this._preferencias, {required UsoDoMotor uso})
     : _avaliador = AvaliadorDeLances(
         _motor,
+        uso: uso,
         curto: tempoCurto,
         longo: tempoLongo,
       ) {

@@ -2,11 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/analise_completa.dart';
 import 'app/arquivos_do_aparelho.dart';
+import 'app/canal_do_processador.dart';
 import 'app/carregar_aberturas.dart';
 import 'app/carregar_base_de_lances.dart';
 import 'app/conferencias.dart';
+import 'app/encerrar_com_o_motor_preso.dart';
 import 'app/icheckmate_app.dart';
 import 'app/licencas.dart';
+import 'app/medidor_do_aparelho.dart';
 import 'app/minhas_partidas.dart';
 import 'app/motor_de_analise.dart';
 import 'app/pagina_no_navegador.dart';
@@ -29,16 +32,41 @@ Future<void> main() async {
   // vai ao Diagnóstico e o app abre assim mesmo.
   await copiarBancoAntesDeAbrir(relatar: relatarErro);
   final motor = ServicoDoMotor(abrir: abrirStockfish);
+  // O processador, o calor e quanto o Stockfish trabalha (TEC-10).
+  final processador = CanalDoProcessadorDoAndroid();
+  final medidor = MedidorDoAparelho(motor: motor, canal: processador);
   final conferencias = Conferencias.doAparelho();
   final partidas = MinhasPartidas.doAparelho(
     preferencias: preferencias,
     lerVersao: lerVersaoDoAparelho,
   );
+  medidor.comecar(buscandoPartidas: () => partidas.buscando);
+  final analise = AnaliseCompleta.doAparelho(
+    partidas: partidas,
+    motor: motor,
+    manterTelaAcesa: conferencias.manterTelaAcesa,
+  );
+  final banco = abrirBancoDoAparelho();
+  EncerrarComOMotorPreso(
+    motor: motor,
+    servicoLigado: () => analise.podeSairDoApp,
+    aoMudarOServico: analise,
+    gravacoes: () => Future.wait([
+      registro.gravado,
+      preferencias.gravado,
+      conferencias.gravado,
+      partidas.arquivo.gravado,
+      analise.gravado,
+      medidor.arquivo.gravado,
+      terminarGravacoes(banco),
+    ]),
+    encerrar: processador.encerrar,
+  );
   runApp(
     ICheckmateApp(
       carregarAberturas: carregarAberturasDosAssets,
       carregarBaseDeLances: carregarBaseDeLancesDosAssets,
-      banco: abrirBancoDoAparelho(),
+      banco: banco,
       lerVersao: lerVersaoDoAparelho,
       escolherArquivo: escolherArquivoDoAparelho,
       salvarArquivo: salvarArquivoNoAparelho,
@@ -48,11 +76,8 @@ Future<void> main() async {
       motor: motor,
       conferencias: conferencias,
       partidas: partidas,
-      analise: AnaliseCompleta.doAparelho(
-        partidas: partidas,
-        motor: motor,
-        manterTelaAcesa: conferencias.manterTelaAcesa,
-      ),
+      analise: analise,
+      medidor: medidor,
     ),
   );
 }

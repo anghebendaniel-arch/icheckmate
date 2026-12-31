@@ -31,6 +31,7 @@ class _Escuta {
           chave,
           linhas: linhas,
           tempo: Duration(seconds: segundos),
+          uso: UsoDoMotor.tabuleiro,
         )
         .listen(
           resultados.add,

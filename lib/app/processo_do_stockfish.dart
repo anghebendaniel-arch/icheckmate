@@ -42,6 +42,9 @@ class _ProcessoDoStockfish implements ProcessoDoMotor {
     await _motor.dispose();
     await conferirQueFechou(() => _motor.diagnostics.phase);
   }
+
+  @override
+  bool get saiu => fechouNaFase(_motor.diagnostics.phase);
 }
 
 /// O motor não roda mais. Sem a fase (unknown), vale o que o pacote disse.

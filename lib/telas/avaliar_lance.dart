@@ -31,9 +31,15 @@ Gravidade? gravidadeDe(ChaveDoLance lance, LanceAvaliado r) =>
 /// antes e a de depois, por [curto]; com perda de [corteDaSuspeita] ou mais, as
 /// duas de novo, por [longo]. Só vale o resultado final de cada busca.
 class AvaliadorDeLances {
-  AvaliadorDeLances(this._motor, {required this.curto, required this.longo});
+  AvaliadorDeLances(
+    this._motor, {
+    required this.uso,
+    required this.curto,
+    required this.longo,
+  });
 
   final MotorDeAnalise _motor;
+  final UsoDoMotor uso;
   final Duration curto;
   final Duration longo;
 
@@ -123,7 +129,7 @@ class AvaliadorDeLances {
     final fim = Completer<LinhaDoMotor?>();
     _usouOMotor = true;
     _busca = _motor
-        .analisar(chave, linhas: 1, tempo: tempo)
+        .analisar(chave, linhas: 1, tempo: tempo, uso: uso)
         .listen(
           (resultado) {
             if (resultado.terminou && !fim.isCompleted) {

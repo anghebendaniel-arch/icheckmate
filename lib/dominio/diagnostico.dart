@@ -63,6 +63,7 @@ enum AcaoDoApp {
   lerConferencia(AreaDoDiagnostico.outros),
   gravarConferencia(AreaDoDiagnostico.outros),
   manterTelaAcesa(AreaDoDiagnostico.outros),
+  medirProcessador(AreaDoDiagnostico.outros),
 
   /// Erro não previsto, que chegou ao capturador sem ação.
   usoDoApp(AreaDoDiagnostico.outros);

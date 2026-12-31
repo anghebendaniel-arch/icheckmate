@@ -171,6 +171,7 @@ void main() {
     await tocar(tester, 'motor');
     expect(preferencias.motorLigado, isTrue);
     expect(motor.pedidos, [(chave: chaveInicial, linhas: 3, segundos: 15)]);
+    expect(motor.usos, [UsoDoMotor.tabuleiro]);
     expect(_linhas(tester), [
       '+0.2 | 1. e4  e5 2. Nf3',
       '+0.1 | 1. d4  d5',

@@ -2803,6 +2803,12 @@ abstract class AppLocalizations {
   /// **'Ao ler a conferência do repertório'**
   String get acaoLerConferencia;
 
+  /// Diagnóstico (TEC-10): também ler o calor e encerrar o app com o Stockfish preso.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ao medir o uso do processador'**
+  String get acaoMedirProcessador;
+
   /// Diagnóstico (E06).
   ///
   /// In pt, this message translates to:

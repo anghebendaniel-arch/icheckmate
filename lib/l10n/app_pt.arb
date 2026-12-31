@@ -2573,6 +2573,10 @@
   "@acaoLerConferencia": {
     "description": "Diagnóstico (E06)."
   },
+  "acaoMedirProcessador": "Ao medir o uso do processador",
+  "@acaoMedirProcessador": {
+    "description": "Diagnóstico (TEC-10): também ler o calor e encerrar o app com o Stockfish preso."
+  },
   "acaoGravarConferencia": "Ao gravar a conferência do repertório",
   "@acaoGravarConferencia": {
     "description": "Diagnóstico (E06)."

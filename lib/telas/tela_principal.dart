@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/arquivos_do_aparelho.dart';
 import '../app/conferencias.dart';
 import '../app/analise_completa.dart';
+import '../app/medidor.dart';
 import '../app/minhas_partidas.dart';
 import '../app/motor_de_analise.dart';
 import '../app/pagina_no_navegador.dart';
@@ -52,6 +53,7 @@ class TelaPrincipal extends StatefulWidget {
     required this.conferencias,
     required this.partidas,
     required this.analise,
+    required this.medidor,
   });
 
   final AbaDoApp abaInicial;
@@ -72,6 +74,7 @@ class TelaPrincipal extends StatefulWidget {
   final Conferencias conferencias;
   final MinhasPartidas partidas;
   final AnaliseCompleta analise;
+  final Medidor medidor;
 
   @override
   State<TelaPrincipal> createState() => _TelaPrincipalState();
@@ -95,6 +98,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
   @override
   void initState() {
     super.initState();
+    widget.medidor.aba = _aba.name;
     // Os caminhos vêm de Meus treinos, que ainda não existe no 1º quadro.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _montar(_aba));
@@ -115,6 +119,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     FocusManager.instance.primaryFocus?.unfocus(); // fecha o teclado
     setState(() {
       _aba = aba;
+      widget.medidor.aba = aba.name;
       _montar(aba);
     });
   }

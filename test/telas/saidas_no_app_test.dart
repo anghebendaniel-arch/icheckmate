@@ -11,6 +11,7 @@ import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/erro_de_pagina.dart';
 import 'package:icheckmate/dominio/partida_online.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/uso_do_motor.dart';
 import 'package:icheckmate/telas/cartao_de_repertorio.dart';
 import 'package:icheckmate/telas/estudo.dart';
 import 'package:icheckmate/telas/saidas_item.dart';
@@ -166,6 +167,7 @@ void main() {
 
     // O adversário: sem setas e sem o Stockfish.
     final pedidos = app.motor.pedidos.length;
+    expect(app.motor.usos.toSet(), {UsoDoMotor.analise});
     await tocar(tester, 'ver-adversario');
     expect(app.motor.pedidos, hasLength(pedidos));
     expect(_itens(tester).first, [

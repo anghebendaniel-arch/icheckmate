@@ -8,7 +8,12 @@ import '../dominio/erro_do_motor.dart';
 abstract interface class ProcessoDoMotor {
   /// Lança se o motor não recebe mais comandos.
   void escrever(String comando);
+
+  /// Lança [ErroDoMotor.naoFechou] se ele não sai.
   Future<void> fechar();
+
+  /// Lido na hora: já saiu, também depois de um [fechar] que falhou.
+  bool get saiu;
 }
 
 /// Abre um Stockfish, pronto para comandos: [aoLer] recebe cada linha que ele

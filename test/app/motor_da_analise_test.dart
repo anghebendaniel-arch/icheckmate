@@ -109,7 +109,12 @@ StreamSubscription<ResultadoDoMotor> _daTela(
   _Bancada bancada, {
   List<String>? erros,
 }) => bancada.servico
-    .analisar(chaveInicial, linhas: 1, tempo: const Duration(seconds: 5))
+    .analisar(
+      chaveInicial,
+      linhas: 1,
+      tempo: const Duration(seconds: 5),
+      uso: UsoDoMotor.tabuleiro,
+    )
     .listen((_) {}, onError: (Object e) => erros?.add('$e'));
 
 const _semTrabalho = <String>[];
@@ -247,7 +252,12 @@ void main() {
         final vista = await comecar(b);
         var acabou = false;
         final tela = b.servico
-            .analisar(chaveInicial, linhas: 1, tempo: _umSegundo)
+            .analisar(
+              chaveInicial,
+              linhas: 1,
+              tempo: _umSegundo,
+              uso: UsoDoMotor.tabuleiro,
+            )
             .listen((_) {}, onDone: () => acabou = true);
         await b.comandos();
         await b.responder();

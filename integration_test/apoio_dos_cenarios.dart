@@ -16,6 +16,7 @@ import 'package:icheckmate/app/carregar_base_de_lances.dart';
 import 'package:icheckmate/app/conferencias.dart';
 import 'package:icheckmate/app/icheckmate_app.dart';
 import 'package:icheckmate/app/licencas.dart';
+import 'package:icheckmate/app/medidor.dart';
 import 'package:icheckmate/app/minhas_partidas.dart';
 import 'package:icheckmate/app/motor_de_analise.dart';
 import 'package:icheckmate/app/pagina_no_navegador.dart';
@@ -36,6 +37,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/apoio/arvore_de_teste.dart';
+import '../test/apoio/medidor_falso.dart';
 import '../test/apoio/motor_falso.dart';
 import '../test/apoio/ritmo_da_montagem.dart';
 import '../test/apoio/ritmo_do_resultado.dart';
@@ -189,7 +191,8 @@ typedef AppDoCenario = ({
 /// memória, sem mexer na tela do aparelho (ou [conferencias]) e as partidas
 /// online vazias e sem rede (ou [partidas]: nenhum cenário acessa a internet), a
 /// análise completa delas em memória, com uma tabela por rating inventada (ou
-/// [analise], com o mesmo motor e as mesmas partidas), e "Montar com ajuda" sem a
+/// [analise], com o mesmo motor e as mesmas partidas), um medidor falso, frio e
+/// parado (ou [medidor]), e "Montar com ajuda" sem a
 /// espera entre as perguntas (ou no [ritmo]), os resultados sem a parada nem o
 /// movimento (ou no [resultado]), na aba Treinar (ou na [abaInicial]; a do app é
 /// `ICheckmateApp.abaDeFabrica`); devolve o banco e os repositórios
@@ -206,6 +209,7 @@ Future<AppDoCenario> abrirApp(
   Conferencias? conferencias,
   MinhasPartidas? partidas,
   AnaliseCompleta? analise,
+  Medidor? medidor,
   RitmoDaMontagem ritmo = RitmoDaMontagem.semEspera,
   RitmoDoResultado resultado = RitmoDoResultado.semEspera,
   AbaDoApp abaInicial = AbaDoApp.meusTreinos,
@@ -248,6 +252,7 @@ Future<AppDoCenario> abrirApp(
             motor: oMotor,
             carregarTabela: () async => tabelaDaAnalise,
           ),
+      medidor: medidor ?? MedidorFalso(),
     ),
   );
   await tester.pumpAndSettle();

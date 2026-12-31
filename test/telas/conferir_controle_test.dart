@@ -639,7 +639,12 @@ void main() {
 
       // O estudo de baixo pede no meio de uma transição.
       final outra = servico
-          .analisar(chaveInicial, linhas: 3, tempo: const Duration(seconds: 5))
+          .analisar(
+            chaveInicial,
+            linhas: 3,
+            tempo: const Duration(seconds: 5),
+            uso: UsoDoMotor.estudo,
+          )
           .listen((_) {});
       await _andar();
       expect(processo.tirarComandos(), ['stop']);

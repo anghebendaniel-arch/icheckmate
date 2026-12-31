@@ -77,7 +77,11 @@ class _TelaDoTreinoAntigoState extends State<TelaDoTreinoAntigo> {
   @override
   void initState() {
     super.initState();
-    _avaliacoes = AvaliacoesDoTreino(widget.motor, widget.preferencias);
+    _avaliacoes = AvaliacoesDoTreino(
+      widget.motor,
+      widget.preferencias,
+      uso: UsoDoMotor.treinar,
+    );
     unawaited(_ler());
     widget.carregarAberturas().then(
       (base) {

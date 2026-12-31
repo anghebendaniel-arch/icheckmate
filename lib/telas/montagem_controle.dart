@@ -71,9 +71,9 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
   @override
   late final ConferenciaDaMontagem conferencia = ConferenciaDaMontagem(
     motor,
+    emAprender: presa != null,
     aoMudar: _avisar,
   );
-
   late final EsperaDaMontagem _espera = EsperaDaMontagem(aoMudar: _avisar);
 
   /// Não nulo: um lance acabou de ser guardado, e a pergunta ainda não vale.

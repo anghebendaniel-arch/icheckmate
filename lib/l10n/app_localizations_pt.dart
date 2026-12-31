@@ -2025,6 +2025,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get acaoLerConferencia => 'Ao ler a conferência do repertório';
 
   @override
+  String get acaoMedirProcessador => 'Ao medir o uso do processador';
+
+  @override
   String get acaoGravarConferencia => 'Ao gravar a conferência do repertório';
 
   @override

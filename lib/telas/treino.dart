@@ -83,12 +83,19 @@ class _TelaDoTreinoState extends State<TelaDoTreino>
   @override
   Preferencias get preferenciasDoMotor => widget.preferencias;
   @override
-  ControleDoMotor criarControleDoMotor() =>
-      ControleDoMotor.doTreino(motorDaTela, preferenciasDoMotor);
+  UsoDoMotor get usoDoMotor =>
+      widget.deAprender == null ? UsoDoMotor.treinar : UsoDoMotor.aprender;
+  @override
+  ControleDoMotor criarControleDoMotor() => ControleDoMotor.doTreino(
+    motorDaTela,
+    preferenciasDoMotor,
+    uso: usoDoMotor,
+  );
 
   late final AvaliacoesDoTreino _avaliacoes = AvaliacoesDoTreino(
     widget.motor,
     widget.preferencias,
+    uso: usoDoMotor,
   );
 
   @override

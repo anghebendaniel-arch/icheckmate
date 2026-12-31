@@ -51,6 +51,8 @@ class _TelaTabuleiroLivreState extends State<TelaTabuleiroLivre>
   MotorDeAnalise get motorDaTela => widget.motor;
   @override
   Preferencias get preferenciasDoMotor => widget.preferencias;
+  @override
+  UsoDoMotor get usoDoMotor => UsoDoMotor.tabuleiro;
 
   LinhaJogada _linha = LinhaJogada.inicial();
   bool _pretasEmbaixo = false;

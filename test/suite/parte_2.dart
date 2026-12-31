@@ -84,6 +84,11 @@ import '../telas/treino_plano_test.dart' as telas_treino_plano;
 import '../telas/treino_test.dart' as telas_treino;
 import '../app/app_parado_test.dart' as app_app_parado;
 import '../app/fase_do_stockfish_test.dart' as app_fase_do_stockfish;
+import '../app/fim_do_motor_test.dart' as app_fim_do_motor;
+import '../app/medidor_do_aparelho_test.dart' as app_medidor_do_aparelho;
+import '../dominio/uso_do_dia_test.dart' as dominio_uso_do_dia;
+import '../dominio/vigia_do_processador_test.dart'
+    as dominio_vigia_do_processador;
 
 void main() {
   group('app/preferencias_test.dart', app_preferencias.main);
@@ -199,4 +204,11 @@ void main() {
   group('capturas_do_driver_test.dart', capturas_do_driver.main);
   group('app/app_parado_test.dart', app_app_parado.main);
   group('app/fase_do_stockfish_test.dart', app_fase_do_stockfish.main);
+  group('app/fim_do_motor_test.dart', app_fim_do_motor.main);
+  group('app/medidor_do_aparelho_test.dart', app_medidor_do_aparelho.main);
+  group('dominio/uso_do_dia_test.dart', dominio_uso_do_dia.main);
+  group(
+    'dominio/vigia_do_processador_test.dart',
+    dominio_vigia_do_processador.main,
+  );
 }

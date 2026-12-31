@@ -44,6 +44,16 @@ class MotorFalso implements MotorDeAnalise {
   /// O tempo pedido em cada um dos [pedidos], sem arredondar.
   final List<Duration> tempos = [];
 
+  /// Quem pediu cada um.
+  final List<UsoDoMotor> usos = [];
+
+  /// O teste diz o que o Diagnóstico mostra do processo.
+  @override
+  final ValueNotifier<EstadoDoMotor> estado = ValueNotifier(motorFechado);
+  int vezesRelido = 0;
+  @override
+  void relerSeSaiu() => vezesRelido++;
+
   /// Todos os pedidos, na ordem: a chave, as linhas e os segundos.
   final List<({String chave, int linhas, int segundos})> pedidos = [];
 
@@ -125,12 +135,14 @@ class MotorFalso implements MotorDeAnalise {
     String chave, {
     required int linhas,
     required Duration tempo,
+    required UsoDoMotor uso,
   }) {
     late final StreamController<ResultadoDoMotor> saida;
     saida = StreamController(
       onListen: () {
         pedidos.add((chave: chave, linhas: linhas, segundos: tempo.inSeconds));
         tempos.add(tempo);
+        usos.add(uso);
         abertos.add((chave, saida));
         if (chave == segurarDesde) segurar = true;
         if (falhar) {
@@ -237,6 +249,11 @@ class ProcessoFalso implements ProcessoDoMotor {
   /// Segura o fim do [fechar].
   Completer<void>? fechando;
 
+  /// O "quit" não o faz sair: o [fechar] falha, como o de verdade.
+  bool preso = false;
+  @override
+  bool get saiu => fechado && !preso;
+
   @override
   void escrever(String comando) {
     if (escritaFalha) throw StateError('Stockfish is not ready');
@@ -247,6 +264,7 @@ class ProcessoFalso implements ProcessoDoMotor {
   Future<void> fechar() async {
     await fechando?.future;
     fechado = true;
+    if (preso) throw const ErroDoMotor.naoFechou();
   }
 
   /// Os comandos desde a última vez.

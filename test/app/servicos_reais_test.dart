@@ -39,7 +39,8 @@ void main() {
   final main = File('lib/main.dart').readAsStringSync();
 
   test('o main.dart usa o banco do aparelho e a versão do app instalado', () {
-    expect(main, contains('banco: abrirBancoDoAparelho()'));
+    expect(main, contains('final banco = abrirBancoDoAparelho();'));
+    expect(main, contains('banco: banco,'));
     expect(main, contains('lerVersao: lerVersaoDoAparelho'));
     // Garante que o nome acima é o leitor real.
     const LeitorDeVersao leitor = lerVersaoDoAparelho;
@@ -134,10 +135,10 @@ void main() {
     expect(
       main,
       contains(
-        'analise: AnaliseCompleta.doAparelho(\n'
-        '        partidas: partidas,\n'
-        '        motor: motor,\n'
-        '        manterTelaAcesa: conferencias.manterTelaAcesa,\n',
+        'final analise = AnaliseCompleta.doAparelho(\n'
+        '    partidas: partidas,\n'
+        '    motor: motor,\n'
+        '    manterTelaAcesa: conferencias.manterTelaAcesa,\n',
       ),
     );
     expect('AnaliseCompleta.'.allMatches(main), hasLength(1));
@@ -220,6 +221,39 @@ void main() {
     expect(
       File(criam.single).readAsStringSync(),
       contains('flavor: StockfishFlavor.light,'),
+    );
+  });
+
+  test('o main.dart mede com o canal do Android, liga o vigia e encerra o app '
+      'com o motor preso depois de tudo gravado (TEC-10)', () {
+    for (final trecho in [
+      'final processador = CanalDoProcessadorDoAndroid();',
+      'MedidorDoAparelho(motor: motor, canal: processador);',
+      'medidor.comecar(buscandoPartidas: () => partidas.buscando);',
+      'medidor: medidor,',
+      'servicoLigado: () => analise.podeSairDoApp,',
+      'encerrar: processador.encerrar,',
+      for (final quem in [
+        'registro.gravado',
+        'preferencias.gravado',
+        'conferencias.gravado',
+        'partidas.arquivo.gravado',
+        'analise.gravado',
+        'medidor.arquivo.gravado',
+        'terminarGravacoes(banco)',
+      ])
+        '      $quem,\n',
+    ]) {
+      expect(main, contains(trecho));
+    }
+    // O arquivo, na pasta sem backup.
+    expect(
+      File('lib/app/arquivo_do_medidor.dart').readAsStringSync(),
+      contains('extends ArquivoSemBackup<MedidaGuardada>'),
+    );
+    expect(
+      File('lib/app/arquivo_sem_backup.dart').readAsStringSync(),
+      contains('this._pasta = pastaSemBackupDoAparelho'),
     );
   });
 

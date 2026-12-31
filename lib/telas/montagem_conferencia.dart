@@ -19,12 +19,18 @@ typedef MelhorDaPosicao = ({LanceDaMontagem lance, Avaliacao avaliacao});
 /// fim, os do "Mais N". O resultado vale até sair da tela. Em segundo plano, a
 /// busca para, e a conferência da posição continua na volta.
 class ConferenciaDaMontagem {
-  ConferenciaDaMontagem(MotorDeAnalise motor, {required this.aoMudar})
-    : _avaliador = AvaliadorDeLances(
-        motor,
-        curto: tempoCurto,
-        longo: tempoLongo,
-      ) {
+  /// [emAprender]: a montagem presa a uma variante; o tempo do Stockfish é de
+  /// Aprender.
+  ConferenciaDaMontagem(
+    MotorDeAnalise motor, {
+    required bool emAprender,
+    required this.aoMudar,
+  }) : _avaliador = AvaliadorDeLances(
+         motor,
+         uso: emAprender ? UsoDoMotor.aprender : UsoDoMotor.montar,
+         curto: tempoCurto,
+         longo: tempoLongo,
+       ) {
     _ciclo = AppLifecycleListener(
       onHide: () {
         _escondido = true;

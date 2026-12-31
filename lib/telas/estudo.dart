@@ -93,6 +93,8 @@ class _EstadoDoEstudo extends State<TelaDoEstudo>
   @override
   Preferencias get preferenciasDoMotor => widget.preferencias;
   @override
+  UsoDoMotor get usoDoMotor => UsoDoMotor.estudo;
+  @override
   ControleDoMotor criarControleDoMotor() => widget.comOMotorLigado
       ? ControleDoMotor.jaLigado(motorDaTela, preferenciasDoMotor)
       : super.criarControleDoMotor();

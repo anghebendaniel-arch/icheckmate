@@ -8,6 +8,10 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     private var canalDeArquivos: CanalDeArquivos? = null
     private var canalDaAnalise: CanalDaAnalise? = null
+    private var canalDoProcessador: CanalDoProcessador? = null
+
+    /** Entre o onStart e o onStop. */
+    private var naTela = false
 
     /** A pessoa tocou numa notificação da análise, e o Dart ainda não soube. */
     private var toqueNaAnalise = false
@@ -26,6 +30,9 @@ class MainActivity : FlutterActivity() {
         CanalDaPasta(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         canalDaAnalise = CanalDaAnalise(this, flutterEngine.dartExecutor.binaryMessenger) {
             toqueNaAnalise.also { toqueNaAnalise = false }
+        }
+        canalDoProcessador = CanalDoProcessador(this, flutterEngine.dartExecutor.binaryMessenger) {
+            !naTela && canalDeArquivos?.ocupado != true && !ServicoDaAnalise.ligado
         }
     }
 
@@ -58,7 +65,13 @@ class MainActivity : FlutterActivity() {
         return super.popSystemNavigator()
     }
 
+    override fun onStart() {
+        naTela = true
+        super.onStart()
+    }
+
     override fun onStop() {
+        naTela = false
         super.onStop()
         ServicoDaAnalise.renovarTrava()
     }
@@ -77,6 +90,8 @@ class MainActivity : FlutterActivity() {
         // O Dart acaba com a tela. Fechada pela pessoa, sem aviso; pelo Android, com.
         canalDaAnalise?.encerrar(comAviso = !isFinishing)
         canalDaAnalise = null
+        canalDoProcessador?.soltar()
+        canalDoProcessador = null
         super.onDestroy()
     }
 

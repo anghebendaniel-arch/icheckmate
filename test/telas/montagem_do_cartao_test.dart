@@ -15,6 +15,7 @@ import 'package:icheckmate/dominio/aberturas.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
 import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
+import 'package:icheckmate/dominio/uso_do_motor.dart';
 import 'package:icheckmate/l10n/app_localizations_pt.dart';
 import 'package:icheckmate/telas/estudo.dart';
 import 'package:icheckmate/telas/meus_treinos.dart';
@@ -447,6 +448,7 @@ void main() {
       await tocar(tester, 'estudo-avancar');
       await tocar(tester, 'estudo-voltar');
       expect(app.motor.pedidos.last.chave, c6('d4 d5'));
+      expect(app.motor.usos.toSet(), {UsoDoMotor.estudo, UsoDoMotor.montar});
       await fecharApp(tester, app.banco);
     });
 

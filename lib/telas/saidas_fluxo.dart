@@ -12,6 +12,7 @@ import '../dominio/arvore.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/grupos_das_saidas.dart';
 import '../dominio/posicao_da_saida.dart';
+import '../dominio/uso_do_motor.dart';
 import 'avaliacoes_do_treino.dart';
 import 'partidas_fluxo.dart';
 import 'saidas_demoras.dart';
@@ -44,7 +45,11 @@ extension SaidasDoFluxo on FluxoDasPartidas {
 /// Stockfish e os nomes. Quem a cria e a acaba é a tela da lista.
 class MesaDasSaidas {
   MesaDasSaidas(this.fluxo)
-    : avaliacoes = AvaliacoesDoTreino(fluxo.motor, fluxo.preferencias) {
+    : avaliacoes = AvaliacoesDoTreino(
+        fluxo.motor,
+        fluxo.preferencias,
+        uso: UsoDoMotor.analise,
+      ) {
     unawaited(_carregarBase());
   }
 
