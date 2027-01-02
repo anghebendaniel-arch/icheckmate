@@ -1,4 +1,5 @@
-// Auxiliares dos cenários do emulador (integration_test/cenarios_test.dart):
+// Auxiliares dos cenários do emulador (cenarios_test.dart e
+// cenarios_parte_2_test.dart):
 // abrir o app num banco em memória, capturar, esperar o banco e a base,
 // jogar no tabuleiro e montar árvores pelo repositório, sem toques (R02b).
 import 'dart:convert';
@@ -30,6 +31,7 @@ import 'package:icheckmate/dominio/arvore.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/tema_do_app.dart';
 import 'package:icheckmate/telas/barra_de_baixo.dart' show AbaDoApp;
+import 'package:icheckmate/telas/diagnostico.dart' show TelaDiagnostico;
 import 'package:icheckmate/telas/efeito_do_resultado.dart';
 import 'package:icheckmate/telas/icone_do_treino.dart';
 import 'package:icheckmate/telas/montagem_espera.dart';
@@ -585,4 +587,21 @@ Future<void> capturarComIcones(WidgetTester tester, String nome) async {
   }
   await tester.pump();
   await capturar(tester, nome);
+}
+
+/// Na tela do Diagnóstico: a lista só monta o que está perto da vista.
+Future<void> rolarODiagnostico(
+  WidgetTester tester,
+  Finder alvo, {
+  double passo = 150,
+}) async {
+  await tester.scrollUntilVisible(
+    alvo,
+    passo,
+    scrollable: find.descendant(
+      of: find.byType(TelaDiagnostico),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await tester.pumpAndSettle();
 }

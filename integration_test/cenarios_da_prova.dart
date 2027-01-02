@@ -1,7 +1,8 @@
 // Cenários da R14b, da R12b e da R14c, 162 a 172: relembrar, o lance novo,
 // testar, corrigir, a parada do treino, a prova e as medalhas. Com a base de lances do app e o motor falso; o
 // que já foi aprendido, e as provas, entram pelo banco. Do Android, usam só o
-// toque, a rolagem, o voltar e a captura.
+// toque, a rolagem, o voltar e a captura. Chamados pelo main() de
+// cenarios_parte_2_test.dart.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/dominio/niveis_da_abertura.dart';
 import 'package:icheckmate/dominio/repertorio.dart';

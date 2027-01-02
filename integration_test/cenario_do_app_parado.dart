@@ -1,7 +1,7 @@
 // parado_de_verdade (TEC-10), sem captura: com o medidor, o canal do processador e
 // o Stockfish nativos, o app parado quase não usa o processador, e o Stockfish
 // fecha sozinho e abre de novo no pedido seguinte. Chamado pelo main() de
-// cenarios_test.dart. O rodar.sh faz o Android dizer que o celular está quente
+// cenarios_parte_2_test.dart. O rodar.sh faz o Android dizer que o celular está quente
 // (cmd thermalservice) e avisa por CALOR_SIMULADO se conseguiu.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/arquivo_do_medidor.dart';

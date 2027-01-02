@@ -1,6 +1,6 @@
 // Cenários do ritmo e do aviso de "Montar com ajuda" (R09d), 137 a 139, e do
 // tema (TEC-07), 140 e 141. A base de lances é a do app e o motor é o falso de
-// cenarios_da_montagem.dart. Chamados pelo main() de cenarios_test.dart. Do
+// cenarios_da_montagem.dart. Chamados pelo main() de cenarios_parte_2_test.dart. Do
 // Android, usam só o toque e a captura.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icheckmate/app/preferencias.dart';

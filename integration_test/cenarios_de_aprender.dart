@@ -1,7 +1,7 @@
 // Cenários da aba Aprender (R14), 154 a 161, 173 e 174 (as etapas e a prova, 162 a 172:
 // cenarios_da_prova.dart), com a base de lances do app e o
 // motor falso de cenarios_da_montagem.dart. Chamados pelo main() de
-// cenarios_test.dart. Do Android, usam só o toque, a rolagem, o voltar e a
+// cenarios_parte_2_test.dart. Do Android, usam só o toque, a rolagem, o voltar e a
 // captura; o que já foi aprendido entra pelo banco, sem toques.
 import 'package:chessground/chessground.dart';
 import 'package:drift/native.dart';

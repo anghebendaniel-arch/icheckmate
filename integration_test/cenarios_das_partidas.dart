@@ -1,6 +1,6 @@
 // Cenários de "Minhas partidas" (C02a): capturas 120 a 127 e 153, com a rede falsa e
 // partidas inventadas, e pasta_sem_backup, com o canal de verdade. Chamados pelo
-// main() de cenarios_test.dart. Nenhum acessa a internet; as contas e a leitura
+// main() de cenarios_parte_2_test.dart. Nenhum acessa a internet; as contas e a leitura
 // rodam noutro isolate, como no app.
 import 'dart:async';
 

@@ -3,7 +3,7 @@
 // tabela de teste; e analise_de_verdade, sem captura, com o Stockfish nativo e a
 // tabela de verdade; e servico_de_verdade (C02b3), sem captura, com o serviço do
 // Android que segue com o app fora da tela. Nas capturas ele é falso, e está
-// ligado. Chamados pelo main() de cenarios_test.dart. Do Android, usam
+// ligado. Chamados pelo main() de cenarios_parte_2_test.dart. Do Android, usam
 // só o toque, o voltar, a captura, o Stockfish e o serviço; nada é digitado.
 import 'dart:io';
 

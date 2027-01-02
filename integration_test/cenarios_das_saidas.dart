@@ -1,7 +1,7 @@
 // Cenários do repertório nas partidas (C03): capturas 128 a 136 e 152, com um
 // repertório de pretas, um de brancas e partidas inventadas
 // (test/apoio/partidas_com_repertorio.dart), e o motor falso. Chamados pelo
-// main() de cenarios_test.dart. Nenhum acessa a internet nem abre o navegador; a
+// main() de cenarios_parte_2_test.dart. Nenhum acessa a internet nem abre o navegador; a
 // comparação roda noutro isolate, como no app.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

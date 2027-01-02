@@ -1,6 +1,6 @@
 // Cenários de "Montar com ajuda" de outra posição e num repertório que já existe
 // (R09c): 107 a 112, com o motor falso de cenarios_da_montagem.dart e a base de
-// lances do app. Chamados pelo main() de cenarios_test.dart. Do Android, usam o
+// lances do app. Chamados pelo main() de cenarios_parte_2_test.dart. Do Android, usam o
 // toque, o voltar e a captura; o nome do repertório não é digitado aqui.
 import 'package:chessground/chessground.dart';
 import 'package:flutter_test/flutter_test.dart';

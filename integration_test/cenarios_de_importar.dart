@@ -1,6 +1,6 @@
 // Cenários da P01b+P02+P03c: importar um PGN (capturas 29 a 33; 68, o plano
 // da R08b) e as correções do comentário (34 e 35). Chamados pelo main() de
-// cenarios_test.dart, o único arquivo que o job "emulador" roda. O seletor do
+// cenarios_test.dart. O seletor do
 // Android fica fora: cada cenário entrega a amostra pela costura do app.
 import 'dart:convert';
 

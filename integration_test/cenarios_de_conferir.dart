@@ -1,6 +1,6 @@
 // Cenários de conferir o repertório com o Stockfish (E06): capturas 92 a 98,
 // com um motor falso de números fixos, e conferencia_de_verdade, com o nativo e
-// a tela acesa real. Chamados pelo main() de cenarios_test.dart. Nada é
+// a tela acesa real. Chamados pelo main() de cenarios_parte_2_test.dart. Nada é
 // digitado; do Android, só a captura (e, no último, o motor e a janela).
 import 'package:chessground/chessground.dart';
 import 'package:flutter_test/flutter_test.dart';

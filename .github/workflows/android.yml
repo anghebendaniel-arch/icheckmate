@@ -1,8 +1,8 @@
 # Testes, APK de teste e cenários no emulador (TEC-02). O nome do arquivo
 # fica android.yml: o script de verificação do chat procura por ele, e também
 # pelos jobs build e emulador.
-# Quatro jobs (TEC-09): testes e build ao mesmo tempo; com os dois verdes,
-# publicar; depois, emulador.
+# Testes e build ao mesmo tempo; com os dois verdes, publicar (TEC-09); depois,
+# emulador, em duas partes ao mesmo tempo, e capturas, com as das duas (TEC-11).
 # O APK vai na pré-release "teste" porque anexos de Release não entram na
 # cota de 0,5 GB de artefatos do plano gratuito.
 name: Testes, APK de teste e emulador
@@ -222,17 +222,22 @@ jobs:
             || echo "::warning::O artefato dos APKs ($APKS) não foi apagado: ele some sozinho em 1 dia."
 
   # Bancada do iCheckmate: abre o APK de teste que o publicar acabou de publicar
-  # num emulador Android, roda os cenários de tela e guarda as capturas no
-  # artefato (3 dias) e no branch capturas. Se falhar, o APK já saiu: este
-  # job só avisa.
+  # num emulador Android (parte 1), roda os cenários de tela, metade em cada
+  # parte (TEC-11), e guarda as capturas num artefato por parte (3 dias), que o
+  # job capturas junta. Se falhar, o APK já saiu: este job só avisa.
   emulador:
     needs: publicar
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    strategy:
+      # Uma parte que falha não para a outra.
+      fail-fast: false
+      matrix:
+        parte: [1, 2]
     permissions:
-      # Para publicar as capturas no branch capturas.
-      contents: write
+      # Também para baixar o APK da pré-release.
+      contents: read
     steps:
       - uses: actions/checkout@v6
 
@@ -289,8 +294,9 @@ jobs:
 
       # O texto da release começa com "Commit <7 primeiros do SHA>". Com
       # outro commit, o publicar não publicou este envio (ou outro já o trocou):
-      # falha sem tentar outro caminho.
+      # falha sem tentar outro caminho. Só a parte 1 abre esse APK.
       - name: Baixar o APK de teste da release teste
+        if: matrix.parte == 1
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -312,30 +318,55 @@ jobs:
           arch: x86_64
           target: default
           profile: pixel_6
-          script: bash ferramentas/emulador/rodar.sh
+          script: bash ferramentas/emulador/rodar.sh ${{ matrix.parte }}
 
-      # Capturas: 01-apk-aberto e as dos cenários (02-posicao-inicial em
-      # diante). Sempre, para ver também onde falhou. O artefato é para o
-      # Daniel baixar pelo navegador.
+      # Capturas: 01-apk-aberto (parte 1) e as dos cenários. Sempre, para ver
+      # também onde falhou. O artefato é para o job capturas e para o Daniel baixar
+      # pelo navegador; o nome leva a parte, porque não pode se repetir.
       - name: Enviar as capturas de tela
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: capturas-emulador
+          name: capturas-emulador-${{ matrix.parte }}
           path: capturas/
           if-no-files-found: warn
           retention-days: 3
 
-      # O chat não baixa artefato (o download vai para um servidor que a rede
-      # dele não alcança): busca as capturas com git no branch capturas. Um
-      # único commit, só os .png desta execução, trocado a cada execução,
-      # mesmo com falha ou cancelamento. O push nesse branch não dispara este
-      # workflow, que só roda no main.
+  # O chat não baixa artefato (o download vai para um servidor que a rede dele não
+  # alcança): busca as capturas com git no branch capturas. Um único commit, só os
+  # .png desta execução, trocado a cada execução, mesmo com falha ou cancelamento
+  # do emulador; com ele pulado (o APK não saiu), o branch fica como estava. O push
+  # nesse branch não dispara este workflow, que só roda no main.
+  capturas:
+    needs: emulador
+    if: always() && needs.emulador.result != 'skipped' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # Para publicar no branch capturas.
+      contents: write
+      # Para saber de que parte vieram capturas.
+      actions: read
+    steps:
+      # Sem nenhum artefato com esse começo, o passo não falha: o seguinte avisa.
+      - name: Baixar as capturas das duas partes
+        uses: actions/download-artifact@v8
+        with:
+          pattern: capturas-emulador-*
+          path: capturas
+          merge-multiple: true
+
       - name: Publicar as capturas no branch capturas
-        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          partes=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[].name' || true)
+          for parte in 1 2; do
+            if ! grep -qx "capturas-emulador-$parte" <<<"$partes"; then
+              echo "::warning::Faltam as capturas da parte $parte do emulador: o branch capturas fica sem elas."
+            fi
+          done
           if ! compgen -G "capturas/*.png" >/dev/null; then
             echo "::warning::Nenhuma captura em capturas/: o branch capturas não mudou."
             exit 0

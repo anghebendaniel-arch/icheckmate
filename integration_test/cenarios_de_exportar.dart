@@ -140,8 +140,8 @@ void cenariosDeExportar() {
     expect(find.text('1 erro registrado'), findsOneWidget);
     await tester.tap(chave('diagnostico'));
     await tester.pumpAndSettle();
-    expect(find.text('Exportar PGN'), findsOneWidget);
-    expect(find.text('nao_gravou'), findsOneWidget);
+    await rolarODiagnostico(tester, find.text('Exportar PGN'));
+    await rolarODiagnostico(tester, find.text('nao_gravou'));
   });
 
   testWidgets('exportar_com_plano', (tester) async {

@@ -1,19 +1,13 @@
-// Cenários de tela do emulador (TEC-02). Rodam no job "emulador" do
-// .github/workflows/android.yml, por ferramentas/emulador/rodar.sh:
+// Cenários de tela do emulador (TEC-02), parte 1 (TEC-11). Rodam no job
+// "emulador" do .github/workflows/android.yml, por ferramentas/emulador/rodar.sh:
 //   flutter drive --driver=test_driver/integration_test.dart \
 //     --target=integration_test/cenarios_test.dart
-// Cada capturar(tester, '<nome>') vira capturas/<nome>.png, no artefato
-// capturas-emulador e no branch capturas, mesmo se um cenário falhar. Cenário novo: um testWidgets a mais
-// neste arquivo (ou em cenarios_de_importar.dart, cenarios_de_exportar.dart,
-// cenarios_de_colar.dart, cenarios_do_treino.dart, cenarios_dos_treinos.dart,
-// cenarios_de_escolher.dart, cenarios_do_plano.dart, cenarios_do_motor.dart,
-// cenarios_de_montar.dart, cenarios_dos_prontos.dart, cenarios_da_revisao.dart,
-// cenarios_de_conferir.dart, cenarios_da_montagem.dart, cenarios_de_continuar.dart
-// cenarios_de_rever.dart, cenarios_das_partidas.dart, cenarios_das_saidas.dart,
-// cenarios_da_analise.dart, cenarios_do_ritmo.dart, cenarios_de_aprender.dart e
-// cenario_do_app_parado.dart,
-// chamados pelo main() daqui), com o nome da captura começando pelo número
-// seguinte (179-…). Texto só pela função digitar.
+// A parte 2 é cenarios_parte_2_test.dart, noutro emulador ao mesmo tempo.
+// Cada capturar(tester, '<nome>') vira capturas/<nome>.png, no artefato da
+// parte e no branch capturas, mesmo se um cenário falhar. Cenário novo: um
+// testWidgets a mais num dos arquivos cenarios_*.dart, que o main() de uma das
+// duas partes chama, só uma vez (test/guarda_dos_cenarios_test.dart), com o nome
+// da captura começando pelo número seguinte (183-…). Texto só pela função digitar.
 // Os auxiliares (abrirApp, capturar, esperar, jogar…) ficam em
 // apoio_dos_cenarios.dart. Cada cenário abre o app num banco em memória novo,
 // fechado no fim; só o banco_real_abre usa o banco do aparelho (o
@@ -40,7 +34,6 @@ import 'package:icheckmate/dominio/diagnostico.dart';
 import 'package:icheckmate/dominio/repertorio.dart';
 import 'package:icheckmate/dominio/uso_do_motor.dart';
 import 'package:icheckmate/telas/barra_de_baixo.dart';
-import 'package:icheckmate/telas/diagnostico.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -49,17 +42,8 @@ import 'package:sqlite3/sqlite3.dart';
 import '../test/apoio/medidor_falso.dart';
 import '../test/apoio/treinos_de_teste.dart';
 import 'apoio_dos_cenarios.dart';
-import 'cenario_do_app_parado.dart';
-import 'cenarios_da_analise.dart';
-import 'cenarios_da_montagem.dart';
-import 'cenarios_da_prova.dart';
 import 'cenarios_da_revisao.dart';
-import 'cenarios_das_partidas.dart';
-import 'cenarios_das_saidas.dart';
-import 'cenarios_de_aprender.dart';
 import 'cenarios_de_colar.dart';
-import 'cenarios_de_conferir.dart';
-import 'cenarios_de_continuar.dart';
 import 'cenarios_de_escolher.dart';
 import 'cenarios_de_exportar.dart';
 import 'cenarios_de_importar.dart';
@@ -67,7 +51,6 @@ import 'cenarios_de_montar.dart';
 import 'cenarios_de_rever.dart';
 import 'cenarios_do_motor.dart';
 import 'cenarios_do_plano.dart';
-import 'cenarios_do_ritmo.dart';
 import 'cenarios_do_treino.dart';
 import 'cenarios_dos_prontos.dart';
 import 'cenarios_dos_treinos.dart';
@@ -622,23 +605,6 @@ void main() {
     await capturar(tester, '28-comentario-comprido-escuro');
   });
 
-  /// Na tela do Diagnóstico: a lista só monta o que está perto da vista.
-  Future<void> rolarODiagnostico(
-    WidgetTester tester,
-    Finder alvo, {
-    double passo = 150,
-  }) async {
-    await tester.scrollUntilVisible(
-      alvo,
-      passo,
-      scrollable: find.descendant(
-        of: find.byType(TelaDiagnostico),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
-
   testWidgets('22-diagnostico-sem-erros e 178-trabalho-sem-motivo', (
     tester,
   ) async {
@@ -856,32 +822,6 @@ void main() {
 
   // T07: 87 a 91.
   cenariosDaRevisao();
-  cenariosDeConferir();
-
-  // "Montar com ajuda" (R09b).
-  cenariosDaMontagem();
-  cenariosDeContinuar();
-
-  // C02a: as partidas online, com a rede falsa.
-  cenariosDasPartidas();
-
-  // C03: o repertório nas partidas (cenarios_das_saidas.dart).
-  cenariosDasSaidas();
-
-  // C02b2: a análise completa das partidas (cenarios_da_analise.dart).
-  cenariosDaAnalise();
-
-  // O ritmo e o aviso da montagem (R09d) e o tema (TEC-07), 137 a 141.
-  cenariosDoRitmo();
-
-  // A aba Aprender (R14): 154 a 161.
-  cenariosDeAprender();
-
-  // Relembrar, a parada, a prova e as medalhas (R14b e R12b): 162 a 169.
-  cenariosDaProva();
-
-  // O app parado, com o medidor e o Stockfish de verdade (TEC-10).
-  cenarioDoAppParado();
 
   testWidgets('banco_real_abre', (tester) async {
     // O banco do aparelho, aberto como o main.dart: grava um repertório e a

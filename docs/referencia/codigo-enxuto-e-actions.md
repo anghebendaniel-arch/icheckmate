@@ -24,6 +24,8 @@ O iCan corrigiu estes pontos tarde, em sprints próprias (TEC-06 a TEC-09, TEC-1
 
 **Já feito na TEC-10 (31/12):** o `rodar.sh` mede por 30 s o processador do APK de teste aberto e parado e falha acima de 20% de um núcleo; o cenário `parado_de_verdade` faz o mesmo por 20 s, depois de usar o app. O APK já saiu nessa hora: o vermelho avisa sem segurá-lo.
 
+**Já feito na TEC-11 (02/01):** o job `emulador` em duas partes ao mesmo tempo (`matrix`), porque o passo dos cenários chegou a 20,6 min em 31/12 (execução 53056539542; o `flutter drive`, a 18,5 dos 20 min do limite): 470 s de cenários na parte 1 e 426 s na 2, mais uns 3,5 min de compilação em cada. As capturas das duas vão juntas ao branch pelo job `capturas`. Meta: até 14 min por parte; o chat mede.
+
 **Falta:**
 - Antes da loja: rever o aviso de tamanho do APK (50 MB no de teste).
 - Se o job `emulador` ficar lento: rodá-lo só quando `lib/`, `test/`, `integration_test/`, `android/`, `assets/` ou `pubspec.*` mudarem, e guardar o estado do emulador em cache.

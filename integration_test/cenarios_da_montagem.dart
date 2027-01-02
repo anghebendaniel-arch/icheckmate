@@ -1,7 +1,7 @@
 // Cenários de "Montar com ajuda" (R09b): 99 a 106, com um motor falso (as
 // avaliações são inventadas), e o montar_de_verdade, com o nativo. Os de outra
 // posição e de continuar: cenarios_de_continuar.dart. A base de
-// lances é a do app. Chamados pelo main() de cenarios_test.dart. Do Android,
+// lances é a do app. Chamados pelo main() de cenarios_parte_2_test.dart. Do Android,
 // usam o toque, a captura e o teclado na busca, pela função digitar.
 import 'package:dartchess/dartchess.dart' show Side;
 import 'package:chessground/chessground.dart';
