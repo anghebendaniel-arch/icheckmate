@@ -14,6 +14,7 @@ import 'cenarios_das_saidas.dart';
 import 'cenarios_de_aprender.dart';
 import 'cenarios_de_conferir.dart';
 import 'cenarios_de_continuar.dart';
+import 'cenarios_do_livro.dart';
 import 'cenarios_do_ritmo.dart';
 
 void main() {
@@ -37,9 +38,10 @@ void main() {
   // O ritmo e o aviso da montagem (R09d) e o tema (TEC-07).
   cenariosDoRitmo();
 
-  // A aba Aprender (R14), com a prova e as medalhas (R14b e R12b).
+  // A aba Aprender (R14), com a prova e as medalhas (R14b e R12b) e o Livro (R17).
   cenariosDeAprender();
   cenariosDaProva();
+  cenariosDoLivro();
 
   // O app parado, com o medidor e o Stockfish de verdade (TEC-10).
   cenarioDoAppParado();

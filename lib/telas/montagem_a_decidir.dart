@@ -57,7 +57,9 @@ class AvisoDoLance extends StatelessWidget {
             children: [
               _Lance(
                 controle.numerado(jogado.lance),
-                textos.oSeuLanceEAParte(textoDaParte(textos, jogado.parte)),
+                _semParte(jogado)
+                    ? textos.oSeuLanceSo
+                    : textos.oSeuLanceEAParte(_parte(textos, jogado)),
               ),
               if (avaliacao != null) SeloVerde(textos.tambemEBom),
             ],
@@ -143,8 +145,17 @@ class AvisoDoLance extends StatelessWidget {
     );
   }
 
-  String _oQueEla(AppLocalizations textos, Sugestao s) {
+  /// No Livro, só a teoria tem parte (R17).
+  bool _semParte(Sugestao s) => controle.deMestres && !s.ehTeoria;
+
+  String _parte(AppLocalizations textos, Sugestao s) {
     final parte = textoDaParte(textos, s.parte);
+    return controle.deMestres ? textos.parteDosMestres(parte) : parte;
+  }
+
+  String _oQueEla(AppLocalizations textos, Sugestao s) {
+    if (_semParte(s)) return textos.oMelhorDoStockfishSo;
+    final parte = _parte(textos, s);
     if (s.ehTeoria && s.ehMaisJogado) return textos.teoriaEOMaisJogado(parte);
     if (s.ehTeoria) return textos.teoriaEAParte(parte);
     if (s.ehMaisJogado) return textos.oMaisJogadoEAParte(parte);

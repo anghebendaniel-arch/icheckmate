@@ -8,17 +8,6 @@ import 'consulta_da_base.dart';
 import 'plano.dart' show vezDaCor;
 import 'repertorio.dart';
 
-/// Com menos partidas que isto na faixa, a posição encerra o ramo.
-const partidasParaSeguir = 20;
-
-extension SegueNaBase on ConsultaDaBase {
-  /// A conta passa de [chave]: a base tem partidas, e o jogo não acabou ali.
-  bool segue(String chave) {
-    final aqui = lugar(chave);
-    return aqui.partidas >= partidasParaSeguir && !aqui.acabou;
-  }
-}
-
 /// Um lance e a posição de onde ele sai.
 typedef LanceDeOnde = ({String origem, String uci});
 
@@ -140,9 +129,21 @@ class AndarDaMontagem {
   /// Falso: acabou.
   bool passo() {
     if (_fila.isEmpty) return false;
-    final atual = _tirarAMaisProvavel(_fila);
+    final atual = _fila.removeAt(_aMaisProvavel);
     if (!percurso._posicoes.containsKey(atual.chave)) _passarPor(atual);
     return true;
+  }
+
+  /// A pergunta em que o próximo passo chama [responder]; nula se não é o caso.
+  PosicaoDaMontagem? get perguntaSeguinte {
+    if (_fila.isEmpty) return null;
+    final seguinte = _fila[_aMaisProvavel];
+    return !percurso._posicoes.containsKey(seguinte.chave) &&
+            vezDaCor(seguinte.chave, cor) &&
+            arvore.guardadosEm(seguinte.chave).isEmpty &&
+            consulta.segue(seguinte.chave)
+        ? seguinte
+        : null;
   }
 
   void _passarPor(PosicaoDaMontagem atual) {
@@ -165,7 +166,9 @@ class AndarDaMontagem {
       }
       for (final l in guardados) {
         final lance = lugar.lance(l.uci);
-        if (lance != null && !atual.passouPor(lance.destino)) {
+        if (lance != null &&
+            consulta.andaPor(lance) &&
+            !atual.passouPor(lance.destino)) {
           seguir(lance, atual.chance);
         }
       }
@@ -193,16 +196,16 @@ class AndarDaMontagem {
   }
 
   /// Empate na chance: a ordem do UCI e, depois, a de chegada.
-  static PosicaoDaMontagem _tirarAMaisProvavel(List<PosicaoDaMontagem> fila) {
+  int get _aMaisProvavel {
     var melhor = 0;
-    for (var i = 1; i < fila.length; i++) {
-      final porChance = fila[i].chance.compareTo(fila[melhor].chance);
+    for (var i = 1; i < _fila.length; i++) {
+      final porChance = _fila[i].chance.compareTo(_fila[melhor].chance);
       if (porChance > 0 ||
           porChance == 0 &&
-              fila[i].lance!.uci.compareTo(fila[melhor].lance!.uci) < 0) {
+              _fila[i].lance!.uci.compareTo(_fila[melhor].lance!.uci) < 0) {
         melhor = i;
       }
     }
-    return fila.removeAt(melhor);
+    return melhor;
   }
 }

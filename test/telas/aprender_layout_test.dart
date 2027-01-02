@@ -1,4 +1,4 @@
-// O que cabe nas telas de Aprender (R14), com a Roboto e as bases de verdade:
+// O que cabe nas telas de Aprender (R14) e do Livro (R17), com a Roboto e as bases de verdade:
 // 320 de largura e a letra a 2,0, nos dois temas.
 import 'package:chessground/chessground.dart';
 import 'package:drift/native.dart';
@@ -72,12 +72,13 @@ Future<void> _mostrar(
   Widget tela, {
   double largura = 320,
   double fonte = 2,
+  double altura = 640,
   Brightness brilho = Brightness.light,
 }) async {
   await carregarRoboto(tester);
   tester.view
     ..devicePixelRatio = 1
-    ..physicalSize = Size(largura, 640);
+    ..physicalSize = Size(largura, altura);
   tester.platformDispatcher.textScaleFactorTestValue = fonte;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -497,6 +498,107 @@ void main() {
       expect(
         tester.getRect(chave('montagem-lance-novo')).right,
         lessThanOrEqualTo(320),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(banco.close);
+    });
+  }
+
+  for (final (como, largura, altura, fonte, brilho) in [
+    ('320 com a letra a 2,0, claro', 320.0, 640.0, 2.0, Brightness.light),
+    ('320 com a letra a 2,0, escuro', 320.0, 640.0, 2.0, Brightness.dark),
+    ('deitado', 780.0, 360.0, 1.0, Brightness.light),
+    ('412 com a letra comum', 412.0, 915.0, 1.0, Brightness.light),
+  ]) {
+    testWidgets('o Livro (R17), $como: fechado, aberto e no lance novo', (
+      tester,
+    ) async {
+      final banco = BancoDoApp(NativeDatabase.memory());
+      final preferencias = Preferencias.emMemoria()
+        ..ratingDosAdversarios = FaixaDeRating.de1400a1599;
+      await tester.runAsync(() async {
+        final abertura = aberturaDeNome('London System');
+        final criado = await GravacaoDaMontagem(banco).comecar(
+          nome: 'London System',
+          cor: abertura.cor,
+          lances: abertura.lances,
+        );
+        preferencias.aprender(criado.id, [
+          for (final l in abertura.lances) l.uci,
+        ]);
+      });
+      late BuildContext contexto;
+      final fluxo = _fluxo(banco, preferencias, () => contexto);
+      await _mostrar(
+        tester,
+        Builder(
+          builder: (context) {
+            contexto = context;
+            return AbaDeAprender(fluxo: fluxo, escolhida: true);
+          },
+        ),
+        largura: largura,
+        altura: altura,
+        fonte: fonte,
+        brilho: brilho,
+      );
+      for (var i = 0; i < 10 && find.text('0%').evaluate().isEmpty; i++) {
+        await esperar(tester);
+      }
+      Future<void> verETocar(String c) async {
+        await tester.ensureVisible(chave(c));
+        await tester.pumpAndSettle();
+        await tocar(tester, c);
+      }
+
+      await verETocar('aprender-1');
+      await verETocar('aba-livro');
+      for (var i = 0; i < 2000 && fluxo.contas.livro.livro(1) == null; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await esperar(tester);
+      // O pé não cobre a tela toda, e os dois jeitos de sair se alcançam.
+      expect(find.text('O Livro abre com o Bronze'), findsOneWidget);
+      await tester.ensureVisible(chave('livro-continuar'));
+      await verETocar('livro-abrir');
+
+      final livro = fluxo.contas.livro.livro(1)!;
+      for (final v in livro.variantes) {
+        final linha = chave('livro-${v.nomeNaTela}');
+        await tester.ensureVisible(linha);
+        await tester.pumpAndSettle();
+        await tester.tap(linha);
+        await tester.pumpAndSettle();
+        final onde = tester.getRect(linha);
+        expect(onde.left, greaterThanOrEqualTo(0));
+        expect(onde.right, lessThanOrEqualTo(largura));
+        final botao = tester.getRect(chave('livro-aprender'));
+        expect(botao.bottom, lessThanOrEqualTo(altura));
+        expect(botao.top, greaterThanOrEqualTo(altura / 2));
+      }
+
+      montarSemEspera();
+      await tocar(tester, 'livro-aprender');
+      while (chave('relembrar-frase').evaluate().isNotEmpty) {
+        final seta =
+            tester.widget<Chessboard>(chave('montagem-tabuleiro')).shapes.single
+                as Arrow;
+        await jogar(
+          tester,
+          '${seta.orig.name}${seta.dest.name}',
+          tabuleiro: 'montagem-tabuleiro',
+        );
+        await esperar(tester);
+      }
+      expect(
+        tester.getRect(chave('montagem-lance-novo')).right,
+        lessThanOrEqualTo(largura),
+      );
+      // Some quando não cabe ao lado das etiquetas.
+      expect(
+        find.text('dos mestres'),
+        fonte == 2 ? findsNothing : findsWidgets,
       );
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));

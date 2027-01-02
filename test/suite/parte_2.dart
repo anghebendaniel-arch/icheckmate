@@ -89,6 +89,8 @@ import '../app/medidor_do_aparelho_test.dart' as app_medidor_do_aparelho;
 import '../dominio/uso_do_dia_test.dart' as dominio_uso_do_dia;
 import '../dominio/vigia_do_processador_test.dart'
     as dominio_vigia_do_processador;
+import '../dominio/sessao_do_livro_test.dart' as dominio_sessao_do_livro;
+import '../telas/livro_test.dart' as telas_livro;
 
 void main() {
   group('app/preferencias_test.dart', app_preferencias.main);
@@ -207,6 +209,8 @@ void main() {
   group('app/fim_do_motor_test.dart', app_fim_do_motor.main);
   group('app/medidor_do_aparelho_test.dart', app_medidor_do_aparelho.main);
   group('dominio/uso_do_dia_test.dart', dominio_uso_do_dia.main);
+  group('dominio/sessao_do_livro_test.dart', dominio_sessao_do_livro.main);
+  group('telas/livro_test.dart', telas_livro.main);
   group(
     'dominio/vigia_do_processador_test.dart',
     dominio_vigia_do_processador.main,

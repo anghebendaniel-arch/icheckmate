@@ -45,7 +45,12 @@ class SugestoesDaMontagem extends StatelessWidget {
     final comTodas = respondida?.comTodas ?? controle.comTodas;
     LinhaDaSugestao linha(Sugestao s) => respondida == null
         ? LinhaDaSugestao.daPergunta(s, controle: controle, base: base)
-        : LinhaDaSugestao.respondida(s, respondida: respondida, base: base);
+        : LinhaDaSugestao.respondida(
+            s,
+            respondida: respondida,
+            base: base,
+            deMestres: controle.deMestres,
+          );
     return ListView(
       // A mesma na espera: a lista fica onde a pessoa a rolou.
       key: ValueKey((respondida?.aqui ?? controle.aqui).chave),
@@ -181,6 +186,7 @@ double alturaDasSugestoes(
               context,
               adversario: CorDoRepertorio.brancas,
               lance: (numerado: _lanceComum, parte: parte),
+              deMestres: controle.deMestres,
             ),
             cabe,
           ),
@@ -249,6 +255,7 @@ TextSpan _faixa(BuildContext context, ControleDaMontagem controle) =>
           ? CorDoRepertorio.pretas
           : CorDoRepertorio.brancas,
       lance: controle.lanceDoAdversario,
+      deMestres: controle.deMestres,
     );
 
 TextStyle _letraDaFrase(BuildContext context) =>

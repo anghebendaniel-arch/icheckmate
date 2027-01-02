@@ -35,6 +35,7 @@ class TelaDaProva extends StatefulWidget {
     required this.velocidade,
     required this.comecar,
     required this.repetir,
+    this.oLivroAbriu,
     this.sortear = sortearProva,
   });
 
@@ -50,6 +51,9 @@ class TelaDaProva extends StatefulWidget {
 
   /// Põe no lugar desta tela o treino só dos lances com estes ids.
   final void Function(Set<int>) repetir;
+
+  /// O cartão "O Livro abriu" (R17), se passar nesta prova o abre.
+  final WidgetBuilder? oLivroAbriu;
 
   final List<PosicaoDaVariante> Function(AndamentoDaAbertura, NivelDaAbertura)
   sortear;
@@ -250,6 +254,7 @@ class _TelaDaProvaState extends State<TelaDaProva> {
                   andamento: widget.andamento,
                   nomeDoRepertorio: widget.repertorio.nome,
                   naoGuardado: _naoGuardado,
+                  oLivroAbriu: widget.oLivroAbriu,
                   aoConcluir: _concluir,
                   aoRepetir: _repetir,
                   aoFazerDeNovo: _deNovo,

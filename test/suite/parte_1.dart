@@ -110,6 +110,8 @@ import '../telas/treino_proxima_test.dart' as telas_treino_proxima;
 import '../telas/treino_rever_no_app_test.dart' as telas_treino_rever_no_app;
 import '../telas/treinos_anteriores_test.dart' as telas_treinos_anteriores;
 import '../telas/aprender_volta_test.dart' as telas_aprender_volta;
+import '../dominio/medalhas_de_antes_test.dart' as dominio_medalhas_de_antes;
+import '../dominio/livro_da_abertura_test.dart' as dominio_livro_da_abertura;
 
 void main() {
   group('app/arquivos_do_aparelho_test.dart', app_arquivos_do_aparelho.main);
@@ -259,4 +261,6 @@ void main() {
   );
   group('telas/analise_toque_test.dart', telas_analise_toque.main);
   group('telas/aprender_volta_test.dart', telas_aprender_volta.main);
+  group('dominio/medalhas_de_antes_test.dart', dominio_medalhas_de_antes.main);
+  group('dominio/livro_da_abertura_test.dart', dominio_livro_da_abertura.main);
 }

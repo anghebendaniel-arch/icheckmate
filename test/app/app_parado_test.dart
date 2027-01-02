@@ -300,6 +300,20 @@ Future<void> _roteiro(
   await verETocar(tester, chave('fim-concluir'));
   expect(find.byType(TelaDaAbertura), findsOneWidget);
   await medir('depois do fim da variante');
+  // A aba Livro (R17), com a conta feita.
+  await tocar(tester, 'aba-livro');
+  final livro = tester
+      .widget<TelaDaAbertura>(find.byType(TelaDaAbertura))
+      .fluxo
+      .contas
+      .livro;
+  for (var i = 0; i < 2000 && livro.livro(emAprender) == null; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  expect(livro.livro(emAprender), isNotNull);
+  await medir('no Livro, antes do Bronze');
+  await tocar(tester, 'livro-abrir');
+  await medir('no Livro aberto');
   await voltar(tester);
 
   // O estudo, um treino e o Conferir.

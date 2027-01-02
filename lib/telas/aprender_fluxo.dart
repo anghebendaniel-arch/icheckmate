@@ -6,27 +6,31 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/relatar_erro.dart';
 import '../dados/gravacao_da_montagem.dart';
-import '../dominio/arvore.dart';
+import '../dominio/andamento_da_abertura.dart';
 import '../dominio/comeco_da_montagem.dart';
-import '../dominio/conta_dos_niveis.dart';
 import '../dominio/diagnostico.dart';
 import '../dominio/etapas_da_sessao.dart';
+import '../dominio/lente_do_livro.dart';
 import '../dominio/linha_do_estudo.dart';
+import '../dominio/livro_da_abertura.dart';
 import '../dominio/montagem_do_repertorio.dart';
 import '../dominio/niveis_da_abertura.dart';
 import '../dominio/prova.dart';
 import '../dominio/repertorio.dart';
 import '../dominio/rodada_do_treino.dart';
 import '../dominio/sessao_da_variante.dart';
+import '../dominio/sessao_do_livro.dart';
 import '../dominio/tipo_de_treino.dart';
 import '../dominio/treino.dart';
 import '../l10n/app_localizations.dart';
 import 'aprender_abertura.dart';
 import 'aprender_contas.dart';
+import 'aprender_sessoes.dart';
 import 'caminho_de_telas.dart';
+import 'campos_do_repertorio.dart' show fecharRota;
 import 'cartao_menu.dart';
+import 'livro_abriu.dart';
 import 'montagem_fluxo.dart';
-import 'montagem_textos.dart';
 import 'prova_tela.dart';
 import 'tela_bloqueada.dart';
 import 'treinos_fluxo.dart';
@@ -53,6 +57,12 @@ class FluxoDeAprender {
   final Route<void> Function(int id) rotaDoEstudo;
   final FluxoDosTreinos Function(Repertorio) fluxoDosTreinos;
   final AcoesDoCartao Function(Repertorio) acoesDe;
+
+  late final _sessoes = SessoesDeAprender(
+    contas: contas,
+    montagem: montagem,
+    fluxoDosTreinos: fluxoDosTreinos,
+  );
 
   /// "＋ Abertura": o repertório nasce na escolha, com a linha de partida.
   Future<void> nova(BuildContext context) => abrirPorCima(() async {
@@ -143,6 +153,84 @@ class FluxoDeAprender {
     BuildContext context,
     int id,
     VarianteDoNivel escolhida,
+  ) => _comAAbertura(context, id, (r, andamento, bases) async {
+    final mapa = andamento.mapa;
+    final variante = mapa.variante(escolhida.nivel, escolhida.nome);
+    if (variante == null) return;
+    final treinados = andamento.treinados;
+    if (andamento.feita(variante) || porMontar(mapa, variante) == 0) {
+      return _sessoes.soTreinar(
+        context,
+        r,
+        mapa.arvore,
+        variante,
+        alvosDoTreino(mapa, variante, treinados),
+      );
+    }
+    final sessao = SessaoDaVariante(
+      mapa: mapa,
+      variante: variante,
+      aberturas: bases.aberturas,
+      treinados: treinados,
+    );
+    await _sessoes.montarETreinar(
+      context,
+      r,
+      mapa,
+      bases,
+      sessao,
+      consulta: bases.consulta,
+      alvos: sessao.alvos,
+    );
+  });
+
+  /// O botão da aba Livro (R17): igual a [treinar], com as perguntas do Livro e um
+  /// treino do tamanho de uma sessão.
+  Future<void> aprenderDoLivro(
+    BuildContext context,
+    int id,
+    VarianteDoLivro escolhida,
+  ) => _comAAbertura(context, id, (r, andamento, bases) async {
+    final mapa = andamento.mapa;
+    final livro = contas.livro.deAgora(id, mapa, bases.aberturas);
+    final variante = livro.variante(escolhida.nome);
+    if (variante == null) return;
+    final treinados = andamento.treinados;
+    if (porMontarNoLivro(livro, variante) == 0) {
+      return _sessoes.soTreinar(
+        context,
+        r,
+        livro.arvore,
+        variante,
+        alvosDoLivro(livro, variante, treinados),
+        doLivro: true,
+      );
+    }
+    final sessao = SessaoDoLivro(
+      livro: livro,
+      variante: variante,
+      aberturas: bases.aberturas,
+      treinados: treinados,
+    );
+    await _sessoes.montarETreinar(
+      context,
+      r,
+      mapa,
+      bases,
+      sessao,
+      consulta: livro.montagem.consulta,
+      alvos: (depois) =>
+          sessao.alvos(contas.livro.deAgora(id, depois, bases.aberturas)),
+      doLivro: true,
+    );
+  });
+
+  /// Chama [fazer] com os números de agora, e refaz as contas no fim.
+  Future<void> _comAAbertura(
+    BuildContext context,
+    int id,
+    Future<void> Function(Repertorio, AndamentoDaAbertura, BasesDeAprender)
+    fazer,
   ) async {
     // O estudo pode ter mudado a árvore há um instante.
     await contas.atualizar();
@@ -150,95 +238,27 @@ class FluxoDeAprender {
     final bases = contas.bases;
     final andamento = abertura?.andamento;
     if (abertura == null || andamento == null || bases == null) return;
-    final mapa = andamento.mapa;
-    final variante = mapa.variante(escolhida.nivel, escolhida.nome);
-    if (variante == null || !context.mounted) return;
-    final r = abertura.repertorio;
-    final treinados = andamento.treinados;
-    final treinos = fluxoDosTreinos(r);
-    // O nome que a tela mostra agora: o treino pode mudar o da variante.
-    final rotulo = nomeDaVariante(AppLocalizations.of(context), variante);
-
-    RodadaDoTreino? rodada(ArvoreDoRepertorio arvore, Set<int> alvos) {
-      if (alvos.isEmpty) return null;
-      final sessao = SessaoDeTreino(arvore, r.cor, alvos: alvos);
-      return sessao.total == 0
-          ? null
-          : RodadaDoTreino(sessao, tipo: TipoDeTreino.variante, rotulo: rotulo);
-    }
-
-    if (andamento.feita(variante) || porMontar(mapa, variante) == 0) {
-      final daVariante = rodada(
-        mapa.arvore,
-        alvosDoTreino(mapa, variante, treinados),
-      );
-      if (daVariante != null) {
-        await treinos.abrirTreino(
-          daVariante,
-          deAprender: TreinoDeAprender(
-            etapas: EtapaDaSessao.daSessao(escolhe: false),
-          ),
-        );
-      }
-    } else {
-      final sessao = SessaoDaVariante(
-        mapa: mapa,
-        variante: variante,
-        aberturas: bases.aberturas,
-        treinados: treinados,
-      );
-      await montagem.daVariante(
-        context,
-        ComecoDaMontagem(
-          nome: r.nome,
-          cor: r.cor,
-          lances: mapa.montagem.comeco.caminho,
-          existente: (id: id, arvore: mapa.arvore),
-        ),
-        sessao,
-        base: bases.lances,
-        consulta: bases.consulta,
-        treinar: (arvore, etapas) {
-          final depois = ContaDosNiveis(
-            MontagemDoRepertorio(
-              consulta: bases.consulta,
-              linha: mapa.montagem.comeco.caminho,
-              cor: r.cor,
-              antes: arvore,
-            ),
-            arvore,
-            aberturas: bases.aberturas,
-          ).deUmaVez();
-          contas.guardar(id, depois);
-          final daVariante = rodada(arvore, sessao.alvos(depois));
-          return daVariante == null
-              ? null
-              : treinos.abrirTreino(
-                  daVariante,
-                  noLugar: true,
-                  deAprender: TreinoDeAprender(
-                    etapas: etapas,
-                    guardados: sessao.guardadosEm(arvore),
-                  ),
-                );
-        },
-      );
-    }
+    if (!context.mounted) return;
+    await fazer(abertura.repertorio, andamento, bases);
     await contas.atualizar();
   }
 
   /// A prova de um nível completo (R12b). "Repetir os N" põe o treino deles no
-  /// lugar dela, e o fim dele volta à tela da abertura.
+  /// lugar dela, e o fim dele volta à tela da abertura. [aoAbrirOLivro]: a pessoa
+  /// tocou em "O Livro abriu" e está voltando a ela (R17).
   Future<void> fazerAProva(
     BuildContext context,
     int id,
-    NivelDaAbertura nivel,
-  ) async {
+    NivelDaAbertura nivel, {
+    required VoidCallback aoAbrirOLivro,
+  }) async {
     // O estudo pode ter mudado a árvore há um instante.
     await contas.atualizar();
     final abertura = contas.abertura(id);
     final andamento = abertura?.andamento;
-    if (abertura == null || andamento == null || !context.mounted) return;
+    final bases = contas.bases;
+    if (abertura == null || andamento == null || bases == null) return;
+    if (!context.mounted) return;
     if (!andamento.completo(nivel) || quantasNaProva(andamento, nivel) == 0) {
       return;
     }
@@ -271,10 +291,38 @@ class FluxoDeAprender {
             noLugar: true,
             deAprender: const TreinoDeAprender(),
           ),
+          oLivroAbriu: _abreOLivro(id, andamento)
+              ? (context) => CartaoOLivroAbriu(
+                  contas: contas.livro,
+                  id: id,
+                  andamento: andamento,
+                  aberturas: bases.aberturas,
+                  aoAbrir: () {
+                    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+                    aoAbrirOLivro();
+                    fecharRota<void>(context);
+                  },
+                )
+              : null,
         ),
       ),
     );
     await repeticao;
     await contas.atualizar();
+  }
+
+  /// Passar numa prova agora dá a 1ª medalha da abertura, ela tem teoria, e a
+  /// pessoa ainda não o abriu sem a medalha.
+  bool _abreOLivro(int id, AndamentoDaAbertura andamento) {
+    final montagem = andamento.mapa.montagem;
+    return andamento.medalhas.isEmpty &&
+        !contas.livro.abertoMesmoAssim(id) &&
+        temLivro(
+          MontagemDoRepertorio(
+            consulta: LenteDoLivro(montagem.consulta),
+            linha: montagem.comeco.caminho,
+            cor: montagem.cor,
+          ),
+        );
   }
 }

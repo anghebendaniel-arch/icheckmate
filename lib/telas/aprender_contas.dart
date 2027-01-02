@@ -22,9 +22,7 @@ import '../dominio/montagem_do_repertorio.dart';
 import '../dominio/niveis_da_abertura.dart';
 import '../dominio/rating_dos_adversarios.dart';
 import '../dominio/repertorio.dart';
-
-/// Quanto a conta anda antes de deixar a tela desenhar um quadro.
-const _fatia = Duration(milliseconds: 8);
+import 'livro_contas.dart';
 
 /// O que não deu para ler.
 enum FalhaDeAprender { base, repertorio, treinos }
@@ -69,6 +67,9 @@ class ContasDeAprender extends ChangeNotifier {
   final Preferencias preferencias;
   final Future<BaseDeLances> Function() carregarBaseDeLances;
   final Future<BaseDeAberturas> Function() carregarAberturas;
+
+  /// A conta do Livro (R17).
+  final ContasDoLivro livro = ContasDoLivro();
 
   StreamSubscription<List<Repertorio>>? _escuta;
   List<Repertorio>? _ativos;
@@ -315,7 +316,7 @@ class ContasDeAprender extends ChangeNotifier {
     if (velho()) return null;
     final relogio = Stopwatch()..start();
     while (conta.passo()) {
-      if (relogio.elapsed < _fatia) continue;
+      if (relogio.elapsed < fatiaDaConta) continue;
       await SchedulerBinding.instance.endOfFrame;
       if (velho()) return null;
       relogio.reset();

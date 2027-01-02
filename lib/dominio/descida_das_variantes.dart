@@ -75,7 +75,7 @@ class DescidaDasVariantes {
       if (nivel.index > ate.index) return;
       final daChance = pelaChance[nivel]!;
       for (final MapEntry(key: nome, value: posicoes) in daChance.entries) {
-        final comeco = VarianteDoNivel.maisProvavelDe(posicoes);
+        final comeco = VarianteDeAprender.maisProvavelDe(posicoes);
         _comecos.putIfAbsent(nome, () => comeco.posicao);
         _noLivro.putIfAbsent(nome, () => naTeoria(consulta, comeco.posicao));
         // Antes de tirar as que já entraram: ela pode ser uma delas.

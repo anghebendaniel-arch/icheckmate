@@ -93,21 +93,17 @@ typedef LanceDaVariante = ({
   bool guardado,
 });
 
-/// Uma variante num nível: uma bolinha.
-class VarianteDoNivel {
-  VarianteDoNivel({
-    required this.nivel,
+/// Uma variante de Aprender: de um nível ([VarianteDoNivel]) ou do Livro.
+abstract class VarianteDeAprender {
+  VarianteDeAprender({
     required this.cor,
     required this.nome,
     required this.nomeNaTela,
     required this.nomeDoApp,
-    required this.noLivro,
     required this.posicoes,
     required this.chance,
-    required this.antes,
   });
 
-  final NivelDaAbertura nivel;
   final CorDoRepertorio cor;
   final NomeDaVariante nome;
 
@@ -118,20 +114,11 @@ class VarianteDoNivel {
   /// O da variante sem nome próprio (R14e); nulo nas outras.
   final NomeDadoPeloApp? nomeDoApp;
 
-  /// Só teoria da posição inicial até a que dá a [chance] (R14e): a mesma em todos
-  /// os níveis.
-  final bool noLivro;
-
   /// Da maior chance para a menor.
   final List<PosicaoDaVariante> posicoes;
 
-  /// Em quantas partidas da abertura ela aparece, a mesma em todos os níveis
-  /// (R14b): a da [maisProvavelDe] no 1º em que ela entra só pela chance.
+  /// Em quantas partidas da abertura ela aparece: a da [maisProvavel].
   final double chance;
-
-  /// A mesma nos níveis de antes.
-  final List<VarianteDoNivel> antes;
-  bool get jaApareceu => antes.isNotEmpty;
 
   late final PosicaoDaVariante maisProvavel = maisProvavelDe(posicoes);
 
@@ -149,13 +136,6 @@ class VarianteDoNivel {
 
   bool feita(Set<int> treinados) =>
       posicoes.every((p) => p.treinada(treinados));
-
-  /// A pessoa a treinou nos níveis de antes.
-  bool jaSabida(Set<int> treinados) =>
-      jaApareceu && antes.every((v) => v.feita(treinados));
-
-  /// Até que lance ela vai nos níveis de antes.
-  int get ultimoDeAntes => antes.map((v) => v.ultimoLance).reduce(max);
 
   /// Os primeiros lances da pessoa numa linha dela, até [quantos]: a posição
   /// mais rasa e, dali em diante, a seguinte de maior chance.
@@ -188,6 +168,39 @@ class VarianteDoNivel {
     }
     return lances;
   }
+}
+
+/// Uma variante num nível: uma bolinha. A [chance] é a mesma em todos os níveis
+/// (R14b): a da mais provável dela no 1º em que ela entra só pela chance.
+class VarianteDoNivel extends VarianteDeAprender {
+  VarianteDoNivel({
+    required this.nivel,
+    required super.cor,
+    required super.nome,
+    required super.nomeNaTela,
+    required super.nomeDoApp,
+    required this.noLivro,
+    required super.posicoes,
+    required super.chance,
+    required this.antes,
+  });
+
+  final NivelDaAbertura nivel;
+
+  /// Só teoria da posição inicial até a que dá a [chance] (R14e): a mesma em todos
+  /// os níveis.
+  final bool noLivro;
+
+  /// A mesma nos níveis de antes.
+  final List<VarianteDoNivel> antes;
+  bool get jaApareceu => antes.isNotEmpty;
+
+  /// A pessoa a treinou nos níveis de antes.
+  bool jaSabida(Set<int> treinados) =>
+      jaApareceu && antes.every((v) => v.feita(treinados));
+
+  /// Até que lance ela vai nos níveis de antes.
+  int get ultimoDeAntes => antes.map((v) => v.ultimoLance).reduce(max);
 }
 
 /// As variantes de uma abertura numa árvore e numa faixa.

@@ -15,7 +15,10 @@ const _emCem = 53;
 /// O "?" da montagem (R09c): abre a explicação das etiquetas. A conferência
 /// segue por baixo.
 class BotaoDaLegenda extends StatelessWidget {
-  const BotaoDaLegenda({super.key});
+  const BotaoDaLegenda({super.key, required this.deMestres});
+
+  /// No Livro (R17).
+  final bool deMestres;
 
   @override
   Widget build(BuildContext context) => IconButton(
@@ -25,27 +28,30 @@ class BotaoDaLegenda extends StatelessWidget {
     iconSize: 22,
     onPressed: () {
       if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
-      unawaited(_mostrar(context));
+      unawaited(_mostrar(context, deMestres: deMestres));
     },
     icon: const Icon(Icons.help_outline),
   );
 }
 
 /// Com o desenho da explicação de "Conferir lances".
-Future<void> _mostrar(BuildContext context) => showModalBottomSheet<void>(
-  context: context,
-  showDragHandle: true,
-  isScrollControlled: true,
-  useSafeArea: true,
-  backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-  ),
-  builder: (_) => const _OQueQuerDizer(),
-);
+Future<void> _mostrar(BuildContext context, {required bool deMestres}) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (_) => _OQueQuerDizer(deMestres: deMestres),
+    );
 
 class _OQueQuerDizer extends StatelessWidget {
-  const _OQueQuerDizer();
+  const _OQueQuerDizer({required this.deMestres});
+
+  final bool deMestres;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +73,12 @@ class _OQueQuerDizer extends StatelessWidget {
             const SizedBox(height: 8),
             for (final (tipo, texto) in [
               (IconeDaSugestao.teoria, textos.teoriaTexto),
-              (IconeDaSugestao.maisJogado, textos.maisJogadoTexto),
+              (
+                IconeDaSugestao.maisJogado,
+                deMestres
+                    ? textos.maisJogadoTextoNoLivro
+                    : textos.maisJogadoTexto,
+              ),
               (IconeDaSugestao.maquina, textos.maquinaTexto),
             ])
               // A etiqueta já diz o nome.
@@ -83,11 +94,18 @@ class _OQueQuerDizer extends StatelessWidget {
               desenho: ExcludeSemantics(
                 child: Text(
                   textos.porCento(_emCem),
-                  style: TextStyle(fontSize: 13, color: cores.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: deMestres
+                        ? corDeTeoria(context)
+                        : cores.onSurfaceVariant,
+                  ),
                 ),
               ),
               nome: textos.quantoEJogado,
-              texto: textos.quantoEJogadoTexto(_emCem),
+              texto: deMestres
+                  ? textos.quantoEJogadoTextoNoLivro(_emCem)
+                  : textos.quantoEJogadoTexto(_emCem),
             ),
             _Item(
               desenho: const Icon(

@@ -104,7 +104,7 @@ TextSpan comNegrito(String frase, String negrito, TextStyle estilo) {
 /// "Advance Variation"; sem nome próprio, o que o app dá, "Cavalo em f3" ou
 /// "Cavalo em d2 (Nbd2)" (R14e); na própria posição de partida, "Primeiro lance"
 /// (R14).
-String nomeDaVariante(AppLocalizations textos, VarianteDoNivel variante) {
+String nomeDaVariante(AppLocalizations textos, VarianteDeAprender variante) {
   final doApp = variante.nomeDoApp;
   if (doApp == null) {
     return variante.nomeNaTela.isEmpty

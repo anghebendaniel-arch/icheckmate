@@ -3,6 +3,7 @@
 // dele.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:icheckmate/telas/treino_lista.dart';
 import 'package:icheckmate/app/relatar_erro.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dados/repositorio_de_repertorios.dart';
@@ -351,6 +352,47 @@ void main() {
     expect(texto(tester, 'cartao-treinos-$id'), '2 treinos · último ontem');
     await fecharApp(tester, banco);
   });
+
+  testWidgets(
+    'a data de outro ano, com a fonte a 1,3, quebra a linha em vez de '
+    'estourar',
+    (tester) async {
+      await carregarRoboto(tester);
+      final dia = DateTime(2026, 12, 31);
+      const depois = ' · quinta-feira, 31 de dezembro de 2026, 22:40';
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(fontFamily: robotoDosTestes),
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 360,
+                child: MediaQuery.withClampedTextScaling(
+                  minScaleFactor: 1.3,
+                  maxScaleFactor: 1.3,
+                  child: LinhaDoRepertorio(
+                    repertorio: Repertorio(
+                      id: 1,
+                      nome: 'Caro-Kann com todas as variantes do Avanço',
+                      descricao: '',
+                      cor: CorDoRepertorio.pretas,
+                      criadoEm: dia,
+                      atualizadoEm: dia,
+                    ),
+                    depois: depois,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final linha = tester.getRect(find.byType(LinhaDoRepertorio));
+      final data = tester.getRect(chave('depois-do-nome'));
+      expect(data.right, lessThanOrEqualTo(linha.right - 16));
+      expect(data.height, greaterThan(30), reason: 'duas linhas');
+    },
+  );
 
   testWidgets('360 × 640 dp com a fonte a 1,3: cartão, lista e treino antigo '
       'sem estouro, com os botões na tela', (tester) async {

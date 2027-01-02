@@ -6505,5 +6505,303 @@
         "type": "String"
       }
     }
+  },
+  "abaMedalhas": "Medalhas",
+  "@abaMedalhas": {
+    "description": "No seletor da tela de uma abertura de Aprender (R17)."
+  },
+  "abaLivro": "Livro",
+  "@abaLivro": {
+    "description": "No seletor da tela de uma abertura de Aprender (R17): a teoria inteira dela."
+  },
+  "contandoATeoria": "Contando a teoria…",
+  "@contandoATeoria": {
+    "description": "Na aba Livro, enquanto a conta dela anda (R17)."
+  },
+  "teoriaNaoPassaDaqui": "A teoria da base não passa desta posição.",
+  "@teoriaNaoPassaDaqui": {
+    "description": "Na aba Livro de uma abertura sem nenhum lance de teoria adiante (R17)."
+  },
+  "livroAndamento": "{treinados} de {total, plural, =1{1 lance} other{{total} lances}}",
+  "@livroAndamento": {
+    "description": "No alto da aba Livro: os lances já treinados, em letra grande, e quantos ele tem (R17).",
+    "placeholders": {
+      "treinados": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "livroVariantesCompletas": "{completas} de {total, plural, =1{1 variante completa} other{{total} variantes completas}}.",
+  "@livroVariantesCompletas": {
+    "description": "No alto da aba Livro, em negrito (R17).",
+    "placeholders": {
+      "completas": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "livroFicaAgora": "Se o adversário seguir a teoria, você fica no livro {agora, plural, =1{1 lance} other{uns {agora} lances}}. Com tudo, {comTudo, plural, =1{1} other{uns {comTudo}}}.",
+  "@livroFicaAgora": {
+    "description": "No alto da aba Livro: quantos lances a pessoa joga sem sair da teoria, hoje e com o Livro completo (R17). O \"3 lances\" fica em negrito.",
+    "placeholders": {
+      "agora": {
+        "type": "int"
+      },
+      "comTudo": {
+        "type": "int"
+      }
+    }
+  },
+  "quantosLancesDoLivro": "{quantos, plural, =1{1 lance} other{{quantos} lances}}",
+  "@quantosLancesDoLivro": {
+    "description": "O trecho em negrito de livroFicaAgora (R17).",
+    "placeholders": {
+      "quantos": {
+        "type": "int"
+      }
+    }
+  },
+  "livroNenhumTreinado": "Você ainda não treinou nenhum lance do livro. Com tudo, fica nele {comTudo, plural, =1{1} other{uns {comTudo}}}.",
+  "@livroNenhumTreinado": {
+    "description": "No alto da aba Livro, sem nenhum lance treinado (R17).",
+    "placeholders": {
+      "comTudo": {
+        "type": "int"
+      }
+    }
+  },
+  "livroSoComTudo": "Com tudo, você fica no livro {comTudo, plural, =1{1 lance} other{uns {comTudo} lances}}.",
+  "@livroSoComTudo": {
+    "description": "No alto da aba Livro, quando há lances treinados, mas não o primeiro da linha (R17).",
+    "placeholders": {
+      "comTudo": {
+        "type": "int"
+      }
+    }
+  },
+  "livroCompleto": "Livro completo. Você fica nele {lances, plural, =1{1 lance} other{uns {lances} lances}}.",
+  "@livroCompleto": {
+    "description": "No alto da aba Livro, com tudo treinado (R17).",
+    "placeholders": {
+      "lances": {
+        "type": "int"
+      }
+    }
+  },
+  "livroLancesQueSaem": "{quantos, plural, =1{Um lance seu sai do livro: {primeiro}. A teoria dali em diante não entra.} other{{quantos} lances seus saem do livro; o primeiro é {primeiro}.}}",
+  "@livroLancesQueSaem": {
+    "description": "No alto da aba Livro: lances guardados que não são de teoria. {primeiro} é um lance numerado, como \"5. h4\" (R17).",
+    "placeholders": {
+      "quantos": {
+        "type": "int"
+      },
+      "primeiro": {
+        "type": "String"
+      }
+    }
+  },
+  "legendaDosMestres": "em quantas partidas de mestres ela aparece",
+  "@legendaDosMestres": {
+    "description": "Ao lado do livrinho, na aba Livro: a porcentagem de cada variante (R17)."
+  },
+  "livroDaVariante": "{treinados} de {total, plural, =1{1 lance} other{{total} lances}} · até o lance {ultimo}",
+  "@livroDaVariante": {
+    "description": "Embaixo do nome da variante, na aba Livro (R17).",
+    "placeholders": {
+      "treinados": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "ultimo": {
+        "type": "int"
+      }
+    }
+  },
+  "livroVarianteCompleta": "Completa · {total, plural, =1{1 lance} other{{total} lances}}",
+  "@livroVarianteCompleta": {
+    "description": "Embaixo do nome de uma variante completa, na aba Livro (R17).",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "livroVarianteFalada": "{nome}, {lances}, em {parte} das partidas de mestres",
+  "@livroVarianteFalada": {
+    "description": "Leitor de tela: uma linha da aba Livro (R17). {lances} é livroDaVariante ou livroVarianteCompleta.",
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      },
+      "lances": {
+        "type": "String"
+      },
+      "parte": {
+        "type": "String"
+      }
+    }
+  },
+  "livroFaltam": "{faltam, plural, =1{Falta 1 lance.} other{Faltam {faltam} lances, do mais comum entre mestres ao mais raro.}}",
+  "@livroFaltam": {
+    "description": "No cartão de baixo da aba Livro, quando cabem numa vez (R17).",
+    "placeholders": {
+      "faltam": {
+        "type": "int"
+      }
+    }
+  },
+  "livroFaltamPorVez": "Faltam {faltam} lances, até {porVez} por vez, do mais comum entre mestres ao mais raro.",
+  "@livroFaltamPorVez": {
+    "description": "No cartão de baixo da aba Livro (R17).",
+    "placeholders": {
+      "faltam": {
+        "type": "int"
+      },
+      "porVez": {
+        "type": "int"
+      }
+    }
+  },
+  "aprenderMaisLances": "Aprender mais {quantos, plural, =1{1 lance} other{{quantos} lances}}",
+  "@aprenderMaisLances": {
+    "description": "O botão da aba Livro: escolher e treinar os próximos lances (R17).",
+    "placeholders": {
+      "quantos": {
+        "type": "int"
+      }
+    }
+  },
+  "livroAbreComONivel": "O Livro abre com {nivel, select, bronze{o Bronze} prata{a Prata} ouro{o Ouro} platina{a Platina} other{o Diamante}}",
+  "@livroAbreComONivel": {
+    "description": "Na aba Livro de uma abertura sem medalha (R17).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      }
+    }
+  },
+  "livroTeoriaInteira": "As medalhas ensinam o que os seus adversários mais jogam. O Livro tem a teoria inteira: {total, plural, =1{1 lance} other{{total} lances}}{sabe, plural, =0{.} other{, e você já sabe {sabe}.}}",
+  "@livroTeoriaInteira": {
+    "description": "Na aba Livro de uma abertura sem medalha (R17).",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "sabe": {
+        "type": "int"
+      }
+    }
+  },
+  "livroFaltaParaAbrir": "{variantes, plural, =0{Falta só a prova} =1{Falta 1 variante e a prova} other{Faltam {variantes} variantes e a prova}}",
+  "@livroFaltaParaAbrir": {
+    "description": "Na aba Livro de uma abertura sem medalha: o que falta no 1º nível (R17).",
+    "placeholders": {
+      "variantes": {
+        "type": "int"
+      }
+    }
+  },
+  "continuarONivel": "Continuar {nivel, select, bronze{o Bronze} prata{a Prata} ouro{o Ouro} platina{a Platina} other{o Diamante}}",
+  "@continuarONivel": {
+    "description": "O botão da aba Livro de uma abertura sem medalha: volta às medalhas (R17).",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      }
+    }
+  },
+  "abrirMesmoAssim": "Abrir mesmo assim",
+  "@abrirMesmoAssim": {
+    "description": "Embaixo do botão, na aba Livro de uma abertura sem medalha (R17)."
+  },
+  "livroAbriu": "O Livro abriu",
+  "@livroAbriu": {
+    "description": "No resultado da prova que dá a 1ª medalha da abertura (R17)."
+  },
+  "livroJaComecaCom": "Você já começa com {sabe} de {total, plural, =1{1 lance} other{{total} lances}}.",
+  "@livroJaComecaCom": {
+    "description": "Embaixo de \"O Livro abriu\" (R17).",
+    "placeholders": {
+      "sabe": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "livroNoSeuRitmo": "A teoria inteira da abertura, no seu ritmo.",
+  "@livroNoSeuRitmo": {
+    "description": "Embaixo de \"O Livro abriu\", enquanto a conta não chega (R17)."
+  },
+  "noLivroAAprender": "No livro: {quantos, plural, =1{1 lance} other{{quantos} lances}} a aprender",
+  "@noLivroAAprender": {
+    "description": "No cartão de uma variante em Medalhas, com o Livro já aberto (R17).",
+    "placeholders": {
+      "quantos": {
+        "type": "int"
+      }
+    }
+  },
+  "ajudaDoLivro": "Livro: a teoria inteira da abertura, com a porcentagem das partidas de mestres. O total muda conforme os lances que você escolhe.",
+  "@ajudaDoLivro": {
+    "description": "No fim de \"Como funcionam as medalhas\" (R17)."
+  },
+  "jogaramComParteDosMestres": "As {cor, select, brancas{brancas} other{pretas}} jogaram {lance} ({parte} dos mestres).",
+  "@jogaramComParteDosMestres": {
+    "description": "Na faixa do lance novo, no Livro (R17).",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      },
+      "lance": {
+        "type": "String"
+      },
+      "parte": {
+        "type": "String"
+      }
+    }
+  },
+  "dosMestres": "dos mestres",
+  "@dosMestres": {
+    "description": "Embaixo da porcentagem de um lance, no Livro (R17)."
+  },
+  "parteDosMestres": "{parte} dos mestres",
+  "@parteDosMestres": {
+    "description": "A porcentagem de um lance do Livro dentro de outro texto (R17).",
+    "placeholders": {
+      "parte": {
+        "type": "String"
+      }
+    }
+  },
+  "oSeuLanceSo": "o seu lance",
+  "@oSeuLanceSo": {
+    "description": "Embaixo de um lance jogado no tabuleiro que não é de teoria, no Livro (R17): sem porcentagem."
+  },
+  "oMelhorDoStockfishSo": "o melhor do Stockfish",
+  "@oMelhorDoStockfishSo": {
+    "description": "Embaixo do lance da máquina, no Livro (R17): sem porcentagem."
+  },
+  "maisJogadoTextoNoLivro": "O lance mais comum aqui na sua faixa de rating, e não entre mestres.",
+  "@maisJogadoTextoNoLivro": {
+    "description": "No \"?\" da montagem, no Livro (R17)."
+  },
+  "quantoEJogadoTextoNoLivro": "De cada 100 partidas de mestres que seguem a teoria nesta posição, {quantas} foram por aqui.",
+  "@quantoEJogadoTextoNoLivro": {
+    "description": "No \"?\" da montagem, no Livro (R17).",
+    "placeholders": {
+      "quantas": {
+        "type": "int"
+      }
+    }
   }
 }

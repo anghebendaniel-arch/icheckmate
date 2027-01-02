@@ -6378,6 +6378,222 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{titulo}: {valor}'**
   String tituloEValor(String titulo, String valor);
+
+  /// No seletor da tela de uma abertura de Aprender (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Medalhas'**
+  String get abaMedalhas;
+
+  /// No seletor da tela de uma abertura de Aprender (R17): a teoria inteira dela.
+  ///
+  /// In pt, this message translates to:
+  /// **'Livro'**
+  String get abaLivro;
+
+  /// Na aba Livro, enquanto a conta dela anda (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Contando a teoria…'**
+  String get contandoATeoria;
+
+  /// Na aba Livro de uma abertura sem nenhum lance de teoria adiante (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'A teoria da base não passa desta posição.'**
+  String get teoriaNaoPassaDaqui;
+
+  /// No alto da aba Livro: os lances já treinados, em letra grande, e quantos ele tem (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'{treinados} de {total, plural, =1{1 lance} other{{total} lances}}'**
+  String livroAndamento(int treinados, int total);
+
+  /// No alto da aba Livro, em negrito (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'{completas} de {total, plural, =1{1 variante completa} other{{total} variantes completas}}.'**
+  String livroVariantesCompletas(int completas, int total);
+
+  /// No alto da aba Livro: quantos lances a pessoa joga sem sair da teoria, hoje e com o Livro completo (R17). O "3 lances" fica em negrito.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se o adversário seguir a teoria, você fica no livro {agora, plural, =1{1 lance} other{uns {agora} lances}}. Com tudo, {comTudo, plural, =1{1} other{uns {comTudo}}}.'**
+  String livroFicaAgora(int agora, int comTudo);
+
+  /// O trecho em negrito de livroFicaAgora (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantos, plural, =1{1 lance} other{{quantos} lances}}'**
+  String quantosLancesDoLivro(int quantos);
+
+  /// No alto da aba Livro, sem nenhum lance treinado (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não treinou nenhum lance do livro. Com tudo, fica nele {comTudo, plural, =1{1} other{uns {comTudo}}}.'**
+  String livroNenhumTreinado(int comTudo);
+
+  /// No alto da aba Livro, quando há lances treinados, mas não o primeiro da linha (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Com tudo, você fica no livro {comTudo, plural, =1{1 lance} other{uns {comTudo} lances}}.'**
+  String livroSoComTudo(int comTudo);
+
+  /// No alto da aba Livro, com tudo treinado (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Livro completo. Você fica nele {lances, plural, =1{1 lance} other{uns {lances} lances}}.'**
+  String livroCompleto(int lances);
+
+  /// No alto da aba Livro: lances guardados que não são de teoria. {primeiro} é um lance numerado, como "5. h4" (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'{quantos, plural, =1{Um lance seu sai do livro: {primeiro}. A teoria dali em diante não entra.} other{{quantos} lances seus saem do livro; o primeiro é {primeiro}.}}'**
+  String livroLancesQueSaem(int quantos, String primeiro);
+
+  /// Ao lado do livrinho, na aba Livro: a porcentagem de cada variante (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'em quantas partidas de mestres ela aparece'**
+  String get legendaDosMestres;
+
+  /// Embaixo do nome da variante, na aba Livro (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'{treinados} de {total, plural, =1{1 lance} other{{total} lances}} · até o lance {ultimo}'**
+  String livroDaVariante(int treinados, int total, int ultimo);
+
+  /// Embaixo do nome de uma variante completa, na aba Livro (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Completa · {total, plural, =1{1 lance} other{{total} lances}}'**
+  String livroVarianteCompleta(int total);
+
+  /// Leitor de tela: uma linha da aba Livro (R17). {lances} é livroDaVariante ou livroVarianteCompleta.
+  ///
+  /// In pt, this message translates to:
+  /// **'{nome}, {lances}, em {parte} das partidas de mestres'**
+  String livroVarianteFalada(String nome, String lances, String parte);
+
+  /// No cartão de baixo da aba Livro, quando cabem numa vez (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'{faltam, plural, =1{Falta 1 lance.} other{Faltam {faltam} lances, do mais comum entre mestres ao mais raro.}}'**
+  String livroFaltam(int faltam);
+
+  /// No cartão de baixo da aba Livro (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltam {faltam} lances, até {porVez} por vez, do mais comum entre mestres ao mais raro.'**
+  String livroFaltamPorVez(int faltam, int porVez);
+
+  /// O botão da aba Livro: escolher e treinar os próximos lances (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprender mais {quantos, plural, =1{1 lance} other{{quantos} lances}}'**
+  String aprenderMaisLances(int quantos);
+
+  /// Na aba Livro de uma abertura sem medalha (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'O Livro abre com {nivel, select, bronze{o Bronze} prata{a Prata} ouro{o Ouro} platina{a Platina} other{o Diamante}}'**
+  String livroAbreComONivel(String nivel);
+
+  /// Na aba Livro de uma abertura sem medalha (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'As medalhas ensinam o que os seus adversários mais jogam. O Livro tem a teoria inteira: {total, plural, =1{1 lance} other{{total} lances}}{sabe, plural, =0{.} other{, e você já sabe {sabe}.}}'**
+  String livroTeoriaInteira(int total, int sabe);
+
+  /// Na aba Livro de uma abertura sem medalha: o que falta no 1º nível (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'{variantes, plural, =0{Falta só a prova} =1{Falta 1 variante e a prova} other{Faltam {variantes} variantes e a prova}}'**
+  String livroFaltaParaAbrir(int variantes);
+
+  /// O botão da aba Livro de uma abertura sem medalha: volta às medalhas (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar {nivel, select, bronze{o Bronze} prata{a Prata} ouro{o Ouro} platina{a Platina} other{o Diamante}}'**
+  String continuarONivel(String nivel);
+
+  /// Embaixo do botão, na aba Livro de uma abertura sem medalha (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir mesmo assim'**
+  String get abrirMesmoAssim;
+
+  /// No resultado da prova que dá a 1ª medalha da abertura (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'O Livro abriu'**
+  String get livroAbriu;
+
+  /// Embaixo de "O Livro abriu" (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já começa com {sabe} de {total, plural, =1{1 lance} other{{total} lances}}.'**
+  String livroJaComecaCom(int sabe, int total);
+
+  /// Embaixo de "O Livro abriu", enquanto a conta não chega (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'A teoria inteira da abertura, no seu ritmo.'**
+  String get livroNoSeuRitmo;
+
+  /// No cartão de uma variante em Medalhas, com o Livro já aberto (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'No livro: {quantos, plural, =1{1 lance} other{{quantos} lances}} a aprender'**
+  String noLivroAAprender(int quantos);
+
+  /// No fim de "Como funcionam as medalhas" (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'Livro: a teoria inteira da abertura, com a porcentagem das partidas de mestres. O total muda conforme os lances que você escolhe.'**
+  String get ajudaDoLivro;
+
+  /// Na faixa do lance novo, no Livro (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'As {cor, select, brancas{brancas} other{pretas}} jogaram {lance} ({parte} dos mestres).'**
+  String jogaramComParteDosMestres(String cor, String lance, String parte);
+
+  /// Embaixo da porcentagem de um lance, no Livro (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'dos mestres'**
+  String get dosMestres;
+
+  /// A porcentagem de um lance do Livro dentro de outro texto (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'{parte} dos mestres'**
+  String parteDosMestres(String parte);
+
+  /// Embaixo de um lance jogado no tabuleiro que não é de teoria, no Livro (R17): sem porcentagem.
+  ///
+  /// In pt, this message translates to:
+  /// **'o seu lance'**
+  String get oSeuLanceSo;
+
+  /// Embaixo do lance da máquina, no Livro (R17): sem porcentagem.
+  ///
+  /// In pt, this message translates to:
+  /// **'o melhor do Stockfish'**
+  String get oMelhorDoStockfishSo;
+
+  /// No "?" da montagem, no Livro (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'O lance mais comum aqui na sua faixa de rating, e não entre mestres.'**
+  String get maisJogadoTextoNoLivro;
+
+  /// No "?" da montagem, no Livro (R17).
+  ///
+  /// In pt, this message translates to:
+  /// **'De cada 100 partidas de mestres que seguem a teoria nesta posição, {quantas} foram por aqui.'**
+  String quantoEJogadoTextoNoLivro(int quantas);
 }
 
 class _AppLocalizationsDelegate

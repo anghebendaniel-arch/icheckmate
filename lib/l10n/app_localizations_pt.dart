@@ -4851,4 +4851,288 @@ class AppLocalizationsPt extends AppLocalizations {
   String tituloEValor(String titulo, String valor) {
     return '$titulo: $valor';
   }
+
+  @override
+  String get abaMedalhas => 'Medalhas';
+
+  @override
+  String get abaLivro => 'Livro';
+
+  @override
+  String get contandoATeoria => 'Contando a teoria…';
+
+  @override
+  String get teoriaNaoPassaDaqui => 'A teoria da base não passa desta posição.';
+
+  @override
+  String livroAndamento(int treinados, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total lances',
+      one: '1 lance',
+    );
+    return '$treinados de $_temp0';
+  }
+
+  @override
+  String livroVariantesCompletas(int completas, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total variantes completas',
+      one: '1 variante completa',
+    );
+    return '$completas de $_temp0.';
+  }
+
+  @override
+  String livroFicaAgora(int agora, int comTudo) {
+    String _temp0 = intl.Intl.pluralLogic(
+      agora,
+      locale: localeName,
+      other: 'uns $agora lances',
+      one: '1 lance',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      comTudo,
+      locale: localeName,
+      other: 'uns $comTudo',
+      one: '1',
+    );
+    return 'Se o adversário seguir a teoria, você fica no livro $_temp0. Com tudo, $_temp1.';
+  }
+
+  @override
+  String quantosLancesDoLivro(int quantos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantos,
+      locale: localeName,
+      other: '$quantos lances',
+      one: '1 lance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String livroNenhumTreinado(int comTudo) {
+    String _temp0 = intl.Intl.pluralLogic(
+      comTudo,
+      locale: localeName,
+      other: 'uns $comTudo',
+      one: '1',
+    );
+    return 'Você ainda não treinou nenhum lance do livro. Com tudo, fica nele $_temp0.';
+  }
+
+  @override
+  String livroSoComTudo(int comTudo) {
+    String _temp0 = intl.Intl.pluralLogic(
+      comTudo,
+      locale: localeName,
+      other: 'uns $comTudo lances',
+      one: '1 lance',
+    );
+    return 'Com tudo, você fica no livro $_temp0.';
+  }
+
+  @override
+  String livroCompleto(int lances) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lances,
+      locale: localeName,
+      other: 'uns $lances lances',
+      one: '1 lance',
+    );
+    return 'Livro completo. Você fica nele $_temp0.';
+  }
+
+  @override
+  String livroLancesQueSaem(int quantos, String primeiro) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantos,
+      locale: localeName,
+      other: '$quantos lances seus saem do livro; o primeiro é $primeiro.',
+      one:
+          'Um lance seu sai do livro: $primeiro. A teoria dali em diante não entra.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get legendaDosMestres => 'em quantas partidas de mestres ela aparece';
+
+  @override
+  String livroDaVariante(int treinados, int total, int ultimo) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total lances',
+      one: '1 lance',
+    );
+    return '$treinados de $_temp0 · até o lance $ultimo';
+  }
+
+  @override
+  String livroVarianteCompleta(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total lances',
+      one: '1 lance',
+    );
+    return 'Completa · $_temp0';
+  }
+
+  @override
+  String livroVarianteFalada(String nome, String lances, String parte) {
+    return '$nome, $lances, em $parte das partidas de mestres';
+  }
+
+  @override
+  String livroFaltam(int faltam) {
+    String _temp0 = intl.Intl.pluralLogic(
+      faltam,
+      locale: localeName,
+      other: 'Faltam $faltam lances, do mais comum entre mestres ao mais raro.',
+      one: 'Falta 1 lance.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String livroFaltamPorVez(int faltam, int porVez) {
+    return 'Faltam $faltam lances, até $porVez por vez, do mais comum entre mestres ao mais raro.';
+  }
+
+  @override
+  String aprenderMaisLances(int quantos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantos,
+      locale: localeName,
+      other: '$quantos lances',
+      one: '1 lance',
+    );
+    return 'Aprender mais $_temp0';
+  }
+
+  @override
+  String livroAbreComONivel(String nivel) {
+    String _temp0 = intl.Intl.selectLogic(nivel, {
+      'bronze': 'o Bronze',
+      'prata': 'a Prata',
+      'ouro': 'o Ouro',
+      'platina': 'a Platina',
+      'other': 'o Diamante',
+    });
+    return 'O Livro abre com $_temp0';
+  }
+
+  @override
+  String livroTeoriaInteira(int total, int sabe) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total lances',
+      one: '1 lance',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      sabe,
+      locale: localeName,
+      other: ', e você já sabe $sabe.',
+      zero: '.',
+    );
+    return 'As medalhas ensinam o que os seus adversários mais jogam. O Livro tem a teoria inteira: $_temp0$_temp1';
+  }
+
+  @override
+  String livroFaltaParaAbrir(int variantes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      variantes,
+      locale: localeName,
+      other: 'Faltam $variantes variantes e a prova',
+      one: 'Falta 1 variante e a prova',
+      zero: 'Falta só a prova',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String continuarONivel(String nivel) {
+    String _temp0 = intl.Intl.selectLogic(nivel, {
+      'bronze': 'o Bronze',
+      'prata': 'a Prata',
+      'ouro': 'o Ouro',
+      'platina': 'a Platina',
+      'other': 'o Diamante',
+    });
+    return 'Continuar $_temp0';
+  }
+
+  @override
+  String get abrirMesmoAssim => 'Abrir mesmo assim';
+
+  @override
+  String get livroAbriu => 'O Livro abriu';
+
+  @override
+  String livroJaComecaCom(int sabe, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total lances',
+      one: '1 lance',
+    );
+    return 'Você já começa com $sabe de $_temp0.';
+  }
+
+  @override
+  String get livroNoSeuRitmo => 'A teoria inteira da abertura, no seu ritmo.';
+
+  @override
+  String noLivroAAprender(int quantos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      quantos,
+      locale: localeName,
+      other: '$quantos lances',
+      one: '1 lance',
+    );
+    return 'No livro: $_temp0 a aprender';
+  }
+
+  @override
+  String get ajudaDoLivro =>
+      'Livro: a teoria inteira da abertura, com a porcentagem das partidas de mestres. O total muda conforme os lances que você escolhe.';
+
+  @override
+  String jogaramComParteDosMestres(String cor, String lance, String parte) {
+    String _temp0 = intl.Intl.selectLogic(cor, {
+      'brancas': 'brancas',
+      'other': 'pretas',
+    });
+    return 'As $_temp0 jogaram $lance ($parte dos mestres).';
+  }
+
+  @override
+  String get dosMestres => 'dos mestres';
+
+  @override
+  String parteDosMestres(String parte) {
+    return '$parte dos mestres';
+  }
+
+  @override
+  String get oSeuLanceSo => 'o seu lance';
+
+  @override
+  String get oMelhorDoStockfishSo => 'o melhor do Stockfish';
+
+  @override
+  String get maisJogadoTextoNoLivro =>
+      'O lance mais comum aqui na sua faixa de rating, e não entre mestres.';
+
+  @override
+  String quantoEJogadoTextoNoLivro(int quantas) {
+    return 'De cada 100 partidas de mestres que seguem a teoria nesta posição, $quantas foram por aqui.';
+  }
 }

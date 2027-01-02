@@ -3,15 +3,18 @@
 library;
 
 import 'consulta_da_base.dart';
-import 'percurso_da_montagem.dart';
 import 'sugestoes_da_montagem.dart' show parteDaTeoriaAVista;
 
 /// A conta e o que ela já sabe, por posição e lado: dura enquanto durar a
-/// [ConsultaDaBase], que a guarda.
+/// [ConsultaDaBase], que a guarda. Com [meus], só os lances que ela diz contam na
+/// vez da pessoa; onde ela é nula, a teoria.
 class DuracaoDaTeoria {
-  DuracaoDaTeoria(this._consulta);
+  DuracaoDaTeoria(this._consulta, {this.meus});
 
   final ConsultaDaBase _consulta;
+
+  /// Os destinos dos lances da pessoa numa posição.
+  final List<String>? Function(String chave)? meus;
   final Map<(String, bool), double> _memoria = {};
 
   /// A de um lance de teoria da pessoa, contando ele. O que a memória ainda não
@@ -27,6 +30,9 @@ class DuracaoDaTeoria {
   List<(String, int)> _seguintes(String chave, {required bool daPessoa}) {
     final lugar = _consulta.lugar(chave);
     if (daPessoa) {
+      if (meus?.call(chave) case final destinos?) {
+        return [for (final d in destinos) (d, 1)];
+      }
       if (!_consulta.segue(chave)) return const [];
       final legais = [
         for (final r in lugar.respostas)

@@ -263,8 +263,8 @@ Quando duas regras se contradizem, a dúvida entra aqui e vai para "Decisões em
 - O Stockfish falhou: a conferência para, com "Tentar de novo", e o que já foi conferido fica. Falha ao guardar ou ao manter a tela acesa vai ao Diagnóstico, e ela segue.
 - Os resultados ficam em `conferencias/<id>.json`, na pasta de suporte (no backup automático do Android); arquivo ausente, corrompido ou de outra versão: começa do zero. Ao sair, o motor é desligado, a não ser que a escolha guardada seja ligado.
 
-## Aprender (R14, R14b, R12b, R14c, R12c, R14e)
-Desenho em docs/mockups/R14.md, R14b.md, R14c.md e R14e.md. É para conhecer uma abertura sem curso, uma variante por vez, da mais comum para a mais rara.
+## Aprender (R14, R14b, R12b, R14c, R12c, R14e, R17)
+Desenho em docs/mockups/R14.md, R14b.md, R14c.md, R14e.md e R17.md. É para conhecer uma abertura sem curso, uma variante por vez, da mais comum para a mais rara.
 
 Níveis e variantes:
 - Cinco níveis, pela chance de a posição aparecer a partir da de partida: Bronze, 1 em 10; Prata, 1 em 20; Ouro, 1 em 50; Platina, 1 em 100; Diamante, 1 em 200 (até a R12c, de Latão a Platina). Cada posição da pessoa é de um nível só, o primeiro cujo corte ela alcança. Não são as três etapas de "Montar com ajuda".
@@ -298,6 +298,21 @@ A tela da abertura:
 - O treino começa do lance 1 e pede os lances da variante ainda não treinados e os do caminho até eles. Numa feita ("Treinar de novo"), todos os dela.
 - "Parar aqui" volta à tela da abertura com o que foi guardado, sem treino. Pulou tudo e não há o que treinar: também.
 
+O Livro (R17):
+- Embaixo do título, "Medalhas | Livro". A tela abre sempre em Medalhas. O Livro é a teoria inteira da abertura: toda posição da vez da pessoa, a partir da de partida, com a linha inteira na teoria e algum lance de teoria a jogar. O adversário joga todos os lances que levam a uma posição de teoria, sem corte. A mesma posição por dois caminhos conta uma vez, com a chance maior.
+- A % de um lance é a parte dos mestres: as partidas de mestres da posição a que ele leva sobre a soma das de todos os lances de teoria dali. Lance que só está na lista de nomes vale 0%, e a tela diz "<1%". Nada disso depende da faixa: mudá-la não refaz a conta.
+- Lance da pessoa: os guardados que são de teoria; sem nenhum, a teoria que dura mais. Posição em que todo lance de teoria repete posição não conta. Guardado que sai da teoria não é seguido; se é o único, a posição não conta, e o cartão do alto diz "Um lance seu sai do livro: 5. h4. A teoria dali em diante não entra.".
+- Variantes com os nomes das medalhas, sem níveis, da mais comum entre mestres para a mais rara. A % da variante é a da posição mais provável dela, sem as do tronco comum; "até o lance N" é o último lance dela. Lance treinado vale dos dois lados. Completa: toda posição com lance, e todos treinados.
+- "Você fica no livro uns N lances": a média de lances de teoria da pessoa se o adversário só jogar teoria, com o que já foi treinado; "Com tudo", com o Livro inteiro.
+- Abre com qualquer medalha. Antes, a aba diz o que falta ("Faltam 2 variantes e a prova"; "Falta só a prova"), com "Continuar o Bronze" e "Abrir mesmo assim", que vale para aquela abertura até fechar o app. Nada é gravado.
+- A prova que dá a 1ª medalha da abertura mostra "O Livro abriu", que leva à aba; não aparece se a pessoa já o tinha aberto nem se a abertura não tem teoria.
+- Escolhida: a tocada; senão, a primeira por completar. "Aprender mais N lances" pergunta as até 8 posições mais prováveis entre mestres, com as do caminho, e depois treina esses lances e, se couber até 8, os que já tinham lance sem treino. "Treinar": só esses. "Treinar de novo": a variante inteira. A sessão acaba na aba Livro; o fim do treino diz "Treino completo".
+- O Livro também grava as ligações: as respostas do adversário que levam de uma posição guardada a outra que já tem lance da pessoa. Não mudam as medalhas nem o que o treino do repertório pede.
+- Na montagem aberta pelo Livro, as sugestões são as de teoria, com "72% dos mestres", e a da máquina, sem %. Lance fora da teoria não tem %. "Mais jogado" continua sendo o da faixa da pessoa. "dos mestres" some se não couber.
+- Em Medalhas, com o Livro aberto e contado, o cartão da variante diz "No livro: 107 lances a aprender".
+- A conta só começa com a aba aberta, ou no resultado da prova que o abre, em fatias. Trocar de aba não a para; outra tela por cima, sim, e na volta ela continua. Fica na memória a de uma abertura por vez; um lance novo refaz só o que mudou. Falhou: aviso na aba e o erro no Diagnóstico.
+- Partida fora da teoria, ou sem teoria adiante: "A teoria da base não passa desta posição.". Sem nível nenhum, o Livro abre direto. Enquanto as medalhas contam, não há o seletor.
+
 A prova e a medalha (R12b, R12c):
 - Cinco medalhas, uma por nível, uma prova cada: Bronze, Prata, Ouro, Platina e Diamante. Ganha, não se perde nem apaga. Quem ganhou antes da R12c tem a mesma, com o nome novo (o Latão virou Bronze). O "?" no alto da abertura explica as cinco.
 - Cada pergunta abre na posição de antes do último lance do adversário ("As brancas jogam…"); 0,4 s depois ele anda, e a pergunta vale (R14c).
@@ -307,7 +322,7 @@ A prova e a medalha (R12b, R12c):
 - "Repetir os N lances" treina só os errados, no lugar do resultado, e volta à tela da abertura; "Fazer a prova de novo" sorteia outra. Ao passar, "Parabéns!", e o botão do nível seguinte volta com a 1ª variante dele escolhida. Sair com alguma resposta pergunta antes; o respondido fica.
 
 Outros casos:
-- Poucas partidas da posição na faixa, ou a base que não abre: um aviso no lugar dos níveis; o livro no alto abre o estudo, que é o de sempre.
+- Poucas partidas da posição na faixa, ou a base que não abre: um aviso no lugar dos níveis; os ramos no alto abrem o estudo, que é o de sempre (o ícone era um livro até a R17).
 
 ## Montar com ajuda (R09b, R09c, R09d)
 - "＋ Criar" → "Montar com ajuda". O app joga as respostas que os adversários mais jogam e sugere lances de gente, conferidos pelo Stockfish. Desenho em docs/mockups/R09.md, R09c.md e R09d.md. A base de lances abre na primeira vez; falhou: "Não foi possível abrir a base de lances.", o erro vai ao Diagnóstico, em Aberturas, e a próxima abertura tenta de novo.

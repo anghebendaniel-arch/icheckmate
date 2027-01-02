@@ -9,13 +9,15 @@ import '../dominio/repertorio.dart';
 import '../l10n/app_localizations.dart';
 import 'aprender_ajuda.dart';
 import 'aprender_aba.dart' show textoDaFalha;
-import 'aprender_bolinha.dart' show LivrinhoDaLegenda;
+import 'aprender_busca.dart';
 import 'aprender_contas.dart';
 import 'aprender_fluxo.dart';
+import 'aprender_legenda.dart';
 import 'aprender_nivel.dart';
 import 'aprender_prova.dart';
 import 'aprender_variante.dart';
 import 'folha_de_ajuda.dart' show BotaoDeAjuda;
+import 'livro_aba.dart';
 import 'meus_treinos_estados.dart' show TextoNoCentro;
 import 'tela_a_vista.dart';
 import 'titulo_da_barra.dart';
@@ -45,21 +47,30 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
   /// Um treino, uma montagem ou o estudo abrindo: um toque só.
   bool _ocupada = false;
 
-  final _daEscolhida = GlobalKey();
+  final _busca = BuscaDaEscolhida();
 
-  /// A última que a rolagem foi buscar.
-  ({NivelDaAbertura nivel, NomeDaVariante? nome})? _buscada;
+  /// A aba escolhida (R17): começa sempre em Medalhas.
+  bool _noLivro = false;
+  TocadaNoLivro? _tocadaNoLivro;
+  final _buscaNoLivro = BuscaDaEscolhida();
+
+  /// A pessoa já foi ao Livro, com esta tela aberta.
+  bool _pediuOLivro = false;
+  bool _aVista = false;
 
   @override
   void initState() {
     super.initState();
     _contas.addListener(_aoMudar);
+    _contas.livro.addListener(_redesenhar);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _contas.mudarAVista(this, aVista: telaAVista(context));
+    _aVista = telaAVista(context);
+    _contas.mudarAVista(this, aVista: _aVista);
+    _cuidarDoLivro();
   }
 
   @override
@@ -67,10 +78,18 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
     _contas
       ..mudarAVista(this, aVista: false)
       ..removeListener(_aoMudar);
+    _contas.livro
+      ..largar(this)
+      ..removeListener(_redesenhar);
     super.dispose();
   }
 
-  void _aoMudar() => setState(() {});
+  void _aoMudar() {
+    _cuidarDoLivro();
+    _redesenhar();
+  }
+
+  void _redesenhar() => setState(() {});
 
   static ({NivelDaAbertura nivel, NomeDaVariante? nome}) _qual(
     EscolhaDaAbertura escolha,
@@ -96,30 +115,11 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
         andamento.aVez!;
   }
 
-  /// Leva a escolhida para a tela, quando ela muda sem um toque.
-  void _buscar(EscolhaDaAbertura escolhida) {
-    final esta = _qual(escolhida);
-    if (_buscada == esta) return;
-    _buscada = esta;
-    final tocada = _tocada != null;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final onde = _daEscolhida.currentContext;
-      if (onde == null || !onde.mounted) return;
-      unawaited(
-        Scrollable.ensureVisible(
-          onde,
-          alignment: tocada ? 1 : 0.5,
-          alignmentPolicy: tocada
-              // O cartão de baixo pode ter crescido por cima dela.
-              ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
-              : ScrollPositionAlignmentPolicy.explicit,
-          duration: const Duration(milliseconds: 250),
-        ),
-      );
-    });
-  }
-
-  Future<void> _fazer(Future<void> Function() abrir) async {
+  /// Abre uma tela por cima. [doLivro]: a variante do Livro que ela treina.
+  Future<void> _fazer(
+    Future<void> Function() abrir, {
+    NomeDaVariante? doLivro,
+  }) async {
     if (_ocupada) return;
     _ocupada = true;
     try {
@@ -127,7 +127,32 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
     } finally {
       _ocupada = false;
     }
-    if (mounted) setState(() => _tocada = null);
+    if (!mounted) return;
+    setState(() {
+      _tocada = null;
+      if (doLivro != null) _tocadaNoLivro = (nome: doLivro, daVolta: true);
+    });
+  }
+
+  void _irPara({required bool oLivro}) {
+    setState(() => _noLivro = oLivro);
+    _cuidarDoLivro();
+  }
+
+  /// A conta do Livro anda com esta tela à vista, depois de a pessoa o abrir, nas
+  /// duas abas. A que já foi feita só se refaz.
+  void _cuidarDoLivro() {
+    final mapa = _contas.abertura(widget.id)?.andamento?.mapa;
+    final bases = _contas.bases;
+    _pediuOLivro = _pediuOLivro || _noLivro;
+    if (_aVista &&
+        mapa != null &&
+        bases != null &&
+        (_pediuOLivro || _contas.livro.livro(widget.id) != null)) {
+      _contas.livro.pedir(this, widget.id, mapa, bases.aberturas);
+    } else {
+      _contas.livro.largar(this);
+    }
   }
 
   @override
@@ -155,7 +180,7 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
           IconButton(
             key: const Key('aprender-estudo'),
             tooltip: textos.verNoEstudo,
-            icon: const Icon(Icons.menu_book_outlined),
+            icon: const Icon(Icons.account_tree_outlined),
             onPressed: abertura == null
                 ? null
                 : () => unawaited(
@@ -169,13 +194,92 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
           null => textos.contandoVariantes,
           final falha => textoDaFalha(textos, falha),
         }),
-        final a when a.total == 0 => TextoNoCentro(
-          textos.poucasPartidasParaAprender,
+        final a => Column(
+          children: [
+            _seletor(textos),
+            Expanded(
+              child: _noLivro
+                  ? _livro(textos, a)
+                  : a.total == 0
+                  ? Center(
+                      child: SingleChildScrollView(
+                        child: TextoNoCentro(textos.poucasPartidasParaAprender),
+                      ),
+                    )
+                  : _niveis(context, a),
+            ),
+          ],
         ),
-        final a => _niveis(context, a),
       },
     );
   }
+
+  Widget _seletor(AppLocalizations textos) => Padding(
+    padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
+    child: SegmentedButton<bool>(
+      expandedInsets: EdgeInsets.zero,
+      showSelectedIcon: false,
+      style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact),
+      segments: [
+        for (final (oLivro, nome) in [
+          (false, textos.abaMedalhas),
+          (true, textos.abaLivro),
+        ])
+          ButtonSegment(
+            value: oLivro,
+            label: Text(
+              nome,
+              key: Key(oLivro ? 'aba-livro' : 'aba-medalhas'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+      ],
+      selected: {_noLivro},
+      onSelectionChanged: (escolha) => _irPara(oLivro: escolha.single),
+    ),
+  );
+
+  /// Com qualquer medalha, sem nenhum nível a ganhar ou porque a pessoa quis.
+  bool _livroAberto(AndamentoDaAbertura andamento) =>
+      andamento.medalhas.isNotEmpty ||
+      andamento.total == 0 ||
+      _contas.livro.abertoMesmoAssim(widget.id);
+
+  Widget _livro(AppLocalizations textos, AndamentoDaAbertura andamento) =>
+      AbaDoLivro(
+        livro: _contas.livro.livro(widget.id),
+        falha: _contas.livro.falhou
+            ? textoDaFalha(textos, FalhaDeAprender.base)
+            : null,
+        andamento: andamento,
+        aberto: _livroAberto(andamento),
+        tocada: _tocadaNoLivro,
+        busca: _buscaNoLivro,
+        aoTocar: (v) =>
+            setState(() => _tocadaNoLivro = (nome: v.nome, daVolta: false)),
+        aoAprender: (v) => unawaited(
+          _fazer(
+            () => widget.fluxo.aprenderDoLivro(context, widget.id, v),
+            doLivro: v.nome,
+          ),
+        ),
+        aoAbrirMesmoAssim: () => _contas.livro.abrirMesmoAssim(widget.id),
+        aoContinuar: () {
+          _tocada = null;
+          _irPara(oLivro: false);
+        },
+      );
+
+  /// Quantos lances de [v] faltam aprender no Livro já aberto e contado.
+  int _faltamNoLivro(AndamentoDaAbertura andamento, VarianteDoNivel v) =>
+      !_livroAberto(andamento)
+      ? 0
+      : _contas.livro
+                .livro(widget.id)
+                ?.variante(v.nome)
+                ?.faltam(andamento.treinados) ??
+            0;
 
   Widget _niveis(BuildContext context, AndamentoDaAbertura andamento) {
     final textos = AppLocalizations.of(context);
@@ -188,7 +292,15 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
         andamento.completo(n) ||
         _descobertos.contains(n);
     final niveis = andamento.mapa.niveis;
-    _buscar(escolhida);
+    _busca.levar(
+      _qual(escolhida),
+      regras: [
+        _tocada == null
+            ? ScrollPositionAlignmentPolicy.explicit
+            // O cartão de baixo pode ter crescido por cima dela.
+            : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ],
+    );
     return LayoutBuilder(
       builder: (context, espaco) => Column(
         children: [
@@ -199,17 +311,20 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Legenda(
-                    const _IconeDaLegenda(Icons.group_outlined),
+                  LinhaDaLegenda(
+                    const IconeDaLegenda(Icons.group_outlined),
                     textos.legendaDaChance,
                   ),
                   const SizedBox(height: 2),
-                  _Legenda(
-                    const _IconeDaLegenda(Icons.arrow_downward),
+                  LinhaDaLegenda(
+                    const IconeDaLegenda(Icons.arrow_downward),
                     textos.legendaDaVolta,
                   ),
                   const SizedBox(height: 2),
-                  _Legenda(const LivrinhoDaLegenda(), textos.legendaDoLivro),
+                  LinhaDaLegenda(
+                    const LivrinhoDaLegenda(),
+                    textos.legendaDoLivro,
+                  ),
                   for (final (i, nivel) in niveis.indexed) ...[
                     const SizedBox(height: 10),
                     if (aberto(nivel))
@@ -217,7 +332,7 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
                         nivel,
                         andamento: andamento,
                         escolhida: escolhida,
-                        chaveDaEscolhida: _daEscolhida,
+                        chaveDaEscolhida: _busca.chave,
                         aoEscolher: (e) => setState(() => _tocada = _qual(e)),
                       )
                     else
@@ -238,6 +353,7 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
               VarianteEscolhida(:final variante) => CartaoDaVariante(
                 variante,
                 andamento: andamento,
+                noLivro: _faltamNoLivro(andamento, variante),
                 aoTreinar: () => unawaited(
                   _fazer(
                     () => widget.fluxo.treinar(context, widget.id, variante),
@@ -249,7 +365,12 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
                 andamento: andamento,
                 aoFazer: () => unawaited(
                   _fazer(
-                    () => widget.fluxo.fazerAProva(context, widget.id, nivel),
+                    () => widget.fluxo.fazerAProva(
+                      context,
+                      widget.id,
+                      nivel,
+                      aoAbrirOLivro: () => _irPara(oLivro: true),
+                    ),
                   ),
                 ),
               ),
@@ -259,39 +380,4 @@ class _TelaDaAberturaState extends State<TelaDaAbertura> {
       ),
     );
   }
-}
-
-class _Legenda extends StatelessWidget {
-  const _Legenda(this.icone, this.texto);
-
-  final Widget icone;
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    final cor = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Row(
-      children: [
-        const SizedBox(width: 2),
-        SizedBox(width: LivrinhoDaLegenda.lado, child: icone),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Text(texto, style: TextStyle(fontSize: 11.8, color: cor)),
-        ),
-      ],
-    );
-  }
-}
-
-class _IconeDaLegenda extends StatelessWidget {
-  const _IconeDaLegenda(this.icone);
-
-  final IconData icone;
-
-  @override
-  Widget build(BuildContext context) => Icon(
-    icone,
-    size: 15,
-    color: Theme.of(context).colorScheme.onSurfaceVariant,
-  );
 }

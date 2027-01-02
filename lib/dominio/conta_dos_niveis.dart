@@ -8,8 +8,7 @@ import 'consulta_da_base.dart';
 import 'descida_das_variantes.dart';
 import 'montagem_do_repertorio.dart';
 import 'niveis_da_abertura.dart';
-import 'nome_da_variante.dart';
-import 'nome_dado_pelo_app.dart';
+import 'nomes_das_variantes.dart';
 import 'plano.dart' show vezDaCor;
 import 'sugestoes_da_montagem.dart';
 
@@ -69,16 +68,13 @@ class ContaDosNiveis {
   late final MapaDosNiveis mapa = _montar();
 
   MapaDosNiveis _montar() {
-    final repetidos = curtosRepetidos(
+    final nomes = NomesNaTela(
       descida.pelaChance.values.expand((v) => v.keys),
-    );
-    final nomes = nomesDadosPeloApp(
-      {
+      comecos: {
         for (final v in descida.variantes.values.expand((v) => v))
-          if (v.nome.familia.isEmpty) v.nome: v.comeco.caminho,
+          v.nome: v.comeco,
       },
-      montagem.comeco.caminho.length,
-      montagem.cor,
+      montagem: montagem,
     );
     final variantes = <NivelDaAbertura, List<VarianteDoNivel>>{};
     for (final MapEntry(key: nivel, value: doNivel)
@@ -92,8 +88,8 @@ class ContaDosNiveis {
             nivel: nivel,
             cor: montagem.cor,
             nome: v.nome,
-            nomeNaTela: nomeNaTela(v.nome, repetidos),
-            nomeDoApp: nomes[v.nome],
+            nomeNaTela: nomes.de(v.nome),
+            nomeDoApp: nomes.doApp[v.nome],
             noLivro: v.noLivro,
             posicoes: List.unmodifiable(v.posicoes),
             chance: v.comeco.chance,
@@ -111,67 +107,24 @@ class ContaDosNiveis {
   PosicoesPorNivel _pelaChance() {
     final minhas = [
       for (final p in _andar.percurso.posicoes)
-        if (vezDaCor(p.chave, montagem.cor) && _continua(p.chave)) p,
+        if (vezDaCor(p.chave, montagem.cor) && montagem.consulta.segue(p.chave))
+          p,
     ];
-    final proprios = _nomesProprios(minhas);
-    final doTronco = _donosDoTronco(minhas, proprios);
-    final daPartida = montagem.comeco.caminho.length;
+    final donas = donasDasPosicoes(minhas, montagem, aberturas);
     final PosicoesPorNivel porNivel = {
       for (final n in NivelDaAbertura.values) n: {},
     };
     for (final p in minhas) {
-      final nivel = NivelDaAbertura.daChance(p.chance)!;
-      final proprio = proprios[p.chave];
-      final dono = proprio == null ? doTronco[p.chave] : null;
-      final nome =
-          proprio ?? dono ?? nomePeloLance(p.caminho, daPartida, montagem.cor);
-      (porNivel[nivel]![nome] ??= []).add(
+      final (:nome, :doTronco) = donas[p.chave]!;
+      (porNivel[NivelDaAbertura.daChance(p.chance)!]![nome] ??= []).add(
         PosicaoDaVariante(
           p,
           guardados: arvore.guardadosEm(p.chave),
           sugerido: _sugeridos[p.chave],
-          doTronco: dono != null,
+          doTronco: doTronco,
         ),
       );
     }
     return porNivel;
-  }
-
-  bool _continua(String chave) => montagem.consulta.segue(chave);
-  Map<String, NomeDaVariante> _nomesProprios(List<PosicaoDaMontagem> minhas) {
-    final partida = aberturas.daLinhaDeChaves(montagem.comeco.chaves);
-    final daLista = nomeNaListaDeAberturas(
-      montagem.comeco.caminho,
-      montagem.cor,
-    );
-    return {
-      for (final p in minhas)
-        p.chave: ?nomeProprio(
-          aberturas.daLinhaDeChaves(p.chaves),
-          partida,
-          daLista: daLista,
-        ),
-    };
-  }
-
-  /// Para cada posição sem nome, a variante mais provável que passa por ela, do
-  /// mesmo nível ou de um anterior.
-  Map<String, NomeDaVariante> _donosDoTronco(
-    List<PosicaoDaMontagem> minhas,
-    Map<String, NomeDaVariante> proprios,
-  ) {
-    final donos = <String, NomeDaVariante>{};
-    for (final p in minhas) {
-      final nome = proprios[p.chave];
-      if (nome == null) continue;
-      final nivel = NivelDaAbertura.daChance(p.chance)!;
-      for (var antes = p.anterior; antes != null; antes = antes.anterior) {
-        if (proprios.containsKey(antes.chave)) continue;
-        // A conta anda para trás: dali em diante, só níveis de antes do dela.
-        if (NivelDaAbertura.daChance(antes.chance)! != nivel) break;
-        donos.putIfAbsent(antes.chave, () => nome);
-      }
-    }
-    return donos;
   }
 }

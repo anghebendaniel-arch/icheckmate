@@ -23,6 +23,12 @@ enum IconeDaSugestao {
   };
 }
 
+/// Um texto na cor da etiqueta Teoria (R17): a dela some no tema escuro.
+Color corDeTeoria(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.light
+    ? IconeDaSugestao.teoria.cor
+    : const Color(0xFFFFB866);
+
 const _estilo = TextStyle(
   fontSize: 11,
   height: 1.2,

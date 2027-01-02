@@ -9,6 +9,9 @@ import 'arvore.dart';
 import 'base_de_lances.dart';
 import 'duracao_da_teoria.dart';
 
+/// Com menos partidas que isto na faixa, a posição encerra o ramo.
+const partidasParaSeguir = 20;
+
 /// Um lance legal, na forma padrão (ver [LanceNormalizado]), e de onde ele sai.
 typedef LanceDaMontagem = ({
   String origem,
@@ -32,7 +35,7 @@ LanceDaMontagem? lanceDaMontagem(String origem, Move lance, [Position? de]) {
 
 /// Uma posição na faixa da consulta.
 class LugarNaBase {
-  LugarNaBase._(
+  LugarNaBase(
     this.chave,
     this.partidas,
     this.partidasDeMestres,
@@ -64,7 +67,8 @@ class LugarNaBase {
   });
 
   /// Todos os lances legais, com cada promoção.
-  late final List<LanceDaMontagem> legais = [
+  List<LanceDaMontagem> get legais => _legais;
+  late final List<LanceDaMontagem> _legais = [
     for (final MapEntry(key: de, value: casas) in posicao.legalMoves.entries)
       for (final para in casas.squares)
         if (posicao.board.roleAt(de) == Role.pawn &&
@@ -77,23 +81,39 @@ class LugarNaBase {
 }
 
 class ConsultaDaBase {
-  ConsultaDaBase(this._base, this.faixa);
+  ConsultaDaBase(this.base, this.faixa);
 
-  final BaseDeLances _base;
+  final BaseDeLances base;
   final FaixaDeRating faixa;
   final Map<String, LugarNaBase> _lugares = {};
 
   /// Quanto a teoria ainda dura, com o que já foi contado (R14c).
   late final DuracaoDaTeoria duracao = DuracaoDaTeoria(this);
 
-  LugarNaBase lugar(String chave) => _lugares.putIfAbsent(chave, () {
-    final posicao = _base.daChave(chave);
-    return LugarNaBase._(
+  /// A consulta de onde sai a etiqueta "Mais jogado": a da faixa da pessoa.
+  ConsultaDaBase get daEtiqueta => this;
+
+  LugarNaBase lugar(String chave) =>
+      _lugares.putIfAbsent(chave, () => lerLugar(chave));
+
+  /// O de [lugar], lido agora: quem chama é [lugar].
+  LugarNaBase lerLugar(String chave) {
+    final posicao = base.daChave(chave);
+    return LugarNaBase(
       chave,
       posicao?.partidas(faixa) ?? 0,
       posicao?.partidasDeMestres ?? 0,
       posicao?.lancesDaFaixa(faixa) ?? const [],
-      _base.ehTeoria(chave),
+      base.ehTeoria(chave),
     );
-  });
+  }
+
+  /// A conta passa de [chave]: a base tem partidas, e o jogo não acabou ali.
+  bool segue(String chave) {
+    final aqui = lugar(chave);
+    return aqui.partidas >= partidasParaSeguir && !aqui.acabou;
+  }
+
+  /// A conta anda por um [lance] guardado da pessoa.
+  bool andaPor(LanceDaMontagem lance) => true;
 }

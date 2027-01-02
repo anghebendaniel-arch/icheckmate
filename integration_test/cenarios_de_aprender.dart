@@ -15,6 +15,7 @@ import 'package:icheckmate/app/preferencias.dart';
 import 'package:icheckmate/app/registro_de_erros.dart';
 import 'package:icheckmate/dados/banco.dart';
 import 'package:icheckmate/dominio/base_de_lances.dart';
+import 'package:icheckmate/dominio/livro_da_abertura.dart';
 import 'package:icheckmate/dominio/niveis_da_abertura.dart';
 import 'package:icheckmate/dominio/velocidade_do_treino.dart';
 import 'package:icheckmate/telas/aprender_bolinha.dart';
@@ -35,6 +36,8 @@ Future<List<int>> comAberturas(
   WidgetTester tester,
   Map<String, int Function(MapaDosNiveis)> aberturas, {
   Map<String, Set<NivelDaAbertura>> provas = const {},
+  Map<String, Iterable<PosicaoDaVariante> Function(LivroDaAbertura)> doLivro =
+      const {},
   MotorDeAnalise? motor,
   Medidor? medidor,
   Preferencias? preferencias,
@@ -56,6 +59,7 @@ Future<List<int>> comAberturas(
         aberturas: nomes,
         feitas: feitas,
         provas: provas[nome] ?? const {},
+        doLivro: doLivro[nome],
         faixa: _faixa,
       ),
   ];

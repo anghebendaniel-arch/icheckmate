@@ -30,11 +30,15 @@ class CartaoDaVariante extends StatelessWidget {
     super.key,
     required this.andamento,
     required this.aoTreinar,
+    this.noLivro = 0,
   });
 
   final VarianteDoNivel variante;
   final AndamentoDaAbertura andamento;
   final VoidCallback aoTreinar;
+
+  /// Quantos lances dela faltam aprender no Livro (R17); 0: nada a dizer.
+  final int noLivro;
 
   @override
   Widget build(BuildContext context) {
@@ -57,50 +61,17 @@ class CartaoDaVariante extends StatelessWidget {
     AppLocalizations textos, {
     required bool feita,
   }) {
-    final onde = variante.maisProvavel.posicao;
-    final ultimo = onde.lance;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return CorpoDaVariante(
+      variante,
       children: [
-        MiniTabuleiro(
-          lado: 92,
-          cor: variante.cor,
-          fen: onde.chave,
-          ultimoLance: ultimo == null ? null : Move.parse(ultimo.uci),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: DefaultTextStyle.merge(
-            style: textoNoCartaoDeBaixo,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  nomeDaVariante(textos, variante),
-                  key: const Key('aprender-nome'),
-                  style: nomeNoCartaoDeBaixo,
-                ),
-                if (variante.nomeDoApp != null)
-                  Text(
-                    textos.nomeEDoApp(variante.nomeNaTela),
-                    key: const Key('aprender-sem-nome'),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                const SizedBox(height: 4),
-                if (feita)
-                  Text(textos.jaTreinouAVariante)
-                else if (variante.jaSabida(andamento.treinados))
-                  ..._volta(context, textos)
-                else
-                  ..._nova(context, textos),
-                if (!feita) ?_quantos(textos),
-              ],
-            ),
-          ),
-        ),
+        if (feita)
+          Text(textos.jaTreinouAVariante)
+        else if (variante.jaSabida(andamento.treinados))
+          ..._volta(context, textos)
+        else
+          ..._nova(context, textos),
+        if (!feita) ?_quantos(textos),
+        if (noLivro > 0) _NoLivro(noLivro),
       ],
     );
   }
@@ -238,6 +209,89 @@ class _Lance extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// O corpo do cartão de baixo de uma variante: a posição dela, o nome e os
+/// [children].
+class CorpoDaVariante extends StatelessWidget {
+  const CorpoDaVariante(this.variante, {super.key, required this.children});
+
+  final VarianteDeAprender variante;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    final onde = variante.maisProvavel.posicao;
+    final ultimo = onde.lance;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        MiniTabuleiro(
+          lado: 92,
+          cor: variante.cor,
+          fen: onde.chave,
+          ultimoLance: ultimo == null ? null : Move.parse(ultimo.uci),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: DefaultTextStyle.merge(
+            style: textoNoCartaoDeBaixo,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  nomeDaVariante(textos, variante),
+                  key: const Key('aprender-nome'),
+                  style: nomeNoCartaoDeBaixo,
+                ),
+                if (variante.nomeDoApp != null)
+                  Text(
+                    textos.nomeEDoApp(variante.nomeNaTela),
+                    key: const Key('aprender-sem-nome'),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                const SizedBox(height: 4),
+                ...children,
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "No livro: 107 lances a aprender".
+class _NoLivro extends StatelessWidget {
+  const _NoLivro(this.quantos);
+
+  final int quantos;
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = corDeTeoria(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(IconeDaSugestao.teoria.icone, size: 16, color: cor),
+          const SizedBox(width: 5),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context).noLivroAAprender(quantos),
+              key: const Key('aprender-no-livro'),
+              style: TextStyle(fontWeight: FontWeight.w600, color: cor),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

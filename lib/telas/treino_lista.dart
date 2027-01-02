@@ -166,7 +166,8 @@ class _Titulo extends StatelessWidget {
 }
 
 /// A bolinha e o nome do repertório, embaixo da barra de cima: "Caro-Kann ·
-/// 10 treinos". O nome corta com reticências; [depois], não.
+/// 10 treinos". O nome corta com reticências; [depois],
+/// não: com a data de outro ano e a letra grande, quebra a linha.
 class LinhaDoRepertorio extends StatelessWidget {
   const LinhaDoRepertorio({
     super.key,
@@ -185,21 +186,31 @@ class LinhaDoRepertorio extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Row(
-        children: [
-          BolinhaDaCor(cor: repertorio.cor),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              repertorio.nome,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: estilo,
+      child: LayoutBuilder(
+        builder: (context, limites) => Row(
+          children: [
+            BolinhaDaCor(cor: repertorio.cor),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                repertorio.nome,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: estilo,
+              ),
             ),
-          ),
-          if (depois.isNotEmpty)
-            Text(depois, key: const Key('depois-do-nome'), style: estilo),
-        ],
+            if (depois.isNotEmpty)
+              ConstrainedBox(
+                // Um quarto fica para a bolinha e o nome.
+                constraints: BoxConstraints(maxWidth: limites.maxWidth * 0.75),
+                child: Text(
+                  depois,
+                  key: const Key('depois-do-nome'),
+                  style: estilo,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -69,7 +69,7 @@ class TelaDaMontagem extends StatefulWidget {
   /// Só as perguntas de uma variante (R14). No fim delas, sem a tela "Etapa
   /// pronta", [aoAcabar] recebe a árvore e as etapas da sessão (R14c) e tira esta
   /// tela.
-  final SessaoDaVariante? presa;
+  final SessaoDeAprender? presa;
   final void Function(ArvoreDoRepertorio, List<EtapaDaSessao>)? aoAcabar;
 
   @override

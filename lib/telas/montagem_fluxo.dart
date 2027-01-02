@@ -150,7 +150,7 @@ class FluxoDaMontagem {
   Future<void> daVariante(
     BuildContext context,
     ComecoDaMontagem comeco,
-    SessaoDaVariante presa, {
+    SessaoDeAprender presa, {
     required BaseDeLances base,
     required ConsultaDaBase consulta,
     required Future<void>? Function(ArvoreDoRepertorio, List<EtapaDaSessao>)
@@ -163,7 +163,7 @@ class FluxoDaMontagem {
         builder: (_) => TelaDaMontagem(
           comeco: comeco,
           base: base,
-          faixa: consulta.faixa,
+          faixa: consulta.daEtiqueta.faixa,
           consulta: consulta,
           gravacao: gravacao,
           motor: motor,

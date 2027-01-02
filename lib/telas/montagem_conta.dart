@@ -13,7 +13,7 @@ class ContaDaMontagem {
   final MontagemDoRepertorio montagem;
 
   /// Nula em "Montar com ajuda".
-  final SessaoDaVariante? presa;
+  final SessaoDeAprender? presa;
 
   EtapaDaMontagem etapa = EtapaDaMontagem.primeira;
   late PercursoDaMontagem _percurso;
@@ -67,7 +67,7 @@ class ContaDaMontagem {
     return _percurso.proxima(
       depoisDe: depoisDe,
       puladas: puladas,
-      so: presa?.perguntas,
+      so: presa?.aPerguntar(guardados),
     );
   }
 

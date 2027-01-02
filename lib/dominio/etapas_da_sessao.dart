@@ -38,8 +38,15 @@ enum EtapaDaSessao {
 /// quantos a pessoa guardou nela, que o cartão "Agora, testar" mostra. Só de
 /// existir, a velocidade é a de Aprender.
 class TreinoDeAprender {
-  const TreinoDeAprender({this.etapas = const [], this.guardados});
+  const TreinoDeAprender({
+    this.etapas = const [],
+    this.guardados,
+    this.doLivro = false,
+  });
 
   final List<EtapaDaSessao> etapas;
   final int? guardados;
+
+  /// Uma parte de uma variante do Livro (R17): o fim não a dá por completa.
+  final bool doLivro;
 }

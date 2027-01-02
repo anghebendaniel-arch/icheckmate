@@ -187,6 +187,7 @@ class FaixaDoLanceNovo extends StatelessWidget {
     BuildContext context, {
     required CorDoRepertorio adversario,
     required ({String numerado, double? parte})? lance,
+    bool deMestres = false,
   }) {
     final textos = AppLocalizations.of(context);
     final resto = switch (lance) {
@@ -195,11 +196,12 @@ class FaixaDoLanceNovo extends StatelessWidget {
         adversario.name,
         numerado,
       ),
-      (:final numerado, :final parte?) => textos.jogaramComParte(
-        adversario.name,
-        numerado,
-        textoDaParte(textos, parte),
-      ),
+      (:final numerado, :final parte?) =>
+        (deMestres ? textos.jogaramComParteDosMestres : textos.jogaramComParte)(
+          adversario.name,
+          numerado,
+          textoDaParte(textos, parte),
+        ),
     };
     return TextSpan(
       style: letra(context),

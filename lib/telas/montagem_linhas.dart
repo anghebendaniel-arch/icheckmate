@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../dominio/arvore.dart';
 import '../dominio/arvore_em_ensaio.dart';
 import '../dominio/consulta_da_base.dart';
+import '../dominio/lente_do_livro.dart';
 import '../dominio/linha_do_estudo.dart' show lanceNumerado;
 import '../dominio/montagem_do_repertorio.dart';
 import '../dominio/ordem_das_sugestoes.dart';
@@ -31,6 +32,9 @@ mixin LinhasDaMontagem on ChangeNotifier {
   ArvoreDoRepertorio _comOCaminho = ArvoreDoRepertorio.vazia;
 
   bool get semStockfish => conferencia.falhou;
+
+  /// No Livro (R17): a parte é a das partidas de mestres, e só a teoria a tem.
+  bool get deMestres => montagem.consulta is LenteDoLivro;
 
   /// O "Mais N" está aberto nesta pergunta.
   bool get comTodas => _comTodas == aqui.chave;
@@ -218,7 +222,13 @@ mixin LinhasDaMontagem on ChangeNotifier {
       numerado: lanceNumerado(anterior.caminho.length, lance.san),
       parte: aqui.chave == montagem.comeco.chave
           ? null
-          : aqui.chance / anterior.chance,
+          // E não a divisão das chances: entre mestres, as duas podem ser 0.
+          : montagem.consulta
+                .lugar(anterior.chave)
+                .respostas
+                .where((r) => r.uci == lance.uci)
+                .firstOrNull
+                ?.parte,
     );
   }
 

@@ -56,7 +56,7 @@ class ControleDaMontagem extends ChangeNotifier with LinhasDaMontagem {
   final ComecoDaMontagem comeco;
 
   /// Não nula: só as perguntas de uma variante de Aprender (R14).
-  final SessaoDaVariante? presa;
+  final SessaoDeAprender? presa;
   final FaixaDeRating faixa;
   final GravacaoDaMontagem gravacao;
   final MotorDeAnalise motor;

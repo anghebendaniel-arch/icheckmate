@@ -36,6 +36,7 @@ As primeiras vieram do iCan (Flutter, 10/2026 a 12/2026) e valem para o iCheckma
 - Cenário do emulador pode ser ensaiado no computador: um teste temporário, fora do commit, põe `IntegrationTestWidgetsFlutterBinding`, finge o canal `plugins.flutter.io/integration_test` e chama o grupo de cenários. Não vale para o que usa plugin de verdade (R12b).
 - Na política de fábrica do integration_test, o quadro que o app pede sozinho é descartado, e um laço de quadros passa sem ser visto: para medir o app parado, `binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive`, e a de antes na volta (TEC-10).
 - Item de lista preguiçosa fora da vista não existe para o `find`: seção nova no alto empurra as outras. No cenário, `scrollUntilVisible`; no teste de tela, uma tela mais alta (TEC-10).
+- Conta em fatias: meça o maior passo, e não só o total. Um passo que chama outra conta com `deUmaVez` trava a tela do mesmo jeito (3,9 s na English); o teste conta quantas posições cada passo lê (R17).
 - As capturas dos cenários viajam em base64 (test_driver/capturas.dart), nunca na lista de bytes do integration_test: eram uns 140 milhões de letras num JSON só, e o texto de uma falha num cenário, com letras fora do Latin-1, dobrava o tamanho, estourava a memória do app e perdia todas. O driver só grava com cenário falho por causa do `writeResponseOnFailure: true` (R14d).
 - Mudou a ordem ou o lugar de algo na tela: procure com `grep` em integration_test/ os cenários que medem isso; a suíte não os roda (R14d).
 

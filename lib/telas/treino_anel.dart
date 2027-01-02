@@ -30,7 +30,7 @@ class AnelDoTreino extends StatelessWidget {
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
     return CustomPaint(
-      painter: _Traco(
+      painter: TracoDoAnel(
         porcentagem / 100 * cheio,
         largura: traco,
         fundo: cores.secondaryContainer,
@@ -59,8 +59,9 @@ class AnelDoTreino extends StatelessWidget {
   }
 }
 
-class _Traco extends CustomPainter {
-  const _Traco(
+/// Quanto do anel está cheio, do alto para a direita.
+class TracoDoAnel extends CustomPainter {
+  const TracoDoAnel(
     this.parte, {
     required this.largura,
     required this.fundo,
@@ -93,6 +94,6 @@ class _Traco extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Traco anterior) =>
+  bool shouldRepaint(TracoDoAnel anterior) =>
       anterior.parte != parte || anterior.fundo != fundo || anterior.cor != cor;
 }

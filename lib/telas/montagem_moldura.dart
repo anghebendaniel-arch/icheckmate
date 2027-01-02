@@ -45,7 +45,7 @@ AppBar barraDaMontagem(
       chaveDeBaixo: const Key('montagem-etapa'),
     ),
     actions: [
-      const BotaoDaLegenda(),
+      BotaoDaLegenda(deMestres: controle.deMestres),
       BolinhaDaCor(cor: controle.comeco.cor),
       const SizedBox(width: 16),
     ],

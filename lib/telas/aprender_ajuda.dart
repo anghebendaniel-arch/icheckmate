@@ -32,6 +32,12 @@ class AjudaDasMedalhas extends StatelessWidget {
           ),
         const SizedBox(height: 8),
         const _ParaSempre(),
+        const SizedBox(height: 10),
+        Text(
+          textos.ajudaDoLivro,
+          key: const Key('ajuda-do-livro'),
+          style: estiloDaAjuda(context),
+        ),
       ],
     );
   }

@@ -182,8 +182,20 @@ void cenariosDaProva() {
     }
     expect(textoDe(tester, 'prova-titulo'), 'Parabéns!');
     await esperarAsMedalhas(tester);
+    // CT-263: "O Livro abriu" (R17), com a conta já feita, leva à aba dele.
+    await ate(
+      tester,
+      'a conta do Livro',
+      () => find
+          .textContaining('Você já começa com')
+          .hitTestable()
+          .evaluate()
+          .isNotEmpty,
+    );
     await capturar(tester, '167-prova-medalha');
-    await tocar(tester, 'prova-comecar');
+    await verETocar(tester, 'prova-livro-abriu');
+    await esperar(tester, chave('livro-alto'));
+    await tocar(tester, 'aba-medalhas');
     await esperar(tester, chave('nivel-prata'));
   });
 

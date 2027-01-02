@@ -35,6 +35,8 @@ class Sugestao {
   /// De 0 a 1; 0 se a base não tem o lance aqui.
   final double parte;
   final bool ehTeoria;
+
+  /// O mais jogado na faixa da pessoa: a etiqueta.
   final bool ehMaisJogado;
 
   /// O melhor do Stockfish.
@@ -73,22 +75,26 @@ const MelhorDoStockfish semMelhor = (sabido: true, lance: null);
 /// As sugestões da base em [aqui], na ordem: teoria, da que dura mais para a que
 /// dura menos e, no empate ou sem [duracao], da mais jogada para a menos; depois
 /// os outros. O mais jogado aparece sempre: fora das primeiras linhas, toma o
-/// lugar da última delas.
+/// lugar da última delas. No Livro (R17), esse é o dos mestres, e a etiqueta
+/// continua a da faixa. Sem [comEtiqueta], ninguém a leva: só a ordem interessa.
 SugestoesDaPosicao sugestoesDaBase(
   ConsultaDaBase consulta,
   PosicaoDaMontagem aqui,
   ArvoreDoRepertorio arvore, {
   DuracaoDoLance? duracao,
+  bool comEtiqueta = true,
 }) {
   final lugar = consulta.lugar(aqui.chave);
   final partes = {for (final r in lugar.respostas) r.uci: r.parte};
   final maisJogado = _jogaveis(lugar, aqui, arvore).firstOrNull;
+  final etiqueta = comEtiqueta ? _etiqueta(consulta, aqui, arvore) : null;
   Sugestao sugestao(LanceDaMontagem l, {required bool teoria}) => Sugestao(
     l,
     parte: partes[l.uci] ?? 0,
     ehTeoria: teoria,
-    ehMaisJogado: l.uci == maisJogado?.uci,
+    ehMaisJogado: l.uci == etiqueta,
   );
+  bool ehOMaisJogado(Sugestao s) => s.lance.uci == maisJogado?.uci;
 
   // Todos os lances legais: a base não guarda os muito raros.
   final teoria = [
@@ -104,7 +110,7 @@ SugestoesDaPosicao sugestoesDaBase(
           (partes[l.uci]! >= parteDoCandidato || l.uci == maisJogado?.uci))
         sugestao(l, teoria: false),
   ];
-  bool rara(Sugestao s) => s.parte < parteDaTeoriaAVista && !s.ehMaisJogado;
+  bool rara(Sugestao s) => s.parte < parteDaTeoriaAVista && !ehOMaisJogado(s);
   final comum = teoria.where((s) => !rara(s)).toList();
   if (duracao != null) {
     final dura = {
@@ -118,7 +124,7 @@ SugestoesDaPosicao sugestoesDaBase(
   final emOrdem = [...comum, ...outros];
   final aVista = emOrdem.take(linhasDaBase).toList();
   final mais = emOrdem.skip(linhasDaBase).toList();
-  final escondido = mais.indexWhere((s) => s.ehMaisJogado);
+  final escondido = mais.indexWhere(ehOMaisJogado);
   if (escondido >= 0) {
     final maisJogado = mais.removeAt(escondido);
     mais.insert(0, aVista.removeLast());
@@ -161,6 +167,21 @@ Sugestao? primeiraSugestao(
     ehTeoria: teoria != null,
     ehMaisJogado: lance.uci == jogaveis.first.uci,
   );
+}
+
+/// O lance que leva a etiqueta "Mais jogado" em [aqui]: no Livro, só com
+/// partidas bastantes na faixa.
+String? _etiqueta(
+  ConsultaDaBase consulta,
+  PosicaoDaMontagem aqui,
+  ArvoreDoRepertorio arvore,
+) {
+  final daFaixa = consulta.daEtiqueta;
+  final lugar = daFaixa.lugar(aqui.chave);
+  if (!identical(daFaixa, consulta) && lugar.partidas < partidasParaSeguir) {
+    return null;
+  }
+  return _jogaveis(lugar, aqui, arvore).firstOrNull?.uci;
 }
 
 int _porParte(Sugestao a, Sugestao b) {
@@ -211,7 +232,7 @@ Sugestao sugestaoDoLance(
         0,
     ehTeoria:
         naTeoria(consulta, aqui) && consulta.lugar(lance.destino).ehTeoria,
-    ehMaisJogado: _jogaveis(lugar, aqui, arvore).firstOrNull?.uci == lance.uci,
+    ehMaisJogado: _etiqueta(consulta, aqui, arvore) == lance.uci,
   );
 }
 

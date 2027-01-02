@@ -215,7 +215,8 @@ class _Mensagem extends StatelessWidget {
           respiroDaMensagem.baixo,
         ),
         child: FraseDaParada(switch (controle.rodada.tipo) {
-          TipoDeTreino.variante => textos.varianteCompleta,
+          TipoDeTreino.variante when !(controle.deAprender?.doLivro ?? false) =>
+            textos.varianteCompleta,
           TipoDeTreino.revisaoDoDia => textos.revisaoCompleta,
           _ => textos.treinoCompleto,
         }, cor: corDeCertos(context)),

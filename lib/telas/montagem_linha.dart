@@ -98,6 +98,7 @@ class LinhaDaSugestao extends StatelessWidget {
     required this.guardado,
     required this.variante,
     required this.aoTocar,
+    required this.deMestres,
     this._marca = _Marca.nenhuma,
   }) : super(key: Key('sugestao-${sugestao.lance.uci}'));
 
@@ -120,6 +121,7 @@ class LinhaDaSugestao extends StatelessWidget {
       aoTocar: livre && (guardado || controle.podeGuardar(lance))
           ? () => controle.escolher(lance)
           : null,
+      deMestres: controle.deMestres,
     );
   }
 
@@ -128,6 +130,7 @@ class LinhaDaSugestao extends StatelessWidget {
     Sugestao sugestao, {
     required PerguntaRespondida respondida,
     required BaseDeAberturas? base,
+    required bool deMestres,
   }) {
     final lance = sugestao.lance;
     final ehOGuardado = lance.uci == respondida.guardado.uci;
@@ -139,6 +142,7 @@ class LinhaDaSugestao extends StatelessWidget {
       guardado: ehOGuardado || respondida.jaGuardados.contains(lance.uci),
       variante: _variante(base, respondida.aqui.chaves, sugestao),
       aoTocar: null,
+      deMestres: deMestres,
       marca: ehOGuardado ? _Marca.guardada : _Marca.apagada,
     );
   }
@@ -152,6 +156,9 @@ class LinhaDaSugestao extends StatelessWidget {
   final bool guardado;
   final String? variante;
   final VoidCallback? aoTocar;
+
+  /// No Livro (R17): a parte é a dos mestres, e só um lance de teoria a tem.
+  final bool deMestres;
   final _Marca _marca;
 
   /// Só quando o lance muda de variante.
@@ -195,11 +202,14 @@ class LinhaDaSugestao extends StatelessWidget {
   Widget _lance(BuildContext context, AppLocalizations textos) {
     final cores = Theme.of(context).colorScheme;
     final parte = TextSpan(
-      text: textoDaParte(textos, sugestao.parte),
+      text: deMestres && !sugestao.ehTeoria
+          ? ''
+          : textoDaParte(textos, sugestao.parte),
       style: TextStyle(
         fontSize: 13,
         height: 1.25,
-        color: cores.onSurfaceVariant,
+        fontWeight: deMestres ? FontWeight.w600 : null,
+        color: deMestres ? corDeTeoria(context) : cores.onSurfaceVariant,
       ),
     );
     return LayoutBuilder(
@@ -276,14 +286,64 @@ class LinhaDaSugestao extends StatelessWidget {
           _lance(context, textos),
           if (etiquetas.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Wrap(
-              spacing: 4,
-              runSpacing: 2,
-              children: [for (final e in etiquetas) EtiquetaDaSugestao(e)],
-            ),
+            if (deMestres && sugestao.ehTeoria)
+              _EtiquetasDoLivro(etiquetas)
+            else
+              _Etiquetas(etiquetas),
           ],
         ],
       ),
+    );
+  }
+}
+
+const _entreEtiquetas = 4.0;
+
+class _Etiquetas extends StatelessWidget {
+  const _Etiquetas(this.etiquetas);
+
+  final List<IconeDaSugestao> etiquetas;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: _entreEtiquetas,
+    runSpacing: 2,
+    children: [for (final e in etiquetas) EtiquetaDaSugestao(e)],
+  );
+}
+
+/// No Livro (R17), com "dos mestres" à direita, embaixo da parte; some se não cabe
+/// ao lado das etiquetas.
+class _EtiquetasDoLivro extends StatelessWidget {
+  const _EtiquetasDoLivro(this.etiquetas);
+
+  final List<IconeDaSugestao> etiquetas;
+
+  @override
+  Widget build(BuildContext context) {
+    final dosMestres = TextSpan(
+      text: AppLocalizations.of(context).dosMestres,
+      style: TextStyle(
+        fontSize: 10.5,
+        height: 1.2,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
+    final ocupam = etiquetas.fold(
+      _entre + medirTexto(context, dosMestres).width.ceil(),
+      (soma, e) =>
+          soma + EtiquetaDaSugestao.largura(context, e) + _entreEtiquetas,
+    );
+    return LayoutBuilder(
+      builder: (context, espaco) => ocupam > espaco.maxWidth
+          ? _Etiquetas(etiquetas)
+          : Row(
+              children: [
+                _Etiquetas(etiquetas),
+                const Spacer(),
+                Text.rich(dosMestres),
+              ],
+            ),
     );
   }
 }

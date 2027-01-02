@@ -28,6 +28,7 @@ class ResultadoDaProva extends StatelessWidget {
     required this.aoConcluir,
     required this.aoRepetir,
     required this.aoFazerDeNovo,
+    this.oLivroAbriu,
   });
 
   final Prova prova;
@@ -42,6 +43,9 @@ class ResultadoDaProva extends StatelessWidget {
   final VoidCallback aoRepetir;
   final VoidCallback aoFazerDeNovo;
 
+  /// Depois do quadro das medalhas, se a prova passou (R17).
+  final WidgetBuilder? oLivroAbriu;
+
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
@@ -53,18 +57,23 @@ class ResultadoDaProva extends StatelessWidget {
       child: Column(
         children: [
           Expanded(
-            child: ListView(
+            // Não é preguiçosa: a conta do Livro começa com o cartão dele, mesmo
+            // fora da vista.
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-              children: [
-                if (prova.passou)
-                  ..._passou(context, textos, depois, proxima)
-                else
-                  ..._naoPassou(context, textos),
-                if (naoGuardado) ...[
-                  const SizedBox(height: 10),
-                  const Center(child: AvisoDeNaoGuardado()),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (prova.passou)
+                    ..._passou(context, textos, depois, proxima)
+                  else
+                    ..._naoPassou(context, textos),
+                  if (naoGuardado) ...[
+                    const SizedBox(height: 10),
+                    const Center(child: AvisoDeNaoGuardado()),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           BotoesDeBaixo(
@@ -174,6 +183,10 @@ class ResultadoDaProva extends StatelessWidget {
         ),
       ),
     ),
+    if (oLivroAbriu case final oLivroAbriu?) ...[
+      const SizedBox(height: 12),
+      oLivroAbriu(context),
+    ],
   ];
 
   List<Widget> _naoPassou(BuildContext context, AppLocalizations textos) {
